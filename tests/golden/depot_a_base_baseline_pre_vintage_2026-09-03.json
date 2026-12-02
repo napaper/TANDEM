@@ -1,0 +1,71 @@
+{
+  "_description": "TANDEM golden baseline, REBUILT 2026-09-02 (single-vehicle replacement, branch model/fleet-single-vehicle-replacement). Superseded the previous 2026-09-02 baseline (a growth-based fleet: fleet cloned/scaled to simulate demand growth) because that change replaced that model with a fixed fleet (Depot A stays at its real 18 vehicles every stage) and single-vehicle ICET/BET replacement (docs/decisions.md C2, C3, and the new C2-vs-C3-conflict entry). Behavior deliberately changed, so the old baseline no longer describes what the code does and had to be replaced, not just re-tolerance-checked.",
+  "why_new": "Old baseline modeled the earlier fleet-growth/cloning mechanism (fleet_scaler.py, now deleted): fleet size grew exponentially and bev_log columns were randomly cloned to simulate more vehicles. New baseline models a fixed fleet of 18 real Depot A vehicles with a per-vehicle ICET/BET state machine driven by an electrifiability score (C2) and an interim forced-100%-by-2050 pathway (C3). Discovered while producing this baseline: C2's hard exclusion mask and C3's literal 100% target conflict for Depot A's real data (only 9/18 vehicles pass the C2 feasibility mask), so the achieved BET share plateaus at 9/18 (50%) from 2030 onward instead of reaching 18/18 by 2050 - see docs/decisions.md 'C2-vs-C3-Konflikt', open, needs Anna's decision. This baseline reflects the capped (as-run) behavior, not the as-yet-undecided policy target.",
+  "run_name": "depot_a_base",
+  "frozen_date": "2026-09-02",
+  "branch": "model/fleet-single-vehicle-replacement",
+  "revoletion_upstream_commit": "a5409d74",
+  "scope_note": "total_capex_eur/total_npv_discounted_eur aggregate the whole scenario, including the vehicle fleet's mandatory glider/charger/battery cost (not a decision variable: invest_storage=False). total_capex_depot_only_eur / total_capex_fleet_eur split the same total per docs/decisions.md D-T1-CapexScope: pv+ess+grid+core+dem (depot) vs. the 'vehicles' SubFleet aggregate (fleet), both now computed directly in results_parser.py (capex_prj_depot/capex_prj_fleet) rather than derived only in this file.",
+  "fleet_note": "Fixed at 18 vehicles every stage (no growth). Electrified (BET) count per stage: 3, 9, 9, 9, 9, 9 (2025-2050) - capped at 9/18 from 2030 onward by the C2 hard-exclusion mask, not by C3's 100%-by-2050 target. See docs/decisions.md C2-vs-C3-Konflikt.",
+  "total_capex_eur": 7986748.338243328,
+  "total_capex_depot_only_eur": 1559548.3382433285,
+  "total_capex_fleet_eur": 6427200.0,
+  "total_npv_discounted_eur": -8600088.723768856,
+  "total_co2_sim_kg": 217344.91572955667,
+  "total_co2_prj_kg": 2203635.951146894,
+  "stages": {
+    "2025": {
+      "capex_prj": 718683.5216173728,
+      "capex_prj_depot": 316983.52161737287,
+      "capex_prj_fleet": 401700.0,
+      "npv_discounted": -1346990.0057663352,
+      "co2_sim_kg": 53199.21499175211,
+      "fleet_electrified": 3
+    },
+    "2030": {
+      "capex_prj": 1504500.3689680938,
+      "capex_prj_depot": 299400.3689680939,
+      "capex_prj_fleet": 1205100.0,
+      "npv_discounted": -2068856.1829015112,
+      "co2_sim_kg": 46549.31311778295,
+      "fleet_electrified": 9
+    },
+    "2035": {
+      "capex_prj": 1468695.5831527316,
+      "capex_prj_depot": 263595.5831527316,
+      "capex_prj_fleet": 1205100.0,
+      "npv_discounted": -1695700.736315458,
+      "co2_sim_kg": 39631.83505720519,
+      "fleet_electrified": 9
+    },
+    "2040": {
+      "capex_prj": 1443947.0792532843,
+      "capex_prj_depot": 238847.0792532844,
+      "capex_prj_fleet": 1205100.0,
+      "npv_discounted": -1393648.0726165834,
+      "co2_sim_kg": 31415.23944503337,
+      "fleet_electrified": 9
+    },
+    "2045": {
+      "capex_prj": 1421719.66475679,
+      "capex_prj_depot": 216619.66475679004,
+      "capex_prj_fleet": 1205100.0,
+      "npv_discounted": -1147938.9850906571,
+      "co2_sim_kg": 26599.607495876015,
+      "fleet_electrified": 9
+    },
+    "2050": {
+      "capex_prj": 1429202.1204950556,
+      "capex_prj_depot": 224102.1204950556,
+      "capex_prj_fleet": 1205100.0,
+      "npv_discounted": -946954.7410783106,
+      "co2_sim_kg": 19949.705621907044,
+      "fleet_electrified": 9
+    }
+  },
+  "superseded": {
+    "date": "2026-09-03",
+    "superseded_by": "depot_a_base_baseline.json",
+    "why": "Kept as the pre-vintage reference. D11 (decided by Anna 2026-09-03) changed the cost basis: carried-over capacity is now charged at the price paid when it was bought, not at the current stage's price. The metrics pinned in this file are UNCHANGED by that correction, because it is an outer accounting term and does not touch REVOL-E-TION's own capex/npv output. This file is retained so the pre-vintage cost level stays reconstructable, not because any pinned value moved."
+  }
+}

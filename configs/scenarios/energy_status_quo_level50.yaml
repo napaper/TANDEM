@@ -1,0 +1,22 @@
+# Anna 2026-10-28: reference case "energy system stays at its status quo". No new PV
+# (pv,invest_block False) and no stationary storage (ess,invest_storage False). Depot B keeps its
+# existing plant of 233 kWp (D84, pv_preexisting in configs/depots/depot_b_180d.yaml), so the
+# roof limit of the depot stays and pv_roof is not set to 0 here (the roof includes the existing
+# plant, ScenarioBuilder._check_pv_preexisting refuses a roof below it). The grid connection keeps
+# its 630 kW and may still be expanded where the load needs it (otherwise the stage could be
+# infeasible), the expansion is reported.
+# Appended as the one last file to the depot base chain (scripts/run_variant.py).
+scenario_overrides:
+  - block: pv
+    key: invest_block
+    value: False
+  - block: ess
+    key: invest_storage
+    value: False
+  - block: bev
+    key: pwr_chg_max
+    value: 50000
+  - block: bev
+    key: capex_fix_charger
+    value: 25549  # the 50 kW level of the Depot B base chain (D69 a), repeated because
+                  # deep_merge replaces the scenario_overrides list (D44 A5 checks the level)

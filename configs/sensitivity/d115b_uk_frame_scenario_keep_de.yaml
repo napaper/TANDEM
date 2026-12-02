@@ -1,0 +1,7 @@
+# D115 (b), Anna 2026-11-13: keeps Depot A (depot_a) on its German template rows under the UK frame.
+# configs/countries/uk.yaml sets a scenario_overrides list (scenario,country GB for the holiday calendar,
+# grid,capex_spec 0.13873 EUR/W, the connection cost of the Depot C site). config_loader.deep_merge REPLACES
+# lists, so that list would also apply to Depot A. An empty list resets it: Depot A keeps its template rows
+# (scenario,country DE, grid,capex_spec 0.28731 EUR/W, D117 C5). Nothing else is set here.
+# Used only by the variants depot_a_uk_frame and depot_a_uk_frame_diesel_only (scripts/run_variant.py).
+scenario_overrides: []

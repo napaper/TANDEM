@@ -1,0 +1,49 @@
+# Longitudinal dynamics energy model of chapter 3 (eTransportation paper), rebuilt one to one in
+# src/tandem/electrify/longitudinal.py (D92 (c), decision 2026-10-01: rebuilt, not imported).
+# Every value is taken from the reference implementation
+#   R = _reference_repos/sm_truck_fleet_electrification/energy_sim   (read only, git-ignored)
+# with file and line. Evidence: params/longitudinal_model/NOTES.md. The chapter 3 results and the German bev_logs of Depot A and B
+# come from the code, so the code values are the default.
+
+vehicle:
+  c_d: 0.55                    # R/BETOS_Framework/M1_Vehicle_Properties/M1_Veh_Prop.py:42 (Earl et al. 0.6, MAN 0.55)
+  a_front_m2: 10.0             # M1_Veh_Prop.py:44 (Earl et al.)
+  rho_air_kg_m3: 1.2           # M1_Veh_Prop.py:46 (Earl et al.)
+  g_m_s2: 9.81                 # M1_Veh_Prop.py:48
+  c_rr: 0.0050                 # M1_Veh_Prop.py:50 (Earl et al. 0.0055, MAN 0.0050)
+  rotating_mass_factor: 1.0    # M1_Veh_Prop.py:91 veh_gear_lambda, used in M91_Prediction.py:47
+  eta_gear: 0.94               # M1_Veh_Prop.py:89 (Mareev et al.)
+  eta_em: 0.95                 # M1_Veh_Prop.py:79 (fixed value, no map)
+  eta_pe: 0.98                 # M1_Veh_Prop.py:77
+  aux_kw: 0.0                  # M91_Prediction.py:32-57 has no auxiliary term. M1_Veh_Prop.py:54 defines
+                               # 4 kW but the energy per track never uses it
+  grade_formula: reference_code  # M91_Prediction.py:46,48 sin/cos(arctan(slope_pct)/100). "exact" = arctan(slope_pct/100)
+
+mass:                          # R/BETOS_Framework/M4_Static_Vehicle/M4_Veh_Static.py:22-53
+  trailer_kg: 7500             # M4_Veh_Static.py:26 (Verbruggen et al.)
+  tractor_without_powertrain_kg: 5400   # M4_Veh_Static.py:28 (Verbruggen et al.)
+  payload_t: 19.3              # R/BETOS_Framework/scenario_definition.py:66 scenario_gen, paper section 3.2.1
+  battery_kwh: 572             # scenario_definition.py:60, paper Table B.8, D24 (a)
+  battery_pack_wh_per_kg: 165  # M4_Veh_Static.py:39 (Koenig et al.)
+  em_power_kw: 1906            # M1_Veh_Prop.py:85
+  em_kg_per_kw: 0.5            # M4_Veh_Static.py:33 (Fries et al.)
+  pe_kw_per_kg: 12.8           # M4_Veh_Static.py:37 mass_den_pe = 1 / 12.8 kg/kW (Fries et al.)
+  gear_ratio: 17               # M1_Veh_Prop.py:87
+  em_torque_max_nm: 2018       # M1_Veh_Prop.py:81
+  gear_mass_coefficient: 0.18  # M4_Veh_Static.py:35 (Naunheimer)
+  gear_mass_exponent: 0.684    # M4_Veh_Static.py:35 (Naunheimer)
+
+profile:                       # R/BETOS_Framework/M3_Freight_Properties/M31_CreateTracks.py:45-155
+  dt_s: 1.0                    # M31_CreateTracks.py:34 (1 Hz series), :60 and :76 (step 1 s)
+  altitude_savgol_window: 291  # M31_CreateTracks.py:47
+  altitude_savgol_polyorder: 4 # M31_CreateTracks.py:47
+  standstill_speed_m_s: 1.0    # M31_CreateTracks.py:72
+  max_standstill_share: 0.5    # M31_CreateTracks.py:83
+  slope_min_speed_m_s: 3.0     # M31_CreateTracks.py:133
+  speed_savgol_window_m: 101   # M31_CreateTracks.py:150
+  speed_savgol_polyorder: 3    # M31_CreateTracks.py:150
+  min_speed_m_s: 0.2777777777777778   # M31_CreateTracks.py:153 (1/3.6)
+
+track_filter:                  # R/energy_sim_functions.py
+  min_track_km: 5.0            # energy_sim_functions.py:222 (only tracks longer than 5 km are simulated)
+  max_gap_s: 30.0              # energy_sim_functions.py:99 (largest gap above 30 s skips the track)

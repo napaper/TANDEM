@@ -1,0 +1,5 @@
+fig2: Main price paths of the model
+Fig. 2 trajectories (plot_fig_trajectories.py): config chains of the base runs, no run results
+Depot A: 2026-11-11_depot_a_base_v4.0
+Depot B: 2026-11-11_depot_b_charger_50kw_v4.0
+Depot C: 2026-11-17_uk_depot_c_base_v4.9

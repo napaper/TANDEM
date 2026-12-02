@@ -1,0 +1,15 @@
+# Sensitivity "public DC only at the motorway" (docs/decisions.md D37, decided 2026-10-05).
+#
+# Points the run at the depot log built with configs/infrastructure/public_dc_motorway_<depot>.yaml:
+# public DC only at stops of location class motorway (rest area, service area with fuel), not at
+# customer or industrial sites and not at other stops. Reaches C2 (electrification classes) and the
+# stage logs alike (ScenarioBuilder._apply_bev_log_file). Both depots name the file the same way.
+#
+# A dedicated key instead of scenario_overrides, so it stacks with the charging levels
+# (configs/charging_levels/*.yaml, which use scenario_overrides; a second scenario_overrides list
+# in a chain replaces the first, config_loader.deep_merge).
+#
+# The log must exist before a run (bev_log_builder.py --year-mode with the same arguments as
+# bev_log_365d.csv, see bev_log_365d_dc_motorway_checks.json, inputs).
+demand:
+  bev_log_file: timeseries/bev_log_365d_dc_motorway

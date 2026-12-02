@@ -1,0 +1,12 @@
+# Sensitivity D125 (Anna 2026-11-11): public DC charging at the former flat price 0.50 EUR/kWh in every stage
+# (bev,opex_spec_ext_dc 0.0005 EUR/Wh, chapter 4, Biedenbach2024), after the base case moved to the MCS path of
+# Hoppe et al. 2026 BAU (configs/base.yaml scenario_paths). Overrides that path row in every stage, the same
+# price also prices the unserved park energy (D34, D71). params/bet_vehicle/NOTES.md sections 1 and 9.
+scenario_paths:
+  bev,opex_spec_ext_dc:
+    2025: 0.0005
+    2030: 0.0005
+    2035: 0.0005
+    2040: 0.0005
+    2045: 0.0005
+    2050: 0.0005

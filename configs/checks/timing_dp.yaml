@@ -1,0 +1,16 @@
+# Settings of the timing DP (D66, D85, D87), read only by tandem.plan.timing.run. MultiStageConfig
+# ignores this block. These are settings of the method, not model parameters: the model values come
+# from the depot's base chain (scripts/run_variant.py, BASE_RUN), exactly as in the sequential run.
+timing_dp:
+  tie_break: annual_km_desc      # D87 (2) b: same start age, higher annual km switches first.
+  c3_floor_in_b: false           # D87 (3) a: space B without the C3 floor is the core. true is the
+                                 # variant (b), the CLI switch --c3-floor-in-b sets it for one run.
+  markov_threshold_pct: 0.5      # D87 (6): the D8 staffel as in D65, the same two values as
+  markov_threshold_eur: 10000    # configs/checks/vehicle_order_check.yaml (pinned by a test).
+  markov_extra_states_per_stage: 2   # Sample of the Markov check: per stage the policy state plus
+                                     # this many further states, seeded. D90 (2), decided 2026-11-01.
+                                     # CLI --markov-extra-states overrides per run.
+  markov_max_predecessors: 8     # Cap of predecessors per checked state, seeded draw, the policy's own
+                                 # predecessor always kept, 0 or null = no cap. D90 (2), CLI
+                                 # --markov-max-predecessors overrides per run.
+  seed: 87                       # Reproducible Markov sample. D90 (2), CLI --markov-seed.

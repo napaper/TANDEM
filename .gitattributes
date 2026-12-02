@@ -1,0 +1,15 @@
+# Normalize all text to LF in the repository, check out native per platform.
+* text=auto eol=lf
+
+# Windows-only scripts keep CRLF on checkout
+*.ps1 text eol=crlf
+*.bat text eol=crlf
+
+# Binary assets: never touch
+*.pdf binary
+*.png binary
+*.jpg binary
+*.pptx binary
+*.xlsx binary
+*.zip binary
+*.pkl binary

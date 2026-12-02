@@ -1,0 +1,35 @@
+# Settings of stages 1 and 3 for the synthetic example depot (D186), read by `tandem prepare`,
+# `tandem electrify` and examples/make_example_depot.py. Format: DATA.md, section "Depot settings".
+# Hand-maintained. Invented depot, no real site, no operator.
+
+timezone: Europe/Berlin            # time zone of the site (local time of the logs, D29 maps weeks by wall clock)
+
+# Public holidays get the Sunday profile of their week (D29). The site, the geographic centre of
+# Germany (51.163 N, 10.448 E), lies in Thuringia.
+holidays:
+  country: DE
+  region: TH
+
+# Window the raw telematics covers, start inclusive, end exclusive, local dates. One whole week,
+# cycled onto the 28 simulated days of scenarios/base.csv (D29).
+observed_window:
+  start: "2025-03-03"
+  end: "2025-03-10"
+
+log_step: 15min                    # step of the vehicle log, as the paper depots (D39)
+forwarder: example                 # label in the vehicle map, equals toll.forwarder of configs/examples/example_depot.yaml
+
+# Charging away from the depot (D21, D34, D37): public DC at motorway rest areas only, nothing at
+# customer sites. Same values as the paper's motorway sensitivity, configs/infrastructure/public_dc_motorway_*.yaml
+# (350 kW and 0.50 EUR/kWh from chapter 4, D44 B1, min_stop_h 0.25 from Regulation (EC) No 561/2006 Art. 7,
+# c_rate_max 0.626 from D23 and D24). The log reads only the channel per location class and min_stop_h, in the
+# optimisation the template rows bev,pwr_ext_dc_max and bev,opex_spec_ext_dc apply.
+charging_infrastructure:
+  name: example_public_dc_motorway
+  depot_power_kw: 50
+  locations:
+    motorway: {channel: dc, power_kw: 350, price_eur_per_kwh: 0.50}
+    site: {channel: none}
+    other: {channel: none}
+  c_rate_max: 0.626
+  min_stop_h: 0.25

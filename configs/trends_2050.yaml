@@ -1,0 +1,328 @@
+# =====================================================================
+# trends_2050.yaml — the one documented place for every time-varying
+# parameter of the 2025 to 2050 horizon.
+#
+# WHAT THIS FILE IS
+#   A registry with provenance. Each entry carries the values or the rate, the
+#   unit, a citation with page where one exists, and a status. It is the source
+#   of truth for what a trend IS and where it comes from.
+#
+# WHAT THIS FILE IS NOT, YET
+#   It is NOT yet loaded by the model. The optimizer still reads its trends from
+#   configs/base.yaml and configs/no_tech_learning.yaml (configs/d15.yaml retired, D49).
+#   Making the model read this file would mean changing config_loader, which is
+#   src/ logic and would put a run series at risk, so it was deliberately NOT
+#   done. Instead `scripts/check_trends.py` verifies that this registry and the
+#   configs the model actually reads agree, and fails loudly if they drift.
+#   The open conversions are listed in docs/trends_2050.md.
+#
+# STATUS VALUES
+#   BELEGT      sourced, citation with page
+#   ABGELEITET  derived from a sourced value, derivation stated in `ableitung`
+#   GESETZT     a modelling choice, no source claimed
+#   TODO        missing. Carries a `quellkandidat` and deliberately NO number.
+#
+# RULE: a TODO entry must never carry a value. If a number appears next to
+# status TODO, that is a bug, and check_trends.py rejects it.
+# =====================================================================
+
+meta:
+  stages: [2025, 2030, 2035, 2040, 2045, 2050]
+  updated: 2026-10-15
+  hinweis: >
+    Stuetzwerte beziehen sich auf die Stufenjahre. Wo nur eine Rate angegeben
+    ist, gilt exponentielle Fortschreibung vom Basisjahr, wie in
+    config_loader.TechCostConfig.get_cost.
+
+trends:
+
+  # ---------------------------------------------------------------- Energy
+  netz_co2_faktor:
+    beschreibung: Emissionsfaktor des deutschen Strommixes
+    einheit: kg CO2/kWh
+    status: BELEGT
+    werte: {2025: 0.350, 2030: 0.358, 2035: 0.311, 2040: 0.194, 2045: 0.203, 2050: 0.182}
+    quelle: >
+      Ankerwert 2025 aus Umweltbundesamt, Climate Change 13/2025,
+      "Entwicklung der spezifischen Treibhausgas-Emissionen des deutschen
+      Strommix 1990-2024", S. 21 (2024: 363 g/kWh, 2025 rund 350 g/kWh
+      extrapoliert). Trajektorie bis 2050 nach Seckinger und Radgen 2021,
+      BAU-Szenario, ab 2030 Tab. 2 S. 15 (fuel combustion) nach D45 (a).
+    modell_liest_aus: configs/base.yaml -> grid_co2_trajectory
+    belege_im_repo: params/grid_co2/
+    hinweis: >
+      D45 (a), 2026-10-19: ab 2030 die Tabellenwerte von Seckinger und Radgen
+      2021, S. 15, Tab. 2, BAU fc. Die frueheren Zwischenwerte 0,300 / 0,260 /
+      0,220 / 0,200 waren aus einer Abbildung geschaetzt. Der Wert 2030 liegt
+      ueber 2025 wie in der Quelle. Zweiter DE-Fall CAP-Pfad 0,350 / 0,301 /
+      0,232 / 0,170 / 0,093 / 0,029 in
+      configs/sensitivity/d44a_grid_co2_cap.yaml.
+
+  strompreis_de:
+    beschreibung: Arbeitspreis Strom Gewerbe Deutschland, Trajektorie bis 2050
+    einheit: EUR/kWh
+    status: ABGELEITET
+    werte: {2025: 0.134, 2030: 0.119, 2035: 0.122, 2040: 0.115, 2045: 0.110, 2050: 0.114}
+    quelle: >
+      Basiswert 2025 Kap. 4 (Tarifpaket, public,opex_spec_g2s 0,134 EUR/kWh mit
+      Leistungspreis 182,79 EUR/kW/a). Fortschreibung mit dem Gesamtindex des
+      Endverbrauchspreises nach UBA/Prognos 2026, Rahmendaten und
+      Endverbrauchspreise fuer die THG-Projektionen 2026, 3. Auflage, S. 60,
+      Tab. 13, Industrie 500 bis 2.000 MWh/a, real.
+    ableitung: >
+      D44 A3 (b). Index = S1[Jahr] / 15,9 (15,9 / 14,1 / 14,5 / 13,6 / 13,0 /
+      13,5 ct2024/kWh), angewendet auf Arbeits- und Leistungspreis. Leistungspreis
+      182,79 / 162,1 / 166,7 / 156,3 / 149,5 / 155,2 EUR/kW/a.
+    modell_liest_aus: null
+    hinweis: >
+      Abgelegt in configs/base.yaml electricity_price_trajectory, vom Modell
+      erst nach der src-Aenderung gelesen. Bis dahin rechnet das Modell den
+      Wert 2025 in allen Stufen. Sensitivitaet konstant:
+      configs/sensitivity/d44a_electricity_price_constant.yaml.
+      params/electricity_price/NOTES.md.
+
+  strompreis_uk:
+    beschreibung: Arbeitspreis Strom Gewerbe Vereinigtes Koenigreich
+    einheit: GBP/kWh
+    status: TODO
+    quellkandidat: >
+      Noch kein UK-Depot gerechnet. Kandidaten: BEIS/DESNZ Industrial
+      Electricity Prices, Ofgem. Haengt an D4 (UK-Depot), siehe
+      docs/decisions.md.
+
+  # ---------------------------------------------------------------- CO2 and fuel
+  ets2_co2_preis:
+    beschreibung: CO2-Preis im zweiten EU-Emissionshandel fuer den Strassenverkehr
+    einheit: EUR/tCO2
+    status: BELEGT
+    preisbasis: EUR2025 real
+    werte: {2025: 54.2, 2030: 108.3, 2035: 155.3, 2040: 195.2, 2045: 228.9, 2050: 256.5}
+    quelle: >
+      Kemmler, A. et al. (Prognos AG) im Auftrag des Umweltbundesamtes,
+      Rahmendaten und Endverbrauchspreise fuer die Treibhausgas-Projektionen
+      2026, 3. Auflage, Mai 2026, S. 38 bis 39, Tab. 8, reale Spalte
+      53 / 106 / 152 / 191 / 224 / 251 EUR2024/t.
+    ableitung: >
+      D44 A2 (2026-10-15), D108 (2026-11-10): EUR2024 nach EUR2025 mit dem VPI
+      (repo-weit, params/financial_params/NOTES.md Abschnitt D108), Faktor 1,022.
+      Vorher BIP-Deflator der Quelle 1,028 (54,5 / ... / 258,0). Ein Wert je
+      Stufenjahr. Seit D108 (3) nicht mehr im Grundpfad Diesel (in Tab. 11
+      enthalten), nur in der hohen CO2-Sensitivitaet als Abzug.
+    werte_sensitivitaet_hoch: {2025: 55, 2030: 177.0, 2035: 265.5, 2040: 354.0, 2045: 442.5, 2050: 531.0}
+    quelle_sensitivitaet_hoch: >
+      Guenther, C.; Pahle, M.; Govorukha, K.; Osorio, S.; Fotiou, T.
+      "Carbon prices on the rise? Shedding light on the emerging second EU
+      emissions trading system (EU ETS 2)", Climate Policy 2025, uebernommen in
+      Hoppe et al. 2026, Nature Communications 17:8013, S. 8. Nur 2030 und 2050
+      belegt, dazwischen linear gesetzt, Preisbasis EUR2022 (Fussnote 9, S. 97),
+      mit dem VPI 121,9 / 110,2 = 1,106 auf EUR2025 (D117 C5), 2025 nominal 55.
+    modell_liest_aus: null
+    hinweis: >
+      Wirkt im Modell nur ueber den Dieselpfad
+      fleet_replacement.diesel_opex_trajectory: 0,383 + 0,7735e-3 x (P[Jahr] -
+      P[2025]). Der Marktpreis 2025 enthaelt den BEHG-Preis bereits.
+      Hohe Sensitivitaet configs/sensitivity/d44a_co2_price_high.yaml.
+      params/co2_pathway/NOTES.md und params/diesel_costs/NOTES.md Abschnitt 5.
+
+  icet_co2_intensitaet:
+    beschreibung: CO2-Ausstoss eines Diesel-Sattelzugs je Kilometer
+    einheit: kg CO2/km
+    status: BELEGT
+    wert: 0.7735
+    quelle: >
+      ICCT Working Paper 2023-14, "CO2 emissions from trucks in the EU:
+      An analysis of the 2020 reporting period", Juli 2023, Tab. 4: amtliche
+      VECTO-Monitoringdaten der Fahrzeuggruppe 5-LH (Sattelzug Fernverkehr,
+      rund 40 t zGG), Berichtsjahr 2020: 773,5 g CO2/km (55,9 g CO2/tkm,
+      28,3 l/100 km). Tank-to-Wheel, also direkte Verbrennungsemissionen, das
+      ist genau die Groesse, die BEHG und ETS2 bepreisen.
+    ableitung: >
+      Quercheck: 28,3 l/100 km x 2,64 kg CO2/l = 0,747 kg/km, konsistent mit
+      dem VECTO-Wert 0,7735 (die Differenz stammt aus der VECTO-eigenen
+      Kraftstoffdichte-/faktor-Konvention). ICCT ist dieselbe Quellenfamilie
+      wie die Fahrzeug-CAPEX (basma_tco_2023).
+    modell_liest_aus: null
+    hinweis: >
+      Belegt seit 2026-09-15 (Cowork). Loest die beiden geparkten Arme: die
+      ETS2/BEHG-Preispfade sind damit in EUR/km umrechenbar
+      (CO2-Intensitaet x CO2-Preis je Stufe). Seit D108 (3) steht der Grundpfad
+      direkt aus UBA/Prognos 2026 Tab. 11 (dieselpreis), der CO2-Preis ist darin
+      enthalten. Die Intensitaet wirkt nur noch in der hohen CO2-Sensitivitaet
+      (Differenz Guenther minus UBA).
+
+  dieselpreis:
+    beschreibung: Diesel-Endverbrauchspreis mit MwSt., amtlicher Pfad bis 2050
+    einheit: EUR2024/L
+    status: BELEGT
+    werte: {2025: 1.6, 2030: 1.7, 2035: 1.8, 2040: 1.9, 2045: 1.9, 2050: 1.9}
+    quelle: >
+      Kemmler, A. et al. (Prognos AG) im Auftrag des Umweltbundesamtes,
+      Rahmendaten und Endverbrauchspreise fuer die Treibhausgas-Projektionen
+      2026, 3. Auflage, S. 57, Tab. 11, Zeile Diesel Endverbrauchspreis mit MwSt.
+    ableitung: >
+      D108 (3), 2026-11-10. Satz = Wert / 1,19 x 1,022 (VPI 2024 nach 2025) x
+      0,283 l/km = 0,389 / 0,413 / 0,437 / 0,462 / 0,462 / 0,462 EUR2025/km, der
+      Pfad fleet_replacement.diesel_opex_trajectory in configs/base.yaml. CO2-Preis
+      und sinkende Energiesteuer enthalten, kein CO2-Aufschlag darauf.
+    modell_liest_aus: null
+    hinweis: >
+      Ohne THG-Quote (Hinweis der Tabelle). Auf 0,1 EUR/l gerundet. ADAC 2025
+      (1,61 EUR/l brutto) nur noch Gegenprobe. params/diesel_costs/NOTES.md
+      Abschnitt 9. Seit D125 (2026-11-11) speist der Pfad im Grundfall nur noch
+      die Stufe 2025, ab 2030 gilt Hoppe et al. 2026 BAU (Abschnitt 10). Der
+      ganze Pfad ist die Sensitivitaet d125_diesel_uba_prognos_<depot>.yaml.
+
+  red3_blend_anteile:
+    beschreibung: Mindestanteile erneuerbarer und synthetischer Komponenten im Diesel
+    einheit: Anteil
+    status: TODO
+    quellkandidat: >
+      Richtlinie (EU) 2023/2413 (RED III), im Manuskript bereits als
+      `eu2023red3` zitiert. Hoppe et al. 2026 setzen die Blend-Anteile laut
+      S. 8 nach Supplementary Note 2 an. D44: deutsche THG-Minderungsquote
+      17,5 Prozent (2027) bis 65 Prozent (2040) nach dem Zweiten Gesetz zur
+      Weiterentwicklung der THG-Minderungsquote (Bundestag 24.04.2026), nur
+      abgelegt. Die Netto-Preiswirkung je Liter ist nicht belegt, deshalb kein
+      Modellwert. params/diesel_costs/NOTES.md Abschnitt 5.5.
+
+  # ---------------------------------------------------------------- Toll
+  maut_bet_rabatt:
+    beschreibung: Ermaessigung der Infrastrukturgebuehr fuer BET und FCET
+    einheit: Anteil der Gebuehr
+    status: BELEGT
+    werte: {2030: 0.50, 2040: 0.25, 2050: 0.25}
+    quelle: >
+      Richtlinie (EU) 2022/362 (revidierte Eurovignette), in stilisierter Form
+      uebernommen von Hoppe et al. 2026, Nature Communications 17:8013, S. 8:
+      "assuming a 50 % toll reduction for BET and FCET in 2030, declining to
+      25 % from 2040 onward, while ICETs face full charges".
+    hinweis: >
+      Nur der RABATT ist belegt. Ohne den Grundmautsatz unten ist er nicht
+      rechenbar. D44 A4 (2026-10-15): fuer Deutschland NICHT UEBERTRAGBAR. Hoppe
+      ermaessigen den CO2-Teil mit, nach geltendem Recht ist er fuer BET null.
+      Fuer Deutschland gilt configs/base.yaml toll.bet_eur_per_km_trajectory
+      (0 / 0,118 / 0,168 EUR/km), params/toll/NOTES.md Abschnitt 5.4.
+
+  maut_grundsatz_de:
+    beschreibung: Mautsatz Deutschland fuer schwere Lkw, inklusive CO2-Differenzierung
+    einheit: EUR/km
+    status: TODO
+    quellkandidat: >
+      D44 A4: Satz am Gesetzestext belegt, BFStrMG Anlage 1 in der Fassung ab
+      01.01.2026 (BGBl. 2025 I Nr. 295), Diesel 34,8 ct/km als configs/base.yaml
+      toll.diesel_eur_per_km, real konstant in allen Stufen (Annahme), BET
+      nach geltendem Recht als toll.bet_eur_per_km_trajectory. Beides nicht
+      verdrahtet (D25). Es fehlt weiter der Anteil mautpflichtiger km
+      (toll.tolled_km_share, D31), ohne ihn ist die Maut je Fahrzeug nicht
+      rechenbar. params/toll/NOTES.md Abschnitt 5.
+
+  # ---------------------------------------------------------------- Technology costs
+  pv_capex:
+    beschreibung: Photovoltaik-Investitionskosten
+    einheit: EUR/Wp
+    status: BELEGT
+    basiswert: {2025: 0.90}
+    jaehrliche_rate: -0.02
+    stufenwerte: {2025: 0.900, 2030: 0.780, 2035: 0.697, 2040: 0.644, 2045: 0.609, 2050: 0.575}
+    quelle: >
+      Basiswert seit D26 aus Kap. 4 (FraunhoferEE2024, 900 EUR/kWp, vorher
+      1,00 EUR/Wp nach Fraunhofer ISE LCOE 2024 S. 12 Tab. 1 und Solar Data
+      Atlas 2025). Pfad seit D44 A7 nach Fraunhofer ISE, Stromgestehungskosten
+      Erneuerbare Energien, Juli 2024, S. 30: Lernrate 15 Prozent auf die
+      PV-Systemkosten, globale kumulierte Leistung Szenario Mittel, S. 42,
+      Tab. 11. Die 25,7 Prozent des Photovoltaics Report gelten nur fuer
+      Modulpreise und werden nicht verwendet.
+    ableitung: >
+      Kosten(t) = 0,90 x (X(t) / X(2025)) hoch log2(0,85). 2050 mit 5 Prozent
+      Marktwachstum je Jahr fortgeschrieben (Annahme). Die Rate 2 Prozent je
+      Jahr ist die mittlere Jahresrate 2025 bis 2045 (0,676 hoch 1/20) und gilt
+      nur, bis das Modell die Stufenwerte liest (technology_costs.pv.cost_by_year,
+      src-Aenderung). Vorher 3 Prozent ohne Quelle.
+    modell_liest_aus: configs/base.yaml -> technology_costs.pv.annual_decline_rate
+    abgeschaltet_in: configs/no_tech_learning.yaml (seit D48 nur die Sensitivitaet <depot>_costs_frozen_2025, vorher Referenzfall)
+    belege_im_repo: params/pv_capex/
+
+  ess_capex:
+    beschreibung: Stationaerer Speicher, Investitionskosten
+    einheit: EUR/Wh
+    status: BELEGT
+    basiswert: {2025: 0.432}
+    jaehrliche_rate: -0.05
+    quelle: >
+      Basiswert seit D26 aus Kap. 4 (Mittel Frank2025 und FraunhoferEE2024,
+      vorher 0,50 EUR/Wh nach Fraunhofer ISE LCOE 2024 S. 12 Tab. 1).
+      Rate seit D44 belegt mit Fraunhofer ISE LCOE 2024, S. 30, Tab. 8,
+      Batteriespeicher PV-Dach-Grossanlagen, unterer Rand 450 / 270 / 150
+      EUR/kWh (2024 / 2035 / 2045), minus 4,5 bis 5,7 Prozent je Jahr. Die
+      fruehere Begruendung BNEF/IRENA (Pack-Lernrate 19 bis 21 Prozent) ist ohne
+      Primaerquelle und ueberholt. params/ess_capex/NOTES.md Abschnitt D44.
+    modell_liest_aus: configs/base.yaml -> technology_costs.ess.annual_decline_rate
+    abgeschaltet_in: configs/no_tech_learning.yaml (seit D48 nur die Sensitivitaet <depot>_costs_frozen_2025, vorher Referenzfall)
+    belege_im_repo: params/ess_capex/
+
+  bet_batterie_capex:
+    beschreibung: Batterieanteil der BET-Anschaffung, Verkaufspreis mit Herstelleraufschlag
+    einheit: EUR2025/Wh
+    status: ABGELEITET
+    werte: {2025: 0.304301, 2030: 0.190164, 2035: 0.159457, 2040: 0.133139, 2045: 0.123850, 2050: 0.123850}
+    quelle: >
+      D108 (2), 2026-11-10. Ab 2030 Hoppe et al. 2026, Nature Communications 17:8013,
+      Szenario MC_MTM, DE, Tractor-trailer, Batteriesystem EUR2020/kWh x ICM (Datensatz
+      vehicleParameters.csv, GitHub johannah-pik/TCOanalysis a14148d = Zenodo v1.0.3).
+      2025 ICCT WP 2023-28 Table C1 (BEV 5-LH 500 km, 760 kWh). Matrixzeilen
+      "BET-Batterie Stufenwert <Jahr> (D108)".
+    ableitung: >
+      Ab 2030 Batteriekosten x ICM (1,30 in 2030, 1,27 ab 2035) x 1,219 (VPI 2020 nach
+      2025) / 1000. 2025 als Rest des ICCT-Preises: (354.000 x 1,045 - 138.661) / 760
+      (Zerlegung mit Annahme, D114). Ersetzt den D46-Pfad (Link et al. 2024, 0,165 bis
+      0,0621). Wirkt nur auf bev,capex_spec, Glider plus Antrieb steht in
+      scenario_paths. params/bet_vehicle/NOTES.md Abschnitt 8.
+    modell_liest_aus: configs/base.yaml -> technology_costs.bev.cost_by_year
+    abgeschaltet_in: configs/no_tech_learning.yaml (seit D48 nur die Sensitivitaet <depot>_costs_frozen_2025)
+    belege_im_repo: params/bet_vehicle/
+
+  wartungsdifferenz_icet_bet:
+    beschreibung: Differenz der Wartungskosten zwischen Diesel- und Batterie-Lkw
+    einheit: EUR/km
+    status: GESETZT
+    quelle: >
+      Literaturkonvention: Basma 2021, S. 13, Tab. 8 (Diesel 0,185, BET 0,1324
+      EUR/km, gleich fuer die Modelljahre 2021 und 2030) und Bakker 2025, S. 7,
+      Tab. 3 (0,18 und 0,13 EUR/km, konstant ueber 30 Jahre).
+    hinweis: >
+      D44 (2026-10-15): beide Niveaus real konstant in allen Stufen, Diesel
+      18.350 EUR/a je Fahrzeug (Syre2025 via Kap. 4), BET 0,13 EUR/km (Bakker
+      2025 Tab. 3 via Kap. 4). Keine Quelle mit Zeitpfad gefunden. Die
+      Einheiten unterscheiden sich, die Differenz haengt von der Fahrleistung
+      ab. params/diesel_costs/NOTES.md Abschnitt 5.5.
+
+  # ---------------------------------------------------------------- Demand and target
+  facility_nachfrage:
+    beschreibung: Wachstum des Gebaeude-Stromverbrauchs am Depot
+    einheit: Anteil/Jahr
+    status: GESETZT
+    jaehrliche_rate: 0.02
+    quelle: keine
+    hinweis: >
+      Modellannahme ohne Quelle. Betrifft ausdruecklich NUR den
+      Facility-Verbrauch, nicht die Flotte: die Flottengroesse ist fest, siehe
+      docs/decisions.md C2/C3. Als Annahme im Manuskript kenntlich machen.
+    modell_liest_aus: configs/base.yaml -> demand.annual_growth_rate
+
+  co2_minderungspfad:
+    beschreibung: Jaehrliche lineare Absenkung der Depot-Emissionsgrenze
+    einheit: Anteil/Jahr
+    status: GESETZT
+    jaehrliche_rate: -0.025
+    ratentyp: linear   # SBTi ACA works with a LINEAR annual reduction rate
+                       # (LARR), not an exponential one. The 2050 limit is
+                       # therefore 1 - 0.025*25 = 0.375 of the base, not 0.53.
+    quelle: >
+      Science Based Targets initiative, Near-Term Criteria V5.3, Methode
+      sbti_aca, Well-below-2-degree-Pfad mit 2,5 Prozent linearer
+      jaehrlicher Reduktionsrate.
+    modell_liest_aus: configs/base.yaml -> emissions.annual_reduction_rate
+    hinweis: >
+      In den aktuellen Hauptlaeufen ABGESCHALTET
+      (configs/sensitivity/co2_pathway_none.yaml), weil base und d15 ohne
+      CO2-Grenze gefahren werden.

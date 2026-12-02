@@ -1,0 +1,10 @@
+# Sensitivity "public DC only at the motorway" for Depot C (UK), review 2 M6 (2026-11-23), counterpart of
+# configs/sensitivity/public_dc_motorway.yaml of the German depots (D37).
+#
+# Points the run at the Depot C log built with
+#   python -m tandem.prepare.uk_depot_c.create_uk_depot_c_log --config configs/preprocessing/uk_depot_c.yaml --public-dc-motorway-only
+# Public DC only at stops within 150 m of an OpenStreetMap feature tagged highway=services or highway=rest_area
+# (tandem.prepare.uk_depot_c.stop_locations, OSM export data/uk/osm/gb_services_rest_areas_geom.json of 2026-11-23),
+# because the telematics data carries no location flags. Reaches the screen and the stage logs alike.
+demand:
+  bev_log_file: timeseries/bev_log_365d_dc_motorway_provisional

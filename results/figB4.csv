@@ -1,0 +1,145 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,hline,,,0,,,,,#000000,-
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,"break-even mileage (a, b)",vline,,16.154,,,,,,#000000,--
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,class 1,marker,,20,-5,,,,,#1f77b4,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,24,-5,,,,,#ff7f0e,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,45,-5,,,,,#2ca02c,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,48,-5,,,,,#d62728,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,38,0,,,,,#9467bd,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,55,0,,,,,#8c564b,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,1,5,,,,,#e377c2,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,20,5,,,,,#7f7f7f,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,27,5,,,,,#bcbd22,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,marker,,41,5,,,,,#17becf,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,class 1,marker,,11,10,,,,,#1f77b4,None
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,text,,8.077,25.4,,,,2 later,#000000,
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,text,,8.077,-14.6,,,,0 earlier 0 unchanged,#000000,
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,text,,37.6308,25.4,,,,3 later,#000000,
+figB4,a,"Depot A, 11 trucks in scope",Annual mileage in 1000 km,Shift of the switch in years,A,,text,,37.6308,-14.6,,,,4 earlier 2 unchanged,#000000,
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,hline,,,0,,,,,#000000,-
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,"break-even mileage (a, b)",vline,,18.175,,,,,,#000000,--
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,class 1,marker,,37,-5,,,,,#1f77b4,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,37,-5,,,,,#ff7f0e,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,40,-5,,,,,#2ca02c,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,42,-5,,,,,#d62728,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,43,-5,,,,,#9467bd,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,43,-5,,,,,#8c564b,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,46,-5,,,,,#e377c2,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,48,-5,,,,,#7f7f7f,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,49,-5,,,,,#bcbd22,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,51,-5,,,,,#17becf,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,class 1,marker,,52,-5,,,,,#1f77b4,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,59,-5,,,,,#ff7f0e,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,5,0,,,,,#2ca02c,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,9,0,,,,,#d62728,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,10,0,,,,,#9467bd,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,13,0,,,,,#8c564b,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,16,0,,,,,#e377c2,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,17,0,,,,,#7f7f7f,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,18,0,,,,,#bcbd22,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,21,0,,,,,#17becf,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,class 1,marker,,23,0,,,,,#1f77b4,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,25,0,,,,,#ff7f0e,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,27,0,,,,,#2ca02c,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,27,0,,,,,#d62728,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,27,0,,,,,#9467bd,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,28,0,,,,,#8c564b,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,28,0,,,,,#e377c2,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,29,0,,,,,#7f7f7f,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,30,0,,,,,#bcbd22,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,30,0,,,,,#17becf,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,class 1,marker,,34,0,,,,,#1f77b4,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,35,0,,,,,#ff7f0e,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,36,0,,,,,#2ca02c,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,36,0,,,,,#d62728,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,38,0,,,,,#9467bd,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,39,0,,,,,#8c564b,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,40,0,,,,,#e377c2,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,41,0,,,,,#7f7f7f,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,44,0,,,,,#bcbd22,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,45,0,,,,,#17becf,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,class 1,marker,,50,0,,,,,#1f77b4,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,54,0,,,,,#ff7f0e,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,54,0,,,,,#2ca02c,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,60,0,,,,,#d62728,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,60,0,,,,,#9467bd,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,63,0,,,,,#8c564b,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,63,0,,,,,#e377c2,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,5,5,,,,,#7f7f7f,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,5,5,,,,,#bcbd22,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,11,5,,,,,#17becf,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,class 1,marker,,12,5,,,,,#1f77b4,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,12,5,,,,,#ff7f0e,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,17,5,,,,,#2ca02c,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,18,5,,,,,#d62728,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,18,5,,,,,#9467bd,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,19,5,,,,,#8c564b,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,22,5,,,,,#e377c2,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,24,5,,,,,#7f7f7f,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,24,5,,,,,#bcbd22,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,26,5,,,,,#17becf,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,class 1,marker,,27,5,,,,,#1f77b4,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,28,5,,,,,#ff7f0e,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,29,5,,,,,#2ca02c,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,34,5,,,,,#d62728,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,9,10,,,,,#9467bd,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,13,10,,,,,#8c564b,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,20,10,,,,,#e377c2,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,0,15,,,,,#7f7f7f,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,7,15,,,,,#bcbd22,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,15,15,,,,,#17becf,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,class 1,marker,,15,15,,,,,#1f77b4,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,16,15,,,,,#ff7f0e,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,16,15,,,,,#2ca02c,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,18,15,,,,,#d62728,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,21,15,,,,,#9467bd,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,11,20,,,,,#8c564b,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,12,20,,,,,#e377c2,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,12,20,,,,,#7f7f7f,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,marker,,13,20,,,,,#bcbd22,None
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,text,,9.0875,25.4,,,,20 later,#000000,
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,text,,9.0875,-14.6,,,,0 earlier 6 unchanged,#000000,
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,text,,43.3445,25.4,,,,12 later,#000000,
+figB4,b,"Depot B, 79 trucks in scope",Annual mileage in 1000 km,,B,,text,,43.3445,-14.6,,,,12 earlier 29 unchanged,#000000,
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"break-even mileage (a, b)",line,,2025,18.1818,,,,,#000000,--
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"break-even mileage (a, b)",line,,2030,45.4545,,,,,#000000,--
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"break-even mileage (a, b)",line,,2035,100,,,,,#000000,--
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"break-even mileage (a, b)",line,,2040,100,,,,,#000000,--
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"break-even mileage (a, b)",line,,2045,100,,,,,#000000,--
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"break-even mileage (a, b)",line,,2050,100,,,,,#000000,--
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"break-even mileage (a, b)",line,,2055,100,,,,,#000000,--
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"decoupled program (c, d)",line,,2025,27.2727,,,,,#64a0c8,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"decoupled program (c, d)",line,,2030,100,,,,,#64a0c8,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"decoupled program (c, d)",line,,2035,100,,,,,#64a0c8,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"decoupled program (c, d)",line,,2040,100,,,,,#64a0c8,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"decoupled program (c, d)",line,,2045,100,,,,,#64a0c8,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"decoupled program (c, d)",line,,2050,100,,,,,#64a0c8,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"decoupled program (c, d)",line,,2055,100,,,,,#64a0c8,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"coupled timing (c, d)",line,,2025,0,,,,,#0065bd,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"coupled timing (c, d)",line,,2030,72.7273,,,,,#0065bd,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"coupled timing (c, d)",line,,2035,72.7273,,,,,#0065bd,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"coupled timing (c, d)",line,,2040,100,,,,,#0065bd,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"coupled timing (c, d)",line,,2045,100,,,,,#0065bd,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"coupled timing (c, d)",line,,2050,100,,,,,#0065bd,-
+figB4,c,"Share of the scope that runs electric timing saves 0.70 %, decoupled 0.19 %",Stage start year,Electric in %,A,"coupled timing (c, d)",line,,2055,100,,,,,#0065bd,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"break-even mileage (a, b)",line,,2025,16.4557,,,,,#000000,--
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"break-even mileage (a, b)",line,,2030,64.557,,,,,#000000,--
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"break-even mileage (a, b)",line,,2035,100,,,,,#000000,--
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"break-even mileage (a, b)",line,,2040,100,,,,,#000000,--
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"break-even mileage (a, b)",line,,2045,100,,,,,#000000,--
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"break-even mileage (a, b)",line,,2050,100,,,,,#000000,--
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"break-even mileage (a, b)",line,,2055,100,,,,,#000000,--
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"decoupled program (c, d)",line,,2025,37.9747,,,,,#64a0c8,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"decoupled program (c, d)",line,,2030,98.7342,,,,,#64a0c8,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"decoupled program (c, d)",line,,2035,98.7342,,,,,#64a0c8,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"decoupled program (c, d)",line,,2040,98.7342,,,,,#64a0c8,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"decoupled program (c, d)",line,,2045,100,,,,,#64a0c8,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"decoupled program (c, d)",line,,2050,100,,,,,#64a0c8,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"decoupled program (c, d)",line,,2055,100,,,,,#64a0c8,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"coupled timing (c, d)",line,,2025,0,,,,,#0065bd,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"coupled timing (c, d)",line,,2030,44.3038,,,,,#0065bd,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"coupled timing (c, d)",line,,2035,82.2785,,,,,#0065bd,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"coupled timing (c, d)",line,,2040,91.1392,,,,,#0065bd,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"coupled timing (c, d)",line,,2045,98.7342,,,,,#0065bd,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"coupled timing (c, d)",line,,2050,100,,,,,#0065bd,-
+figB4,d,"Share of the scope that runs electric timing saves 2.46 %, decoupled −0.82 %",Stage start year,,B,"coupled timing (c, d)",line,,2055,100,,,,,#0065bd,-

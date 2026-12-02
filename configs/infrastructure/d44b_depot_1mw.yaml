@@ -1,0 +1,42 @@
+# Charging infrastructure scenario: depot only, 1 MW, with the sourced megawatt charge point cost
+# (docs/decisions.md D21, D22 (b) as amended by D44 B2, decided 2026-10-15).
+# Same scenario as tests/fixtures/infrastructure/depot_1mw.yaml (test fixture since D117 C3).
+#
+# Values and sources (params/charger_capex/NOTES.md section "D44"):
+#   bev,capex_fix_charger 390833 EUR per 1 MW charge point: mean of Goeckeler et al. 2023 (StratES
+#     Tab. 4-4, 600 EUR/kW mid), ACEA/McKinsey 2022 (Exhibit 27, 260 EUR/kW) and Burges and Kippelt
+#     2021 (T&E Tab. 2-4, 312.5 EUR/kW). Band 260000 to 800000 EUR
+#   bev,mntex_fix_glider 7817 EUR/a: 2 % of the investment per year (Bakker 2025 Tab. 3, D44 A5)
+#   grid connection: NO own field (D44 B2). The addition above the existing 630 kW is priced with
+#     the existing grid,capex_spec 174.59 EUR/kW of the template
+#   c_rate_max 1.28 (733 kW / 572 kWh, D44 B1). D22 (b) says the cap applies to the depot power too,
+#     so the truck would charge with 733 kW. NOT YET IMPLEMENTED: today the cap only acts on external
+#     channels (fleet_state), the depot power reaches the scenario uncapped as 1000 kW
+#   min_stop_h 0.25 (Regulation (EC) No 561/2006 Art. 7), unused without external charging
+#
+# CAUTION, model structure: REVOL-E-TION gives each BET exactly one charge point (D26). One 1 MW
+# charger per truck is not a realistic depot (Depot A 18 MW, Depot B 83 MW). Do not report costs from
+# this scenario before the charge point heuristic (fewer charge points than trucks) exists.
+# A second scenario_overrides list in the same chain replaces this one (config_loader.deep_merge).
+# Not part of the paper series (D21), deliberately not in scripts/run_variant.py VARIANTS.
+
+charging_infrastructure:
+  name: d44b_depot1mw
+  depot_power_kw: 1000
+  locations:
+    motorway:
+      channel: none
+    site:
+      channel: none
+    other:
+      channel: none
+  c_rate_max: 1.28   # 733 kW / 572 kWh, D44 B1
+  min_stop_h: 0.25   # h, Regulation (EC) No 561/2006 Art. 7, unused without external charging
+
+scenario_overrides:
+  - block: bev
+    key: capex_fix_charger
+    value: 390833  # EUR per 1 MW charge point, docs/parameters_matrix.csv "Ladepunkt-CAPEX Stufe 1000 kW Basis"
+  - block: bev
+    key: mntex_fix_glider
+    value: 7817  # EUR/a per charge point, docs/parameters_matrix.csv "Ladepunkt-Wartung Stufe 1000 kW"

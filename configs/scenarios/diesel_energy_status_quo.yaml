@@ -1,0 +1,14 @@
+# Anna 2026-10-28: reference case "energy system stays at its status quo". No new PV
+# (pv_roof 0 kWp, the template has no pre-existing PV) and no stationary storage
+# (ess,invest_storage False). The grid connection keeps its 630 kW and may still be expanded
+# where the load needs it (otherwise the stage could be infeasible), the expansion is reported.
+# Appended as the one last file to the depot base chain (scripts/run_variant.py).
+# Diesel variant: also no truck becomes a BET (as configs/scenarios/diesel_only.yaml).
+fleet_replacement:
+  electrification_scope: none
+pv_roof:
+  size_block_max_kwp: 0
+scenario_overrides:
+  - block: ess
+    key: invest_storage
+    value: False

@@ -1,0 +1,13 @@
+# Sensitivity D115 (c) (Anna 2026-11-10): public DC charging at a flat 0.40 EUR/kWh in every stage, between the
+# Hoppe et al. 2026 UK MCS path of the base case and the former flat 0.50 EUR/kWh (d125_public_charging_flat_050.yaml),
+# to show where the sign of the BET advantage at Depot C tips. The value is the probe point set in D115 (c), not a
+# market price. Same row and unit as the 0.50 file (bev,opex_spec_ext_dc in EUR/Wh), also prices the unserved park
+# energy (D34, D71). params/bet_vehicle/NOTES.md sections 1 and 9.
+scenario_paths:
+  bev,opex_spec_ext_dc:
+    2025: 0.0004
+    2030: 0.0004
+    2035: 0.0004
+    2040: 0.0004
+    2045: 0.0004
+    2050: 0.0004

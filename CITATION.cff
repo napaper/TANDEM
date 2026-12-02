@@ -1,0 +1,42 @@
+cff-version: 1.2.0
+message: "If you use TANDEM, please cite the software and the journal article that describes it."
+title: "TANDEM: Trucks AND Energy systems, Multi-stage"
+type: software
+version: "6.0.0"
+license: Apache-2.0
+authors:
+  - family-names: Paper
+    given-names: Anna
+    affiliation: "Technical University of Munich, Chair of Automotive Technology"
+abstract: >-
+  TANDEM plans the electrification of a truck fleet together with its depot energy system over six five-year
+  stages from 2025 to 2054. A linear program of the depot energy system (REVOL-E-TION, oemof-solph) sizes
+  photovoltaics, stationary storage, and the grid connection in each stage around charging points that a
+  heuristic sets, a deterministic dynamic program decides the switching year of each truck group, exactly or
+  on an interpolated grid of fleet states, and the depot results scale to national tractor-trailer fleets.
+keywords:
+  - battery electric trucks
+  - depot charging
+  - fleet electrification
+  - multi-stage optimization
+  - total cost of ownership
+  - energy system modeling
+references:
+  - type: article
+    title: "REVOL-E-TION: A flexible and scalable investment optimization toolbox for local energy systems incorporating electric vehicle fleets"
+    authors:
+      - family-names: Rosner
+        given-names: Philipp
+      - family-names: Dietermann
+        given-names: Brian
+      - family-names: Brödel
+        given-names: Marcel
+      - family-names: Paper
+        given-names: Anna
+      - family-names: Lienkamp
+        given-names: Markus
+    journal: SoftwareX
+    volume: 31
+    start: 102178
+    year: 2025
+    doi: 10.1016/j.softx.2025.102178

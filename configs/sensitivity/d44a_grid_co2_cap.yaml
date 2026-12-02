@@ -1,0 +1,15 @@
+# Sensitivity (D44 B8 and C2): grid emission factor after the Climate-Action-Plan (CAP)
+# scenario of Seckinger and Radgen 2021, Energies 14(9) 2527, p. 15, Tab. 2, AEF fuel
+# combustion (fc), CAP row: 346 / 301 / 232 / 170 / 93 / 29 gCO2eq/kWh for 2025 to 2050.
+# 2025 kept at the UBA anchor 0.350 of the base path so that both cases differ only from
+# 2030 on. Second DE case for the policy-path versus policy-path comparison with UK.
+# Read today by scenario_builder._update_grid_co2_factor (grid,co2_spec_g2s per stage).
+# Changes decisions and costs only in runs with a CO2 limit (not with co2_pathway_none.yaml).
+# params/grid_co2/NOTES.md section D44.
+grid_co2_trajectory:
+  2025: 0.350
+  2030: 0.301
+  2035: 0.232
+  2040: 0.170
+  2045: 0.093
+  2050: 0.029

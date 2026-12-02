@@ -1,0 +1,19 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,,hline,,,0,,,,,#000000,-
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,"Diesel, status quo depot",bar,,0,0,,0,0,,#ffffff,
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,"Diesel, optimized depot",bar,,1,0,,-0.197029,-0.197029,,#98c6ea,
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,"Electric, status quo depot",bar,,2,0,,-0.711308,-0.711308,,#64a0c8,
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,"Electric, optimized depot",bar,,3,0,,-0.933731,-0.933731,,#005293,
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,,text,,1,-0.225041,,,,−0.20 (−1.0 %),#000000,
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,,text,,2,-0.73932,,,,−0.71 (−3.5 %),#000000,
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,,text,,3,-0.961743,,,,−0.93 (−4.6 %),#000000,
+figB3,a,Depot A Germany,,"Difference against diesel, status quo depot, in MEUR, NPV discounted, real 2025",A,,text,,,,,,,vehicle switch: −0.71 MEUR depot optimization: −0.22 MEUR diesel status quo: 20.51 MEUR total,#000000,
+figB3,b,Depot B Germany,,,B,,hline,,,0,,,,,#000000,-
+figB3,b,Depot B Germany,,,B,"Diesel, status quo depot",bar,,0,0,,0,0,,#ffffff,
+figB3,b,Depot B Germany,,,B,"Diesel, optimized depot",bar,,1,0,,-0.027892,-0.027892,,#98c6ea,
+figB3,b,Depot B Germany,,,B,"Electric, status quo depot",bar,,2,0,,-3.26796,-3.26796,,#64a0c8,
+figB3,b,Depot B Germany,,,B,"Electric, optimized depot",bar,,3,0,,-3.29317,-3.29317,,#005293,
+figB3,b,Depot B Germany,,,B,,text,,1,-0.126687,,,,−0.03 (−0.04 %),#000000,
+figB3,b,Depot B Germany,,,B,,text,,2,-3.36675,,,,−3.27 (−5.0 %),#000000,
+figB3,b,Depot B Germany,,,B,,text,,3,-3.39196,,,,−3.29 (−5.0 %),#000000,
+figB3,b,Depot B Germany,,,B,,text,,,,,,,vehicle switch: −3.27 MEUR depot optimization: −0.03 MEUR diesel status quo: 65.90 MEUR total,#000000,

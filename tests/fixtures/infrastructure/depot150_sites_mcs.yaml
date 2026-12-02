@@ -1,0 +1,30 @@
+# Charging infrastructure scenario: depot 150 kW, MCS 1 MW at motorway stops,
+# 150 kW at customer and company sites (docs/decisions.md D21).
+#
+# The power levels in configs/infrastructure/ are SCENARIO DEFINITIONS, not sourced
+# parameters. Prices, c_rate_max and min_stop_h ARE parameters and stay TODO(param)
+# until they are sourced in params/ and docs/parameters.md. As long as they are
+# TODO(param), building a run from this block FAILS on purpose
+# (ChargingInfrastructure.check_runnable), because no price is invented.
+#
+# Channel assignment. REVOL-E-TION has one pwr_ext_ac_max and one pwr_ext_dc_max
+# (and one opex_spec_ext_ac / _dc) per fleet, so one channel carries one power and
+# one price. Two different powers therefore need the two channels:
+#   motorway (MCS, 1000 kW) -> dc
+#   site (150 kW)           -> ac
+# "ac" is a model channel label here, not a claim that site chargers are AC. It
+# means REVOL-E-TION applies eff_chg_ac to site charging. The bev_log must be built
+# with the same block (src/tandem/prepare/bev_log_builder.py), so that atdc marks
+# motorway stops and atac marks site stops.
+#
+# Not part of the paper series (D21), deliberately not in scripts/run_variant.py VARIANTS.
+
+charging_infrastructure:
+  name: depot150_sites_mcs
+  depot_power_kw: 150
+  locations:
+    motorway: {channel: dc, power_kw: 1000, price_eur_per_kwh: TODO(param)}   # MCS price
+    site: {channel: ac, power_kw: 150, price_eur_per_kwh: TODO(param)}        # price at customer/company sites
+    other: {channel: none}
+  c_rate_max: TODO(param)   # charge acceptance of MCS-capable trucks
+  min_stop_h: TODO(param)   # shortest stop used for charging

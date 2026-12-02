@@ -1,0 +1,1119 @@
+{
+ "provenance": "Synthetic test fleet: classes, scope and BET counts follow the series v3.1 runs, the annual mileage per truck is a seeded random draw in the rank order of the original (D182).",
+ "depots": {
+  "depot_a": {
+   "run": "depot_a_base",
+   "run_id": "2026-10-28_depot_a_base_v3.1",
+   "years": [
+    2025,
+    2030,
+    2035,
+    2040,
+    2045,
+    2050
+   ],
+   "trucks": [
+    {
+     "id": "bev0",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 83277.699
+    },
+    {
+     "id": "bev1",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 23433.491
+    },
+    {
+     "id": "bev2",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 79492.535
+    },
+    {
+     "id": "bev3",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 71677.189
+    },
+    {
+     "id": "bev4",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 26222.813
+    },
+    {
+     "id": "bev5",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 94975.192
+    },
+    {
+     "id": "bev6",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 57091.595
+    },
+    {
+     "id": "bev7",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 8383.221
+    },
+    {
+     "id": "bev8",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 62835.617
+    },
+    {
+     "id": "bev9",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 89169.867
+    },
+    {
+     "id": "bev10",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 83635.652
+    },
+    {
+     "id": "bev11",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 107298.116
+    },
+    {
+     "id": "bev12",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 100276.244
+    },
+    {
+     "id": "bev13",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 75880.618
+    },
+    {
+     "id": "bev14",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 16489.47
+    },
+    {
+     "id": "bev15",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 113560.419
+    },
+    {
+     "id": "bev16",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 73354.345
+    },
+    {
+     "id": "bev17",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 85451.971
+    }
+   ],
+   "bet_by_stage": {
+    "2025": [
+     "bev8",
+     "bev13"
+    ],
+    "2030": [
+     "bev8",
+     "bev10",
+     "bev13",
+     "bev14",
+     "bev16"
+    ],
+    "2035": [
+     "bev0",
+     "bev1",
+     "bev2",
+     "bev4",
+     "bev6",
+     "bev7",
+     "bev8",
+     "bev10",
+     "bev13",
+     "bev14",
+     "bev16"
+    ],
+    "2040": [
+     "bev0",
+     "bev1",
+     "bev2",
+     "bev4",
+     "bev6",
+     "bev7",
+     "bev8",
+     "bev10",
+     "bev13",
+     "bev14",
+     "bev16"
+    ],
+    "2045": [
+     "bev0",
+     "bev1",
+     "bev2",
+     "bev4",
+     "bev6",
+     "bev7",
+     "bev8",
+     "bev10",
+     "bev13",
+     "bev14",
+     "bev16"
+    ],
+    "2050": [
+     "bev0",
+     "bev1",
+     "bev2",
+     "bev4",
+     "bev6",
+     "bev7",
+     "bev8",
+     "bev10",
+     "bev13",
+     "bev14",
+     "bev16"
+    ]
+   },
+   "bet_purchases_by_stage": {
+    "2025": 2,
+    "2030": 3,
+    "2035": 8,
+    "2040": 3,
+    "2045": 8,
+    "2050": 3
+   },
+   "bev_ls_years": 8
+  },
+  "depot_b": {
+   "run": "depot_b_charger_50kw",
+   "run_id": "2026-10-27_depot_b_charger_50kw_v3.1",
+   "years": [
+    2025,
+    2030,
+    2035,
+    2040,
+    2045,
+    2050
+   ],
+   "trucks": [
+    {
+     "id": "bev0",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 34814.271
+    },
+    {
+     "id": "bev1",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 92783.493
+    },
+    {
+     "id": "bev2",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 53477.639
+    },
+    {
+     "id": "bev3",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 53004.705
+    },
+    {
+     "id": "bev4",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 69345.546
+    },
+    {
+     "id": "bev5",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 51541.233
+    },
+    {
+     "id": "bev6",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 95146.061
+    },
+    {
+     "id": "bev7",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 26337.792
+    },
+    {
+     "id": "bev8",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 93118.995
+    },
+    {
+     "id": "bev9",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 63389.163
+    },
+    {
+     "id": "bev10",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 79842.725
+    },
+    {
+     "id": "bev11",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 119842.331
+    },
+    {
+     "id": "bev12",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 106030.785
+    },
+    {
+     "id": "bev13",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 100821.753
+    },
+    {
+     "id": "bev14",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 12924.137
+    },
+    {
+     "id": "bev15",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 23552.56
+    },
+    {
+     "id": "bev16",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 11036.885
+    },
+    {
+     "id": "bev17",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 40647.005
+    },
+    {
+     "id": "bev18",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 14991.792
+    },
+    {
+     "id": "bev19",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 96633.039
+    },
+    {
+     "id": "bev20",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 11788.543
+    },
+    {
+     "id": "bev21",
+     "class": 3,
+     "in_scope": false,
+     "annual_km": 112639.086
+    },
+    {
+     "id": "bev22",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 48748.716
+    },
+    {
+     "id": "bev23",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 32376.124
+    },
+    {
+     "id": "bev24",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 90161.913
+    },
+    {
+     "id": "bev25",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 16127.197
+    },
+    {
+     "id": "bev26",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 28190.74
+    },
+    {
+     "id": "bev27",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 60397.141
+    },
+    {
+     "id": "bev28",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 57256.549
+    },
+    {
+     "id": "bev29",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 102817.281
+    },
+    {
+     "id": "bev30",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 102549.949
+    },
+    {
+     "id": "bev31",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 79170.641
+    },
+    {
+     "id": "bev32",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 29843.777
+    },
+    {
+     "id": "bev33",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 105503.999
+    },
+    {
+     "id": "bev34",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 114322.819
+    },
+    {
+     "id": "bev35",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 64464.902
+    },
+    {
+     "id": "bev36",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 68809.316
+    },
+    {
+     "id": "bev37",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 11914.884
+    },
+    {
+     "id": "bev38",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 30856.198
+    },
+    {
+     "id": "bev39",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 8935.719
+    },
+    {
+     "id": "bev40",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 45755.037
+    },
+    {
+     "id": "bev41",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 108283.063
+    },
+    {
+     "id": "bev42",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 54641.086
+    },
+    {
+     "id": "bev43",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 74037.037
+    },
+    {
+     "id": "bev44",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 70389.038
+    },
+    {
+     "id": "bev45",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 74056.284
+    },
+    {
+     "id": "bev46",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 53160.344
+    },
+    {
+     "id": "bev47",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 84558.75
+    },
+    {
+     "id": "bev48",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 115079.304
+    },
+    {
+     "id": "bev49",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 96620.655
+    },
+    {
+     "id": "bev50",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 69464.399
+    },
+    {
+     "id": "bev51",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 70053.232
+    },
+    {
+     "id": "bev52",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 48449.497
+    },
+    {
+     "id": "bev53",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 29648.954
+    },
+    {
+     "id": "bev54",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 48998.581
+    },
+    {
+     "id": "bev55",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 11393.211
+    },
+    {
+     "id": "bev56",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 61017.237
+    },
+    {
+     "id": "bev57",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 76133.833
+    },
+    {
+     "id": "bev58",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 116558.506
+    },
+    {
+     "id": "bev59",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 83153.457
+    },
+    {
+     "id": "bev60",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 67218.092
+    },
+    {
+     "id": "bev61",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 117310.138
+    },
+    {
+     "id": "bev62",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 38619.154
+    },
+    {
+     "id": "bev63",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 81499.47
+    },
+    {
+     "id": "bev64",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 11601.385
+    },
+    {
+     "id": "bev65",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 31478.915
+    },
+    {
+     "id": "bev66",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 54373.361
+    },
+    {
+     "id": "bev67",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 60286.691
+    },
+    {
+     "id": "bev68",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 92506.596
+    },
+    {
+     "id": "bev69",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 72457.449
+    },
+    {
+     "id": "bev70",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 51135.614
+    },
+    {
+     "id": "bev71",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 44158.399
+    },
+    {
+     "id": "bev72",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 39856.278
+    },
+    {
+     "id": "bev73",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 63020.698
+    },
+    {
+     "id": "bev74",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 20243.397
+    },
+    {
+     "id": "bev75",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 65900.725
+    },
+    {
+     "id": "bev76",
+     "class": 1,
+     "in_scope": true,
+     "annual_km": 30346.599
+    },
+    {
+     "id": "bev77",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 111364.895
+    },
+    {
+     "id": "bev78",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 118049.832
+    },
+    {
+     "id": "bev79",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 73306.731
+    },
+    {
+     "id": "bev80",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 37632.457
+    },
+    {
+     "id": "bev81",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 97142.591
+    },
+    {
+     "id": "bev82",
+     "class": 2,
+     "in_scope": true,
+     "annual_km": 104880.632
+    }
+   ],
+   "bet_by_stage": {
+    "2025": [
+     "bev0",
+     "bev3",
+     "bev15",
+     "bev23",
+     "bev25",
+     "bev26",
+     "bev32",
+     "bev40",
+     "bev62",
+     "bev65",
+     "bev69",
+     "bev70",
+     "bev76"
+    ],
+    "2030": [
+     "bev0",
+     "bev3",
+     "bev15",
+     "bev23",
+     "bev25",
+     "bev26",
+     "bev32",
+     "bev36",
+     "bev37",
+     "bev38",
+     "bev39",
+     "bev40",
+     "bev41",
+     "bev42",
+     "bev43",
+     "bev44",
+     "bev45",
+     "bev46",
+     "bev47",
+     "bev48",
+     "bev49",
+     "bev50",
+     "bev51",
+     "bev52",
+     "bev53",
+     "bev54",
+     "bev55",
+     "bev56",
+     "bev57",
+     "bev58",
+     "bev59",
+     "bev60",
+     "bev61",
+     "bev62",
+     "bev63",
+     "bev64",
+     "bev65",
+     "bev66",
+     "bev67",
+     "bev68",
+     "bev69",
+     "bev70",
+     "bev71",
+     "bev72",
+     "bev73",
+     "bev74",
+     "bev75",
+     "bev76",
+     "bev77",
+     "bev78",
+     "bev79",
+     "bev80",
+     "bev81",
+     "bev82"
+    ],
+    "2035": [
+     "bev0",
+     "bev1",
+     "bev2",
+     "bev3",
+     "bev5",
+     "bev6",
+     "bev7",
+     "bev8",
+     "bev9",
+     "bev10",
+     "bev12",
+     "bev13",
+     "bev14",
+     "bev15",
+     "bev16",
+     "bev17",
+     "bev18",
+     "bev20",
+     "bev22",
+     "bev23",
+     "bev24",
+     "bev25",
+     "bev26",
+     "bev27",
+     "bev28",
+     "bev29",
+     "bev30",
+     "bev31",
+     "bev32",
+     "bev33",
+     "bev34",
+     "bev35",
+     "bev36",
+     "bev37",
+     "bev38",
+     "bev39",
+     "bev40",
+     "bev41",
+     "bev42",
+     "bev43",
+     "bev44",
+     "bev45",
+     "bev46",
+     "bev47",
+     "bev48",
+     "bev49",
+     "bev50",
+     "bev51",
+     "bev52",
+     "bev53",
+     "bev54",
+     "bev55",
+     "bev56",
+     "bev57",
+     "bev58",
+     "bev59",
+     "bev60",
+     "bev61",
+     "bev62",
+     "bev63",
+     "bev64",
+     "bev65",
+     "bev66",
+     "bev67",
+     "bev68",
+     "bev69",
+     "bev70",
+     "bev71",
+     "bev72",
+     "bev73",
+     "bev74",
+     "bev75",
+     "bev76",
+     "bev77",
+     "bev78",
+     "bev79",
+     "bev80",
+     "bev81",
+     "bev82"
+    ],
+    "2040": [
+     "bev0",
+     "bev1",
+     "bev2",
+     "bev3",
+     "bev5",
+     "bev6",
+     "bev7",
+     "bev8",
+     "bev9",
+     "bev10",
+     "bev12",
+     "bev13",
+     "bev14",
+     "bev15",
+     "bev16",
+     "bev17",
+     "bev18",
+     "bev20",
+     "bev22",
+     "bev23",
+     "bev24",
+     "bev25",
+     "bev26",
+     "bev27",
+     "bev28",
+     "bev29",
+     "bev30",
+     "bev31",
+     "bev32",
+     "bev33",
+     "bev34",
+     "bev35",
+     "bev36",
+     "bev37",
+     "bev38",
+     "bev39",
+     "bev40",
+     "bev41",
+     "bev42",
+     "bev43",
+     "bev44",
+     "bev45",
+     "bev46",
+     "bev47",
+     "bev48",
+     "bev49",
+     "bev50",
+     "bev51",
+     "bev52",
+     "bev53",
+     "bev54",
+     "bev55",
+     "bev56",
+     "bev57",
+     "bev58",
+     "bev59",
+     "bev60",
+     "bev61",
+     "bev62",
+     "bev63",
+     "bev64",
+     "bev65",
+     "bev66",
+     "bev67",
+     "bev68",
+     "bev69",
+     "bev70",
+     "bev71",
+     "bev72",
+     "bev73",
+     "bev74",
+     "bev75",
+     "bev76",
+     "bev77",
+     "bev78",
+     "bev79",
+     "bev80",
+     "bev81",
+     "bev82"
+    ],
+    "2045": [
+     "bev0",
+     "bev1",
+     "bev2",
+     "bev3",
+     "bev5",
+     "bev6",
+     "bev7",
+     "bev8",
+     "bev9",
+     "bev10",
+     "bev12",
+     "bev13",
+     "bev14",
+     "bev15",
+     "bev16",
+     "bev17",
+     "bev18",
+     "bev20",
+     "bev22",
+     "bev23",
+     "bev24",
+     "bev25",
+     "bev26",
+     "bev27",
+     "bev28",
+     "bev29",
+     "bev30",
+     "bev31",
+     "bev32",
+     "bev33",
+     "bev34",
+     "bev35",
+     "bev36",
+     "bev37",
+     "bev38",
+     "bev39",
+     "bev40",
+     "bev41",
+     "bev42",
+     "bev43",
+     "bev44",
+     "bev45",
+     "bev46",
+     "bev47",
+     "bev48",
+     "bev49",
+     "bev50",
+     "bev51",
+     "bev52",
+     "bev53",
+     "bev54",
+     "bev55",
+     "bev56",
+     "bev57",
+     "bev58",
+     "bev59",
+     "bev60",
+     "bev61",
+     "bev62",
+     "bev63",
+     "bev64",
+     "bev65",
+     "bev66",
+     "bev67",
+     "bev68",
+     "bev69",
+     "bev70",
+     "bev71",
+     "bev72",
+     "bev73",
+     "bev74",
+     "bev75",
+     "bev76",
+     "bev77",
+     "bev78",
+     "bev79",
+     "bev80",
+     "bev81",
+     "bev82"
+    ],
+    "2050": [
+     "bev0",
+     "bev1",
+     "bev2",
+     "bev3",
+     "bev5",
+     "bev6",
+     "bev7",
+     "bev8",
+     "bev9",
+     "bev10",
+     "bev12",
+     "bev13",
+     "bev14",
+     "bev15",
+     "bev16",
+     "bev17",
+     "bev18",
+     "bev20",
+     "bev22",
+     "bev23",
+     "bev24",
+     "bev25",
+     "bev26",
+     "bev27",
+     "bev28",
+     "bev29",
+     "bev30",
+     "bev31",
+     "bev32",
+     "bev33",
+     "bev34",
+     "bev35",
+     "bev36",
+     "bev37",
+     "bev38",
+     "bev39",
+     "bev40",
+     "bev41",
+     "bev42",
+     "bev43",
+     "bev44",
+     "bev45",
+     "bev46",
+     "bev47",
+     "bev48",
+     "bev49",
+     "bev50",
+     "bev51",
+     "bev52",
+     "bev53",
+     "bev54",
+     "bev55",
+     "bev56",
+     "bev57",
+     "bev58",
+     "bev59",
+     "bev60",
+     "bev61",
+     "bev62",
+     "bev63",
+     "bev64",
+     "bev65",
+     "bev66",
+     "bev67",
+     "bev68",
+     "bev69",
+     "bev70",
+     "bev71",
+     "bev72",
+     "bev73",
+     "bev74",
+     "bev75",
+     "bev76",
+     "bev77",
+     "bev78",
+     "bev79",
+     "bev80",
+     "bev81",
+     "bev82"
+    ]
+   },
+   "bet_purchases_by_stage": {
+    "2025": 13,
+    "2030": 41,
+    "2035": 38,
+    "2040": 41,
+    "2045": 38,
+    "2050": 41
+   },
+   "bev_ls_years": 8
+  }
+ }
+}

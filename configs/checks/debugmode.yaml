@@ -1,0 +1,8 @@
+# V7 (D96 a): the base run of a depot with REVOL-E-TION in --debugmode for every stage.
+#
+# Logs the LP status per stage (solver_stats in the stage JSON and the manifest) and the solver log
+# (solver_tee.log). Results must reproduce the base run of the same depot bit for bit
+# (tests/test_d96_revoletion_provenance_debugmode.py). A counter-check, not a paper variant.
+# The LP dump stays off (keep_lp_dump false in configs/base.yaml), it costs hundreds of MB per stage.
+revoletion:
+  debugmode: true

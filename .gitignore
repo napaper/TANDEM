@@ -1,0 +1,13 @@
+# Confidential depot data and run outputs never enter the repository. Anchored at the root, so that the vendored
+# src/revoletion/data/ (load profiles, cell parameters) stays in the repository (fix 2026-12-02).
+/data/
+/runs/
+/outputs/
+*.csv.gz
+*.parquet
+__pycache__/
+*.pyc
+.venv*/
+.pytest_cache/
+*.egg-info/
+build/

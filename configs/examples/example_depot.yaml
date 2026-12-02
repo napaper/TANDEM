@@ -1,0 +1,27 @@
+# Synthetic example depot of the quickstart (D159). Illustration only, no results.
+# Six invented tractor-trailers at a generic German site, inputs under examples/example_depot/
+# (generator examples/make_example_depot.py, description examples/README.md). Not under configs/depots/
+# on purpose: that folder holds the real depots, whose names the anonymity gate collects.
+# Chained like a real depot: configs/base.yaml, this file, then the scenario layers
+# (scripts/run_variant.py variants example_base and example_diesel_only).
+
+demand:
+  base_num_vehicles: 6             # equals bev,num of examples/example_depot/scenarios/base.csv
+  bev_log_dist_unit: km            # the bev_log builder writes km
+
+# Roof limit of the PV, kWp. Synthetic hall roof of 2,000 m2 (invented) x 0.054 kWp/m2, the usable PV
+# share per m2 of roof also used for the real depots (Agora/greenventory 2023, params/physical_constraints/NOTES.md).
+pv_roof:
+  size_block_max_kwp: 108
+
+# Tailpipe CO2 of the diesel trucks, kg/km: the generic diesel consumption of configs/base.yaml
+# (0.283 l/km, ICCT WP 2023-14 Tab. 4, VECTO 5-LH) x 2.67 kg CO2e/l (GLEC v2.0, TTW) = 0.756 kg/km.
+# The diesel fuel rate and its path stay those of configs/base.yaml (same 0.283 l/km).
+diesel_tailpipe_co2:
+  kg_per_km: 0.756
+
+# Toll (D25, D31): synthetic tolled share per truck, written by the generator, joined onto bev<i>
+# through examples/example_depot/timeseries/bev_log_vehicle_map.csv. Rates from configs/base.yaml.
+toll:
+  forwarder: "example"
+  tolled_share_file: examples/example_depot/toll_shares.csv

@@ -1,0 +1,19 @@
+# Sensitivity (D44 A2, rebased by D108 (3) on 2026-11-10): HIGH CO2 price path after Guenther et al. 2025
+# via Hoppe et al. 2026, 55 (2025), 160 (2030) to 480 EUR/t (2050), linear between (set). Price basis
+# Guenther states EUR2022, deflated to EUR2025 with the German CPI 121.9 / 110.2 = 1.106 (D117 C5),
+# the 2025 start 55 EUR/t is nominal 2025 and stays.
+# The base diesel path (UBA/Prognos 2026 Tab. 11) already contains the UBA CO2 price, so only the
+# DIFFERENCE of the two CO2 paths is added (no double counting):
+#   rate[year] = base rate[year] + 0.7735e-3 tCO2/km x (P_Guenther[year] - P_UBA[year])
+# P_UBA = Tab. 8 real column x 1.022 (CPI), configs/trends_2050.yaml ets2_co2_preis.
+# params/diesel_costs/NOTES.md section 9.4. Switches the diesel term on like diesel_opex_ets2.yaml.
+fleet_replacement:
+  diesel_opex_in_objective: true
+  diesel_opex_eur_per_km: 0.390
+  diesel_opex_trajectory:
+    2025: 0.390
+    2030: 0.466
+    2035: 0.522
+    2040: 0.585
+    2045: 0.627
+    2050: 0.674

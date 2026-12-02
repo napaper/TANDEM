@@ -1,0 +1,16 @@
+# Optimizer at 15 min instead of 1 h (docs/decisions.md D39, remaining limit).
+#
+# D39 bounds charging with the exact available share of each step, but inside a step the model
+# still nets driving and charging. This variant runs REVOL-E-TION on the 15-min grid of the logs
+# (no resampling of the fleet log) to put a number on that limit. Roughly four times the
+# problem size. Not a paper default, a counter-check, compare against the same stack without it.
+#
+# C2 follows automatically: it reads the timestep from the effective template (D35).
+#
+# CAUTION, stacking: scenario_overrides is a list and a later list in a config chain REPLACES an
+# earlier one (config_loader.deep_merge). Do not stack this file with another config that sets
+# scenario_overrides (e.g. configs/charging_levels/*.yaml), write a combined file instead.
+scenario_overrides:
+  - block: scenario
+    key: timestep
+    value: 15min

@@ -1,0 +1,19 @@
+# Optimizer at 15 min with the demand charge billed on the 15-minute peak (D162, review M7, Anna 2026-11-18).
+#
+# configs/resolution/timestep_15min.yaml runs REVOL-E-TION on the 15-min grid but keeps the template's
+# grid,peak_period_measurement 1h, so the demand charge grid,opex_spec_peak (peakshaving True in the templates) is
+# billed on the hourly mean of the 15-min grid flow. The review (M7) points out that German demand charges are billed
+# on the highest 15-minute mean power. The source of the measurement period is an open point in
+# params/electricity_price/NOTES.md (section D162). This file bills the 15-min peak and lets the optimizer react to it.
+# Re-optimised run, not a post-processing of the 1h run. Applied to Depot A and B, the price is unchanged.
+#
+# CAUTION, stacking: scenario_overrides is a list and a later list in a config chain REPLACES an earlier one
+# (config_loader.deep_merge). Do not stack with another file that sets scenario_overrides, write a combined file
+# (timestep_15min_peak15_depot_b_charger_50kw.yaml for the Depot B base run).
+scenario_overrides:
+  - block: scenario
+    key: timestep
+    value: 15min
+  - block: grid
+    key: peak_period_measurement
+    value: 15min

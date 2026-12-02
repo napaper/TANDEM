@@ -1,0 +1,6 @@
+# Test-only (D25, D31): SYNTHETIC tolled shares for every local vehicle_id 1 to 170 (both depots),
+# tests/fixtures/toll_shares_synthetic.csv, deterministic numbers, no measurement. Appended by
+# tests that build an optimizer on a real v3.0 chain, so that they do not depend on the real
+# share files of scripts/toll_share_from_db.py (data/processed/toll/, not in git). Never a run config.
+toll:
+  tolled_share_file: tests/fixtures/toll_shares_synthetic.csv

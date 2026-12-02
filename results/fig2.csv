@@ -1,0 +1,237 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,line,,2025,312.721,,,,,#000000,-
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,line,,2030,247.435,,,,,#000000,-
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,line,,2035,228.959,,,,,#000000,-
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,line,,2040,214.719,,,,,#000000,-
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,line,,2045,209.607,,,,,#000000,-
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,line,,2050,210.352,,,,,#000000,-
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2030,247.435,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2035,228.959,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2040,214.719,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2045,209.607,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2050,210.352,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,,marker,,2025,312.721,,,,,#1f77b4,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,dashed: second series of the panel,line,,2025,158.84,,,,,#000000,--
+fig2,a,Purchase price in kEUR2025 per truck,,,,dashed: second series of the panel,line,,2030,162.838,,,,,#000000,--
+fig2,a,Purchase price in kEUR2025 per truck,,,,dashed: second series of the panel,line,,2035,165.818,,,,,#000000,--
+fig2,a,Purchase price in kEUR2025 per truck,,,,dashed: second series of the panel,line,,2040,168.797,,,,,#000000,--
+fig2,a,Purchase price in kEUR2025 per truck,,,,dashed: second series of the panel,line,,2045,170.897,,,,,#000000,--
+fig2,a,Purchase price in kEUR2025 per truck,,,,dashed: second series of the panel,line,,2050,172.996,,,,,#000000,--
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2030,162.838,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2035,165.818,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2040,168.797,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2045,170.897,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,Same in both countries,marker,,2050,172.996,,,,,#000000,None
+fig2,a,Purchase price in kEUR2025 per truck,,,C,,marker,,2025,158.84,,,,,#ff7f0e,None
+fig2,a,Purchase price in kEUR2025 per truck,,,,,text,,,,,,,BET battery 572 kWh,#000000,
+fig2,a,Purchase price in kEUR2025 per truck,,,,,text,,2051.2,172.996,,,,Diesel,#000000,
+fig2,a,Purchase price in kEUR2025 per truck,,,,,text,,2051.2,210.352,,,,BET,#000000,
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,line,,2025,304.301,,,,,#000000,-
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,line,,2030,190.164,,,,,#000000,-
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,line,,2035,159.457,,,,,#000000,-
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,line,,2040,133.139,,,,,#000000,-
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,line,,2045,123.85,,,,,#000000,-
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,line,,2050,123.85,,,,,#000000,-
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2030,190.164,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2035,159.457,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2040,133.139,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2045,123.85,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2050,123.85,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,,marker,,2025,304.301,,,,,#1f77b4,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,dashed: second series of the panel,line,,2025,432,,,,,#000000,--
+fig2,b,Capital cost in EUR2025 kWh-1,,,,dashed: second series of the panel,line,,2030,334.273,,,,,#000000,--
+fig2,b,Capital cost in EUR2025 kWh-1,,,,dashed: second series of the panel,line,,2035,258.654,,,,,#000000,--
+fig2,b,Capital cost in EUR2025 kWh-1,,,,dashed: second series of the panel,line,,2040,200.142,,,,,#000000,--
+fig2,b,Capital cost in EUR2025 kWh-1,,,,dashed: second series of the panel,line,,2045,154.866,,,,,#000000,--
+fig2,b,Capital cost in EUR2025 kWh-1,,,,dashed: second series of the panel,line,,2050,119.832,,,,,#000000,--
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2030,334.273,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2035,258.654,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2040,200.142,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2045,154.866,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2050,119.832,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,Same in both countries,marker,,2025,432,,,,,#000000,None
+fig2,b,Capital cost in EUR2025 kWh-1,,,,,text,,2031,359.273,,,,Storage (dashed),#000000,
+fig2,b,Capital cost in EUR2025 kWh-1,,,,,text,,2025.5,130.164,,,,BET battery,#000000,
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,line,,2025,0.3449,,,,,#0065bd,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,line,,2030,0.5294,,,,,#0065bd,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,line,,2035,0.6134,,,,,#0065bd,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,line,,2040,0.7147,,,,,#0065bd,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,line,,2045,0.7125,,,,,#0065bd,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,line,,2050,0.6551,,,,,#0065bd,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2030,0.5294,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2035,0.6134,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2040,0.7147,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2045,0.7125,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2050,0.6551,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,marker,,2025,0.3449,,,,,#1f77b4,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,line,,2025,0.3573,,,,,#0065bd,--
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,line,,2030,0.5483,,,,,#0065bd,--
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,line,,2035,0.6354,,,,,#0065bd,--
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,line,,2040,0.7403,,,,,#0065bd,--
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,line,,2045,0.7381,,,,,#0065bd,--
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,line,,2050,0.6786,,,,,#0065bd,--
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2030,0.5483,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2035,0.6354,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2040,0.7403,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2045,0.7381,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,Germany,marker,,2050,0.6786,,,,,#0065bd,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,marker,,2025,0.3573,,,,,#ff7f0e,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,line,,2025,0.393,,,,,#e37222,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,line,,2030,0.486,,,,,#e37222,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,line,,2035,0.524,,,,,#e37222,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,line,,2040,0.684,,,,,#e37222,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,line,,2045,0.78,,,,,#e37222,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,line,,2050,0.715,,,,,#e37222,-
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,marker,,2030,0.486,,,,,#e37222,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,marker,,2035,0.524,,,,,#e37222,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,marker,,2040,0.684,,,,,#e37222,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,marker,,2045,0.78,,,,,#e37222,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,United Kingdom,marker,,2050,0.715,,,,,#e37222,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,A,,marker,,2025,0.393,,,,,#2ca02c,None
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,C,,text,,2051.2,0.6551,,,,Depot A,#0065bd,
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,C,,text,,2051.2,0.70695,,,,Depot B,#0065bd,
+fig2,c,Diesel fuel cost in EUR2025 km-1,,,C,,text,,2051.2,0.7588,,,,Depot C,#e37222,
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,line,,2025,0.5,,,,,#0065bd,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,line,,2030,0.517,,,,,#0065bd,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,line,,2035,0.3971,,,,,#0065bd,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,line,,2040,0.3289,,,,,#0065bd,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,line,,2045,0.3029,,,,,#0065bd,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,line,,2050,0.2874,,,,,#0065bd,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,marker,,2030,0.517,,,,,#0065bd,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,marker,,2035,0.3971,,,,,#0065bd,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,marker,,2040,0.3289,,,,,#0065bd,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,marker,,2045,0.3029,,,,,#0065bd,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,Germany,marker,,2050,0.2874,,,,,#0065bd,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,,marker,,2025,0.5,,,,,#1f77b4,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,line,,2025,0.5,,,,,#e37222,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,line,,2030,0.5161,,,,,#e37222,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,line,,2035,0.4096,,,,,#e37222,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,line,,2040,0.3407,,,,,#e37222,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,line,,2045,0.314,,,,,#e37222,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,line,,2050,0.2978,,,,,#e37222,-
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,marker,,2030,0.5161,,,,,#e37222,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,marker,,2035,0.4096,,,,,#e37222,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,marker,,2040,0.3407,,,,,#e37222,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,marker,,2045,0.314,,,,,#e37222,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,United Kingdom,marker,,2050,0.2978,,,,,#e37222,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,,marker,,2025,0.5,,,,,#ff7f0e,None
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,,,text,,2051.2,0.2874,,,,Germany,#0065bd,
+fig2,d,"Megawatt charging price, net of VAT, in EUR2025 kWh-1",,,C,,text,,2051.2,0.31545,,,,UK,#e37222,
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,line,,2025,0.134,,,,,#0065bd,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,line,,2030,0.119,,,,,#0065bd,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,line,,2035,0.122,,,,,#0065bd,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,line,,2040,0.115,,,,,#0065bd,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,line,,2045,0.11,,,,,#0065bd,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,line,,2050,0.114,,,,,#0065bd,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,marker,,2030,0.119,,,,,#0065bd,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,marker,,2035,0.122,,,,,#0065bd,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,marker,,2040,0.115,,,,,#0065bd,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,marker,,2045,0.11,,,,,#0065bd,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,marker,,2050,0.114,,,,,#0065bd,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,Germany,marker,,2025,0.134,,,,,#0065bd,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,line,,2025,0.34,,,,,#e37222,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,line,,2030,0.25,,,,,#e37222,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,line,,2035,0.23,,,,,#e37222,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,line,,2040,0.225,,,,,#e37222,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,line,,2045,0.222,,,,,#e37222,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,line,,2050,0.218,,,,,#e37222,-
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,marker,,2030,0.25,,,,,#e37222,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,marker,,2035,0.23,,,,,#e37222,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,marker,,2040,0.225,,,,,#e37222,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,marker,,2045,0.222,,,,,#e37222,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,marker,,2050,0.218,,,,,#e37222,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,United Kingdom,marker,,2025,0.34,,,,,#e37222,None
+fig2,e,Depot energy price in EUR2025 kWh-1,,,,,text,,2051.2,0.114,,,,Germany,#0065bd,
+fig2,e,Depot energy price in EUR2025 kWh-1,,,C,,text,,2051.2,0.218,,,,UK,#e37222,
+fig2,f,Toll in EUR2025 per tolled km,,,,,line,,2025,0.348,,,,,#0065bd,--
+fig2,f,Toll in EUR2025 per tolled km,,,,,line,,2030,0.348,,,,,#0065bd,--
+fig2,f,Toll in EUR2025 per tolled km,,,,,line,,2035,0.348,,,,,#0065bd,--
+fig2,f,Toll in EUR2025 per tolled km,,,,,line,,2040,0.348,,,,,#0065bd,--
+fig2,f,Toll in EUR2025 per tolled km,,,,,line,,2045,0.348,,,,,#0065bd,--
+fig2,f,Toll in EUR2025 per tolled km,,,,,line,,2050,0.348,,,,,#0065bd,--
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2030,0.348,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2035,0.348,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2040,0.348,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2045,0.348,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2050,0.348,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2025,0.348,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,line,,2025,0,,,,,#0065bd,-
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,line,,2030,0.118,,,,,#0065bd,-
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,line,,2035,0.168,,,,,#0065bd,-
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,line,,2040,0.168,,,,,#0065bd,-
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,line,,2045,0.168,,,,,#0065bd,-
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,line,,2050,0.168,,,,,#0065bd,-
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2030,0.118,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2035,0.168,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2040,0.168,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2045,0.168,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2050,0.168,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,Germany,marker,,2025,0,,,,,#0065bd,None
+fig2,f,Toll in EUR2025 per tolled km,,,,,text,,2051.2,0.168,,,,BET,#0065bd,
+fig2,f,Toll in EUR2025 per tolled km,,,,,text,,2051.2,0.348,,,,Diesel,#0065bd,
+fig2,f,Toll in EUR2025 per tolled km,,,,,text,,,,,,,"UK: no distance toll, levy 697 EUR2025 a-1 (diesel), 0 (BET)",#000000,
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,line,,2025,5.89,,,,,#0065bd,-
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,line,,2030,9.816,,,,,#0065bd,-
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,line,,2035,6.135,,,,,#0065bd,-
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,line,,2040,2.454,,,,,#0065bd,-
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,line,,2045,2.454,,,,,#0065bd,-
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,line,,2050,2.454,,,,,#0065bd,-
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,marker,,2030,9.816,,,,,#0065bd,None
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,marker,,2035,6.135,,,,,#0065bd,None
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,marker,,2040,2.454,,,,,#0065bd,None
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,marker,,2045,2.454,,,,,#0065bd,None
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,marker,,2050,2.454,,,,,#0065bd,None
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,Germany,marker,,2025,5.89,,,,,#0065bd,None
+fig2,g,Quota revenue in kEUR2025 BET-1 a-1,Stage start year,,,,text,,,,,,,UK: no quota,#000000,
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,line,,2025,0.35,,,,,#0065bd,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,line,,2030,0.358,,,,,#0065bd,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,line,,2035,0.311,,,,,#0065bd,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,line,,2040,0.194,,,,,#0065bd,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,line,,2045,0.203,,,,,#0065bd,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,line,,2050,0.182,,,,,#0065bd,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,marker,,2030,0.358,,,,,#0065bd,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,marker,,2035,0.311,,,,,#0065bd,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,marker,,2040,0.194,,,,,#0065bd,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,marker,,2045,0.203,,,,,#0065bd,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,Germany,marker,,2050,0.182,,,,,#0065bd,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,,marker,,2025,0.35,,,,,#1f77b4,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,line,,2025,0.144,,,,,#e37222,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,line,,2030,0.049,,,,,#e37222,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,line,,2035,0.02,,,,,#e37222,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,line,,2040,0.016,,,,,#e37222,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,line,,2045,0.008,,,,,#e37222,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,line,,2050,0.002,,,,,#e37222,-
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,marker,,2030,0.049,,,,,#e37222,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,marker,,2035,0.02,,,,,#e37222,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,marker,,2040,0.016,,,,,#e37222,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,marker,,2045,0.008,,,,,#e37222,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,United Kingdom,marker,,2050,0.002,,,,,#e37222,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,,marker,,2025,0.144,,,,,#ff7f0e,None
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,C,,text,,2051.2,0.002,,,,UK,#e37222,
+fig2,h,Grid emission factor in kg CO2 kWh-1,Stage start year,,,,text,,2051.2,0.182,,,,Germany,#0065bd,
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,line,,2025,54.2,,,,,#0065bd,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,line,,2030,195.04,,,,,#0065bd,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,line,,2035,304.75,,,,,#0065bd,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,line,,2040,426.65,,,,,#0065bd,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,line,,2045,548.55,,,,,#0065bd,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,line,,2050,585.12,,,,,#0065bd,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,marker,,2030,195.04,,,,,#0065bd,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,marker,,2035,304.75,,,,,#0065bd,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,marker,,2040,426.65,,,,,#0065bd,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,marker,,2045,548.55,,,,,#0065bd,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,Germany,marker,,2050,585.12,,,,,#0065bd,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,,marker,,2025,54.2,,,,,#1f77b4,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,line,,2025,0,,,,,#e37222,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,line,,2030,0,,,,,#e37222,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,line,,2035,0,,,,,#e37222,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,line,,2040,0,,,,,#e37222,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,line,,2045,0,,,,,#e37222,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,line,,2050,0,,,,,#e37222,-
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,marker,,2030,0,,,,,#e37222,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,marker,,2035,0,,,,,#e37222,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,marker,,2040,0,,,,,#e37222,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,marker,,2045,0,,,,,#e37222,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,marker,,2050,0,,,,,#e37222,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,United Kingdom,marker,,2025,0,,,,,#e37222,None
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,C,,text,,2051.2,3.55271e-15,,,,UK,#e37222,
+fig2,i,"CO2 price, diesel path, in EUR2025 t-1",Stage start year,,,,text,,2051.2,585.12,,,,Germany,#0065bd,

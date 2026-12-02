@@ -1,0 +1,6 @@
+# Sensitivity: PV CAPEX, low bound of chapter 4 (Li2024, converted from USD), D26.
+# Was 0.90 EUR/Wp (Fraunhofer low), which is the chapter-4 base value since D26.
+
+technology_costs:
+  pv:
+    base_cost_per_w: 0.568  # SENSITIVITY: base=0.90, docs/parameters_matrix.csv "PV-CAPEX Sensitivitaet niedrig"

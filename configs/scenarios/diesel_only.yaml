@@ -1,0 +1,11 @@
+# D54 (2026-10-19): diesel-only counterfactual of a depot. Appended as the one last file to the
+# depot's base chain (scripts/run_variant.py, <depot>_diesel_only), so everything else is the
+# base run: depot energy system optimised by REVOL-E-TION, diesel cost and ICET capital reported
+# with the same accounting (diesel_opex_ets2.yaml, icet_costs in base.yaml).
+#
+# Does ONE thing: no truck may become a BET. The C3 ramp target is 0 in every stage, every ICET at
+# its replacement age (fleet_replacement.icet_max_age_years) is renewed as a new ICET, no charge
+# point is built. The stages run without the Fleet block (ScenarioBuilder._drop_fleet_block).
+# Compare with analysis/tco_comparison.py.
+fleet_replacement:
+  electrification_scope: none

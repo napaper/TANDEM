@@ -1,0 +1,78 @@
+# Depot C (UK), the site, one building on site
+# (docs/decisions.md D94 (a), D105 note of 2026-11-10). Base run after D97 (lean): charging load only, no base
+# load (D102 (a)), no existing PV, existing supply 69 kW (D105 question 1).
+# Chain: configs/base.yaml -> configs/countries/uk.yaml -> this file (scripts/run_variant.py,
+# variant uk_depot_c_base). Country values (tariffs, diesel, grid CO2, HGV levy) sit in uk.yaml.
+# Inputs: data/processed/inputs/uk_depot_c/, built by src/tandem/prepare/uk_depot_c/
+# (create_uk_depot_c_log, create_uk_depot_c_scenario) from configs/preprocessing/uk_depot_c.yaml.
+# D95 is decided (Anna 2026-11-02): energy per leg with the chapter 3 code as for Depot A and B, speed baseline
+# calibrated on 339 German tracks, 12 s kept (D95 b, D120 question 2 a, analysis/validation/d95b_speed_calibration).
+# The label "provisional" no longer applies to the values. The log file name still carries the suffix
+# _provisional from the preprocessing config.
+# Grid connection, export cap and public DC price for trucks are set in the scenario template (D105, 2026-11-10).
+# See params/uk_market/NOTES.md.
+
+demand:
+  base_num_vehicles: 21           # trucks of the log (fleet.mode home_base of configs/preprocessing/
+                                  # uk_depot_c.yaml), stands in for the trucks assigned to the main site,
+                                  # (D105 question 4 (a)). The operator's truck list replaces it.
+                                  # Must equal bev,num of the template (tests/test_uk_depot_c_runnable.py)
+  bev_log_dist_unit: km           # the chain writes km (bev_log_builder, as DE)
+
+revoletion:
+  settings_path: inputs/uk_depot_c/settings.csv
+  scenario_path: inputs/uk_depot_c/scenarios/base.csv
+
+# D73 (d) part (a): roof limit of new PV in kWp. D105 question 3: roof area times 0.054 kWp/m2 (flat roof,
+# params/physical_constraints/NOTES.md B7). Provisional: the one building mapped in OpenStreetMap
+# (an OpenStreetMap building outline, about 349 m2, Microsoft Building Footprints, retrieved 2026-11-10) gives 18.8 kWp.
+# Further roofs (stores, sheds) from the aerial image or the operator replace it
+# (docs/uk_depot_c_klaerliste.md A6, docs/uk_depot_datenanfrage.md no. 7).
+pv_roof:
+  size_block_max_kwp: 18.8
+
+# D25 / D44 B6: no registration years in the telematics data. KBA FZ 15 (2022) as fallback (Tab. 13 up to D108),
+# "transferable with reservations" (params/uk_market/NOTES.md, gap check row 7). UK age profile
+# (DfT VEH tables) not pulled.
+# D108 (6), the operator 2026-11-10: Depot C runs 44 t semitrailer tractors as well (D91), so the same
+# KBA FZ 15 (2022) Tab. 16 distribution as Depot A and B (values in configs/base.yaml).
+vehicle_start_age:
+  source: kba_fz15_2022_tab16
+
+# D152 (a), Anna 2026-11-17: electricity energy price in the DESNZ QEP 3.4.2 band of THIS depot. Depot C draws
+# 35 to 352 MWh/a from the grid (runs/uk_depot_c_base, grid_import_sim_kwh), band Small (20 to 499 MWh/a), not the
+# Medium band of the UK country layer (configs/countries/uk.yaml, which stays for the UK frame at Depot A, D137).
+# QEP 3.4.2 (Annual inc CCL, 2026-09-29), row 2025, Small 29.0925 p/kWh x 1.16714 = 0.33955 EUR/kWh, times the same
+# Green Book 2023 Table 4 Central commercial index as the Medium path (1.000 / 0.736 / 0.678 / 0.664 / 0.652 / 0.643,
+# unrounded), rounded to 0.001 EUR/kWh. Only the energy price, the capacity charge comes from uk.yaml.
+# A constant-price sensitivity would be 0.340 EUR/kWh in every stage (A3 a), no such file for Depot C.
+# params/uk_market/NOTES.md sections 1.1 and 1.4.
+electricity_price_trajectory:
+  energy_eur_per_wh:
+    2025: 0.00034
+    2030: 0.00025
+    2035: 0.00023
+    2040: 0.000225
+    2045: 0.000222
+    2050: 0.000218
+
+# D75 (a): tailpipe CO2 of the diesel trucks, reported only. Operator consumption 28.34 l/100 km from
+# the 5 telematics trucks (D105 question 5 b), equal to ICCT WP 2023-14 Tab. 4, VECTO 5-LH, so 28.3 l/100 km (the
+# value of the UK fuel rate in uk.yaml) x 2.67 kg CO2e/l (GLEC v2.0, TTW) = 0.756 kg/km (params/uk_market/NOTES.md, gap check
+# row 32, params/diesel_co2/NOTES.md). Replace together with the fuel rate once the depot consumption
+# is sourced.
+diesel_tailpipe_co2:
+  kg_per_km: 0.756
+
+# D125 and D127 (b), Anna 2026-11-11: public DC (MCS) price path of Hoppe et al. 2026 for the UK (BAU), replaces
+# the DE row inherited from configs/base.yaml. 2025 keeps 0.50 EUR/kWh (Hoppe starts 2030). Former flat value as
+# sensitivity configs/sensitivity/d125_public_charging_flat_050.yaml. params/uk_market/NOTES.md section D125/D127.
+# D128 (1), 2026-11-11: net of VAT, 0.20 / 1.20 x (wholesale + network + taxes).
+scenario_paths:
+  bev,opex_spec_ext_dc:
+    2025: 0.0005
+    2030: 0.0005161
+    2035: 0.0004096
+    2040: 0.0003407
+    2045: 0.000314
+    2050: 0.0002978

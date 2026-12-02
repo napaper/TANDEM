@@ -1,0 +1,64 @@
+# Depot B: 83 vehicles (demand.base_num_vehicles). One year per stage (scenario,sim_duration 365, D29),
+# the file name keeps its former 180d suffix.
+# Standalone depot config - chain with base.yaml only
+
+demand:
+  base_num_vehicles: 83  # Oct 2023 data has 79 vehicles
+  bev_log_dist_unit: km          # measured 2026-10-01
+
+emissions:
+  base_limit_kg: 712000           # 200000 * (178/50) - scaled from 50d to 178d
+
+revoletion:
+  settings_path: inputs/depot_b/settings.csv
+
+# D73 (d) part (a): roof limit of the PV in kWp (total incl. pre-existing PV), written into
+# pv,size_block_max (ScenarioBuilder._apply_pv_roof_limit).
+pv_roof:
+  size_block_max_kwp: 233     # kWp incl. pre-existing PV = the existing plant of the operator (the core hall
+                              # alone would give 134 kWp), Google Earth cross-check by Anna pending
+                              # (D73 addendum 2026-10-27). No PV expansion beyond the existing plant.
+                              # Evidence: params/physical_constraints/NOTES.md
+
+# D84 (Anna 2026-10-28): the existing plant on the roof enters as pre-existing PV without investment
+# cost, chained like every pre-existing size (ScenarioBuilder._apply_pv_preexisting), in every Depot B
+# case including the status quo variants. The roof limit above includes it, so no new PV is built.
+pv_preexisting:
+  size_kwp: 233               # kWp, the existing plant of the operator (info sheet in the questionnaire
+                              # folder).
+                              # Evidence: params/physical_constraints/NOTES.md (D84)
+
+# D25 / D44 B6: source of the start ages of this depot. The operator data carry no registration
+# years, so the KBA FZ 15 (2022) Tab. 16 distribution of semitrailer tractors applies (D108 (6), values in base.yaml,
+# vehicle_start_age). Read with fleet_replacement.start_age 'distribution', reported in RUN.md.
+vehicle_start_age:
+  source: kba_fz15_2022_tab16
+
+# D75 (a), addendum Anna 2026-10-27: tailpipe CO2 of this depot's diesel trucks, questionnaire
+# consumption 26 l/100 km (questionnaire of 04.02.2026) x 2.67 kg CO2e/l (GLEC v2.0, TTW).
+# Evidence: params/diesel_co2/NOTES.md.
+diesel_tailpipe_co2:
+  kg_per_km: 0.694
+
+# D75 addendum 2026-10-27: the diesel FUEL rate of this depot from the same questionnaire
+# consumption instead of the 28.3 l/100 km (ICCT WP 2023-14 Tab. 4, VECTO 5-LH) of configs/base.yaml.
+# D125 (Anna 2026-11-11): from 2030 Hoppe et al. 2026 BAU DE (Diesel mix, EUR2020/kWh x 1.219 x 9.97 kWh/l)
+# x 0.26 l/km, rounded to 0.0001. 2025 keeps the D108 (3) value (UBA/Prognos 2026 Tab. 11 / 1.19 x 1.022
+# x 0.26 l/km). Former path: configs/sensitivity/d125_diesel_uba_prognos_depot_b.yaml.
+# params/diesel_costs/NOTES.md section 10 and params/diesel_co2/NOTES.md.
+fleet_replacement:
+  diesel_opex_eur_per_km: 0.3573
+  diesel_opex_trajectory:
+    2025: 0.3573
+    2030: 0.5483
+    2035: 0.6354
+    2040: 0.7403
+    2045: 0.7381
+    2050: 0.6786
+
+# D25, D31: tolled share per truck from the GPS points (scripts/toll_share_from_db.py, forwarder 6),
+# joined onto the model trucks through data/processed/inputs/<depot>/timeseries/<log>_vehicle_map.csv
+# (scripts/write_vehicle_map.py). Rates in configs/base.yaml. Evidence: params/toll/NOTES.md.
+toll:
+  forwarder: "6"
+  tolled_share_file: data/processed/toll/depot_b_toll_trucks.csv

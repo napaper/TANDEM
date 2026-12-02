@@ -1,0 +1,6 @@
+# D55 (a), 2026-10-19: the vehicle order before D55, as a sensitivity and to reproduce v1.0.
+# The trucks of each stage are taken by C2 margin (the tighter of range and charge margin), class 1
+# before class 2 (D37). The base chain since D55 takes them by the diesel cost they save in the
+# stage. Changes only which trucks, never how many. Value from docs/parameters_matrix.csv.
+fleet_replacement:
+  priority: c2_margin

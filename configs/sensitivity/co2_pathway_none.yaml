@@ -1,0 +1,5 @@
+# Sensitivity: No CO2 constraint (pure economic optimum)
+
+emissions:
+  pathway_type: none
+  auto_baseline: false

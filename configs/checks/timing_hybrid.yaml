@@ -1,0 +1,50 @@
+# Settings of the hybrid ADP of D97 (b), read only by tandem.plan.timing.hybrid_run. Method settings, not
+# model parameters: every cost value comes from the depot's base chain (scripts/run_variant.py, BASE_RUN)
+# and the stage scenarios of its reference chain. The design points of docs/adp_formulierung.md
+# section 12 are set here, the reasons and the open ones stand there. Tie-break, C3 floor in B and the Markov sample are
+# shared with the exact DP (configs/checks/timing_dp.yaml).
+timing_hybrid:
+  resolution: annual             # annual: fleet decision 2025 to 2049 per year, 2050 as the terminal
+                                 # period of five years. stage: the five-year grid, the reduction check.
+  depot_fleet: bet_years         # Point 1. D_k charged with the BET years of each period, weighted by
+                                 # the period's share of the stage's present value. stage_end: D_k
+                                 # on the fleet of the last year of the stage. CLI --depot-fleet
+                                 # overrides per run.
+  bet_energy: lp                 # Point 2. Depot and public charging energy of the BET stay in the
+                                 # REVOL-E-TION LP and therefore in D_k. Only value built.
+  grid_axes: group               # Point 3, D107 (a), Anna 2026-11-10. One axis per group (D37 class x km
+                                 # band), the node is the DP state and its LP holds exactly the DP's trucks.
+                                 # class: one axis per D37 class (D97, runs up to v3.9), kept for the check V1,
+                                 # CLI --grid-axes. Class axes put other trucks into the LP than the DP
+                                 # electrifies at the same class counts (D107 diagnosis 1).
+  grid_max_nodes_per_axis: 9     # Point 3, D99 question 2 (decided 2026-11-03), per axis. Depot A: 9, every
+                                 # group axis (at most 4 integers) full, 192 nodes per stage, exact. Depot B:
+                                 # fewer nodes per group axis by the D8 staffel against Depot A (D107 (i)), set
+                                 # per run with CLI --grid-max-nodes. Every integer up to 9 nodes per axis,
+                                 # else 9 equidistant nodes.
+  interpolation: multilinear     # Point 3. Exact at the nodes, no shape assumed, no extrapolation.
+  validation_points_per_stage: 2 # Point 3. Extra LPs at seeded cell centres per stage, interpolation
+                                 # error judged by the D8 staffel (timing_dp.yaml thresholds).
+  inheritance: reference         # Point 4. Every grid LP inherits the reference chain's previous stage
+                                 # (D87 (6) a), Markov check over the predecessor nodes.
+  rate_mode: linear_legal_toll  # D99 question 1 (b+), Anna 2026-11-03. Diesel (CO2 price) and battery
+                                 # price linear between the stage points (config_loader.interpolate_path),
+                                 # BET toll per year by the legal step: exempt up to toll.bet_exempt_until,
+                                 # the exemption year by its paying months, then the rate of the first
+                                 # stage after the exemption. Rates and date from the toll block.
+                                 # stage_constant and linear stay as switches, CLI --rate-mode.
+  capital_booking: stage_annuity # The chain's per-stage booking of purchase and residual value, spread
+                                 # evenly over the stage's years. vintage (D162, review M2): plus the vintage
+                                 # correction of the BET battery per stage like the chain's vintage KPI,
+                                 # stage grid only, per run with CLI --capital-booking.
+  depot_cost: coupled            # D115 (a), Anna 2026-11-10. coupled: the fleet decision carries D_k (D97 b).
+                                 # decoupled: the comparison run, fleet decision without D_k, the BET carries
+                                 # its fleet view instead (depot energy at the grid energy price
+                                 # public,opex_spec_g2s with the LP's charging losses, GHG quota, the charging
+                                 # park incl. bev,mntex_fix_glider stays depot cost), all from the reference
+                                 # chain's stage scenarios and the config,
+                                 # no grid LP. The depot of that fleet path is then sized and evaluated by the
+                                 # exact stage chain. CLI --depot-cost.
+                                 # decoupled_mix (D162, review M1): as decoupled, each truck's public share
+                                 # (CLI --public-split screen or reference) at the stage's public charging
+                                 # price bev,opex_spec_ext_dc, only per run on the CLI, the file stays coupled.

@@ -1,0 +1,6 @@
+# Sensitivity: WACC 3.5% real, Fraunhofer ISE 2024 (LCOE study, p.14 Tab. 2,
+# PV rooftop large). This was the TANDEM base value until D27 (2026-10-01), kept as a
+# sensitivity by Anna's decision. params/financial_params/NOTES.md
+
+economics:
+  wacc: 0.035  # SENSITIVITY: base=0.063725 (D27)

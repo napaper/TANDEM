@@ -1,0 +1,4 @@
+# Test fixture: one charge point per BET as up to v2.1 (D71 park off), so reproduction tests of
+# pre-v3.0 stage logs compare like with like. Not a model variant.
+charging_park:
+  enabled: false

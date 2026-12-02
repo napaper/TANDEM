@@ -1,0 +1,34 @@
+{
+ "provenance": "Unmodified reference code _reference_repos/sm_truck_fleet_electrification/energy_sim (M31_CreateTracks.get_tracks, M4_Veh_Static.static_vehicle_model, M91_Prediction.betos_prediction_energy_consumption, sums of Simulation_Energy_Consumption.sim_energy_con lines 109 and 112) run on tests/test_longitudinal_energy.synthetic_track(seed, n), database read and plotting stubbed, vehicle values of M1_Veh_Prop.py. Generated 2026-11-02. Synthetic data only.",
+ "mass_kg": 36996.326722065554,
+ "cases": [
+  {
+   "seed": 92,
+   "n": 3600,
+   "dis_steps": 55743,
+   "energy_kwh": 65.66156309939115,
+   "energy_kwh_per_km": 1.177933787191058
+  },
+  {
+   "seed": 93,
+   "n": 3600,
+   "dis_steps": 55723,
+   "energy_kwh": 65.69147686068798,
+   "energy_kwh_per_km": 1.1788933987884356
+  },
+  {
+   "seed": 94,
+   "n": 5400,
+   "dis_steps": 81261,
+   "energy_kwh": 88.85160716530268,
+   "energy_kwh_per_km": 1.0934102111136053
+  },
+  {
+   "seed": 95,
+   "n": 2400,
+   "dis_steps": 38746,
+   "energy_kwh": 47.52929401135788,
+   "energy_kwh_per_km": 1.2266890520662228
+  }
+ ]
+}

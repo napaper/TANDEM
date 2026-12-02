@@ -1,0 +1,153 @@
+# United Kingdom country layer. Wired for Depot C (2026-11-09).
+#
+# Decided 2026-10-15 (docs/decisions.md D44, block C, C1 b to C7). Evidence for every value:
+# params/uk_market/NOTES.md (R5, leading). Matrix rows: docs/parameters_matrix.csv, thema "UK ...".
+#
+# Chain: configs/base.yaml -> configs/countries/uk.yaml -> configs/depots/uk_depot_c.yaml, plus the
+# overlays of the DE base runs (scripts/run_variant.py, variant uk_depot_c_base). deep_merge, later wins.
+# - Only country-level values that DIFFER from Germany are set here. Values decided "as DE"
+#   (PV 0.90 EUR/Wp with the A7 path, ESS, charge points, WACC, vehicle prices and maintenance,
+#   charging park rules, start ages) come from configs/base.yaml through the chain.
+# - CAUTION scenario_overrides: a later list in the chain REPLACES this list (deep_merge does not
+#   append). A UK depot or sensitivity config with its own scenario_overrides must repeat the two
+#   entries below. The DE sensitivities that set scenario_overrides do not fit a UK chain.
+# All money in EUR, real 2025, converted with 1 GBP = 1.16714 EUR (ECB annual mean 2025).
+
+# Diesel fuel, C3 / A1 (b): 2025 litre price excl. VAT, 118.91 p/l = 1.388 EUR/l, at 28.3 l/100 km
+# (ICCT WP 2023-14 Tab. 4, VECTO 5-LH). Path = Green Book data tables (Nov 2023) Table 8 Central
+# DERV index to 2025. NO CO2 surcharge: road diesel is outside the UK ETS. Maintenance as DE.
+# Read only while fleet_replacement.diesel_opex_in_objective is true, as in DE.
+# Depot C consumption (D105 question 5 b): 28.34 l/100 km, km-weighted over the operator's 5 telematics trucks
+# (analysis/uk_depot_c/diesel_consumption_srf.py), equal to the ICCT value, so the rate stays at 28.3.
+# Band 25.7 to 33.9 l/100 km. The rate scales with the consumption like the DE depot configs (D75 addendum).
+# D127 (b), Anna 2026-11-11: from 2030 the Hoppe et al. 2026 UK BAU diesel path WITHOUT its ETS2 component (Hoppe's own
+# "Removed CO2 price" case), at 28.3 l/100 km, D125 single source. 2025 keeps the value above. The former Green Book
+# path is configs/sensitivity/d127_uk_diesel_green_book.yaml, the Hoppe path with ETS2 d127_uk_diesel_hoppe_with_co2.yaml.
+# params/uk_market/NOTES.md section D125/D127.
+fleet_replacement:
+  diesel_opex_eur_per_km: 0.393
+  diesel_opex_trajectory:
+    2025: 0.393
+    2030: 0.486
+    2035: 0.524
+    2040: 0.684
+    2045: 0.780
+    2050: 0.715
+
+# Grid CO2, C2: 2025 DESNZ GHG conversion factors 2026 (generation 0.13096 + T&D 0.01299),
+# 2030 to 2050 Green Book Table 1, grid average, consumption-based, commercial/public.
+# Policy pathway. The DE comparison case is the CAP pathway (B8, params/grid_co2/NOTES.md).
+grid_co2_trajectory:
+  2025: 0.144
+  2030: 0.049
+  2035: 0.020
+  2040: 0.016
+  2045: 0.008
+  2050: 0.002
+
+# C1 (b) + A3 (b), written per stage into public,opex_spec_g2s and grid,opex_spec_peak
+# (scenario_builder._update_electricity_price), replacing the DE path of configs/base.yaml.
+# Energy: DESNZ QEP 3.4.2 2025, band Medium (2 to 20 GWh/a), incl. CCL, excl. VAT, 25.91 p/kWh =
+# 0.302 EUR/kWh, times the Green Book Table 4 Central commercial index (2023). NOTES section 1.4.
+# Band: the depot's annual consumption decides it, per depot, not per country (D152 a, 2026-11-17).
+# Depot C is in band Small (20 to 499 MWh/a) and overrides the energy path in configs/depots/uk_depot_c.yaml
+# (0.340 EUR/kWh in 2025). The Medium path here stays for the UK frame at Depot A (depot_a_uk_frame, D115 b, D137).
+# Constant 0.302 as A3 (a) is a documented sensitivity without a config file. NOTES sections 1.1 and 1.4.
+# Demand charge (D119 a): NGED UoS Charging Statement effective 1 April 2025 v0.2, Annex 1
+# p. 44, LV Sub Site Specific 7.55 p/kVA/day = 27.56 GBP/kVA/a = 32.16 EUR/kVA/a, kVA taken as kW, real
+# constant (D117 C6). Depot C lies in NGED (params/uk_market/NOTES_elexon_dno.md section 2.1).
+# Was ENWL North West 2025/26 as an example region (41.66 EUR/kVA/a) until 2026-11-12. NOTES section 1.2.
+electricity_price_trajectory:
+  energy_eur_per_wh:
+    2025: 0.000302
+    2030: 0.000223
+    2035: 0.000205
+    2040: 0.000201
+    2045: 0.000197
+    2050: 0.000195
+  peak_eur_per_w_year:
+    2025: 0.03216
+    2030: 0.03216
+    2035: 0.03216
+    2040: 0.03216
+    2045: 0.03216
+    2050: 0.03216
+
+# Feed-in, Ofgem SEG Year 5, mean of the untied tariffs 4.39 p/kWh = 0.051 EUR/kWh, constant
+# (NOTES section 2, a path to 2050 is not sourced, as in DE). Written as -price/1000 into
+# pv_feedin,opex_spec_s2g (ScenarioBuilder._update_pv_feedin_tariff).
+pv_feedin_tariff:
+  eur_per_kwh:
+    2025: 0.051
+    2030: 0.051
+    2035: 0.051
+    2040: 0.051
+    2045: 0.051
+    2050: 0.051
+
+# C4: no distance toll in the UK. Heavy trucks from 12 t pay the time-based HGV Road User Levy per
+# year (NOTES section 6). Read by tandem.plan.toll as a charge per truck and year of its drivetrain,
+# in the TCO on both sides and in the D55 order like the DE toll. No share file (forwarder and file
+# null, both per-km rates 0). Diesel: over 38,000 kg, Euro VI, 12 months, 2025/26: 597 GBP = 697 EUR,
+# real constant (RPI uprating). PRIMARY SOURCE Finance Act 2025 (c. 8) s. 72, Table 1 Euro 6, Band C,
+# 597 GBP yearly from 2025-04-01 (read 2026-11-10, rechecked 2026-11-15), consistent with the 2026/27
+# rate 619 GBP (ratio 1.037 = RPI). BET: zero emission HGVs exempt, no end date (DfT, confirmed 2026-11-02), 0 in every stage.
+# Sensitivity BET pays from 2031: configs/sensitivity/uk_hgv_levy_bet_from_2031.yaml.
+toll:
+  enabled: true
+  diesel_eur_per_km: 0.0
+  bet_eur_per_km_trajectory: {2025: 0.0, 2030: 0.0, 2035: 0.0, 2040: 0.0, 2045: 0.0, 2050: 0.0}
+  bet_exempt_until: null
+  forwarder: null
+  tolled_share_file: null
+  diesel_eur_per_vehicle_year: 697
+  bet_eur_per_vehicle_year_trajectory:
+    2025: 0
+    2030: 0
+    2035: 0
+    2040: 0
+    2045: 0
+    2050: 0
+
+# D122: no German GHG quota in the UK. The RTFO does not credit electricity for road transport (to be
+# sourced, params/thg_quote/NOTES.md section 2). Off here, and the country_scope 'de' of configs/base.yaml
+# keeps a GB depot out of it even if a later file switches it on.
+ghg_quota:
+  enabled: false
+
+# Rows of the scenario template that no stage path covers, constant over all stages.
+scenario_overrides:
+  - block: scenario
+    key: country
+    value: GB           # REVOL-E-TION holiday lookup, only active with consider_holidays True
+  - block: grid
+    key: capex_spec
+    value: 0.13873      # EUR/W, D47 (a): ENWL connection charges v5.9 (2026), 1 MVA ground station, HV cable
+                        # and energisation, no reinforcement below HCPT, plus Assessment and Design minimum
+                        # 7,510 GBP (Table C, D50 scope, 2026-10-19). params/uk_market/NOTES.md D47, D50
+
+# Country values without a model key. Read by no code, documentation of the wired values above.
+uk_market:
+  fx_eur_per_gbp: 1.16714               # ECB EXR.A.GBP.EUR.SP00.A, annual mean 2025 (0.85679 GBP/EUR)
+  electricity:
+    consumption_band: medium            # 2 to 20 GWh/a, the band of the UK frame at Depot A (D137). Depot C overrides it with band Small (D152 a, configs/depots/uk_depot_c.yaml)
+    duos_region: north_west             # EXAMPLE of D44. Depot C: NGED, see D119
+  co2_price_uk_ets_eur_per_t:            # DESNZ traded carbon values 2025, market, real 2025. Report only,
+    2025: 51.4                           # does not act on diesel (not in UK ETS)
+    2030: 58.4
+    2035: 81.7
+    2040: 158.7
+    2045: 229.9
+    2050: 274.3
+  fuel_duty_gbp_per_litre: 0.5295        # inside the pump price, documentation only
+  plug_in_truck_grant:                   # C6: SENSITIVITY ONLY, not in the base case
+    cap_eur_per_vehicle: 94538           # 81,000 GBP, > 26 t, gov.uk as of 2026-10-14
+    max_share_of_price: 0.40
+    stages: [2025, 2030]
+  holidays:
+    region: england_and_wales            # confirmed by the operator (D94 a). The
+                                         # bev_log uses tandem.prepare.holidays_uk 'england_wales'
+    dates_2025: ["2025-01-01", "2025-04-18", "2025-04-21", "2025-05-05",
+                 "2025-05-26", "2025-08-25", "2025-12-25", "2025-12-26"]
+  timezone: Europe/London                # REVOL-E-TION derives it from lat/lon
+  grid_connection_lead_time_stages: 0    # C7: variant with 1 stage later, not for the first UK series

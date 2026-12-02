@@ -1,0 +1,89 @@
+[build-system]
+requires = ["setuptools>=77"]  # SPDX license string (PEP 639) needs setuptools 77
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tandem"
+version = "6.0.0"
+description = "TANDEM (Trucks AND Energy systems, Multi-stage): multi-stage depot and fleet electrification wrapper around REVOL-E-TION"
+# REVOL-E-TION 1.7.1 itself requires Python >= 3.12, and since D12 (a) it ships inside
+# this distribution, so the distribution as a whole requires 3.12.
+requires-python = ">=3.12"
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{name = "Anna Paper"}]
+dependencies = [
+    # TANDEM's own
+    "pandas>=3.0",
+    "numpy",
+    "matplotlib",
+    "pyyaml",
+    # REVOL-E-TION's runtime dependencies, taken verbatim from the upstream
+    # pyproject.toml of the vendored commit a5409d74 (see src/revoletion/NOTICE).
+    # tandem.plan runs REVOL-E-TION as a subprocess (python -m revoletion), so these
+    # are needed at run time even though tandem.plan never imports revoletion.
+    "geopy",
+    "gurobipy>=12,<13",
+    "highspy",
+    "holidays",
+    "numpy_financial",
+    "oemof.solph==0.6.3",
+    "plotly",
+    "psutil",
+    "pvlib>=0.13.0",
+    "rainflow",
+    "scipy",
+    "scikit-learn",
+    "simpy",
+    "timezonefinder",
+    "tk",
+    "windpowerlib",
+    "pydantic",
+    "pypsa>=1.2.0",
+    "polars[rtcompat]",
+    "tqdm",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "ruff"]
+
+[project.scripts]
+# One subcommand per stage of the method (D185): tandem prepare | analyze | electrify | rank | plan | scale
+tandem = "tandem.cli:main"
+# Upstream's console entry point, kept so the vendored package behaves as before.
+revoletion = "revoletion.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+# Since D12 (a) src/revoletion/ *is* the vendored REVOL-E-TION package (no longer the
+# upstream repository root with the package one level deeper), so it is one of this
+# distribution's packages and needs no separate install. Listed explicitly so nothing
+# else that may appear under src/ is picked up by accident.
+include = ["tandem*", "revoletion*"]
+
+[tool.setuptools.package-data]
+# REVOL-E-TION reads these through importlib.resources (revoletion.data).
+revoletion = ["data/*", "LICENSE", "NOTICE"]
+
+[tool.pytest.ini_options]
+# Tests that need internal data, deselected in the public export (scripts/export_public.py)
+addopts = "--deselect=tests/test_d55_vehicle_order.py::test_series_v3_6_has_50_runs_and_2_checks --deselect=tests/test_d55_vehicle_order.py::test_execute_check_runs_the_entry_into_the_prepared_folder --deselect=tests/test_d49_sweep_base.py::test_every_derived_variant_is_the_base_chain_plus_exactly_one_file --deselect=tests/test_parameter_alignment.py::test_hoppe_source_values_are_the_documented_ones --deselect=tests/test_parameter_alignment.py::test_base_diesel_path_is_hoppe_bau_from_2030 --deselect=tests/test_parameter_alignment.py::test_depot_diesel_path_is_hoppe_at_the_depot_consumption --deselect=tests/test_parameter_alignment.py::test_uba_sensitivity_is_the_former_tab11_path_at_the_depot_consumption --deselect=tests/test_parameter_alignment.py::test_uk_hoppe_diesel_files_follow_the_uk_path --deselect=tests/test_parameter_alignment.py::test_public_dc_price_path_is_hoppe_mcs --deselect=tests/test_prepared_switch.py::TestPreparedRows::test_params_table_leaves_out_prepared_rows"
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+python_classes = ["Test*"]
+python_functions = ["test_*"]
+markers = [
+    "slow: actually solves the model; ~45s, needs depot data and a solver",
+]
+
+[tool.ruff]
+# PEP 8 checks for TANDEM's own code. The vendored REVOL-E-TION keeps its upstream style.
+line-length = 120
+# mapper_timeframe.py under depot_a/ is a git symlink to ../depot_b/, checked out as a text file on Windows.
+extend-exclude = ["src/revoletion", "archive", "runs", "data", "_reference_repos", "paper", "build",
+                  "src/tandem/prepare/depot_a/mapper_timeframe.py"]
+
+[tool.ruff.lint]
+# Enforced by tests/test_code_hygiene.py: undefined names, unused imports, empty f-strings, whitespace.
+# Line length (E501) and statement layout (E70x) are reported but not yet enforced (clean-up after submission).
+select = ["E", "W", "F"]

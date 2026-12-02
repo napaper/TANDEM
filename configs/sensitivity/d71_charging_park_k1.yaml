@@ -1,0 +1,4 @@
+# D71 (a), band of the move limit K (Anna 2026-10-26): K = 1, a charging point serves one
+# charging window per operating day (no moving of trucks). Base K = 2 in configs/base.yaml.
+charging_park:
+  moves_per_point_per_day: 1

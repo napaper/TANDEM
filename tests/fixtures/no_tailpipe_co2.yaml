@@ -1,0 +1,3 @@
+# Test-only (tests/conftest.py, D75): no diesel tailpipe CO2 term, as in every config up to v2.1.
+# Appended only by the opt-in fixture v21_accounting (tests pinning v2.1 numbers). Never a run config.
+diesel_tailpipe_co2: null

@@ -1,0 +1,164 @@
+REVOL-E-TION
+Copyright the REVOL-E-TION authors (Philipp Rosner, Brian Dietermann, TUM)
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This directory vendors REVOL-E-TION, cloned from
+git@gitlab.lrz.de:energysystemmodelling/revol-e-tion.git, branch main,
+commit a5409d74, as the basis for TANDEM (Paper 3 of Anna Paper's cumulative
+dissertation, TUM, Lehrstuhl Fahrzeugtechnik).
+
+Layout (TANDEM decision D12 (a), 2026-10-13): this directory is the upstream
+*package* directory (revoletion/ in the upstream repository), not the upstream
+repository root. The package files sit here unchanged in content, moved one
+level up. The repository extras that are not part of the package were dropped:
+tests/, scripts/, utils/ (notebooks and a CSS file), example/, images/,
+Dockerfile, .dockerignore, .pre-commit-config.yaml, .gitignore, README.md and
+pyproject.toml. None of them is imported by the package at run time. The full
+upstream repository, extras included, is kept for reference in
+_reference_repos/revoletion_upstream/ of the tandem repository. The upstream
+runtime dependencies and the console entry point now live in tandem's own
+pyproject.toml. LICENSE and this NOTICE are kept. All paths below are relative
+to this directory.
+
+The following files have been modified from that upstream commit by TANDEM.
+Each carries its own header comment describing the change; see
+docs/decisions.md D-T1 in the tandem repository for the full history and
+verification trail.
+
+Overview, state of TANDEM model version v3.0: six adaptations that touch the
+model or its results, plus convenience changes without effect on results.
+  1. CO2 emission-limit constraint (optimization/constraints.py)
+  2. pandas 3 fix of Fleet.read_logfile() resampling (blocks/blocks.py)
+  3. sign of e_sinks_dis in calc_meta_results(), LCOE (scenario.py)
+  4. D39 charging windows as availability shares (events.py, blocks, backends)
+  5. D61 (d) grid connection charged once, capex_spec_s2g/mntex_spec_s2g
+     (blocks/blocks.py, models.py)
+  6. D71 (7) result time series in largescalemode on request,
+     REVOLETION_SAVE_TIMESERIES (scenario.py)
+  Added later: 7. D84 no residual value without an investment
+  (economics/evaluators.py), 8. D96 (M4) vendored version string, without
+  effect on results (utils.py, _vendored.py), 9. D126 (a) public charging in
+  the CO2 limit, scenario key co2_spec_ext (optimization/constraints.py),
+  10. D66 (D87) solver thread count from REVOLETION_SOLVER_THREADS, without
+  effect on the optimum (optimization/oemof_backend/_oemof_optimization_problem.py).
+  Without effect on results: plots no longer open a browser (scenario.py),
+  and since D96 (M4) the version of this copy comes from _vendored.py (utils.py).
+
+- optimization/constraints.py
+  Added CustomConstraints._limit_co2_emissions(), a CO2 emission-limit
+  constraint absent from this upstream version, ported from a REVOL-E-TION
+  fork and hardened
+  against this version's actual block/flow structure.
+
+- blocks/blocks.py
+  Fixed Fleet.read_logfile()'s resampling branch, which lost its log's
+  MultiIndex columns under pandas 3 when assigning into an empty
+  pd.DataFrame() instead of using pd.concat().
+
+- scenario.py
+  Fixed Scenario.calc_meta_results(): e_sinks_dis is now abs(self.energies
+  ["sinks"].dis), not a blanket "-1 *" negation. self.energies["sinks"]'s own
+  sign is unstable across a stage-linked multi-stage run (positive with no
+  preexisting capacity, negative once there is some - confirmed
+  independently via e_eta, computed two lines above with no sign flip,
+  going negative the same way), so neither the original "-1 *" nor no flip
+  at all keeps lcoe_total/lcoe_wocs positive for every stage; abs() does.
+  Why self.energies["sinks"] itself changes sign is not yet root-caused.
+
+- scenario.py
+  Scenario.generate_and_save_plot() no longer auto-opens a browser window
+  per scenario (figure.show). A stage-linked multi-stage run would otherwise
+  pop up one browser tab per scenario. The result HTML is still always
+  written; opening it in a browser is now opt-in via the environment variable
+  REVOLETION_SHOW_PLOTS=1. TANDEM change, added by Anna Paper 2026-09-07.
+
+- events.py, blocks/blocks.py,
+  optimization/oemof_backend/_oemof_energy_system_constructor.py,
+  optimization/pypsa_backend/_pypsa_energy_system_constructor.py
+  Fourth adaptation, TANDEM decision D39 (2026-10-05): charging windows as exact
+  availability shares per step. A fleet log may carry, per unit, atbase_share,
+  atac_share and atdc_share in [0, 1] (all three or none, events.SHARE_COLUMNS,
+  events.check_share_columns). Fleet.read_logfile() averages them over the target
+  step when it resamples (the booleans keep the value at the start of the step).
+  The oemof backend bounds depot charging/discharging and the external AC/DC
+  sources with events.availability(), i.e. the share column when present, else
+  the boolean as 0/1 exactly as upstream. The pypsa backend refuses a log with
+  share columns (NotImplementedError). Every other reader of atbase/atac/atdc
+  (events.from_log, the a priori scheduler, FleetUnit utilization and revenue
+  time) is unchanged and keeps reading the booleans. Added by Anna Paper
+  2026-10-06.
+
+- blocks/blocks.py, models.py
+  Fifth adaptation, TANDEM decision D61 (d) (2026-10-20): one physical grid
+  connection is charged once. Upstream GridConnection prices both directions,
+  g2s and s2g, with the same capex_spec and mntex_spec, so a connection with
+  size_s2g_preexisting/invest_s2g 'equal' is charged twice, the existing size
+  and every expansion. GridConnection now takes two optional keys,
+  capex_spec_s2g and mntex_spec_s2g, used for the s2g POI (capital, maintenance,
+  ep_costs of the s2g investment and its share of the invest_max limitation).
+  Absent, empty or None keeps the upstream behaviour (s2g priced with
+  capex_spec and mntex_spec). GridConnectionModel lists both keys as optional
+  (default None). TANDEM sets both to 0 in its depot templates
+  (docs/parameters_matrix.csv, params/system_topology/NOTES.md), g2s keeps the
+  full price. Test: tests/test_d61_grid_single_charge.py. Added by Anna Paper
+  2026-10-20.
+
+- scenario.py
+  Sixth adaptation, TANDEM decision D71 (7) (2026-10-27): Scenario.process_results()
+  writes the result time series (<name>_results_ts.feather) also in largescalemode
+  when the environment variable REVOLETION_SAVE_TIMESERIES=1 is set. Without it the
+  upstream behaviour is unchanged (largescalemode skips the file). Plots and per-unit
+  logs stay skipped. TANDEM sets the variable for its stage subprocess when a run
+  keeps its time series (output.save_timeseries) and reduces the file to the depot
+  series and the per-vehicle charging flows (multi_stage.timeseries_export). Test:
+  tests/test_d71_timeseries_export.py. Added by Anna Paper 2026-10-27.
+
+- economics/evaluators.py
+  Seventh adaptation, TANDEM decision D84 (2026-10-31): no residual value without
+  an investment. CapexEvaluator._calc_cashflow_factors() credited a residual value
+  at the end of the project even when no investment period lies within it, which
+  is the case for a preexisting size with capex_<poi>_preexisting False whose
+  first replacement (ls - age_preexisting) lies beyond the project. Upstream then
+  credited the remaining life of a purchase that never happened (25/30 of the
+  price for a 30-year PV plant in a five-year stage). The residual is now taken
+  only when an investment period exists. Every case with an investment, which
+  includes every preexisting size with the flag True and every expansion, is
+  unchanged. TANDEM books the existing Depot B PV this way (D84). Test:
+  tests/test_d84_pv_preexisting.py. Added by Anna Paper 2026-10-31.
+
+- utils.py, _vendored.py (new)
+  Eighth adaptation, TANDEM decision D96 (M4) (2026-11-02), without effect on results:
+  get_revoletion_python_package_version() returns the version recorded in the new
+  module _vendored.py (upstream 1.7.1 at commit a5409d74, written 1.7.1+tandem.a5409d74)
+  instead of querying importlib.metadata. This copy is never installed as a
+  'revoletion' distribution (D12 (a)), so the query failed in every run with the
+  warning "Failed to query REVOL-E_TION package version" and wrote "unknown" into the
+  run,version_revoletion row of the summary. _vendored.py is read by TANDEM's run
+  manifest as well. Test: tests/test_d96_revoletion_provenance_debugmode.py. Added by
+  Anna Paper 2026-11-02.
+
+- optimization/constraints.py
+  Ninth adaptation, TANDEM decision D126 (a) (2026-11-12): public charging in the
+  CO2 emission limit of the first adaptation. A new optional scenario key
+  co2_spec_ext [kg CO2/kWh] adds, for every ElectricFleetUnit, the energy drawn
+  from public AC and DC chargers (the flows src_ext_ac -> bus_ext_ac and
+  src_ext_dc -> bus_ext_dc, metered at the charger, the energy reported as ext_ac
+  and ext_dc) with that factor to the co2_max sum
+  (CustomConstraints._public_charging_co2_terms). Absent, empty or None keeps the
+  constraint on the grid import alone, exactly as before. A negative or
+  non-numeric factor raises. TANDEM writes the key, equal to the stage's grid
+  factor co2_spec_g2s, only for its Scope 1 plus 2 budget scenario
+  (emissions.scope 'ttw_grid') in a stage with a limit. Test:
+  tests/test_d126_co2_public_charging.py. Added by Anna Paper 2026-11-12.
+
+- optimization/oemof_backend/_oemof_optimization_problem.py
+  Tenth adaptation, TANDEM timing DP (D66, D87, 2026-11-02): the oemof solve reads
+  the environment variable REVOLETION_SOLVER_THREADS and, when it is set, passes it
+  as the solver's thread option (Gurobi Threads, CBC and HiGHS threads). Unset or
+  empty keeps the upstream behaviour (the solver's own default). TANDEM sets it only
+  in the timing CLI (multi_stage.timing.run) when several stage LPs run in parallel,
+  default total cores divided by workers. The optimum of an LP does not depend on the
+  thread count. Test: tests/test_d66_provenance.py. Added by Anna Paper 2026-11-02.
+
+No other files in this directory have been modified from the cited upstream
+commit.

@@ -1,0 +1,17 @@
+# Sensitivity for Depot C (UK), prepared 2026-11-11 for D127 option (b): diesel path of Hoppe et al. 2026, BAU,
+# country UK, WITHOUT the ETS2 component (road diesel is outside the UK ETS). rate = (sum of the four components
+# minus 'CO2 tax') of fuelPricekWh.csv (Diesel mix, GitHub johannah-pik/TCOanalysis a14148d) EUR2020/kWh, equal to
+# the authors' own case "Sensitivity | Current Policies | Removed CO2 price", x 1.219 (CPI 2020 to 2025) x 9.97
+# kWh/l (SI Note 3 p.11) x 0.283 l/km (Depot C consumption, configs/countries/uk.yaml), rounded to 0.001. 2025
+# keeps today's UK value 0.393 (Hoppe starts in 2030). Only for a UK chain.
+# params/uk_market/NOTES.md section D125/D127.
+fleet_replacement:
+  diesel_opex_in_objective: true
+  diesel_opex_eur_per_km: 0.393
+  diesel_opex_trajectory:
+    2025: 0.393
+    2030: 0.486
+    2035: 0.524
+    2040: 0.684
+    2045: 0.780
+    2050: 0.715

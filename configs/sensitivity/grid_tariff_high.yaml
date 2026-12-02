@@ -1,0 +1,5 @@
+# Sensitivity: electricity energy price, high bound of chapter 4 (Bakker2025), D26/D27.
+# D48 (b): scales the energy price path of configs/base.yaml, see grid_tariff_low.yaml for the rule.
+electricity_price_trajectory:
+  anchor:
+    energy_eur_per_wh: 0.00023  # EUR/Wh in 2025, docs/parameters_matrix.csv "Strom-Arbeitspreis Sensitivitaet hoch"

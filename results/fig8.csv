@@ -1,0 +1,144 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,Germany,line,,2025,0,,,,,#0065bd,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,Germany,line,,2030,0.436379,,,,,#0065bd,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,Germany,line,,2035,-2.39317,,,,,#0065bd,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,Germany,line,,2040,-7.10792,,,,,#0065bd,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,Germany,line,,2045,-11.8637,,,,,#0065bd,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,Germany,line,,2050,-15.6036,,,,,#0065bd,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,Germany,line,,2055,-18.0988,,,,,#0065bd,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,"price scenarios, range",band,,2025,0,,0,,,#0065bd,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,"price scenarios, range",band,,2030,-0.00838134,,0.776547,,,#0065bd,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,"price scenarios, range",band,,2035,-4.87009,,0.229692,,,#0065bd,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,"price scenarios, range",band,,2040,-11.0837,,-2.21196,,,#0065bd,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,"price scenarios, range",band,,2045,-16.2797,,-4.23613,,,#0065bd,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,"price scenarios, range",band,,2050,-20.3428,,-5.85254,,,#0065bd,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,"price scenarios, range",band,,2055,-23.0754,,-7.08423,,,#0065bd,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,,text,,2055.6,-18.0988,,,,−18.1,#0065bd,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,,text,,,,,,,battery electric pathway dearer,#000000,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,,,text,,,,,,,cheaper,#000000,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,Germany,line,,2025,0.213056,,,,,#0065bd,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,Germany,line,,2030,0.907302,,,,,#0065bd,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,Germany,line,,2035,1.68682,,,,,#0065bd,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,Germany,line,,2040,2.5091,,,,,#0065bd,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,Germany,line,,2045,2.44405,,,,,#0065bd,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,Germany,line,,2050,2.59372,,,,,#0065bd,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,Germany,line,,2055,2.59372,,,,,#0065bd,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2025,0.0575252,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2030,0.244972,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2035,0.45544,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2040,0.677457,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2045,0.659894,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2050,0.700305,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2055,0.700305,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2025,0.368587,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2030,1.56963,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2035,2.91819,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2040,4.34074,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2045,4.22821,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2050,4.48714,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",line,,2055,4.48714,,,,,#0065bd,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",band,,2025,0.213056,,0.213056,,,#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",band,,2030,0.213056,,0.907649,,,#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",band,,2035,0.907302,,1.68778,,,#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",band,,2040,1.68682,,2.51152,,,#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",band,,2045,2.44405,,2.51152,,,#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",band,,2050,2.44405,,2.59636,,,#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,"price scenarios, range",band,,2055,2.59372,,2.59636,,,#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,,text,,2055.6,2.59372,,,,2.6,#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,,text,,,,,,,"Germany −1,073 EUR",#0065bd,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,,,text,,,,,,,abatement cost per discounted t,#000000,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2023.9,0.205214,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2028.9,1.22864,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2033.9,1.99334,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2038.9,1.99105,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2043.9,1.99034,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2048.9,1.98902,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2023.9,1.31489,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2028.9,7.87242,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2033.9,12.7721,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2038.9,12.7575,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2043.9,12.7529,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,Germany,marker,,2048.9,12.7445,,,,,#0065bd,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",bar,,2023.9,0,,0.570704,0.570704,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",bar,,2028.9,0,,2.85666,2.85666,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",bar,,2033.9,0,,4.59773,4.59773,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",bar,,2038.9,0,,4.48856,4.48856,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",bar,,2043.9,0,,4.45416,4.45416,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",bar,,2048.9,0,,4.39032,4.39032,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,public charging,bar,,2023.9,0.570704,,0.760053,0.189349,,#98c6ea,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,public charging,bar,,2028.9,2.85666,,4.55053,1.69387,,#98c6ea,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,public charging,bar,,2033.9,4.59773,,7.38271,2.78498,,#98c6ea,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,public charging,bar,,2038.9,4.48856,,7.37426,2.8857,,#98c6ea,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,public charging,bar,,2043.9,4.45416,,7.37163,2.91747,,#98c6ea,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,public charging,bar,,2048.9,4.39032,,7.36673,2.97641,,#98c6ea,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",segment,,2023.9,0.205214,2023.9,1.31489,,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",segment,,2028.9,1.22864,2028.9,7.87242,,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",segment,,2033.9,1.99334,2033.9,12.7721,,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",segment,,2038.9,1.99105,2038.9,12.7575,,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",segment,,2043.9,1.99034,2043.9,12.7529,,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,"price scenarios, range",segment,,2048.9,1.98902,2048.9,12.7445,,,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,,text,,,,,,,Germany 40 %,#0065bd,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,,,text,,,,,,,public share in 2050,#000000,
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,Germany,line,price scenarios,-23.0754,-1,,,,,#0065bd,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,Germany,line,price scenarios,-7.08423,-1,,,,,#0065bd,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,price scenarios,-18.0988,-1,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,fidelity,-18.0988,-2,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,Germany,line,statistics,-23.9543,-3,,,,,#0065bd,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,Germany,line,statistics,-3.186,-3,,,,,#0065bd,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,statistics,-18.0988,-3,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,public charging,line,all items per km,-20.4073,-4,,,,,#98c6ea,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,public charging,line,all items per km,9.74062,-4,,,,,#98c6ea,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,all items per km,-8.69573,-4,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,"price scenarios, range",line,with rigid trucks,-18.0988,-5,,,,,#0065bd,--
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,"price scenarios, range",line,with rigid trucks,-28.6461,-5,,,,,#0065bd,--
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,,marker,with rigid trucks,-28.6461,-5,,,,,#1f77b4,None
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,with rigid trucks,-18.0988,-5,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,price scenarios,-0.992516,-7.4,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,fidelity,-0.992516,-8.4,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,statistics,-0.992516,-9.4,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,all items per km,-0.869319,-10.4,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,charging power (f),line,with rigid trucks,-0.992516,-11.4,,,,,#000000,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,,text,fidelity,-17.0988,-2,,,,not applied to costs,#000000,
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,,,text,fidelity,-1.99252,-8.4,,,,not applied to costs,#000000,
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,Germany,line,,51.7702,-1,,,,,#0065bd,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,Germany,line,,51.8268,-1,,,,,#0065bd,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,51.7702,-1,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,Germany,line,,13.978,-2,,,,,#0065bd,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,Germany,line,,89.5625,-2,,,,,#0065bd,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,51.7702,-2,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,Germany,line,,9.11329,-3,,,,,#0065bd,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,Germany,line,,68.5194,-3,,,,,#0065bd,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,51.7702,-3,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,51.7702,-4,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,"price scenarios, range",line,,51.7702,-5,,,,,#0065bd,--
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,"price scenarios, range",line,,99.9001,-5,,,,,#0065bd,--
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,,marker,,99.9001,-5,,,,,#1f77b4,None
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,51.7702,-5,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,43.9162,-7.4,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,43.9162,-8.4,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,43.9162,-9.4,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,43.9162,-10.4,,,,,#000000,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,,charging power (f),line,,43.9162,-11.4,,,,,#000000,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,Germany,line,,2025,0.461657,,,,,#0065bd,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,Germany,line,,2030,2.26212,,,,,#0065bd,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,Germany,line,,2035,3.78559,,,,,#0065bd,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,Germany,line,,2040,3.78559,,,,,#0065bd,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,Germany,line,,2045,3.78559,,,,,#0065bd,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,Germany,line,,2050,3.78559,,,,,#0065bd,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,Germany,line,,2055,3.78559,,,,,#0065bd,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2025,0.124647,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2030,0.610772,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2035,1.02211,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2040,1.02211,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2045,1.02211,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2050,1.02211,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2055,1.02211,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2025,0.798667,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2030,3.91347,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2035,6.54907,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2040,6.54907,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2045,6.54907,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2050,6.54907,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,"price scenarios, range",line,,2055,6.54907,,,,,#0065bd,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,,text,,,,,,,Germany 36.9 thousand,#0065bd,
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,,,text,,,,,,,charging points in 2050,#000000,

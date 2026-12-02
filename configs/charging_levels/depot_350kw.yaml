@@ -1,0 +1,20 @@
+# Depot charging power level 350 kW, one of the three levels of the discrete outer
+# optimisation over {50, 150, 350} kW (docs/decisions.md D23 recommendation 1).
+# The charge point cost follows the level: depot_charging_levels.350.capex_eur in
+# configs/base.yaml, chapter 4 (e-Prime) tab:CostSensitivity, params/charger_capex/NOTES.md.
+# C2 reads the overridden power (tests/test_c2_override_propagation.py), so the
+# depot-chargeable set is recomputed per level.
+# D44 A5: depot_charging_level_kw makes the code write this level's charge point maintenance
+# (depot_charging_levels.350.mntex_eur_per_year in configs/base.yaml) into bev,mntex_fix_glider
+# and check that power and charge point cost below are the level's
+# (scenario_builder._apply_charging_level). The charge point cost below is the 2025 value,
+# charger_cost_trajectory scales it per stage (D44 A6).
+depot_charging_level_kw: 350
+
+scenario_overrides:
+  - block: bev
+    key: pwr_chg_max
+    value: 350000
+  - block: bev
+    key: capex_fix_charger
+    value: 162335  # EUR per charge point, docs/parameters_matrix.csv "Ladepunkt-CAPEX Stufe 350 kW Basis"

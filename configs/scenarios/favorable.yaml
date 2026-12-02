@@ -1,0 +1,23 @@
+# Scenario: Favorable — Green Acceleration
+# Cheap renewables, expensive grid, stricter CO2, cheap capital
+# Represents: successful energy transition, strong policy, tech learning curves met
+
+technology_costs:
+  pv:
+    base_cost_per_w: 0.90       # Low PV cost
+  ess:
+    base_cost_per_wh: 0.45      # Low ESS cost
+
+economics:
+  wacc: 0.035                    # Low WACC, real, D44 B5 (Fraunhofer ISE 2024, as wacc_low.yaml). Was 0.025
+
+emissions:
+  annual_reduction_rate: 0.030   # 3.0%/yr (stricter than base 2.5%)
+
+scenario_overrides:
+  - block: grid
+    key: opex_spec_g2s
+    value: "timeseries/grid_opex_g2s_180d_high"   # Grid expensive (+20%)
+  - block: grid
+    key: opex_spec_s2g
+    value: "timeseries/grid_opex_s2g_180d_high"   # Feed-in also higher

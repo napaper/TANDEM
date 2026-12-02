@@ -1,0 +1,19 @@
+{
+ "depot_a_base": 327739.4394224425,
+ "depot_b50_base": 2252912.136877276,
+ "depot_b150_base": 2281779.335877276,
+ "depot_a_sens_diesel_uba_prognos": 327739.4394224425,
+ "depot_a_sens_ghg_quota_cap600": 327739.4394224425,
+ "depot_a_sens_ghg_quota_off": 327739.4394224425,
+ "depot_a_sens_public_charging_flat_050": 327739.4394224425,
+ "depot_a_sens_stage2025_icct_interpolated": 327739.4394224425,
+ "depot_a_sens_vehicle_prices_hoppe_hc_ltm": 327739.4394224425,
+ "depot_a_sens_vehicle_prices_hoppe_lc_htm": 327739.4394224425,
+ "depot_b_sens_diesel_uba_prognos": 2252912.136877276,
+ "depot_b_sens_ghg_quota_cap600": 2252912.136877276,
+ "depot_b_sens_ghg_quota_off": 2252912.136877276,
+ "depot_b_sens_public_charging_flat_050": 2252912.136877276,
+ "depot_b_sens_stage2025_icct_interpolated": 2252912.136877276,
+ "depot_b_sens_vehicle_prices_hoppe_hc_ltm": 2252912.136877276,
+ "depot_b_sens_vehicle_prices_hoppe_lc_htm": 2252912.136877276
+}

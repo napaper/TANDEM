@@ -1,0 +1,15 @@
+# Sensitivity D162 (review M6, Anna 2026-11-18): GHG quota revenue at 150 EUR2025/t CO2eq instead of 255 EUR2025/t
+# (260 EUR/t nominal 2026 / 1.02, D124 a). The price point is the review's lower case, not a market quote, in the same
+# price basis as the base case (EUR2025, real constant over all stages). Same tonnes per BET and year as the base case
+# (54,800 kWh x 0.0036 GJ/kWh x factor x (94 - 0.4 x 113) kg/GJ, 2025 and 2026 counted as 0), rounded to whole EUR.
+# No diesel-only twin: a run without BET earns no quota, its twin equals <depot>_diesel_only. Depot A and B only
+# (Depot C: no German quota, configs/countries/uk.yaml). params/thg_quote/NOTES.md section 5a.
+ghg_quota:
+  enabled: true
+  revenue_eur_per_bet_year:
+    2025: 3466
+    2030: 5776
+    2035: 3610
+    2040: 1444
+    2045: 1444
+    2050: 1444

@@ -1,0 +1,141 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,"Vehicle capital, net",69.0782,8.69,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,"Depot capital, net",69.0782,8.31,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,"Depot capital, net",69.9604,7.69,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Depot electricity,69.9604,7.31,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Depot electricity,89.3333,6.69,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Public charging,89.3333,6.31,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Public charging,108.065,5.69,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Diesel fuel,108.065,5.31,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Diesel fuel,14.3635,4.69,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Maintenance,14.3635,4.31,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Maintenance,6.66401,3.69,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Toll or levy,6.66401,3.31,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Toll or levy,-15.7928,2.69,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,GHG quota revenue,-15.7928,2.31,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,GHG quota revenue,-40.9279,1.69,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,line,Net difference,-40.9279,1.31,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,break-even stage,vline,,0,,,,,,#000000,-
+fig6,a,"Depot A Germany, 18 trucks",,,A,BET dearer,barh,"Vehicle capital, net",0,9,69.0782,,69.0782,,#e6e6e6,
+fig6,a,"Depot A Germany, 18 trucks",,,A,BET dearer,barh,"Depot capital, net",69.0782,8,69.9604,,0.88217,,#e6e6e6,
+fig6,a,"Depot A Germany, 18 trucks",,,A,BET dearer,barh,Depot electricity,69.9604,7,89.3333,,19.3729,,#e6e6e6,
+fig6,a,"Depot A Germany, 18 trucks",,,A,BET dearer,barh,Public charging,89.3333,6,108.065,,18.7322,,#e6e6e6,
+fig6,a,"Depot A Germany, 18 trucks",,,A,"net difference, % of diesel TCO",barh,Net difference,0,1,-40.9279,,-40.9279,,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,barh,"Net, vintage accounting",0,0,-33.343,,-33.343,,#ffffff,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,"Vehicle capital, net",74.0782,9,,,,+69,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,"Depot capital, net",74.9604,8,,,,+1,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,Depot electricity,94.3333,7,,,,+19,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,Public charging,113.065,6,,,,+19,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,Diesel fuel,113.065,5,,,,−94,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,Maintenance,19.3635,4,,,,−8,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,Toll or levy,11.664,3,,,,−22,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,GHG quota revenue,-10.7928,2,,,,−25,#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,Net difference,5,1,,,,−41 (−3.6 %),#000000,
+fig6,a,"Depot A Germany, 18 trucks",,,A,,text,"Net, vintage accounting",5,0,,,,−33 (−2.9 %),#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,"Vehicle capital, net",121.012,8.69,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,"Depot capital, net",121.012,8.31,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,"Depot capital, net",121.431,7.69,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Depot electricity,121.431,7.31,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Depot electricity,150.804,6.69,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Public charging,150.804,6.31,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Public charging,196.434,5.69,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Diesel fuel,196.434,5.31,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Diesel fuel,51.1366,4.69,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Maintenance,51.1366,4.31,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Maintenance,41.1976,3.69,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Toll or levy,41.1976,3.31,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Toll or levy,4.86842,2.69,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,GHG quota revenue,4.86842,2.31,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,GHG quota revenue,-39.3407,1.69,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,line,Net difference,-39.3407,1.31,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,break-even stage,vline,,0,,,,,,#000000,-
+fig6,a,"Depot B Germany, 83 trucks",,,B,BET dearer,barh,"Vehicle capital, net",0,9,121.012,,121.012,,#e6e6e6,
+fig6,a,"Depot B Germany, 83 trucks",,,B,BET dearer,barh,"Depot capital, net",121.012,8,121.431,,0.419108,,#e6e6e6,
+fig6,a,"Depot B Germany, 83 trucks",,,B,BET dearer,barh,Depot electricity,121.431,7,150.804,,29.3733,,#e6e6e6,
+fig6,a,"Depot B Germany, 83 trucks",,,B,BET dearer,barh,Public charging,150.804,6,196.434,,45.63,,#e6e6e6,
+fig6,a,"Depot B Germany, 83 trucks",,,B,"net difference, % of diesel TCO",barh,Net difference,0,1,-39.3407,,-39.3407,,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,barh,"Net, vintage accounting",0,0,-27.5411,,-27.5411,,#ffffff,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,"Vehicle capital, net",126.012,9,,,,+121,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,"Depot capital, net",126.431,8,,,,0,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,Depot electricity,155.804,7,,,,+29,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,Public charging,201.434,6,,,,+46,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,Diesel fuel,201.434,5,,,,−145,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,Maintenance,56.1366,4,,,,−10,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,Toll or levy,46.1976,3,,,,−36,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,GHG quota revenue,9.86842,2,,,,−44,#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,Net difference,5,1,,,,−39 (−5.0 %),#000000,
+fig6,a,"Depot B Germany, 83 trucks",,,B,,text,"Net, vintage accounting",5,0,,,,−28 (−3.5 %),#000000,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"without GHG quota (A, B)",line,,2025,0,,,,,#0065bd,--
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"without GHG quota (A, B)",line,,2030,6.72981,,,,,#0065bd,--
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"without GHG quota (A, B)",line,,2035,7.93106,,,,,#0065bd,--
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"without GHG quota (A, B)",line,,2040,5.67516,,,,,#0065bd,--
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"without GHG quota (A, B)",line,,2045,-3.14238,,,,,#0065bd,--
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"without GHG quota (A, B)",line,,2050,-10.8599,,,,,#0065bd,--
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"without GHG quota (A, B)",line,,2055,-15.7928,,,,,#0065bd,--
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2025,0,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2030,4.00076,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2035,-3.14676,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2040,-13.8317,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2045,-25.1249,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2050,-34.6602,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2055,-40.9279,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",marker,,2025,0,,,,,#0065bd,None
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",marker,,2030,4.00076,,,,,#0065bd,None
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",marker,,2035,-3.14676,,,,,#0065bd,None
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",marker,,2040,-13.8317,,,,,#0065bd,None
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",marker,,2045,-25.1249,,,,,#0065bd,None
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",marker,,2050,-34.6602,,,,,#0065bd,None
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",marker,,2055,-40.9279,,,,,#0065bd,None
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2032.8,-5,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2032.8,5,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2032.8,6,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"cumulative, base pair",line,,2032.8,82,,,,,#0065bd,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,break-even stage,hline,,,0,,,,,#000000,-
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"BET cheaper (Germany, UK)",band,,2025,0,,0,,,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"BET cheaper (Germany, UK)",band,,2030,0.432617,,6.72981,,,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"BET cheaper (Germany, UK)",band,,2035,-17.6323,,10.944,,,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"BET cheaper (Germany, UK)",band,,2040,-39.3403,,16.9756,,,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"BET cheaper (Germany, UK)",band,,2045,-53.8708,,17.0608,,,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"BET cheaper (Germany, UK)",band,,2050,-65.7832,,13.9743,,,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,"BET cheaper (Germany, UK)",band,,2055,-73.7962,,11.4873,,,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,,text,,2054.5,-6.7928,,,,−16,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,,text,,2032.8,95,,,,stage 2030,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,,text,,2054.5,-49.9279,,,,−41,#0065bd,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,,text,,,,,,,BET dearer,#000000,
+fig6,b,,End of stage,"Cumulative difference in kEUR per truck, NPV discounted",A,,text,,,,,,,BET cheaper,#000000,
+fig6,c,,End of stage,,B,"without GHG quota (A, B)",line,,2025,0,,,,,#0065bd,--
+fig6,c,,End of stage,,B,"without GHG quota (A, B)",line,,2030,15.8752,,,,,#0065bd,--
+fig6,c,,End of stage,,B,"without GHG quota (A, B)",line,,2035,30.5013,,,,,#0065bd,--
+fig6,c,,End of stage,,B,"without GHG quota (A, B)",line,,2040,31.8389,,,,,#0065bd,--
+fig6,c,,End of stage,,B,"without GHG quota (A, B)",line,,2045,21.1171,,,,,#0065bd,--
+fig6,c,,End of stage,,B,"without GHG quota (A, B)",line,,2050,11.1367,,,,,#0065bd,--
+fig6,c,,End of stage,,B,"without GHG quota (A, B)",line,,2055,4.86842,,,,,#0065bd,--
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2025,0,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2030,12.0282,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2035,8.18643,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2040,-3.60428,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2045,-18.1819,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2050,-30.9935,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2055,-39.3407,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",marker,,2025,0,,,,,#0065bd,None
+fig6,c,,End of stage,,B,"cumulative, base pair",marker,,2030,12.0282,,,,,#0065bd,None
+fig6,c,,End of stage,,B,"cumulative, base pair",marker,,2035,8.18643,,,,,#0065bd,None
+fig6,c,,End of stage,,B,"cumulative, base pair",marker,,2040,-3.60428,,,,,#0065bd,None
+fig6,c,,End of stage,,B,"cumulative, base pair",marker,,2045,-18.1819,,,,,#0065bd,None
+fig6,c,,End of stage,,B,"cumulative, base pair",marker,,2050,-30.9935,,,,,#0065bd,None
+fig6,c,,End of stage,,B,"cumulative, base pair",marker,,2055,-39.3407,,,,,#0065bd,None
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2038.47,-5,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2038.47,5,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2038.47,6,,,,,#0065bd,-
+fig6,c,,End of stage,,B,"cumulative, base pair",line,,2038.47,82,,,,,#0065bd,-
+fig6,c,,End of stage,,B,break-even stage,hline,,,0,,,,,#000000,-
+fig6,c,,End of stage,,B,"BET cheaper (Germany, UK)",band,,2025,0,,0,,,#0065bd,
+fig6,c,,End of stage,,B,"BET cheaper (Germany, UK)",band,,2030,6.99845,,15.8752,,,#0065bd,
+fig6,c,,End of stage,,B,"BET cheaper (Germany, UK)",band,,2035,-20.9931,,39.3559,,,#0065bd,
+fig6,c,,End of stage,,B,"BET cheaper (Germany, UK)",band,,2040,-49.9523,,53.6012,,,#0065bd,
+fig6,c,,End of stage,,B,"BET cheaper (Germany, UK)",band,,2045,-69.5721,,56.7456,,,#0065bd,
+fig6,c,,End of stage,,B,"BET cheaper (Germany, UK)",band,,2050,-86.0859,,53.978,,,#0065bd,
+fig6,c,,End of stage,,B,"BET cheaper (Germany, UK)",band,,2055,-97.1516,,51.5192,,,#0065bd,
+fig6,c,,End of stage,,B,,text,,2054.5,13.8684,,,,+5,#0065bd,
+fig6,c,,End of stage,,B,,text,,2038.47,95,,,,stage 2035,#0065bd,
+fig6,c,,End of stage,,B,,text,,2054.5,-48.3407,,,,−39,#0065bd,

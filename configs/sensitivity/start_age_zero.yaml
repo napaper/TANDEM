@@ -1,0 +1,6 @@
+# D25 / D44 B6: every diesel truck starts with the age counter 0, the behaviour of every run up
+# to v2.1 bit for bit. With ceil(7.7 / 5) = 2 age stages all trucks then age out together in
+# 2030. Reproduction and comparison case for fleet_replacement.start_age 'distribution'
+# (configs/base.yaml). Changes exactly one value.
+fleet_replacement:
+  start_age: zero

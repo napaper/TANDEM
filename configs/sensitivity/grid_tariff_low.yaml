@@ -1,0 +1,13 @@
+# Sensitivity: electricity energy price, low bound of chapter 4 (Bertucci2025), D26/D27.
+#
+# D48 (b), decided 2026-10-17: the sensitivity scales the energy price PATH of configs/base.yaml
+# (electricity_price_trajectory.energy_eur_per_wh, D44 A3 b) instead of fixing one price in every
+# stage. The sourced bound below is the value in the first year of the path (2025), every stage
+# gets path[year] x anchor / path[2025] (config_loader._apply_electricity_price_anchor, same rule
+# as the PV stage path). Only the level changes, not the form of the path. The demand charge
+# (peak_eur_per_w_year) stays on its base path, as in chapter 4, which varies only the energy price.
+# Until D48 this file set public,opex_spec_g2s as a scenario override, constant in every stage.
+# Feed-in runs over its own market pv_feedin and is not varied here.
+electricity_price_trajectory:
+  anchor:
+    energy_eur_per_wh: 0.000043  # EUR/Wh in 2025, docs/parameters_matrix.csv "Strom-Arbeitspreis Sensitivitaet niedrig"

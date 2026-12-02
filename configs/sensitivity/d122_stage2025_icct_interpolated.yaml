@@ -1,0 +1,29 @@
+# Sensitivity D122 (b), Anna 2026-11-11: stage 2025 vehicle prices linearly interpolated between ICCT WP 2023-28
+# Table C1 model year 2023 and model year 2030 (5-LH, 500 km), instead of model year 2023 for stage 2025.
+# params/bet_vehicle/NOTES.md section 8.5: BEV 2025 about 304,600 EUR2023, diesel about 156,300 EUR2023
+# (derived there, rounded). x 1.045 (CPI 2023 to 2025): BEV 318,307 EUR2025 at 760 kWh, diesel 163,334 EUR2025.
+# Same split as the base case (way c): glider plus drivetrain 138,661 kept, battery = (318,307 - 138,661) / 760
+# = 236.38 EUR2025/kWh. Both drivetrains are interpolated, so the comparison stays symmetric.
+# Stages 2030 to 2050 are unchanged (Hoppe et al. 2026 MC_MTM). Only purchases in stage 2025 are affected.
+# Checked 2026-11-11 at the PDF (params/bet_vehicle/sources/ICCT_WP2023-28_Basma_Rodriguez_2023_TCO_trucks_Europe.pdf,
+# p. 25 Table C1, 5-LH 500 km): diesel 152k / 167k, BEV 354k / 181k EUR2023 for MY 2023 / 2030. Interpolated 2025:
+# BEV 354 - 2/7 x 173 = 304.57k, diesel 152 + 2/7 x 15 = 156.29k, equal to the rounded values above.
+technology_costs:
+  bev:
+    base_cost_per_wh: 0.236376
+    cost_by_year:
+      2025: 0.236376
+      2030: 0.190164
+      2035: 0.159457
+      2040: 0.133139
+      2045: 0.123850
+      2050: 0.123850
+icet_costs:
+  capex_eur_per_vehicle: 163334
+  capex_eur_by_year:
+    2025: 163334
+    2030: 162838
+    2035: 165818
+    2040: 168797
+    2045: 170897
+    2050: 172996

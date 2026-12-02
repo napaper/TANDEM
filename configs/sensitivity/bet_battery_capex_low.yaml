@@ -1,0 +1,9 @@
+# Sensitivity: BET battery price, low bound of chapter 4 (Danielis2025), D26.
+# Sets the 2025 value of the battery cost in technology_costs.bev. Since D46 preparation
+# (2026-10-17) configs/base.yaml carries that block, so the file acts in every chain (configs/d15.yaml
+# is retired since D49). Without a battery path the price is this value in every stage, with the
+# D46 path (cost_by_year) the whole path is scaled by value / 0.165, the same rule as
+# pv_capex_low/high.
+technology_costs:
+  bev:
+    base_cost_per_wh: 0.1  # EUR/Wh, docs/parameters_matrix.csv "BET Batterie spez. Sensitivitaet niedrig"

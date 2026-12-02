@@ -1,0 +1,19 @@
+# Depot B base run depot_b_charger_50kw at 15 min with the demand charge billed on the 15-minute peak (D162, review M7).
+# Same as configs/resolution/timestep_15min_peak15.yaml, with the 50 kW level of configs/charging_levels/depot_50kw.yaml
+# written into the same file (scenario_overrides lists replace each other in config_loader.deep_merge), as
+# timestep_15min_depot_b_charger_50kw.yaml does. Values copied unchanged from depot_50kw.yaml, keep the files in step.
+depot_charging_level_kw: 50
+
+scenario_overrides:
+  - block: bev
+    key: pwr_chg_max
+    value: 50000
+  - block: bev
+    key: capex_fix_charger
+    value: 25549  # EUR per charge point, as configs/charging_levels/depot_50kw.yaml (params/charger_capex/NOTES.md)
+  - block: scenario
+    key: timestep
+    value: 15min
+  - block: grid
+    key: peak_period_measurement
+    value: 15min

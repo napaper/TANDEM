@@ -1,0 +1,7 @@
+# C2 sensitivity: tolerance for non-servable days 0.10 instead of 0.05.
+# This is one of the two parameters the split actually reacts to. It admits the
+# two borderline vehicles bev3 (5.5 % of days) and bev2 (8.3 %).
+# Expected split 11 of 18 instead of 9.
+# See archive/docs/c2_split_sensitivitaet.md.
+fleet_replacement:
+  max_infeasible_day_frac: 0.10

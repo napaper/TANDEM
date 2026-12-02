@@ -1,0 +1,11 @@
+# C2 sensitivity: depot charge power 22 kW instead of 50 kW.
+# Below roughly 30 kW the overnight charge window stops saturating and charge
+# power becomes binding again. Expected split 8 of 18 instead of 9.
+# See archive/docs/c2_split_sensitivitaet.md.
+# NOTE D23: 22 kW is not one of the chapter-4 levels {50, 150, 350} kW and has no
+# sourced charge point cost. This variant keeps the 50 kW cost of the template, so its
+# depot CAPEX is not a valid cost figure, only its C2 split is.
+scenario_overrides:
+  - block: bev
+    key: pwr_chg_max
+    value: 22000

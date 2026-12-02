@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Run manifest",
+  "description": "Required in every run folder. A run without a manifest counts as invalid.",
+  "type": "object",
+  "required": ["run_id", "git_sha", "config_hash", "solver", "started", "status"],
+  "properties": {
+    "run_id":      { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}_[a-z]+_[a-z0-9_]+_v\\d+\\.\\d+$",
+                     "description": "<date>_<depot>_<case>_v<major>.<minor> after D52, e.g. 2026-10-19_depot_a_base_v1.0. The version is a git tag on the computed commit (docs/modellversionen.md). Runs before D52 carry the old pattern <date>_<variant>_<sha> (D36 a1) and no longer validate against this schema, their provenance is in runs/INDEX.md. Runs with --allow-untagged end in _untagged_<sha7> and are invalid on purpose." },
+    "model_version": { "type": "string", "pattern": "^v\\d+\\.\\d+$",
+                       "description": "Version tag of the computed commit (D52). Missing for a run without a tag or from a modified working tree." },
+    "git_sha":     { "type": "string",
+                     "description": "Full commit hash, on the VM from .git_commit, with -dirty for a modified working tree. The short hash for runs before D52." },
+    "config_hash": { "type": "string" },
+    "config_path": { "type": "string" },
+    "depot":       { "type": "string", "enum": ["depot_b", "depot_a", "uk"] },
+    "scenario":    { "type": "string" },
+    "solver":      { "type": "string" },
+    "solver_version": { "type": "string" },
+    "solve_mode":  { "type": "string", "enum": ["global_optimum", "rolling_horizon", "timing_dp"],
+                     "description": "timing_dp: exact timing dynamic program (D66, D87, tandem.plan.timing.run), run_id <date>_<depot>_adp_<space>[_c3]_<bands>_v<major>.<minor>, kpis from the recomputed policy chain." },
+    "timing_dp":   { "type": "object",
+                     "description": "Only for solve_mode timing_dp: decision space, bands, tie break, workers, solver threads per LP, Markov sample (D90 pending), LP plan and the results DP value, recomputed cost, TCO of the policy and the reference chain, Markov verdict. Details in adp_result.json." },
+    "stages":      { "type": "array", "items": { "type": "integer" } },
+    "started":     { "type": "string", "format": "date-time" },
+    "runtime_s":   { "type": "number" },
+    "status":      { "type": "string", "enum": ["running", "done", "failed", "invalid"] },
+    "revoletion": {
+      "type": "object",
+      "description": "Origin of the vendored REVOL-E-TION (D12 a, D96 M4, tandem.plan.manifest.get_vendored_revoletion_info) and the LP status per stage (V7). Optional, manifests before M4 carry only commit, commit_full and initialized, with commit null, and stay valid. The copy is verified when tree equals git rev-parse <commit_full>:src/revoletion and dirty is false.",
+      "properties": {
+        "source":              { "type": "string", "enum": ["vendored"] },
+        "path":                { "type": "string" },
+        "initialized":         { "type": "boolean", "description": "Since D12 (a): the package sits under src/revoletion. Until D12 the checkout status of the submodule." },
+        "upstream_repository": { "type": ["string", "null"] },
+        "upstream_commit":     { "type": ["string", "null"] },
+        "upstream_version":    { "type": ["string", "null"], "description": "Version in the upstream pyproject at upstream_commit, from src/revoletion/_vendored.py." },
+        "version":             { "type": ["string", "null"], "description": "Version that REVOL-E-TION writes as run,version_revoletion into its summary, <upstream>+tandem.<upstream_commit>." },
+        "commit":              { "type": ["string", "null"] },
+        "commit_full":         { "type": ["string", "null"], "description": "Commit of the tandem repository the copy belongs to: HEAD locally, .git_commit on the VM. The copy has no commit of its own." },
+        "tree":                { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$", "description": "Git tree hash of src/revoletion, computed from the files on disk, also without .git." },
+        "dirty":               { "type": ["boolean", "null"], "description": "Locally: a change under src/revoletion according to git status, or tree unequal to HEAD. On the VM: the -dirty mark of .git_commit, which covers the whole tree." },
+        "dirty_source":        { "type": ["string", "null"] },
+        "changed_files":       { "type": ["array", "null"], "items": { "type": "string" } },
+        "debugmode":           { "type": "boolean", "description": "V7: stages solved with --debugmode (config key revoletion.debugmode)." },
+        "solver_stats":        { "type": "object", "description": "V7: per stage year captured, problem_class, optimality_tol, terminated_optimal, objective, solve_seconds from the solver log. Only with revoletion.debugmode." }
+      }
+    },
+    "kpis": {
+      "type": "object",
+      "description": "Key figures, always with the unit in the key name. One quantity per name: two figures that differ only in the discounting or in the extrapolation step never share a name. A comparison with an outside number always names the basis of comparison as well, see docs/parameters.md.",
+      "properties": {
+        "npc_eur":                 { "type": "number" },
+        "npc_delta_vs_icet_eur":   { "type": "number" },
+
+        "npv_stage_eur": {
+          "type": "number",
+          "description": "NPV of a single stage as REVOL-E-TION reports it for the stage scenario, that is, referred to the start of this stage and NOT discounted to the base year. In the code the field npv in results_parser.py. Never call it 'total NPV'."
+        },
+        "npv_discounted_eur": {
+          "type": "number",
+          "description": "NPV of a single stage, discounted with the real WACC to the base year of the first stage (invariant 4). In the code the field npv_discounted. The canonical discounting formula is in MultiStageConfig.get_discount_factor."
+        },
+        "npv_total_discounted_eur": {
+          "type": "number",
+          "description": "Sum of the discounted stage NPVs over all stages. This and only this is the 'total NPV' of the manuscript, matching Eq. (3). In the code the field total_npv. Confusing this quantity with the undiscounted sum once caused an apparent deviation of 35.9 percent against the reference values."
+        },
+
+        "npv_total_discounted_incl_diesel_eur": {
+          "type": "number",
+          "description": "D41, D54: sum of npv_discounted_incl_diesel over all stages, that is npv_total_discounted_eur minus the discounted diesel operating cost (fuel and maintenance) of the trucks still on diesel in the stage. Without the purchase of the diesel trucks. Only for runs with the diesel term."
+        },
+        "diesel_opex_total_discounted_eur": {
+          "type": "number",
+          "description": "D54: sum of diesel_opex_discounted_eur, fuel and maintenance of the diesel trucks, discounted to the base year, as positive cost."
+        },
+        "icet_capex_total_discounted_eur": {
+          "type": "number",
+          "description": "D54: sum of icet_capex_discounted_eur, capital cost of the diesel trucks per stage booked as REVOL-E-TION books every BET (price at the stage start, linear residual value at the stage end, icet_costs), discounted to the base year, as positive cost."
+        },
+        "npv_total_discounted_tco_eur": {
+          "type": "number",
+          "description": "D54: sum of npv_discounted_tco, depot, BET, diesel operation and diesel purchase booked alike. The quantity compared between <depot>_base and <depot>_diesel_only (analysis/tco_comparison.py). From v3.0 with toll (D25) when toll_total_discounted_eur is in the manifest: then also minus diesel toll and BET toll. Without this figure (toll_off.yaml, runs up to v2.1) without toll."
+        },
+        "toll_diesel_total_discounted_eur": {
+          "type": "number",
+          "description": "D25, D31: sum of toll_diesel_discounted_eur, road toll of the trucks still on diesel in the stage: annual km times the tolled share of the truck (GPS tracks, file toll.tolled_share_file, column toll.share_column) times the diesel rate toll.diesel_eur_per_km (0.348 EUR/km, real and constant) times the stage duration, paid at the end of each year and discounted to the base year like the diesel fuel. Positive cost. Not in the optimization, part of the TCO and of the D55 order."
+        },
+        "toll_bet_total_discounted_eur": {
+          "type": "number",
+          "description": "D25, D44 A4: sum of toll_bet_discounted_eur, road toll of the BET: annual km times tolled share times the BET rate of the stage (toll.bet_eur_per_km_trajectory, 0 until mid 2031, stage 2030 time weighted 0.118, then 0.168 EUR/km) times the stage duration, discounted like the diesel toll. Positive cost. Not in the optimization (REVOL-E-TION has no toll), part of the TCO."
+        },
+        "toll_total_discounted_eur": {
+          "type": "number",
+          "description": "D25: toll_diesel_total_discounted_eur plus toll_bet_total_discounted_eur. npv_total_discounted_tco_eur (and its vintage variant) is smaller by this amount than for a run without toll (cost negative). Missing for runs without toll."
+        },
+        "ghg_quota_revenue_total_discounted_eur": {
+          "type": "number",
+          "description": "D122 (b): sum of ghg_quota_revenue_discounted_eur, GHG quota revenue of the BET: number of BET in the stage times the revenue per BET and year of the stage year (ghg_quota.revenue_eur_per_bet_year, params/thg_quote/NOTES.md) times the stage duration, paid at the end of each year and discounted to the base year like the BET toll. Positive revenue, npv_total_discounted_tco_eur is larger by this amount (cost negative). Not in the optimization. Missing when ghg_quota is off or the depot country is not in country_scope."
+        },
+        "vintage_correction_total_discounted_eur": {
+          "type": "number",
+          "description": "D76 (a), D11: correction of the reported cost when carried over PV, storage, grid connection, BET battery and charge points are charged at the price of their purchase year instead of the price of the current stage (tandem.plan.vintage, sum of vintage_correction_discounted_eur). Positive means the vintage basis is more expensive than reported. Discounted to the base year. Reported only, the optimization stays unchanged."
+        },
+        "npv_total_discounted_tco_vintage_eur": {
+          "type": "number",
+          "description": "D76 (a): corrected TCO, sum of npv_discounted_tco_vintage = npv_discounted_tco minus vintage_correction_discounted_eur per stage. Same sign convention as npv_total_discounted_tco_eur (cost negative)."
+        },
+
+        "capex_pv_eur":            { "type": "number" },
+        "capex_ess_eur":           { "type": "number" },
+        "capex_charging_eur":      { "type": "number" },
+        "capex_grid_eur":          { "type": "number" },
+        "grid_connection_kw":      { "type": "number" },
+        "peak_load_kw":            { "type": "number" },
+        "annual_energy_mwh":       { "type": "number" },
+        "pv_self_supply_share":    { "type": "number" },
+
+        "co2_sim_t": {
+          "type": "number",
+          "description": "Sum of the emissions actually simulated over the six simulated periods. Never mix with co2_project_t."
+        },
+        "co2_project_t": {
+          "type": "number",
+          "description": "Emissions of the depot grid import extrapolated to the project duration, nothing else (sum of co2_prj_kg, grid import times grid,co2_spec_g2s of the stage). Meaning unchanged since the start, equal to co2_depot_grid_project_t. Not the CO2 headline figure, which is co2_ttw_grid_project_t since D75. Both quantities are legitimate but must never stand side by side without a label."
+        },
+        "co2_depot_grid_project_t": {
+          "type": "number",
+          "description": "D75 (a): CO2 of the depot grid import over all stages, grid import times the grid factor grid,co2_spec_g2s of the stage, extrapolated to the stage duration. Numerically equal to co2_project_t, a part of the headline figure co2_ttw_grid_project_t."
+        },
+        "co2_public_charging_project_t": {
+          "type": "number",
+          "description": "D75 (a): CO2 of the public charging of the BET over all stages, energy from public AC and DC charging per year (REVOL-E-TION energy_ext_ac_yrl and energy_ext_dc_yrl per truck) times the grid factor grid,co2_spec_g2s of the same stage times the stage duration. A part of the headline figure."
+        },
+        "co2_diesel_tailpipe_project_t": {
+          "type": "number",
+          "description": "D75 (a): tailpipe CO2 of the trucks still on diesel in the stage, tank to wheel without upstream chain, over all stages: annual km times the emission factor of the depot (diesel_tailpipe_co2.kg_per_km from the questionnaire consumption times 2.67 kg CO2e/l, params/diesel_co2/NOTES.md) times the stage duration. Missing for runs without the block diesel_tailpipe_co2 (up to v2.1). A part of the headline figure."
+        },
+        "co2_ttw_grid_project_t": {
+          "type": "number",
+          "description": "D75 (a), CO2 headline figure tank to wheel plus grid: co2_depot_grid_project_t plus co2_public_charging_project_t plus co2_diesel_tailpipe_project_t, over all stages. The quantity compared between <depot>_base and <depot>_diesel_only. Without the upstream chain of diesel and electricity (well to wheel, D75 b, not chosen). Reported only, the optimization and the CO2 limit of the pathway still act on the depot grid import alone."
+        },
+        "co2_reduction_t": {
+          "type": "number",
+          "description": "Emission reduction against the basis of comparison. The basis belongs in the field comparison_basis of the evaluation table concerned, not in this name."
+        }
+      }
+    },
+    "normalised": {
+      "type": "object",
+      "description": "Handover to the scaling stage. Required, otherwise the scaling has to compute it back.",
+      "required": ["per_vehicle", "per_vkm"],
+      "properties": {
+        "per_vehicle": { "type": "object" },
+        "per_vkm":     { "type": "object" }
+      }
+    }
+  }
+}

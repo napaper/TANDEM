@@ -1,0 +1,56 @@
+# Depot A: 18 vehicles
+# Overrides base.yaml with depot-specific values
+
+demand:
+  base_num_vehicles: 18
+  bev_log_dist_unit: km           # measured 2026-10-01, the D20 builder will write km
+
+emissions:
+  base_limit_kg: 45000            # 18 vehicles × 50 days × ~100 kWh/day × 0.35 kg/kWh
+
+revoletion:
+  settings_path: inputs/depot_a/settings.csv
+  scenario_path: inputs/depot_a/scenarios/base_180d.csv
+
+# D73 (d) part (a): roof limit of the PV in kWp (total incl. pre-existing PV), written into
+# pv,size_block_max (ScenarioBuilder._apply_pv_roof_limit).
+pv_roof:
+  size_block_max_kwp: 340        # kWp incl. pre-existing PV. Core hall at the questionnaire address, OSM
+                              # outline 6,289 m2 x 0.054 kWp/m2 (Agora/greenventory 2023), cross-check
+                              # by Anna in Google Earth pending (D73 addendum 2026-10-27).
+                              # Evidence: params/physical_constraints/NOTES.md
+
+# D25 / D44 B6: source of the start ages of this depot. The operator data carry no registration
+# years, so the KBA FZ 15 (2022) Tab. 16 distribution of semitrailer tractors applies (D108 (6), values in base.yaml,
+# vehicle_start_age). Read with fleet_replacement.start_age 'distribution', reported in RUN.md.
+vehicle_start_age:
+  source: kba_fz15_2022_tab16
+
+# D75 (a), addendum Anna 2026-10-27: tailpipe CO2 of this depot's diesel trucks, questionnaire
+# consumption 25.1 l/100 km (questionnaire of 06.02.2026) x 2.67 kg CO2e/l (GLEC v2.0, TTW).
+# Evidence: params/diesel_co2/NOTES.md.
+diesel_tailpipe_co2:
+  kg_per_km: 0.670
+
+# D75 addendum 2026-10-27: the diesel FUEL rate of this depot from the same questionnaire
+# consumption instead of the 28.3 l/100 km (ICCT WP 2023-14 Tab. 4, VECTO 5-LH) of configs/base.yaml.
+# D125 (Anna 2026-11-11): from 2030 Hoppe et al. 2026 BAU DE (Diesel mix, EUR2020/kWh x 1.219 x 9.97 kWh/l)
+# x 0.251 l/km, rounded to 0.0001. 2025 keeps the D108 (3) value (UBA/Prognos 2026 Tab. 11 / 1.19 x 1.022
+# x 0.251 l/km). Former path: configs/sensitivity/d125_diesel_uba_prognos_depot_a.yaml.
+# params/diesel_costs/NOTES.md section 10 and params/diesel_co2/NOTES.md.
+fleet_replacement:
+  diesel_opex_eur_per_km: 0.3449
+  diesel_opex_trajectory:
+    2025: 0.3449
+    2030: 0.5294
+    2035: 0.6134
+    2040: 0.7147
+    2045: 0.7125
+    2050: 0.6551
+
+# D25, D31: tolled share per truck from the GPS points (scripts/toll_share_from_db.py, forwarder 1),
+# joined onto the model trucks through data/processed/inputs/<depot>/timeseries/<log>_vehicle_map.csv
+# (scripts/write_vehicle_map.py). Rates in configs/base.yaml. Evidence: params/toll/NOTES.md.
+toll:
+  forwarder: "1"
+  tolled_share_file: data/processed/toll/depot_a_toll_trucks.csv

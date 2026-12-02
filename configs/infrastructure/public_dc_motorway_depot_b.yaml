@@ -1,0 +1,21 @@
+# Sensitivity "public DC only at the motorway" (docs/decisions.md D37, decided 2026-10-05).
+#
+# Same as public_dc_backup_depot_b.yaml (D34), but only stops whose track ends at a rest area or a
+# service area with fuel (location class motorway, src/tandem/prepare/bev_log_builder.py) offer
+# public DC. Customer and industrial sites (site) and every other stop (other) offer none.
+# Used ONLY to build the log data/processed/inputs/depot_b/timeseries/bev_log_365d_dc_motorway.csv
+# (bev_log_builder.py --infrastructure). A run selects that log with
+# configs/sensitivity/public_dc_motorway.yaml.
+#
+# Values and sources: identical to public_dc_backup_depot_b.yaml (power 350 kW and price 0.50 EUR/kWh
+# from chapter 4, min_stop_h 0.25 from Regulation (EC) No 561/2006 Art. 7, c_rate_max 0.626 from
+# D23/D24, depot_power_kw the depot charger of the template, unused by the log build).
+charging_infrastructure:
+  name: public_dc_motorway
+  depot_power_kw: 150
+  locations:
+    motorway: {channel: dc, power_kw: 350, price_eur_per_kwh: 0.50}
+    site: {channel: none}
+    other: {channel: none}
+  c_rate_max: 0.626
+  min_stop_h: 0.25

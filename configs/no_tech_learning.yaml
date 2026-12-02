@@ -1,0 +1,37 @@
+# Frozen technology costs: freeze technology costs at their 2025 level.
+#
+# Since D48 (a), decided 2026-10-17, this file is NOT part of the paper base chains any more. The
+# base runs carry the cost paths of configs/base.yaml, frozen costs are the sensitivity variant
+# <depot>_costs_frozen_2025 in scripts/run_variant.py (named <depot>_run_frozen_costs before D52).
+# Until D48 this file made depot_a_run_base and depot_b_run_base the "static 2025 prices" reference.
+#
+# What is frozen, no value is changed:
+#   - technology_costs.pv: annual_decline_rate 0 and cost_by_year null (D44 A7). A configured path
+#     takes precedence over annual_decline_rate, so the path itself is set to null here.
+#   - technology_costs.ess: annual_decline_rate 0.
+#   - technology_costs.bev: annual_decline_rate 0 and cost_by_year null (D46 battery path, D15 rate).
+#   - scenario_paths bev,capex_fix_glider and icet_costs.capex_eur_by_year (D108 2): null.
+#   - charger_cost_trajectory (A6, D108 1): index null and decline rate 0, bev,capex_fix_charger stays flat.
+# The electricity price path (A3 b) and the grid CO2 trajectory stay ON, they are price and
+# emission trends, not technology learning. Demand growth stays as configured.
+technology_costs:
+  pv:
+    annual_decline_rate: 0.0
+    cost_by_year: null
+  ess:
+    annual_decline_rate: 0.0
+  bev:
+    annual_decline_rate: 0.0
+    cost_by_year: null
+
+# D108 (2): glider plus drivetrain and the diesel truck price stay at their 2025 value (template value
+# of bev,capex_fix_glider and icet_costs.capex_eur_per_vehicle).
+scenario_paths:
+  bev,capex_fix_glider: null
+icet_costs:
+  capex_eur_by_year: null
+
+charger_cost_trajectory:
+  index_by_year: null             # D108 (1): the EC Table 47 index is switched off
+  annual_decline_rate: 0.0
+  decline_until_year: 2025

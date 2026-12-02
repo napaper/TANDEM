@@ -1,0 +1,10 @@
+figB3: Vehicle switch against depot optimization
+Fig. A3 status quo comparison, series v4.0
+2026-11-11_depot_a_base_v4.0
+2026-11-11_depot_a_diesel_energy_status_quo_v4.0
+2026-11-11_depot_a_diesel_only_v4.0
+2026-11-11_depot_a_energy_status_quo_v4.0
+2026-11-11_depot_b_charger_50kw_v4.0
+2026-11-11_depot_b_diesel_energy_status_quo_v4.0
+2026-11-11_depot_b_diesel_only_v4.0
+2026-11-11_depot_b_energy_status_quo_v4.0

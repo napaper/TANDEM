@@ -1,0 +1,6 @@
+figB2: Peak grid import at hourly and 15 min resolution
+Fig. A2 time step, series v4.0,C=v4.9
+2026-11-11_depot_a_base_v4.0
+2026-11-11_depot_a_check_timestep_15min_v4.0
+2026-11-11_depot_b_charger_50kw_v4.0
+2026-11-11_depot_b_check_timestep_15min_v4.0

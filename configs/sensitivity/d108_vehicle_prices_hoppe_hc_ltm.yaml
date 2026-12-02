@@ -1,0 +1,31 @@
+# Sensitivity D108 (2), Anna 2026-11-10: vehicle prices after Hoppe et al. 2026 scenario HC_LTM
+# (high cost and low technical maturity), DE, tractor-trailer, from 2030. Same derivation as the base case MC_MTM
+# (vehicleParameters.csv, GitHub johannah-pik/TCOanalysis a14148d = Zenodo v1.0.3): glider incl. trailer
+# + rated power x (e-motor + power electronics) x ICM, battery EUR/kWh x ICM, diesel glider + engine +
+# aftertreatment x ICM, all x 1.219 (CPI 2020 to 2025). 2025 stays the ICCT WP 2023-28 value of the base
+# case, Hoppe has no 2025. params/bet_vehicle/NOTES.md section 8.7.
+technology_costs:
+  bev:
+    cost_by_year:
+      2025: 0.304301
+      2030: 0.348634
+      2035: 0.279761
+      2040: 0.246848
+      2045: 0.213935
+      2050: 0.197478
+scenario_paths:
+  bev,capex_fix_glider:
+    2025: 138661
+    2030: 149366
+    2035: 145046
+    2040: 144604
+    2045: 143552
+    2050: 143653
+icet_costs:
+  capex_eur_by_year:
+    2025: 158840
+    2030: 168852
+    2035: 171913
+    2040: 174975
+    2045: 177115
+    2050: 179255

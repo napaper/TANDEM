@@ -1,0 +1,9 @@
+TANDEM (Trucks AND Energy systems, Multi-stage)
+Copyright 2026 Anna Paper, Technical University of Munich, Chair of Automotive Technology
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This product includes REVOL-E-TION (src/revoletion/), copyright the REVOL-E-TION authors
+(Philipp Rosner, Brian Dietermann, Technical University of Munich), licensed under the
+Apache License, Version 2.0. Its own LICENSE and NOTICE in src/revoletion/ list every
+change TANDEM made to it.

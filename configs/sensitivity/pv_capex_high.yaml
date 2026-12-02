@@ -1,0 +1,5 @@
+# Sensitivity: PV CAPEX, high bound of chapter 4 (FraunhoferEE2024), D26.
+
+technology_costs:
+  pv:
+    base_cost_per_w: 1.60  # SENSITIVITY: base=0.90, docs/parameters_matrix.csv "PV-CAPEX Sensitivitaet hoch"

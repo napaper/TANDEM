@@ -1,0 +1,15 @@
+# Sensitivity (D44 A4): BET toll with the maximum EU reduction of 75 percent on the
+# infrastructure part (Directive 1999/62/EC as amended by (EU) 2022/362, Art. 7ga),
+# 0.25 x 0.155 + 0.012 (noise) + 0.001 (air, category G) = 0.052 EUR/km from 2035,
+# stage 2030 time weighted 0.7 x 0.05175 = 0.036 (exempt until 2031-06-30).
+# Base case: current law, 0 / 0.118 / 0.168 EUR/km, params/toll/NOTES.md section 5.
+# Wired since v3.0 (tandem.plan.toll): changes the BET toll term and the D55 savings, the diesel
+# toll and the tolled share per truck stay those of the base chain.
+toll:
+  bet_eur_per_km_trajectory:
+    2025: 0.0
+    2030: 0.036
+    2035: 0.052
+    2040: 0.052
+    2045: 0.052
+    2050: 0.052

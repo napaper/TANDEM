@@ -1,0 +1,6 @@
+# Sensitivity (D25, D31): tolled share per truck at the lower bound of its bootstrap 90 % interval
+# (column p05 of data/processed/toll/ff<id>_toll_trucks.csv, scripts/toll_share_from_db.py). Rates
+# unchanged. The band is per truck, all trucks at their bound at once, so it is wider than the
+# band of the fleet mean. params/toll/NOTES.md section 6.
+toll:
+  share_column: p05

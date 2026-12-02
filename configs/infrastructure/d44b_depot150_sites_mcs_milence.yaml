@@ -1,0 +1,22 @@
+# Sensitivity of d44b_depot150_sites_mcs.yaml (docs/decisions.md D44 B1, decided 2026-10-15):
+# MCS price at the motorway 0.399 EUR/kWh, Milence list price Germany net, valid from 2026-01-01
+# (press release Solutrans 2025, confirmed by electrive.net 2025-11-19). Nominal 2026, taken over
+# without deflation. Everything else identical to d44b_depot150_sites_mcs.yaml.
+# params/charger_capex/NOTES.md section "D44". Not part of the paper series (D21).
+
+charging_infrastructure:
+  name: d44b_depot150_sites_mcs_milence
+  depot_power_kw: 150
+  locations:
+    motorway:
+      channel: dc
+      power_kw: 1000
+      price_eur_per_kwh: 0.399  # EUR/kWh, SENSITIVITY, Milence list price 2026 (D44 B1)
+    site:
+      channel: ac
+      power_kw: 150
+      price_eur_per_kwh: 0.40   # EUR/kWh, D44 B1, chapter 4 external AC
+    other:
+      channel: none
+  c_rate_max: 1.28   # 733 kW / 572 kWh, D44 B1
+  min_stop_h: 0.25   # h, Regulation (EC) No 561/2006 Art. 7, D44 B1

@@ -1,0 +1,35 @@
+# Method check M2 of docs/validierungsplan.md (D8, D8-R2, D55 a). Appended as the one last file
+# to a depot's base chain (scripts/run_variant.py, depot_a_check_vehicle_order_enumeration and depot_b_check_vehicle_order_sampled), so
+# the check runs on exactly the stack of <depot>_base. Read only by tandem.plan.order_check,
+# MultiStageConfig ignores this block. These are settings of the check, not model parameters.
+#
+# The check solves stage 2025 for the stage-1 vehicle sets the rules allow and ranks the set of
+# the configured order (fleet_replacement.priority) by -npv_discounted_tco of the stage (D57).
+vehicle_order_check:
+  respect_class_order: true    # D37 (C): class 1 fills first, so the space is the sets the
+                               # production rules can pick. false opens classes 1 and 2 together.
+  max_enumerated_sets: 100     # Full enumeration up to this many sets (Depot A: C(class 1, target),
+                               # measured with --dry-run). Above it the sampled mode, Depot B
+                               # (13 of 27, about 2e7 sets) cannot be enumerated.
+  sample_size: 60              # Sampled mode: random sets on top of the production set, the
+                               # c2_margin set and the surrogate optimum. 60 as in v2.0, same seed, so
+                               # the sample and the surrogate figures (R^2, LOO-MAE, D64 bound) stay
+                               # comparable with 2026-10-19_depot_b_check_vehicle_order_sampled_v2.0.
+                               # D64 had raised it to 200, D65 (d) replaced that by the local search.
+  seed: 55                     # Reproducible sample.
+  workers: 4                   # Parallel stage solves on the VM.
+  full_chains: true            # Also run the six stages for the production set and the cheapest
+                               # other set, measures the stage-linking effect (D8: 0.02 percent).
+  gap_threshold_pct: 0.5       # D8 staffel (docs/decisions.md D8, fixed before the enumeration):
+  gap_threshold_eur: 10000     # keep the rule if the gap is below 0.5 percent and below 10,000 EUR.
+  local_search: true           # D65 (d), sampled mode only (enumeration ignores it): also solve the
+                               # full one-swap neighbourhood of the production set, every set that
+                               # swaps one chosen truck against one pool truck outside it, same class
+                               # rule. Depot B k 13 of pool 27: 13 x 14 = 182 sets. Binding verdict of
+                               # the sampled case: no swap improves the production set by 10,000 EUR
+                               # or more, nor by 0.5 percent or more of its stage-1 cost (D8 staffel).
+                               # Runtime Depot B on compute-vm, workers 4, 231 s per stage-1 solve
+                               # (mean of the 63 solves of the v2.0 check, measured with 4 workers):
+                               # up to 63 + 182 = 245 solves, 62 rounds of 4, about 4.0 h (the
+                               # neighbourhood alone 46 rounds, about 3.0 h), plus the two six-stage
+                               # chains, about 1 h each in v2.0, so about 6 h in total.

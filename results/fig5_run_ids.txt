@@ -1,0 +1,5 @@
+fig5: Sorted annual load duration curves of the hourly grid import
+Fig. 4 grid, series v4.0,C=v4.9
+Depot A: 2026-11-11_depot_a_base_v4.0
+Depot B: 2026-11-11_depot_b_charger_50kw_v4.0
+Depot C: 2026-11-17_uk_depot_c_base_v4.9

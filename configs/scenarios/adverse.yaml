@@ -1,0 +1,23 @@
+# Scenario: Adverse — Stagnation
+# Expensive renewables, cheap grid, weaker CO2, expensive capital
+# Represents: slow transition, weak policy, technology costs stagnate
+
+technology_costs:
+  pv:
+    base_cost_per_w: 1.60       # High PV cost
+  ess:
+    base_cost_per_wh: 0.80      # High ESS cost
+
+economics:
+  wacc: 0.0775                   # High WACC, real, D44 B5 (PwC T&L upper bound, as wacc_high.yaml). Was 0.053
+
+emissions:
+  annual_reduction_rate: 0.020   # 2.0%/yr (weaker than base 2.5%)
+
+scenario_overrides:
+  - block: grid
+    key: opex_spec_g2s
+    value: "timeseries/grid_opex_g2s_180d_low"    # Grid cheap (-20%)
+  - block: grid
+    key: opex_spec_s2g
+    value: "timeseries/grid_opex_s2g_180d_low"    # Feed-in also lower

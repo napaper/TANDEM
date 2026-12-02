@@ -1,0 +1,16 @@
+# Sensitivity D125 for Depot C (UK), prepared 2026-11-11 while D127 is open: public DC (MCS) charging price after
+# Hoppe et al. 2026, BAU, country UK (fuelPricekWh.csv, energyCarrier MCS, sum of the six components,
+# GitHub johannah-pik/TCOanalysis a14148d) x 1.219 (CPI 2020 to 2025), rounded to 0.0001 EUR/kWh, in EUR/Wh.
+# 2025 keeps the template value 0.50 EUR/kWh, Hoppe starts in 2030. Contains the VAT on the electricity share
+# from 2035 (Eurostat 2019 taxes incl. VAT, params/bet_vehicle/NOTES.md 9.4), not deducted.
+# Overrides the null that configs/depots/uk_depot_c.yaml sets for this row. Only for a UK chain.
+# params/uk_market/NOTES.md section D125/D127.
+# D128 (1), 2026-11-11: net of VAT, 0.20 / 1.20 x (wholesale + network + taxes).
+scenario_paths:
+  bev,opex_spec_ext_dc:
+    2025: 0.0005
+    2030: 0.0005161
+    2035: 0.0004096
+    2040: 0.0003407
+    2045: 0.000314
+    2050: 0.0002978

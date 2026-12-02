@@ -1,0 +1,28 @@
+# Charging infrastructure scenario: depot only, 150 kW (docs/decisions.md D21).
+#
+# The power levels in configs/infrastructure/ are SCENARIO DEFINITIONS, not sourced
+# parameters: they describe which infrastructure is assumed, they do not claim what
+# exists. Prices, c_rate_max and min_stop_h ARE parameters and stay TODO(param) until
+# they are sourced in params/ and docs/parameters.md. A run that would need one of
+# them fails when it is built (ChargingInfrastructure.check_runnable).
+#
+# Stack it last on a normal config chain, e.g.
+#   -c configs/base.yaml -c configs/depots/depot_b_180d.yaml -c configs/infrastructure/depot_150kw.yaml
+# Not part of the paper series (D21: paper plan unchanged), deliberately not listed
+# in scripts/run_variant.py VARIANTS.
+#
+# Effect: bev,pwr_chg_max = 150000 W, pwr_ext_ac_max = pwr_ext_dc_max = 0, and C2
+# uses 150 kW at the depot. Without external charging no price is needed.
+#
+# Caveat: the depot charge point CAPEX (bev,capex_fix_charger) is NOT scaled with the
+# power, it stays the scenario template's value. See docs/parameters.md.
+
+charging_infrastructure:
+  name: depot150
+  depot_power_kw: 150
+  locations:
+    motorway: {channel: none}
+    site: {channel: none}
+    other: {channel: none}
+  c_rate_max: TODO(param)   # vehicle charge acceptance; unused without external charging
+  min_stop_h: TODO(param)   # shortest stop used for charging; unused without external charging

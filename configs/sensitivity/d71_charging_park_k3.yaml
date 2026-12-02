@@ -1,0 +1,4 @@
+# D71 (a), band of the move limit K (Anna 2026-10-26): K = 3 charging windows per point and
+# operating day. Base K = 2 in configs/base.yaml.
+charging_park:
+  moves_per_point_per_day: 3

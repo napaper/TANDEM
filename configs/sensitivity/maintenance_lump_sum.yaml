@@ -1,0 +1,8 @@
+# D74 (b) sensitivity (Anna, 2026-10-27): vehicle maintenance as up to v2.1. Diesel
+# 18,350 EUR per ICET and year (fleet_replacement.diesel_maintenance_eur_per_year, chapter 4,
+# Syre2025, discounted at the begin of each year), BET the scenario template's own
+# bev,opex_spec_dist (0.13 EUR/km, Bakker 2025 via chapter 4). Reproduces the maintenance
+# accounting of v2.1 bit for bit. The per-km values of configs/base.yaml are not read in this
+# mode. Changes exactly one value.
+vehicle_maintenance:
+  mode: lump_sum

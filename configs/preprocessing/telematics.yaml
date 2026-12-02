@@ -1,0 +1,51 @@
+# Generic raw telematics chain (D186): stage 1 `tandem prepare` (raw -> trips.csv), stage 3
+# `tandem electrify` (trips -> energy per trip -> vehicle log) and `tandem check-data`.
+# Read by src/tandem/prepare/telematics.py, src/tandem/electrify/trips.py and src/tandem/check_data.py.
+# Data requirements for users: DATA.md at the repo root.
+#
+# Every value below is taken over from an existing config of the paper chains, with its origin, or it is
+# marked "documented choice (DATA.md)": a threshold that only grades the data check and that no existing
+# config or source fixes. No value is used that is not listed here.
+
+segmentation:                                 # stage 1, raw samples -> trips
+  min_stop_h: 0.25                            # a standstill of at least this long ends a trip. Same value as
+                                              # away_charging.min_stop_h of configs/preprocessing/uk_depot_c.yaml and
+                                              # min_stop_h of configs/infrastructure/*.yaml: Regulation (EC)
+                                              # No 561/2006 Art. 7 (15 min break segment)
+  stationary_speed_kmh: 2.0                   # a sample interval slower than this is standstill. Method choice of the
+                                              # Depot C chain, segmentation.stationary_speed_kmh of
+                                              # configs/preprocessing/uk_depot_c.yaml (no source)
+  max_step_speed_m_s: 50.0                    # a GPS step faster than this counts 0 m (position jump). Method choice of
+                                              # the Depot C chain, energy.longitudinal.gps_preparation.max_step_speed_m_s
+                                              # of configs/preprocessing/uk_depot_c.yaml (no source, D95)
+
+energy:                                       # stage 3, energy per trip
+  model_config: configs/preprocessing/longitudinal_model.yaml   # chapter 3 model, values with source
+                                              # (params/longitudinal_model/NOTES.md). Its track_filter gives the
+                                              # minimum length (5 km) and the largest gap (30 s)
+  gap_handling: reject_trip                   # reject_trip: chapter 3 rule, a trip with a gap above track_filter.max_gap_s
+                                              # or a gap ratio above max_gap_ratio is not modelled
+                                              # (R/energy_sim_functions.py:99, params/longitudinal_model/NOTES.md
+                                              # section 2). split_pieces: the Depot C rule (D92 (c), D95), the trip is
+                                              # cut at such gaps and every piece longer than min_track_km is modelled
+                                              # (src/tandem/electrify/uk_depot_c.py). OPEN which one is the default of
+                                              # the public chain, see the hand-back of 2026-11-30
+  max_gap_ratio: 0.02                         # reject_trip only: sum of (step - 1 s) over the trip duration above this
+                                              # skips the trip. R/energy_sim_functions.py:99 (gap_ratio > 0.02), the same
+                                              # condition as the 30 s gap
+  speed_baseline_s: 12.0                      # only for samples without speed_kmh: speed = distance over a centred
+                                              # baseline of this many seconds. Calibrated for Depot C (D95 b, D120),
+                                              # energy.longitudinal.gps_preparation.speed_baseline_s of
+                                              # configs/preprocessing/uk_depot_c.yaml
+
+check_data:                                   # grading of `tandem check-data`, see DATA.md section "Data check"
+  sampling_ok_max_s: 1.0                      # median step at most the model step (profile.dt_s of the model config,
+                                              # 1 Hz as chapter 3) is OK. Above it and up to track_filter.max_gap_s WARN
+                                              # (the series is interpolated onto 1 s), above that FAIL
+  sampling_tolerance_s: 0.5                   # documented choice (DATA.md): rounding of logger timestamps, a median step
+                                              # up to sampling_ok_max_s + this counts as 1 Hz
+  min_model_share: 0.5                        # documented choice (DATA.md): below this share of trips with a model
+                                              # value (the rest take the fleet fallback) the check warns
+  max_altitude_rate_m_s: 5.0                  # documented choice (DATA.md): an altitude change faster than this per
+                                              # second between two samples counts as an altitude jump
+  max_altitude_jump_share: 0.001              # documented choice (DATA.md): above this share of jump steps the check warns

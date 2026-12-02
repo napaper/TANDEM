@@ -1,0 +1,13 @@
+fig4: Annual mileage per truck and CO2 per truck and year
+Fig. 3 transition (rows a and b), series v4.0,C=v4.9 (Depots A and B v4.0, Depot C v4.9)
+run IDs of the trucks, and CO2:
+2026-11-11_depot_a_base_v4.0
+2026-11-11_depot_a_diesel_only_v4.0
+2026-11-11_depot_b_charger_50kw_v4.0
+2026-11-11_depot_b_diesel_only_v4.0
+2026-11-17_uk_depot_c_base_v4.9
+2026-11-17_uk_depot_c_diesel_only_v4.9
+avoided CO2 and abatement cost (discounted tonnes) from analysis\validation\v4.0_C-v4.9_series\series_numbers.csv
+SBTi budget limit line (Depots A and B, limit per truck = limit_t / fleet size, up to the first stage that cannot be met), from analysis/validation/v4.1_budget/budget_stages.csv:
+2026-11-12_depot_a_co2_budget_ttw_sbti15_v4.1
+2026-11-12_depot_b_co2_budget_ttw_sbti15_v4.1

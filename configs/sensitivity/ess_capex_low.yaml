@@ -1,0 +1,5 @@
+# Sensitivity: ESS CAPEX, low bound of chapter 4 (Li2024, converted from USD), D26.
+
+technology_costs:
+  ess:
+    base_cost_per_wh: 0.378  # SENSITIVITY: base=0.432, docs/parameters_matrix.csv "ESS-CAPEX Sensitivitaet niedrig"

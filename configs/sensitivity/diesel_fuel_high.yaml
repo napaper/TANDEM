@@ -1,0 +1,16 @@
+# Sensitivity: diesel FUEL cost, high bound of chapter 4 (Syre2025), D26.
+# Takes effect only with the diesel term in the objective, so this overlay switches the
+# flag on like diesel_opex_ets2.yaml. D108 (3): the path rises like the base path (UBA/Prognos 2026
+# Tab. 11), additive on the bound: rate[year] = bound + base[year] - base[2025].
+# The bound is treated like the base value (assumption, params/diesel_costs/NOTES.md 9.4).
+# Checked by tests/test_parameter_alignment.py. Maintenance stays the base value.
+fleet_replacement:
+  diesel_opex_in_objective: true
+  diesel_opex_eur_per_km: 0.51  # EUR/km, docs/parameters_matrix.csv "Diesel-Kraftstoff Sensitivitaet hoch"
+  diesel_opex_trajectory:
+    2025: 0.510
+    2030: 0.534
+    2035: 0.558
+    2040: 0.583
+    2045: 0.583
+    2050: 0.583

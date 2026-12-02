@@ -1,0 +1,16 @@
+# Building block C: diesel opex (D10 step 1) in the objective.
+#
+# configs/base.yaml carries the full stage path explicitly (fleet_replacement.diesel_opex_trajectory,
+# derivation documented there): since D125 (Anna 2026-11-11) 0.389 / 0.597 / 0.692 / 0.806 / 0.803 / 0.739
+# EUR/km, 2025 UBA/Prognos 2026 Tab. 11 (D108 3), from 2030 Hoppe et al. 2026 BAU with the ETS2 CO2 price
+# inside the path, no CO2 term on top. Depot configs scale it to their own consumption, Depot C uses the UK
+# path of configs/countries/uk.yaml (D127 b). Fuel only. Diesel maintenance is per km since D74 (b),
+# vehicle_maintenance.diesel_eur_per_km 0.219 EUR/km (the lump sum 18,350 EUR/a is only the sensitivity
+# maintenance_lump_sum.yaml). This overlay does ONE thing: it switches the flag on, so the path enters
+# the objective of the exact search and the run. No value is set here (one source per parameter).
+#
+# Not in this file: the toll (block toll in configs/base.yaml, wired as a reported term since v3.0, D25).
+# BET maintenance 0.157 EUR/km (vehicle_maintenance.bet_eur_per_km, D74 b) is written into
+# bev,opex_spec_dist of every stage and sits in the REVOL-E-TION objective.
+fleet_replacement:
+  diesel_opex_in_objective: true

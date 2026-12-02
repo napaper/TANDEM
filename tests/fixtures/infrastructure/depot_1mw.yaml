@@ -1,0 +1,27 @@
+# Charging infrastructure scenario: depot only, 1 MW (docs/decisions.md D21).
+#
+# The power levels in configs/infrastructure/ are SCENARIO DEFINITIONS, not sourced
+# parameters: they describe which infrastructure is assumed, they do not claim what
+# exists. Prices, c_rate_max and min_stop_h ARE parameters and stay TODO(param) until
+# they are sourced in params/ and docs/parameters.md. A run that would need one of
+# them fails when it is built (ChargingInfrastructure.check_runnable).
+#
+# Not part of the paper series (D21: paper plan unchanged), deliberately not listed
+# in scripts/run_variant.py VARIANTS.
+#
+# Effect: bev,pwr_chg_max = 1000000 W, no external charging, C2 uses 1 MW at the depot.
+#
+# Caveat: a megawatt depot charger needs its own CAPEX and grid connection with a
+# source (D21, both TODO(param)). Neither bev,capex_fix_charger nor the grid
+# connection is changed by this block, so a run with it prices the charger at the
+# template's value. Do not report costs from such a run before that is sourced.
+
+charging_infrastructure:
+  name: depot1mw
+  depot_power_kw: 1000
+  locations:
+    motorway: {channel: none}
+    site: {channel: none}
+    other: {channel: none}
+  c_rate_max: TODO(param)   # unused without external charging
+  min_stop_h: TODO(param)   # unused without external charging

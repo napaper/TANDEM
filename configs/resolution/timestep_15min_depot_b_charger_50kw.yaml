@@ -1,0 +1,20 @@
+# Depot B base run depot_b_charger_50kw at 15 min instead of 1 h (docs/decisions.md D39, remaining limit).
+# Counter-check N1 of the Depot B validation: the grid limit of 630 kW in hourly means against 15-min peaks.
+#
+# Same as configs/resolution/timestep_15min.yaml, with the 50 kW level of configs/charging_levels/depot_50kw.yaml
+# written into the same file. Reason: scenario_overrides is a list and config_loader.deep_merge REPLACES lists,
+# so stacking depot_50kw.yaml and timestep_15min.yaml would drop the 50 kW overrides. The loader guard
+# ScenarioBuilder._apply_charging_level would then abort the run. The values below are copied unchanged from
+# depot_50kw.yaml, keep both files in step.
+depot_charging_level_kw: 50
+
+scenario_overrides:
+  - block: bev
+    key: pwr_chg_max
+    value: 50000
+  - block: bev
+    key: capex_fix_charger
+    value: 25549  # EUR per charge point, as configs/charging_levels/depot_50kw.yaml (params/charger_capex/NOTES.md)
+  - block: scenario
+    key: timestep
+    value: 15min

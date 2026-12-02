@@ -1,0 +1,12 @@
+# Sensitivity D124 (a), Anna 2026-11-11: GHG quota revenue at the legal penalty of 600 EUR/t CO2eq
+# (section 37c (2) sentence 3 no. 1 BImSchG, the upper bound of the market price), / 1.02 = 588 EUR2025/t.
+# Same tonnes per BET and year as the base case. params/thg_quote/NOTES.md section 5.
+ghg_quota:
+  enabled: true
+  revenue_eur_per_bet_year:
+    2025: 13591
+    2030: 22652
+    2035: 14158
+    2040: 5663
+    2045: 5663
+    2050: 5663

@@ -1,0 +1,182 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+fig3,a,Depot A Germany,,Number of BET,A,optimized timing,line,,2025,0,,,,,#0065bd,-
+fig3,a,Depot A Germany,,Number of BET,A,optimized timing,line,,2030,8,,,,,#0065bd,-
+fig3,a,Depot A Germany,,Number of BET,A,optimized timing,line,,2035,8,,,,,#0065bd,-
+fig3,a,Depot A Germany,,Number of BET,A,optimized timing,line,,2040,11,,,,,#0065bd,-
+fig3,a,Depot A Germany,,Number of BET,A,optimized timing,line,,2045,11,,,,,#0065bd,-
+fig3,a,Depot A Germany,,Number of BET,A,optimized timing,line,,2050,11,,,,,#0065bd,-
+fig3,a,Depot A Germany,,Number of BET,A,optimized timing,line,,2055,11,,,,,#0065bd,-
+fig3,a,Depot A Germany,,Number of BET,A,reference chain,line,,2025,2,,,,,#000000,--
+fig3,a,Depot A Germany,,Number of BET,A,reference chain,line,,2030,5,,,,,#000000,--
+fig3,a,Depot A Germany,,Number of BET,A,reference chain,line,,2035,11,,,,,#000000,--
+fig3,a,Depot A Germany,,Number of BET,A,reference chain,line,,2040,11,,,,,#000000,--
+fig3,a,Depot A Germany,,Number of BET,A,reference chain,line,,2045,11,,,,,#000000,--
+fig3,a,Depot A Germany,,Number of BET,A,reference chain,line,,2050,11,,,,,#000000,--
+fig3,a,Depot A Germany,,Number of BET,A,reference chain,line,,2055,11,,,,,#000000,--
+fig3,a,Depot A Germany,,Number of BET,A,reference chain,hline,,,18,,,,,#000000,--
+fig3,a,Depot A Germany,,Number of BET,A,"sensitivities, range",band,,2025,2,,2,,,#0065bd,
+fig3,a,Depot A Germany,,Number of BET,A,"sensitivities, range",band,,2030,2,,5,,,#0065bd,
+fig3,a,Depot A Germany,,Number of BET,A,"sensitivities, range",band,,2035,5,,11,,,#0065bd,
+fig3,a,Depot A Germany,,Number of BET,A,"sensitivities, range",band,,2040,11,,11,,,#0065bd,
+fig3,a,Depot A Germany,,Number of BET,A,"sensitivities, range",band,,2045,11,,11,,,#0065bd,
+fig3,a,Depot A Germany,,Number of BET,A,"sensitivities, range",band,,2050,11,,11,,,#0065bd,
+fig3,a,Depot A Germany,,Number of BET,A,"sensitivities, range",band,,2055,11,,11,,,#0065bd,
+fig3,a,Depot A Germany,,Number of BET,A,,text,,2054.5,18.36,,,,fleet 18,#000000,
+fig3,a,Depot A Germany,,Number of BET,A,,text,,,,,,,timing saves 0.70 %,#000000,
+fig3,e,Depot B Germany,,,B,optimized timing,line,,2025,0,,,,,#0065bd,-
+fig3,e,Depot B Germany,,,B,optimized timing,line,,2030,35,,,,,#0065bd,-
+fig3,e,Depot B Germany,,,B,optimized timing,line,,2035,65,,,,,#0065bd,-
+fig3,e,Depot B Germany,,,B,optimized timing,line,,2040,72,,,,,#0065bd,-
+fig3,e,Depot B Germany,,,B,optimized timing,line,,2045,78,,,,,#0065bd,-
+fig3,e,Depot B Germany,,,B,optimized timing,line,,2050,79,,,,,#0065bd,-
+fig3,e,Depot B Germany,,,B,optimized timing,line,,2055,79,,,,,#0065bd,-
+fig3,e,Depot B Germany,,,B,reference chain,line,,2025,13,,,,,#000000,--
+fig3,e,Depot B Germany,,,B,reference chain,line,,2030,51,,,,,#000000,--
+fig3,e,Depot B Germany,,,B,reference chain,line,,2035,79,,,,,#000000,--
+fig3,e,Depot B Germany,,,B,reference chain,line,,2040,79,,,,,#000000,--
+fig3,e,Depot B Germany,,,B,reference chain,line,,2045,79,,,,,#000000,--
+fig3,e,Depot B Germany,,,B,reference chain,line,,2050,79,,,,,#000000,--
+fig3,e,Depot B Germany,,,B,reference chain,line,,2055,79,,,,,#000000,--
+fig3,e,Depot B Germany,,,B,reference chain,hline,,,83,,,,,#000000,--
+fig3,e,Depot B Germany,,,B,"sensitivities, range",band,,2025,13,,13,,,#0065bd,
+fig3,e,Depot B Germany,,,B,"sensitivities, range",band,,2030,13,,51,,,#0065bd,
+fig3,e,Depot B Germany,,,B,"sensitivities, range",band,,2035,51,,79,,,#0065bd,
+fig3,e,Depot B Germany,,,B,"sensitivities, range",band,,2040,79,,79,,,#0065bd,
+fig3,e,Depot B Germany,,,B,"sensitivities, range",band,,2045,79,,79,,,#0065bd,
+fig3,e,Depot B Germany,,,B,"sensitivities, range",band,,2050,79,,79,,,#0065bd,
+fig3,e,Depot B Germany,,,B,"sensitivities, range",band,,2055,79,,79,,,#0065bd,
+fig3,e,Depot B Germany,,,B,,text,,2054.5,84.66,,,,fleet 83,#000000,
+fig3,e,Depot B Germany,,,B,,text,,,,,,,timing saves 2.46 %,#000000,
+fig3,b,,,Charging points,A,optimized timing,line,,2025,0,,,,,#0065bd,-
+fig3,b,,,Charging points,A,optimized timing,line,,2030,5,,,,,#0065bd,-
+fig3,b,,,Charging points,A,optimized timing,line,,2035,5,,,,,#0065bd,-
+fig3,b,,,Charging points,A,optimized timing,line,,2040,6,,,,,#0065bd,-
+fig3,b,,,Charging points,A,optimized timing,line,,2045,6,,,,,#0065bd,-
+fig3,b,,,Charging points,A,optimized timing,line,,2050,6,,,,,#0065bd,-
+fig3,b,,,Charging points,A,optimized timing,line,,2055,6,,,,,#0065bd,-
+fig3,b,,,Charging points,A,charging point 50 kW,bar,,2027.5,0,,1,1,,#98c6ea,
+fig3,b,,,Charging points,A,charging point 50 kW,bar,,2032.5,0,,3,3,,#98c6ea,
+fig3,b,,,Charging points,A,charging point 50 kW,bar,,2037.5,0,,5,5,,#98c6ea,
+fig3,b,,,Charging points,A,charging point 150 kW,bar,,2037.5,5,,6,1,,#64a0c8,
+fig3,b,,,Charging points,A,charging point 50 kW,bar,,2042.5,0,,5,5,,#98c6ea,
+fig3,b,,,Charging points,A,charging point 150 kW,bar,,2042.5,5,,6,1,,#64a0c8,
+fig3,b,,,Charging points,A,charging point 50 kW,bar,,2047.5,0,,5,5,,#98c6ea,
+fig3,b,,,Charging points,A,charging point 150 kW,bar,,2047.5,5,,6,1,,#64a0c8,
+fig3,b,,,Charging points,A,charging point 50 kW,bar,,2052.5,0,,5,5,,#98c6ea,
+fig3,b,,,Charging points,A,charging point 150 kW,bar,,2052.5,5,,6,1,,#64a0c8,
+fig3,b,,,Charging points,A,,text,,,,,,,WACC low: +33 % in 2030,#000000,
+fig3,f,,,,B,optimized timing,line,,2025,0,,,,,#0065bd,-
+fig3,f,,,,B,optimized timing,line,,2030,17,,,,,#0065bd,-
+fig3,f,,,,B,optimized timing,line,,2035,26,,,,,#0065bd,-
+fig3,f,,,,B,optimized timing,line,,2040,31,,,,,#0065bd,-
+fig3,f,,,,B,optimized timing,line,,2045,32,,,,,#0065bd,-
+fig3,f,,,,B,optimized timing,line,,2050,33,,,,,#0065bd,-
+fig3,f,,,,B,optimized timing,line,,2055,33,,,,,#0065bd,-
+fig3,f,,,,B,charging point 50 kW,bar,,2027.5,0,,9,9,,#98c6ea,
+fig3,f,,,,B,charging point 50 kW,bar,,2032.5,0,,16,16,,#98c6ea,
+fig3,f,,,,B,charging point 150 kW,bar,,2032.5,16,,19,3,,#64a0c8,
+fig3,f,,,,B,charging point 350 kW,bar,,2032.5,19,,22,3,,#005293,
+fig3,f,,,,B,charging point 50 kW,bar,,2037.5,0,,24,24,,#98c6ea,
+fig3,f,,,,B,charging point 150 kW,bar,,2037.5,24,,29,5,,#64a0c8,
+fig3,f,,,,B,charging point 350 kW,bar,,2037.5,29,,34,5,,#005293,
+fig3,f,,,,B,charging point 50 kW,bar,,2042.5,0,,24,24,,#98c6ea,
+fig3,f,,,,B,charging point 150 kW,bar,,2042.5,24,,29,5,,#64a0c8,
+fig3,f,,,,B,charging point 350 kW,bar,,2042.5,29,,34,5,,#005293,
+fig3,f,,,,B,charging point 50 kW,bar,,2047.5,0,,24,24,,#98c6ea,
+fig3,f,,,,B,charging point 150 kW,bar,,2047.5,24,,29,5,,#64a0c8,
+fig3,f,,,,B,charging point 350 kW,bar,,2047.5,29,,34,5,,#005293,
+fig3,f,,,,B,charging point 50 kW,bar,,2052.5,0,,24,24,,#98c6ea,
+fig3,f,,,,B,charging point 150 kW,bar,,2052.5,24,,29,5,,#64a0c8,
+fig3,f,,,,B,charging point 350 kW,bar,,2052.5,29,,34,5,,#005293,
+fig3,f,,,,B,,text,,,,,,,WACC high: −3 %,#000000,
+fig3,c,,,PV in kWp,A,optimized timing,line,,2025,257.202,,,,,#0065bd,-
+fig3,c,,,PV in kWp,A,optimized timing,line,,2030,340,,,,,#0065bd,-
+fig3,c,,,PV in kWp,A,optimized timing,line,,2035,340,,,,,#0065bd,-
+fig3,c,,,PV in kWp,A,optimized timing,line,,2040,340,,,,,#0065bd,-
+fig3,c,,,PV in kWp,A,optimized timing,line,,2045,340,,,,,#0065bd,-
+fig3,c,,,PV in kWp,A,optimized timing,line,,2050,340,,,,,#0065bd,-
+fig3,c,,,PV in kWp,A,optimized timing,line,,2055,340,,,,,#0065bd,-
+fig3,c,,,PV in kWp,A,reference chain,line,,2025,285.834,,,,,#000000,--
+fig3,c,,,PV in kWp,A,reference chain,line,,2030,340,,,,,#000000,--
+fig3,c,,,PV in kWp,A,reference chain,line,,2035,340,,,,,#000000,--
+fig3,c,,,PV in kWp,A,reference chain,line,,2040,340,,,,,#000000,--
+fig3,c,,,PV in kWp,A,reference chain,line,,2045,340,,,,,#000000,--
+fig3,c,,,PV in kWp,A,reference chain,line,,2050,340,,,,,#000000,--
+fig3,c,,,PV in kWp,A,reference chain,line,,2055,340,,,,,#000000,--
+fig3,c,,,PV in kWp,A,reference chain,hline,,,340,,,,,#000000,--
+fig3,c,,,PV in kWp,A,"sensitivities, range",band,,2025,0,,340,,,#0065bd,
+fig3,c,,,PV in kWp,A,"sensitivities, range",band,,2030,0,,340,,,#0065bd,
+fig3,c,,,PV in kWp,A,"sensitivities, range",band,,2035,33.2886,,340,,,#0065bd,
+fig3,c,,,PV in kWp,A,"sensitivities, range",band,,2040,167.658,,340,,,#0065bd,
+fig3,c,,,PV in kWp,A,"sensitivities, range",band,,2045,230.642,,340,,,#0065bd,
+fig3,c,,,PV in kWp,A,"sensitivities, range",band,,2050,280.005,,340,,,#0065bd,
+fig3,c,,,PV in kWp,A,"sensitivities, range",band,,2055,340,,340,,,#0065bd,
+fig3,c,,,PV in kWp,A,,text,,,,,,,electricity price high: +19 % in 2025 electricity price low: −100 % in 2025,#000000,
+fig3,c,,,PV in kWp,A,,text,,2054.5,353.6,,,,roof limit,#000000,
+fig3,g,,,,B,optimized timing,line,,2025,233,,,,,#0065bd,-
+fig3,g,,,,B,optimized timing,line,,2030,233,,,,,#0065bd,-
+fig3,g,,,,B,optimized timing,line,,2035,233,,,,,#0065bd,-
+fig3,g,,,,B,optimized timing,line,,2040,233,,,,,#0065bd,-
+fig3,g,,,,B,optimized timing,line,,2045,233,,,,,#0065bd,-
+fig3,g,,,,B,optimized timing,line,,2050,233,,,,,#0065bd,-
+fig3,g,,,,B,optimized timing,line,,2055,233,,,,,#0065bd,-
+fig3,g,,,,B,reference chain,line,,2025,233,,,,,#000000,--
+fig3,g,,,,B,reference chain,line,,2030,233,,,,,#000000,--
+fig3,g,,,,B,reference chain,line,,2035,233,,,,,#000000,--
+fig3,g,,,,B,reference chain,line,,2040,233,,,,,#000000,--
+fig3,g,,,,B,reference chain,line,,2045,233,,,,,#000000,--
+fig3,g,,,,B,reference chain,line,,2050,233,,,,,#000000,--
+fig3,g,,,,B,reference chain,line,,2055,233,,,,,#000000,--
+fig3,g,,,,B,"sensitivities, range",band,,2025,233,,233,,,#0065bd,
+fig3,g,,,,B,"sensitivities, range",band,,2030,233,,233,,,#0065bd,
+fig3,g,,,,B,"sensitivities, range",band,,2035,233,,233,,,#0065bd,
+fig3,g,,,,B,"sensitivities, range",band,,2040,233,,233,,,#0065bd,
+fig3,g,,,,B,"sensitivities, range",band,,2045,233,,233,,,#0065bd,
+fig3,g,,,,B,"sensitivities, range",band,,2050,233,,233,,,#0065bd,
+fig3,g,,,,B,"sensitivities, range",band,,2055,233,,233,,,#0065bd,
+fig3,g,,,,B,,text,,,,,,,same in all 8 scenarios,#000000,
+fig3,g,,,,B,,text,,2026,200.543,,,,"existing PV, no addition",#000000,
+fig3,d,,Stage start year,Storage in kWh,A,optimized timing,line,,2025,146.557,,,,,#0065bd,-
+fig3,d,,Stage start year,Storage in kWh,A,optimized timing,line,,2030,146.557,,,,,#0065bd,-
+fig3,d,,Stage start year,Storage in kWh,A,optimized timing,line,,2035,146.557,,,,,#0065bd,-
+fig3,d,,Stage start year,Storage in kWh,A,optimized timing,line,,2040,146.557,,,,,#0065bd,-
+fig3,d,,Stage start year,Storage in kWh,A,optimized timing,line,,2045,146.557,,,,,#0065bd,-
+fig3,d,,Stage start year,Storage in kWh,A,optimized timing,line,,2050,202.352,,,,,#0065bd,-
+fig3,d,,Stage start year,Storage in kWh,A,optimized timing,line,,2055,202.352,,,,,#0065bd,-
+fig3,d,,Stage start year,Storage in kWh,A,reference chain,line,,2025,139.185,,,,,#000000,--
+fig3,d,,Stage start year,Storage in kWh,A,reference chain,line,,2030,139.185,,,,,#000000,--
+fig3,d,,Stage start year,Storage in kWh,A,reference chain,line,,2035,139.185,,,,,#000000,--
+fig3,d,,Stage start year,Storage in kWh,A,reference chain,line,,2040,139.185,,,,,#000000,--
+fig3,d,,Stage start year,Storage in kWh,A,reference chain,line,,2045,139.568,,,,,#000000,--
+fig3,d,,Stage start year,Storage in kWh,A,reference chain,line,,2050,202.352,,,,,#000000,--
+fig3,d,,Stage start year,Storage in kWh,A,reference chain,line,,2055,202.352,,,,,#000000,--
+fig3,d,,Stage start year,Storage in kWh,A,"sensitivities, range",band,,2025,0,,155.606,,,#0065bd,
+fig3,d,,Stage start year,Storage in kWh,A,"sensitivities, range",band,,2030,0,,155.606,,,#0065bd,
+fig3,d,,Stage start year,Storage in kWh,A,"sensitivities, range",band,,2035,0,,158.571,,,#0065bd,
+fig3,d,,Stage start year,Storage in kWh,A,"sensitivities, range",band,,2040,1.00609,,170.084,,,#0065bd,
+fig3,d,,Stage start year,Storage in kWh,A,"sensitivities, range",band,,2045,8.52691,,206.388,,,#0065bd,
+fig3,d,,Stage start year,Storage in kWh,A,"sensitivities, range",band,,2050,21.7267,,277.458,,,#0065bd,
+fig3,d,,Stage start year,Storage in kWh,A,"sensitivities, range",band,,2055,66.6158,,277.458,,,#0065bd,
+fig3,d,,Stage start year,Storage in kWh,A,,text,,,,,,,WACC low: +37 % storage capex high: −67 %,#000000,
+fig3,h,,Stage start year,,B,optimized timing,line,,2025,39.5811,,,,,#0065bd,-
+fig3,h,,Stage start year,,B,optimized timing,line,,2030,208.336,,,,,#0065bd,-
+fig3,h,,Stage start year,,B,optimized timing,line,,2035,245.585,,,,,#0065bd,-
+fig3,h,,Stage start year,,B,optimized timing,line,,2040,245.585,,,,,#0065bd,-
+fig3,h,,Stage start year,,B,optimized timing,line,,2045,246.291,,,,,#0065bd,-
+fig3,h,,Stage start year,,B,optimized timing,line,,2050,335.286,,,,,#0065bd,-
+fig3,h,,Stage start year,,B,optimized timing,line,,2055,335.286,,,,,#0065bd,-
+fig3,h,,Stage start year,,B,reference chain,line,,2025,18.0361,,,,,#000000,--
+fig3,h,,Stage start year,,B,reference chain,line,,2030,144.698,,,,,#000000,--
+fig3,h,,Stage start year,,B,reference chain,line,,2035,205.878,,,,,#000000,--
+fig3,h,,Stage start year,,B,reference chain,line,,2040,219.53,,,,,#000000,--
+fig3,h,,Stage start year,,B,reference chain,line,,2045,270.97,,,,,#000000,--
+fig3,h,,Stage start year,,B,reference chain,line,,2050,347.483,,,,,#000000,--
+fig3,h,,Stage start year,,B,reference chain,line,,2055,347.483,,,,,#000000,--
+fig3,h,,Stage start year,,B,"sensitivities, range",band,,2025,0,,81.242,,,#0065bd,
+fig3,h,,Stage start year,,B,"sensitivities, range",band,,2030,0,,208.959,,,#0065bd,
+fig3,h,,Stage start year,,B,"sensitivities, range",band,,2035,1.4391,,345.955,,,#0065bd,
+fig3,h,,Stage start year,,B,"sensitivities, range",band,,2040,26.8317,,345.955,,,#0065bd,
+fig3,h,,Stage start year,,B,"sensitivities, range",band,,2045,29.4224,,426.4,,,#0065bd,
+fig3,h,,Stage start year,,B,"sensitivities, range",band,,2050,83.1681,,791.375,,,#0065bd,
+fig3,h,,Stage start year,,B,"sensitivities, range",band,,2055,133.558,,791.375,,,#0065bd,
+fig3,h,,Stage start year,,B,,text,,,,,,,electricity price low: +128 % storage capex high: −62 %,#000000,

@@ -1,0 +1,6 @@
+# Sensitivity: BET battery price, high bound of chapter 4 (Danielis2025), D26.
+# Acts in every chain since configs/base.yaml carries technology_costs.bev, see
+# bet_battery_capex_low.yaml for the rule.
+technology_costs:
+  bev:
+    base_cost_per_wh: 0.496  # EUR/Wh, docs/parameters_matrix.csv "BET Batterie spez. Sensitivitaet hoch"

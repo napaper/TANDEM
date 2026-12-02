@@ -1,0 +1,36 @@
+# Charging infrastructure scenario with sourced parameters (docs/decisions.md D21, D44 B1, decided
+# 2026-10-15): depot 150 kW, MCS 1 MW at motorway stops, 150 kW at customer and company sites.
+# Same scenario as tests/fixtures/infrastructure/depot150_sites_mcs.yaml, which keeps its placeholders because
+# tests/test_charging_infrastructure.py checks that a run from it cannot be built.
+#
+# Values and sources (params/charger_capex/NOTES.md section "D44", params/bet_vehicle/NOTES.md section 6):
+#   motorway price 0.50 EUR/kWh: chapter 4 opex_spec_ext_dc (Biedenbach2024), same as all public DC (D34).
+#     Sensitivity 0.399: d44b_depot150_sites_mcs_milence.yaml
+#   site price 0.40 EUR/kWh: chapter 4 opex_spec_ext_ac (Bakker2025, Biedenbach2024). Sensitivity 0.263
+#     (Dolinga and Hacker 2025), no config
+#   c_rate_max 1.28: mean MCS power MAN 750, Scania 750, Renault 700 kW = 733 kW over 572 kWh (D24).
+#     At the 1 MW channel the truck charges with 733 kW. Sensitivity 0.95 (Schneider et al. 2023)
+#   min_stop_h 0.25: shortest legal break segment, Regulation (EC) No 561/2006 Art. 7. Sensitivity 0.75
+#   depot charge point 150 kW: power level of D23, the template must carry its cost
+#     (bev,capex_fix_charger 78419) and maintenance (bev,mntex_fix_glider 1568, D44 A5)
+#
+# Channel assignment as in depot150_sites_mcs.yaml: motorway (MCS) -> dc, site -> ac. The bev_log
+# must be built with this block (src/tandem/prepare/bev_log_builder.py --infrastructure).
+# Not part of the paper series (D21), deliberately not in scripts/run_variant.py VARIANTS.
+
+charging_infrastructure:
+  name: d44b_depot150_sites_mcs
+  depot_power_kw: 150
+  locations:
+    motorway:
+      channel: dc
+      power_kw: 1000
+      price_eur_per_kwh: 0.50   # EUR/kWh, D44 B1, chapter 4 public DC
+    site:
+      channel: ac
+      power_kw: 150
+      price_eur_per_kwh: 0.40   # EUR/kWh, D44 B1, chapter 4 external AC
+    other:
+      channel: none
+  c_rate_max: 1.28   # 733 kW / 572 kWh, D44 B1
+  min_stop_h: 0.25   # h, Regulation (EC) No 561/2006 Art. 7, D44 B1

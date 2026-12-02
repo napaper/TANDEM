@@ -1,0 +1,6 @@
+# D159: solve every stage LP with HiGHS (open source, MIT licence, ships with the highspy dependency)
+# instead of REVOL-E-TION's default Gurobi. Opt-in layer, appended to a config chain. Without it no
+# --solver flag is passed and the paper runs stay on Gurobi. The synthetic example depot uses it, so the
+# quickstart needs no solver licence. Allowed values: gurobi, highs, cbc (tandem.plan.config_loader).
+revoletion:
+  solver: highs

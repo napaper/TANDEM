@@ -1,0 +1,5 @@
+# Sensitivity: grid connection CAPEX, high bound per component, D47 (a) and D50 (b), was chapter 4 (Li2023, converted from USD), D26.
+scenario_overrides:
+  - block: grid
+    key: capex_spec
+    value: 0.90744  # EUR/W, docs/parameters_matrix.csv "Netzanschluss-CAPEX Sensitivitaet hoch"
