@@ -5,7 +5,7 @@ logic or the code structure, a minor version adds variants, fixes or merges. Ver
 internal development history, the public history starts with v6.0.0. Decision numbers (Dxx) refer to the
 internal decision log ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
-## v6.0.0 (unreleased)
+## v6.0.0 (2026-12-02)
 First public release. The code follows the six stages of the method. Models and results are unchanged.
 - One package `src/tandem/` with one subpackage per stage: `prepare`, `analyze`, `electrify`, `rank`, `plan`,
   `scale`, plus `reporting`. One command `tandem <stage>` per stage, outputs under `outputs/<depot>/<stage>/`.
