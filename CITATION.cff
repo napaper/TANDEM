@@ -8,6 +8,7 @@ authors:
   - family-names: Paper
     given-names: Anna
     affiliation: "Technical University of Munich, Chair of Automotive Technology"
+    orcid: "https://orcid.org/0009-0007-9172-6630"
 abstract: >-
   TANDEM plans the electrification of a truck fleet together with its depot energy system over six five-year
   stages from 2025 to 2054. A linear program of the depot energy system (REVOL-E-TION, oemof-solph) sizes
