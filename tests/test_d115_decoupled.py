@@ -2,7 +2,8 @@
 
 The fleet decision is taken without the depot cost term D_k. The BET terms the coupled DP only sees inside D_k
 (depot energy at the grid energy price with the charging losses, the GHG quota) enter the fleet cost as a
-closed form (FleetViewParams), the depot investment (PV, storage, grid, charging park incl. its maintenance) and the public
+closed form (FleetViewParams), the depot investment (PV, storage, grid, charging park incl. its maintenance) and the
+public
 charging premium do not. Numbers below are synthetic round numbers for the hand calculation, never model values."""
 
 import math

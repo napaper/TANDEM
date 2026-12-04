@@ -1,7 +1,7 @@
 """D162 (Applied Energy review M6, M7, Anna 2026-11-18): the run variants and config files for the review runs.
 
 Checks the stacks, not results: every new variant loads, changes what it says against its base run, and has the
-diesel-only twin its TCO difference needs. The quota revenues are recomputed from params/thg_quote/NOTES.md."""
+diesel-only twin its TCO difference needs. The quota revenues are recomputed from docs/parameters_matrix.csv."""
 
 import importlib.util
 from pathlib import Path
@@ -30,7 +30,7 @@ def _cfg(name):
 
 
 def _tonnes(factor):
-    """t CO2e per BET and year (params/thg_quote/NOTES.md section 5): 54,800 kWh x 0.0036 GJ/kWh x factor x
+    """t CO2e per BET and year (docs/parameters_matrix.csv: 54,800 kWh x 0.0036 GJ/kWh x factor x
     (94 - 0.4 x 113) kg/GJ."""
     return 54_800 * 0.0036 * factor * (94 - 0.4 * 113) / 1000.0
 

@@ -1,5 +1,5 @@
 # Sensitivity D124 (a), Anna 2026-11-11: no GHG quota revenue for BET (the accounting before D124).
 # The quota is a reported term and does not change the fleet decisions (tandem.plan.ghg_quota), so this run
-# differs from the base run only in the reported quota revenue. params/thg_quote/NOTES.md section 5.
+# differs from the base run only in the reported quota revenue. docs/parameters_matrix.csv.
 ghg_quota:
   enabled: false

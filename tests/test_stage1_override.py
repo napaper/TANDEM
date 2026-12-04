@@ -1,4 +1,4 @@
-"""Baustein A: exact stage-1 electrification override in fleet_state.
+"""building block A: exact stage-1 electrification override in fleet_state.
 
 Pure-python (no REVOL-E-TION / Gurobi): checks that a fixed stage-1 set overrides
 the greedy priority pick for stage 1 only, that it is validated, and that later

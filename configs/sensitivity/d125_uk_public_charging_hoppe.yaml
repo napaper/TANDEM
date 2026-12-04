@@ -2,9 +2,9 @@
 # Hoppe et al. 2026, BAU, country UK (fuelPricekWh.csv, energyCarrier MCS, sum of the six components,
 # GitHub johannah-pik/TCOanalysis a14148d) x 1.219 (CPI 2020 to 2025), rounded to 0.0001 EUR/kWh, in EUR/Wh.
 # 2025 keeps the template value 0.50 EUR/kWh, Hoppe starts in 2030. Contains the VAT on the electricity share
-# from 2035 (Eurostat 2019 taxes incl. VAT, params/bet_vehicle/NOTES.md 9.4), not deducted.
+# from 2035 (Eurostat 2019 taxes incl. VAT, docs/parameters_matrix.csv), not deducted.
 # Overrides the null that configs/depots/uk_depot_c.yaml sets for this row. Only for a UK chain.
-# params/uk_market/NOTES.md section D125/D127.
+# docs/parameters_matrix.csv.
 # D128 (1), 2026-11-11: net of VAT, 0.20 / 1.20 x (wholesale + network + taxes).
 scenario_paths:
   bev,opex_spec_ext_dc:

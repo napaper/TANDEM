@@ -2,8 +2,9 @@
 Location class of the away stops of Depot C (UK) from OpenStreetMap, for the motorway-only sensitivity (review 2, M6).
 
 The German telematics carry flags per stop (rest_area, service_area_fuel, industrial_area) from the TUM database, and
-bev_log_builder.stop_location_classes maps rest_area or service_area_fuel to the class 'motorway'. The telematics data of Depot C
-has no such flags, so this module derives the two motorway flags from public OpenStreetMap features:
+bev_log_builder.stop_location_classes maps rest_area or service_area_fuel to the class 'motorway'. The telematics
+data of Depot C has no such flags, so this module derives the two motorway flags from public
+OpenStreetMap features:
 
     service_area_fuel  stop inside a feature tagged highway=services (motorway service area), or within TOLERANCE_M of it
     rest_area          stop inside a feature tagged highway=rest_area, or within TOLERANCE_M of it

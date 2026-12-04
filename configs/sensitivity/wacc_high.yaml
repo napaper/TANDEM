@@ -1,9 +1,9 @@
-# Sensitivity: WACC 7.75 % real, high end of the band (docs/decisions.md D28 as amended by D44 B5,
+# Sensitivity: WACC 7.75 % real, high end of the band (decision D28 as amended by D44 B5,
 # decided 2026-10-15). Upper bound of the PwC range for transportation and logistics, September
 # 2026, 9.9 % nominal (evaluationdata.pwc.de/en/?p=87), converted to real like the base:
 # 1.099 / 1.02 - 1 = 0.07745. All three WACC values (low, base, high) are real.
 # Was 0.053 (Fraunhofer nominal, below the base) until 2026-10-15.
-# params/financial_params/NOTES.md, section "D44"
+# docs/parameters_matrix.csv, section "D44"
 
 economics:
   wacc: 0.0775  # SENSITIVITY: base=0.063725 (D27), high = PwC upper bound 9.9 % nominal, real (D44 B5)

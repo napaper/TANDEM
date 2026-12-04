@@ -2,7 +2,8 @@
 D64, decided 2026-10-20: criterion of check M2 in the sampled case.
 
 Since D65 (d), same day, the binding criterion of the sampled case is the local search, the D64
-fields stay in the report as information. Original D64 text: M2 passes when the surrogate's predicted gap of the production set plus twice the surrogate's
+fields stay in the report as information. Original D64 text: M2 passes when the surrogate's predicted gap of the
+production set plus twice the surrogate's
 leave-one-out MAE is below gap_threshold_eur (10,000 EUR) and the relative D8 threshold
 (0.5 percent) holds. order_check reports `d64_bound_eur` and `d64_verdict` next to
 `d8_verdict` of the production set, in sampled mode only. The relative threshold is applied

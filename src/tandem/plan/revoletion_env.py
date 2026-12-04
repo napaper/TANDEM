@@ -2,7 +2,7 @@
 
 Since D12 (a) the vendored REVOL-E-TION is flat: ``src/revoletion/`` *is* the package,
 next to ``tandem.plan``, ``preprocessing`` and ``reporting``, and it is part of the
-``tandem`` distribution. The namespace shadow described in ``docs/decisions.md`` D-H3
+``tandem`` distribution. The namespace shadow described in ``the internal decision log`` D-H3
 (the name ``revoletion`` binding to the upstream repository root one level above the
 real package) can no longer form, so the old correction, which prepended that
 repository root to ``PYTHONPATH``, is gone.
@@ -12,7 +12,7 @@ repository to ``PYTHONPATH``. With the normal editable install (a ``.pth`` conta
 ``<repo>/src``) that is redundant and harmless. It still matters in two cases:
 
 * a strict-mode editable install, where packages are served from a hardlink copy under
-  ``build/__editable__...`` that can go stale (``docs/decisions.md`` D-H2), and
+  ``build/__editable__...`` that can go stale (``the internal decision log`` D-H2), and
 * a caller that only put ``src/`` on its own ``sys.path`` (``scripts/run_variant.py``
   does so), which a child interpreter would not inherit.
 

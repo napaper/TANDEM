@@ -69,7 +69,7 @@ def test_the_fleet_has_three_duty_classes_and_works_on_weekdays_only(generated):
     trips = pd.read_csv(generated / "trips.csv")
     assert sorted(trips["vehicle_id"].unique()) == [1, 2, 3, 4, 5, 6]
     starts = pd.to_datetime(trips["start_time"], utc=True).dt.tz_convert("Europe/Berlin")
-    assert starts.dt.weekday.max() <= 4
+    assert starts.dt.day_of_week.max() <= 4
     days = trips.assign(day=starts.dt.date).groupby(["vehicle_id", "day"])["distance_km"].sum()
     mean_km = days.groupby("vehicle_id").mean()
     assert mean_km.loc[[1, 2]].max() < mean_km.loc[[3, 4]].min() < mean_km.loc[[3, 4]].max() < mean_km.loc[[5, 6]].min()

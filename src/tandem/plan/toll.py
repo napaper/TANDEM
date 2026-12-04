@@ -1,12 +1,12 @@
 """
-German truck toll per truck and drivetrain (docs/decisions.md D25, D26, D31, D44 A4).
+German truck toll per truck and drivetrain (decision D25, D26, D31, D44 A4).
 
 What it is. Every truck pays toll on the share of its km that runs on tolled roads (Autobahnen
 and Bundesstrassen, BFStrMG). The share is measured per truck from the GPS points of a sample of
 its tracks (scripts/toll_share_from_db.py, D31) and read from one file per forwarder, keyed by the
 local anonymised vehicle_id of the tracks table. The rate depends on the drivetrain and the stage
 year: diesel 0.348 EUR/km real constant, BET 0 until mid-2031 and then the D44 A4 path
-(configs/base.yaml block `toll`, params/toll/NOTES.md).
+(configs/base.yaml block `toll`, docs/parameters_matrix.csv).
 
     toll of a truck in a stage = annual km x tolled share x rate of its drivetrain in the stage year
 
@@ -23,7 +23,7 @@ Where it goes. Reported only, never into the REVOL-E-TION LP:
   the stage's rates (toll_savings_by_vehicle). The order check M2 prices its sets with the stage
   terms, both come from toll_terms_by_vehicle.
 
-Time-based charge (UK HGV Road User Levy, params/uk_market/NOTES.md section 6). A fixed amount per
+Time-based charge (UK HGV Road User Levy, docs/parameters_matrix.csv. A fixed amount per
 truck and year of its drivetrain (toll.diesel_eur_per_vehicle_year, toll.bet_eur_per_vehicle_year_
 trajectory) is added to the annual toll of the truck:
 

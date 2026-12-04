@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Modified by TANDEM (Anna Paper, TUM) from REVOL-E-TION v1.7.1 (Apache License 2.0),
-# decision D39 of the tandem repository (docs/decisions.md): optional charging
+# decision D39 of the tandem repository (the internal decision log): optional charging
 # availability shares per step in a fleet log. Added SHARE_COLUMNS, check_share_columns()
 # and availability(). Everything else in this file is unmodified upstream code.
 """

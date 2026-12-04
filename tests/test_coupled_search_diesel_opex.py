@@ -1,6 +1,6 @@
 """
 Regression test for coupled_search.py's diesel-opex wiring (D10 step 1, VORLAEUFIG
-without D15's cost trajectories, docs/decisions.md).
+without D15's cost trajectories, the internal decision log).
 
 Confirms two things against the real cached evaluations from the original
 coupled search (runs/2026-09-03_depot_a_search-3a2_df0d6d1), copied into a
@@ -179,7 +179,7 @@ class TestFlagOnAddsDieselOpex:
 
 
 class TestDieselPriorityOrder:
-    """D8-R2 (docs/decisions.md): the C2-margin greedy is only near-optimal
+    """D8-R2 (the internal decision log): the C2-margin greedy is only near-optimal
     without diesel costs. diesel_priority_order() is the replacement criterion
     for this comparison, ordering the same C2-feasible vehicles by their own
     diesel-opex barwert instead of by feasibility margin."""

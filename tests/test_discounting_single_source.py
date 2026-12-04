@@ -1,7 +1,7 @@
 """
 One source for the discount factor (Invariant 4, the model invariants).
 
-archive/docs/repo_map.md R1 records that this one formula existed five times, and that the
+the internal project notes R1 records that this one formula existed five times, and that the
 canonical implementation, MultiStageConfig.get_discount_factor, was dead code
 while ResultsParser reimplemented it inline twice.
 

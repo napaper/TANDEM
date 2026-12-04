@@ -19,8 +19,8 @@ ukyaml targets are checked like yaml: and ovr@ and written with --write as long 
 is a scalar. When the target is a block or a stage path (a row value such as
 "0.302 / 0.223 / ..." or a formula), the row is documentation only and is skipped. A path
 missing from uk.yaml altogether is reported like any other missing target.
-Targets marked "(ueber Kette)" are documentation: for the UK the value comes through the
-config chain from configs/base.yaml and has its own master row there.
+Targets marked "(ueber Kette)" (German for "through the chain") are documentation: for the UK the value comes
+through the config chain from configs/base.yaml and has its own master row there.
 
 csv: reaches both depots. Values that differ per depot (charging power, charge point cost
 per power level) are two rows with csvM: and csvS:.

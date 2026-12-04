@@ -1,5 +1,6 @@
 """
-Energy per leg of Depot C (UK) from the cached GPS tracks with the longitudinal model of the eTransportation feasibility study (D92 (c)).
+Energy per leg of Depot C (UK) from the cached GPS tracks with the longitudinal model of the eTransportation feasibility
+study (D92 (c)).
 
     python -m tandem.electrify.uk_depot_c \
         --config configs/preprocessing/uk_depot_c.yaml
@@ -27,7 +28,7 @@ Preparation before the profile step of the feasibility study (``tandem.electrify
    = distance over a centred baseline of ``speed_baseline_s`` seconds. The feasibility study had a speed
    channel from the database, telematics has positions only, and the 1 s position differences jitter
    (timestamp jitter, 1 s speeds far above the 90 km/h limiter while 60 s means stop at it).
-   Method choice, sensitivity in params/longitudinal_model/NOTES.md.
+   Method choice, sensitivity in docs/parameters_matrix.csv.
 5. Optional running median of the altitude (``altitude_median_s``, 1 = off, the feasibility
    study has none). Then exactly the steps of the feasibility study: altitude Savitzky-Golay filter, slope, standstill
    rule, 1 m grid, speed filter, energy.

@@ -5,7 +5,8 @@ reproducible.
 
     python -m tandem.prepare.uk_depot_c.create_uk_depot_c_scenario
 
-Start is the Depot A template (reference truck of D24, every technical row of the single-period depot energy system study). Only the
+Start is the Depot A template (reference truck of D24, every technical row of the single-period depot energy system
+study). Only the
 configured rows change, each must already exist in the source (no row is invented). ``bev,num`` is
 the vehicle count of the log the template points to, read from its vehicle map, so template and log
 cannot disagree. The REVOL-E-TION run files listed under ``copy_from_source_dir`` are copied next to

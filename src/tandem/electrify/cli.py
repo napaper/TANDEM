@@ -1,7 +1,8 @@
 """``tandem electrify``: stage 3, traction energy of every trip and the vehicle log of the depot.
 
 Reads the trip table of stage 1 (``outputs/<depot>/prepare/trips.csv``) and the raw telematics, computes the
-energy of every trip with the longitudinal model of the eTransportation feasibility study (fleet mean kWh/km as the documented fallback), builds
+energy of every trip with the longitudinal model of the eTransportation feasibility study (fleet mean kWh/km as the
+documented fallback), builds
 the D29 vehicle log over the simulated period of ``<depot>/scenarios/base.csv`` and writes into
 ``outputs/<depot>/electrify/``: ``trip_energy.csv``, ``trips_with_energy.csv``, ``bev_log.csv``,
 ``bev_log_vehicle_map.csv``, ``bev_log_checks.json`` and ``electrify_report.json``. ``--install`` copies the

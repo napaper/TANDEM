@@ -3,7 +3,7 @@
 # (vehicleParameters.csv, GitHub johannah-pik/TCOanalysis a14148d = Zenodo v1.0.3): glider incl. trailer
 # + rated power x (e-motor + power electronics) x ICM, battery EUR/kWh x ICM, diesel glider + engine +
 # aftertreatment x ICM, all x 1.219 (CPI 2020 to 2025). 2025 stays the ICCT WP 2023-28 value of the base
-# case, Hoppe has no 2025. params/bet_vehicle/NOTES.md section 8.7.
+# case, Hoppe has no 2025. docs/parameters_matrix.csv.
 technology_costs:
   bev:
     cost_by_year:

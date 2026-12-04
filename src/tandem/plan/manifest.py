@@ -44,7 +44,7 @@ DIRTY_SUFFIX = "-dirty"
 SHORT_SHA_LENGTH = 7
 
 # D52: a model version is a git tag v<major>.<minor> on the computed commit, see
-# docs/modellversionen.md. A release tag v<major>.<minor>.<patch> (v6.0.0) counts as well and
+# the internal project notes. A release tag v<major>.<minor>.<patch> (v6.0.0) counts as well and
 # names the model version v<major>.<minor> (``normalize_model_version``), so the run ID and the
 # model_version pattern of docs/manifest.schema.json keep the form v<major>.<minor>.
 MODEL_VERSION_PATTERN = re.compile(r"v\d+\.\d+(?:\.\d+)?")

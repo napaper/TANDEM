@@ -3,8 +3,8 @@
 The public DC price is a stage path of the template row bev,opex_spec_ext_dc (configs/base.yaml scenario_paths),
 written by ScenarioBuilder._apply_scenario_paths. Depot C keeps the template value while D127 is open
 (configs/depots/uk_depot_c.yaml switches the row off with null). The flat 0.50 EUR/kWh is a sensitivity.
-Values against the authors' dataset: tests/test_parameter_alignment.py. Evidence: params/bet_vehicle/NOTES.md
-section 9, params/diesel_costs/NOTES.md section 10, params/uk_market/NOTES.md section D125/D127.
+Values against the authors' dataset: tests/test_parameter_alignment.py. Evidence: docs/parameters_matrix.csv
+section 9, docs/parameters_matrix.csv.
 """
 from __future__ import annotations
 

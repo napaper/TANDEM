@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""fetch_pvgis.py — download the PVGIS hourly series once and keep it as a run input.
+r"""fetch_pvgis.py — download the PVGIS hourly series once and keep it as a run input.
 
 Why this exists. REVOL-E-TION otherwise calls the PVGIS API afresh for every stage
 (scenario row `pv | data_source | pvgis api`) and caches nothing. That makes a run
@@ -9,7 +9,7 @@ depend on a live external service, which breaks two things at once:
      cannot be reproduced later. That is rule 1 in the project rules.
   2. Reliability. PVGIS drops rapid successive connections. On 2026-09-29 that
      killed four of six stages of `depot_a_run_base` on the VM before the solver
-     ever started. See decision D18 in docs/decisions.md.
+     ever started. See decision D18 in the internal decision log.
 
 How it stays faithful. The request is issued through REVOL-E-TION's own
 `PvgisDataProvider.request_data_from_api`, not through a reimplementation, so the
@@ -60,7 +60,7 @@ Two ways to name the site.
 Usage:
     python scripts/fetch_pvgis.py --depot depot_a
     python scripts/fetch_pvgis.py --depot depot_a --dry-run
-    python scripts/fetch_pvgis.py --lat 51.163 --lon 10.448 --year 2023 \\
+    python scripts/fetch_pvgis.py --lat 51.163 --lon 10.448 --year 2023 \
         --out depots/my_depot/timeseries/pvgis_my_depot_2023.csv
     python scripts/fetch_pvgis.py --lat 51.163 --lon 10.448 --year 2023 --out pv.csv --dry-run
 """

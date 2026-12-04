@@ -3,7 +3,7 @@
 The stage cost of a state is supplied from outside, here only the dynamic programme lives:
 
 - evaluate_states: asks a batch evaluator for the cost of every admissible state of every stage,
-  each with the fixed inheritance of its stage (D87 (6) a: 'je Zustand mit fester Erbschaft').
+  each with the fixed inheritance of its stage (D87 (6) a: 'per state with fixed inheritance').
 - backward_dp: V_T(n) = c_T(n), V_t(n) = c_t(n) + min over admissible successors m of V_{t+1}(m),
   value = min over the states of stage 0. Exact for the given stage costs.
 - recompute_path: the exact forward recomputation of the optimal path through a chain function

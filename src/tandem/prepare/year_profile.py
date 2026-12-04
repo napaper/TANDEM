@@ -1,6 +1,6 @@
 """
 D29 year profile: extend an observed bev_log window to a full simulation year by
-cycling whole calendar weeks (docs/methodik_jahresprofil.md, decision D29).
+cycling whole calendar weeks (the docstring of tandem.prepare.year_profile, decision D29).
 
 Construction (section 2 of the method):
 
@@ -67,7 +67,7 @@ WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 
 class YearProfileCheckError(ValueError):
-    """A check of docs/methodik_jahresprofil.md section 3 that must not fail did."""
+    """A check of the docstring of tandem.prepare.year_profile that must not fail did."""
 
 
 @dataclass
@@ -481,7 +481,7 @@ def _weekday_share(log: pd.DataFrame, labels) -> Dict[str, float]:
     total = np.zeros(len(log))
     for v in labels:
         total += log[(v, "consumption")].to_numpy(dtype=float)
-    by_day = np.bincount(np.asarray(log.index.weekday), weights=total, minlength=7)
+    by_day = np.bincount(np.asarray(log.index.day_of_week), weights=total, minlength=7)
     s = by_day.sum()
     return {WEEKDAYS[i]: (float(by_day[i] / s) if s > 0 else 0.0) for i in range(7)}
 
@@ -525,7 +525,7 @@ def year_profile_checks(observed_log: pd.DataFrame, year_log: pd.DataFrame,
                         expected_vehicles: Optional[int] = None,
                         raise_on_failure: bool = True) -> dict:
     """
-    Checks of docs/methodik_jahresprofil.md section 3, as a report of aggregates.
+    Checks of the docstring of tandem.prepare.year_profile, as a report of aggregates.
 
     Hard failures (YearProfileCheckError unless raise_on_failure is False): length
     not exactly sim_days, index irregular or not starting on a Monday 00:00, vehicle
@@ -584,7 +584,7 @@ def year_profile_checks(observed_log: pd.DataFrame, year_log: pd.DataFrame,
     meta = year_log.attrs.get("year_profile", {})
 
     report = {
-        "method": "docs/methodik_jahresprofil.md (D29)",
+        "method": "the docstring of tandem.prepare.year_profile (D29)",
         "length": {
             "days": int(days) if float(days).is_integer() else float(days),
             "steps": int(len(idx)),

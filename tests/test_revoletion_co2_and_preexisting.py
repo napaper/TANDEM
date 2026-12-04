@@ -9,7 +9,7 @@ not through the tandem.plan subprocess wrapper, so a failure points at the const
 block schema directly.
 
 These are the three tests item 3 of the model-dev/D-T1 hardening task calls out as the actual
-condition for model-dev keeping write access to src/ (see docs/todo_model.md).
+condition for model-dev keeping write access to src/ (see the internal project notes).
 """
 import pandas as pd
 import pytest

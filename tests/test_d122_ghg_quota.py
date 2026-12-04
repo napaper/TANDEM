@@ -1,6 +1,6 @@
 """D122 (b): German GHG quota (THG-Quote) revenue per registered BET, reported like the toll.
 
-Depot charging counts only through a flat estimate per BET and year (params/thg_quote/NOTES.md Q1, Q6),
+Depot charging counts only through a flat estimate per BET and year (docs/parameters_matrix.csv),
 so the revenue is a fixed amount per BET and year, independent of the energy:
 
     revenue of a stage = BET in the stage x revenue per BET and year (stage year) x stage years
@@ -35,7 +35,8 @@ BASE_CHAIN = ["configs/base.yaml", "configs/depots/depot_a.yaml", "configs/sensi
               "configs/sensitivity/diesel_opex_ets2.yaml"]
 UK_CHAIN = ["configs/base.yaml", "configs/countries/uk.yaml", "configs/depots/uk_depot_c.yaml",
             "configs/sensitivity/co2_pathway_none.yaml", "configs/sensitivity/diesel_opex_ets2.yaml"]
-# Test fixture rates, NOT model values (the model values are in configs/base.yaml since D124, params/thg_quote/NOTES.md).
+# Test fixture rates, NOT model values (the model values are in configs/base.yaml since D124,
+# docs/parameters_matrix.csv).
 RATES = {2025: 1000.0, 2030: 2000.0, 2035: 3000.0, 2040: 4000.0, 2045: 5000.0, 2050: 6000.0}
 
 
@@ -66,7 +67,7 @@ def test_base_yaml_has_the_block_on_with_the_d124_rates():
     assert block["country_scope"] == "de"
     assert block["revenue_eur_per_bet_year"] == BASE_RATES
     text = (REPO / "configs/base.yaml").read_text(encoding="utf-8")
-    assert "params/thg_quote/NOTES.md" in text
+    assert "docs/parameters_matrix.csv" in text
 
 
 def test_d124_rates_follow_the_documented_formula():

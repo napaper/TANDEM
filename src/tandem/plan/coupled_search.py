@@ -156,7 +156,7 @@ def prepare_workspace(paths: SearchPaths) -> None:
     The copy is kept in sync on every call: a file missing in the workspace or
     differing in size or modification time from the source is copied again. Before
     2026-10-02 the directory was copied only when it did not exist, so a workspace
-    from an earlier run silently kept stale timeseries (docs/todo_model.md).
+    from an earlier run silently kept stale timeseries (the internal project notes).
     """
     paths.ensure()
     source = paths.repo_root / "data/processed/inputs/depot_a/timeseries"
@@ -234,7 +234,7 @@ def evaluate_stage(
     Results are cached on disk by `eval_tag`, so an interrupted phase resumes
     instead of re-solving what it already has. `stages` defaults to the reduced
     two-stage case's own STAGES; the six-stage generalization (D8-R2 follow-up,
-    docs/decisions.md) passes its own six-year list instead.
+    the internal decision log) passes its own six-year list instead.
     """
     stage_year = (stages or STAGES)[stage_index]
     set_key = _set_key(vehicle_ids)
@@ -300,7 +300,7 @@ def run_six_stage_chain(
     chain_tag: str,
 ) -> List[StageEvaluation]:
     """One full six-stage (2025-2050) evaluation of a single electrification plan
-    (D8-R2 follow-up, docs/decisions.md), reusing evaluate_stage's caching so a
+    (D8-R2 follow-up, the internal decision log), reusing evaluate_stage's caching so a
     chain already computed for a given `chain_tag` is not re-solved.
 
     The plan itself is NOT a free choice per stage here. Depot A's own age-forced
@@ -318,7 +318,7 @@ def run_six_stage_chain(
     under today's icet_max_age_years. The shape holds for any value in 6.3 to 10 a,
     which covers the whole KBA FZ 16 series; from 12 a upward the ramp becomes
     [3, 6, 9, 9, 9, 9] and this schedule would need re-deriving, not just its
-    numbers. See params/vehicle_replacement_age/NOTES.md section 6.
+    numbers. See docs/parameters_matrix.csv.
     """
     stage1_set = set(stage1_vehicle_ids)
     all_set = set(all_electrifiable_ids)
@@ -699,7 +699,7 @@ def diesel_priority_order(
     wacc: float,
     rate_by_year: Optional[Dict[int, float]] = None,
 ) -> List[str]:
-    """D8-R2 (docs/decisions.md): order the C2-feasible vehicles by their own
+    """D8-R2 (the internal decision log): order the C2-feasible vehicles by their own
     discounted diesel-opex barwert if they were never electrified within this
     two-stage horizon - highest avoided cost first - instead of by C2
     feasibility margin (fleet_state.VehicleScore.priority_margin).
@@ -732,7 +732,7 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
     """Combine the two enumerations into every feasible plan, add the horizon
     residual, and rank against the greedy schedule.
 
-    D10 step 1 (docs/decisions.md), flag-gated, VORLAEUFIG without D15's cost
+    D10 step 1 (the internal decision log), flag-gated, VORLAEUFIG without D15's cost
     trajectories: `diesel_opex_in_objective` decides whether each plan's
     diesel-opex-of-the-not-yet-electrified-vehicles term (tandem.plan.diesel_opex)
     is added to `npc_discounted_eur` before ranking. None (the default) reads the
@@ -764,7 +764,7 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
         else diesel_opex_in_objective
     )
     diesel_rate = config.fleet_replacement.diesel_opex_eur_per_km
-    # D15 rising arm (docs/decisions.md D15): the per-stage diesel trajectory is
+    # D15 rising arm (decision D15): the per-stage diesel trajectory is
     # applied ONLY when the diesel-opex term is actually in the objective. With the
     # flag off, rate_by_year stays None and every diesel figure is byte-identical to
     # the flat-rate behaviour, so the reference/greedy numbers and any cached
@@ -935,7 +935,7 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
             ),
             "diesel_opex_discounted_eur": (
                 "VORLAEUFIG (D10 step 1, without D15's cost trajectories - see "
-                "docs/decisions.md). Discounted diesel operating cost of the "
+                "the internal decision log). Discounted diesel operating cost of the "
                 "priority_order vehicles this plan has not yet electrified in a given "
                 "stage, at a constant diesel_opex_eur_per_km with no trajectory. "
                 "Included in npc_discounted_eur only when diesel_opex_in_objective is "
@@ -1008,7 +1008,7 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
             * (greedy_diesel_aware["npc_discounted_eur"] - best["npc_discounted_eur"])
             / greedy_diesel_aware["npc_discounted_eur"],
             "greedy_diesel_aware_note": (
-                "D8-R2 (docs/decisions.md): C2-margin greedy replaced by diesel-opex-barwert "
+                "D8-R2 (the internal decision log): C2-margin greedy replaced by diesel-opex-barwert "
                 "order for this comparison only, not wired into fleet_state.py's production "
                 "priority_order/sequential_optimizer.py."
             ),
@@ -1027,7 +1027,7 @@ def _chain_npv_sum(evals: List["StageEvaluation"]) -> float:
 
 def phase_chain_all(paths: SearchPaths, workers: int, limit: Optional[int] = None,
                     diesel_opex_in_objective: Optional[bool] = None) -> None:
-    """Baustein B1 (exact coupled search, docs/decisions.md D8): no separability assumption.
+    """building block B1 (exact coupled search, decision D8): no separability assumption.
 
     Runs the FULL six-stage chain for every stage-1 set of the production stage-1 size
     and picks the true global minimum by total discounted NPC over all six stages -
@@ -1035,7 +1035,7 @@ def phase_chain_all(paths: SearchPaths, workers: int, limit: Optional[int] = Non
     same one combine uses: energy-system NPC = -sum(stage npv_discounted), plus the
     diesel-opex barwert when fleet_replacement.diesel_opex_in_objective is on. Writes
     exact_stage1.json with the winning stage-1 set for sequential_optimizer's
-    --stage1-set (Baustein A).
+    --stage1-set (building block A).
     """
     config = fresh_config(paths)
     priority_order, scenario_column, _, _, _ = load_context(paths)
@@ -1105,7 +1105,7 @@ def phase_chain_all(paths: SearchPaths, workers: int, limit: Optional[int] = Non
         s1_set = set(s1)
         npc_energy = -_chain_npv_sum(evals)
         # Six-stage powertrain plan: stage 0 electrifies exactly s1; stages 1-5 run all
-        # feasible vehicles (age-forced, docs/decisions.md D10 / run_six_stage_chain).
+        # feasible vehicles (age-forced, decision D10 / run_six_stage_chain).
         plan = {
             i: {vid: (BET if (i == 0 and vid in s1_set) or i > 0 else ICET) for vid in priority_order}
             for i in range(len(STAGES_FULL))

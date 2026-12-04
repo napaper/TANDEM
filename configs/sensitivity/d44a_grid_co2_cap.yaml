@@ -5,7 +5,7 @@
 # 2030 on. Second DE case for the policy-path versus policy-path comparison with UK.
 # Read today by scenario_builder._update_grid_co2_factor (grid,co2_spec_g2s per stage).
 # Changes decisions and costs only in runs with a CO2 limit (not with co2_pathway_none.yaml).
-# params/grid_co2/NOTES.md section D44.
+# docs/parameters_matrix.csv.
 grid_co2_trajectory:
   2025: 0.350
   2030: 0.301

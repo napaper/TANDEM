@@ -31,6 +31,6 @@ Code and comments are in English. Changes to the vendored REVOL-E-TION under `sr
 
 Comments and config file names refer to design decisions as `D<number>` (for example `D29` for the year profile).
 They point to the project's internal decision log, which is not public. The comment next to each reference states
-the decision itself. Comments that name `params/<topic>/NOTES.md` or `docs/*.md` point to internal evidence notes
+the decision itself. Comments that name `docs/parameters_matrix.csv` or `docs/*.md` point to internal evidence notes
 and working documents in German. The public evidence of every parameter is the source column of
 `docs/parameters_matrix.csv` and Appendix C and Table D.2 of the article.

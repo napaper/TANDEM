@@ -1,5 +1,5 @@
 """
-Tests for diesel_opex.py (D10 step 1, docs/decisions.md, flag-gated).
+Tests for diesel_opex.py (D10 step 1, the internal decision log, flag-gated).
 
 Two things carry the weight. One pins the discounted present value against a
 hand-computed number, independent of the module's own formula, so a sign or
@@ -224,7 +224,7 @@ class TestFlagDefaultsToProductionBehavior:
             "fleet_replacement.diesel_maintenance_eur_per_year",
         )
         fr = config.fleet_replacement
-        # D75 Nachtrag (v3.0): the depot config scales the master fuel rate (28.3 l/100 km) by the
+        # D75 addendum (v3.0): the depot config scales the master fuel rate (28.3 l/100 km) by the
         # questionnaire consumption, Depot A 25.1 l/100 km, rounded to 0.0001 in configs/depots/depot_a.yaml.
         assert fr.diesel_opex_eur_per_km == pytest.approx(
             values["fleet_replacement.diesel_opex_eur_per_km"] * 25.1 / 28.3, abs=5e-4)  # D108 (3): rounding of the master

@@ -91,7 +91,12 @@ tandem electrify --depot example        # outputs/example/electrify/, --install 
 | PV roof limit | 108 kWp | Invented 2,000 m2 roof x 0.054 kWp/m2 (usable share used for the paper depots) |
 | Tolled share | 0.35 / 0.60 / 0.85 per duty class | Invented |
 | Diesel tailpipe CO2 | 0.756 kg/km | 0.283 l/km (ICCT, generic tractor-trailer) x 2.67 kg CO2e/l (GLEC v2.0) |
-| All cost and technology parameters | as in the paper's German base run | `configs/base.yaml` and the template rows, evidence under `params/` |
+| All cost and technology parameters | as in the paper's German base run | `configs/base.yaml` and the template rows, sources in `docs/parameters_matrix.csv` |
+
+Good Friday, Easter Monday and 1 May fall into the 28 simulated days and take the Sunday profile, so 17 of the 20
+weekdays are driving days. Stage 2 extrapolates the observed week to a working year, stage 4 the simulated period
+to a calendar year, and their annual distances therefore differ by about 15 % (truck 1: 46,400 against 39,200 km).
+The short window makes the holidays weigh more than in a full simulated year.
 
 ## Files
 

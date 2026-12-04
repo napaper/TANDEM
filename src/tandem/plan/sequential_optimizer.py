@@ -129,7 +129,7 @@ class SequentialStageOptimizer:
             A stage is still generated fresh every time (cheap, deterministic - also
             advances the single-vehicle fleet state, see fleet_state.py), only the
             expensive solver subprocess is skipped. Off by default so a plain run
-            always re-solves every stage. See docs/decisions.md and
+            always re-solves every stage. See the internal decision log and
             tests/test_modules/test_core_modules.py::TestCheckpointResume.
         """
         # project rule 3, D74: no run with a TODO(param) value it would use. Before any
@@ -140,14 +140,14 @@ class SequentialStageOptimizer:
         unsourced_rows = template_unsourced(Path(template_scenario_path), scenario_column)
         if unsourced_rows:
             raise ValueError(f"Scenario template {template_scenario_path} still has TODO(param) rows, run "
-                             f"refused: {'; '.join(unsourced_rows)}. Source them in params/<topic>/NOTES.md first.")
+                             f"refused: {'; '.join(unsourced_rows)}. Source them in docs/parameters_matrix.csv first.")
         self.config = config
         self.template_scenario_path = template_scenario_path
         self.output_dir = Path(output_dir).resolve()
         self.scenario_column = scenario_column
         self.run_name = run_name or output_dir.name
         self.resume = resume
-        # Exact stage-1 electrification set (Baustein A); None keeps greedy production.
+        # Exact stage-1 electrification set (building block A); None keeps greedy production.
         self._stage1_electrified_override = stage1_electrified_override
 
         # Override config paths - all outputs go inside the run directory
@@ -172,12 +172,12 @@ class SequentialStageOptimizer:
 
         # Single-vehicle powertrain replacement (since 2026-09-02): score every
         # real vehicle from its own stage-1 duty cycle, then track ICET/BET state
-        # across stages. Fixed fleet size - see fleet_state.py and docs/decisions.md C2.
+        # across stages. Fixed fleet size - see fleet_state.py and the internal decision log C2.
         # effective_template, not the raw template: the C2 screen has to see the
         # same values the dispatch will run with. Before 2026-09-12 this read the
         # raw template, so a sensitivity override of battery capacity, charge
         # power or the SOC window reached the dispatch but never the screen, and
-        # a C2 sweep silently measured nothing. See archive/docs/c2_split_sensitivitaet.md.
+        # a C2 sweep silently measured nothing. See the internal project notes.
         self.fleet_state = build_fleet_state(
             template=self.scenario_builder.effective_template(resolved_column),
             template_path=template_scenario_path,
@@ -729,7 +729,7 @@ class SequentialStageOptimizer:
                         'total_stages': len(self.config.stages)
                     }
 
-                # 8. Hard chain checks (docs/validierungsplan.md V6 and V2), only on a solved stage.
+                # 8. Hard chain checks (the internal project notes V6 and V2), only on a solved stage.
                 # A violation raises an InvariantViolation, the run stops with the stage and values.
                 self._check_stage_invariants(stage_idx, year, stage_result)
 
@@ -796,14 +796,14 @@ class SequentialStageOptimizer:
         # Advance the single-vehicle fleet state: age every vehicle, apply
         # forced age-replacement, then electrify by priority up to this stage's target
         # on the configured pathway (only 'forced' - 100% by the final stage, C3 - is
-        # implemented; see fleet_state.py and docs/decisions.md C2).
+        # implemented; see fleet_state.py and the internal decision log C2).
         pathway_type = self.config.fleet_replacement.pathway_type
         if pathway_type != "forced":
             raise NotImplementedError(
                 f"fleet_replacement.pathway_type '{pathway_type}' is not implemented by this "
                 "interim swap driver - only 'forced' (C3 baseline) is. 'economic' needs "
                 "the endogenous decision of D8, 'policy' needs a sourced national "
-                "mandate timeline. See docs/decisions.md C2."
+                "mandate timeline. See the internal decision log C2."
             )
         target_electrified = forced_electrification_target(
             stage_index=stage_idx,

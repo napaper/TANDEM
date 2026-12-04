@@ -3,7 +3,7 @@ import csv
 from pathlib import Path
 import pytest
 
-# No sys.path correction for `revoletion` any more. Since docs/decisions.md D12 (a)
+# No sys.path correction for `revoletion` any more. Since decision D12 (a)
 # src/revoletion/ is the package itself and part of the tandem install, so the
 # namespace shadow of D-H3 cannot form. tests/test_vendored_layout.py pins that.
 
@@ -19,7 +19,8 @@ def v21_accounting(monkeypatch):
     """Opt-in for tests that explicitly pin v2.1 numbers: every config chain gets
     configs/sensitivity/maintenance_lump_sum.yaml (diesel 18,350 EUR/a, BET template 0.13 EUR/km)
     and tests/fixtures/no_tailpipe_co2.yaml (no tailpipe term) and configs/sensitivity/toll_off.yaml
-    (no toll, D25) appended, the v2.1 accounting bit for bit. Until v3.0 this was an autouse fallback while the D74 and D75 values were
+    (no toll, D25) appended, the v2.1 accounting bit for bit. Until v3.0 this was an autouse fallback while the D74 and
+    D75 values were
     TODO(param). Since Anna's values of 2026-10-27 are in configs/ the default is the real v3.0
     chain, and only a test that requests this fixture keeps the v2.1 accounting."""
     from tandem.plan.config_loader import MultiStageConfig

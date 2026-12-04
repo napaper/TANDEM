@@ -18,7 +18,7 @@ pv_roof:
   size_block_max_kwp: 340        # kWp incl. pre-existing PV. Core hall at the questionnaire address, OSM
                               # outline 6,289 m2 x 0.054 kWp/m2 (Agora/greenventory 2023), cross-check
                               # by Anna in Google Earth pending (D73 addendum 2026-10-27).
-                              # Evidence: params/physical_constraints/NOTES.md
+                              # Evidence: docs/parameters_matrix.csv
 
 # D25 / D44 B6: source of the start ages of this depot. The operator data carry no registration
 # years, so the KBA FZ 15 (2022) Tab. 16 distribution of semitrailer tractors applies (D108 (6), values in base.yaml,
@@ -28,7 +28,7 @@ vehicle_start_age:
 
 # D75 (a), addendum Anna 2026-10-27: tailpipe CO2 of this depot's diesel trucks, questionnaire
 # consumption 25.1 l/100 km (questionnaire of 06.02.2026) x 2.67 kg CO2e/l (GLEC v2.0, TTW).
-# Evidence: params/diesel_co2/NOTES.md.
+# Evidence: docs/parameters_matrix.csv.
 diesel_tailpipe_co2:
   kg_per_km: 0.670
 
@@ -37,7 +37,7 @@ diesel_tailpipe_co2:
 # D125 (Anna 2026-11-11): from 2030 Hoppe et al. 2026 BAU DE (Diesel mix, EUR2020/kWh x 1.219 x 9.97 kWh/l)
 # x 0.251 l/km, rounded to 0.0001. 2025 keeps the D108 (3) value (UBA/Prognos 2026 Tab. 11 / 1.19 x 1.022
 # x 0.251 l/km). Former path: configs/sensitivity/d125_diesel_uba_prognos_depot_a.yaml.
-# params/diesel_costs/NOTES.md section 10 and params/diesel_co2/NOTES.md.
+# docs/parameters_matrix.csv.
 fleet_replacement:
   diesel_opex_eur_per_km: 0.3449
   diesel_opex_trajectory:
@@ -50,7 +50,7 @@ fleet_replacement:
 
 # D25, D31: tolled share per truck from the GPS points (scripts/toll_share_from_db.py, forwarder 1),
 # joined onto the model trucks through data/processed/inputs/<depot>/timeseries/<log>_vehicle_map.csv
-# (scripts/write_vehicle_map.py). Rates in configs/base.yaml. Evidence: params/toll/NOTES.md.
+# (scripts/write_vehicle_map.py). Rates in configs/base.yaml. Evidence: docs/parameters_matrix.csv.
 toll:
   forwarder: "1"
   tolled_share_file: data/processed/toll/depot_a_toll_trucks.csv

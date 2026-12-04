@@ -193,7 +193,11 @@ table, the log and the map into the depot folder under the log name of the templ
 | Fleet size and truck data | `bev,num`, `bev,size_storage_preexisting`, `bev,pwr_chg_max`, `bev,pwr_ext_dc_max`, `bev,soc_min`, `bev,soc_max`, `demand.base_num_vehicles` | `bev,num` equals the number of trucks in the vehicle log |
 | Tolled share per truck | `toll_shares.csv` (`vehicle_id`, `tolled_share` in [0, 1]) | Share of each truck's distance on tolled roads. Toll rates are in `configs/base.yaml` |
 | Diesel tailpipe emission | `diesel_tailpipe_co2.kg_per_km` in the depot config | kg CO2e per km of a diesel truck |
-| Cost and technology parameters | `configs/base.yaml` and the cost rows of the template | Technology cost paths, electricity and diesel prices, feed in tariff, charge point and vehicle prices, maintenance, interest rate. Their evidence lies under `params/`. The plan stage overwrites the cost rows of the template per stage from the configs |
+| Cost and technology parameters | `configs/base.yaml` and the cost rows of the template | Technology cost paths, electricity and diesel prices, feed in tariff, charge point and vehicle prices, maintenance, interest rate. Their sources are in `docs/parameters_matrix.csv` and in Appendix C and Table D.2 of the article. The plan stage overwrites the cost rows of the template per stage from the configs |
+
+Where a config sets a value, it wins over the template. The example template states an interest rate of 3.5 %, for
+instance, and every stage runs with the real 6.37 % of `configs/base.yaml`. The scenario each stage ran with is in
+`runs/<variant>/stages/scenario_stage_<year>.csv`.
 
 `examples/README.md` describes every row of the scenario template and the depot config in detail.
 

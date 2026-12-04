@@ -2,7 +2,7 @@
 
 A: the age rule (D80 a) is the latest moment, the C3 ramp stays the floor. B: a due diesel may be
 renewed as a diesel, terminal condition every truck in scope BET in the last stage. Whether the C3
-floor also binds in B is open (docs/decisions.md D87), so the tests run B both ways."""
+floor also binds in B is open (decision D87), so the tests run B both ways."""
 
 import itertools
 
@@ -134,7 +134,7 @@ def test_reference_path_v3_1_lies_in_a_and_b(depot, rule):
 
 @pytest.mark.parametrize("depot", DEPOTS)
 def test_reference_ramp_counts(depot):
-    """The v3.1 ramp as recorded in runs/INDEX.md: Depot A 2/5/11, Depot B 13/54/79 (then flat)."""
+    """The v3.1 ramp as recorded in the internal run register: Depot A 2/5/11, Depot B 13/54/79 (then flat)."""
     data = load_fixture()["depots"][depot]
     counts = [len(data["bet_by_stage"][str(y)]) for y in data["years"]]
     expected = {"depot_a": [2, 5, 11, 11, 11, 11], "depot_b": [13, 54, 79, 79, 79, 79]}[depot]

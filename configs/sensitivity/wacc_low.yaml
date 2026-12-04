@@ -1,8 +1,8 @@
-# Sensitivity: WACC 3.5 % real, low end of the band (docs/decisions.md D28 as amended by D44 B5,
+# Sensitivity: WACC 3.5 % real, low end of the band (decision D28 as amended by D44 B5,
 # decided 2026-10-15). Fraunhofer ISE 2024 (LCOE study, p.14 Tab. 2, PV rooftop large, real).
 # Same value as wacc_fraunhofer_real.yaml, kept under this name for scripts/run_variant.py and
 # scripts/params_to_latex.py. Was 0.025 (no source) until 2026-10-15.
-# params/financial_params/NOTES.md, section "D44"
+# docs/parameters_matrix.csv, section "D44"
 
 economics:
   wacc: 0.035  # SENSITIVITY: base=0.063725 (D27), low = Fraunhofer ISE 2024 real (D44 B5)

@@ -392,7 +392,7 @@ def test_series_v3_6_has_50_runs_and_2_checks():
     flat public charging price on Depot A and B (6), Depot C Hoppe diesel with and without CO2 as pairs and the Hoppe
     MCS price (5), D127 swap of the Depot C cases (net 0) and 4 GHG quota cases (D124), 89 runs on 2026-11-11.
     Later variants (D115 b UK frame pair, D115 c flat 0.40 probe) need no edit here: instead of a hard count the
-    test asserts that the 89 never shrink and that every run variant is documented in the run ledger runs/INDEX.md,
+    test asserts that the 89 never shrink and that every run variant is documented in the internal run register,
     so an added variant without a ledger entry fails, an added and documented one passes."""
     variants = _run_variant().VARIANTS
     # D159: the illustrative example variants (synthetic depot of the quickstart) are no runs of the ledger.

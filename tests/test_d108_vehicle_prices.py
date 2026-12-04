@@ -6,7 +6,7 @@ johannah-pik/TCOanalysis a14148d = Zenodo v1.0.3): glider incl. trailer + e-moto
 electronics (26 EUR/kW in 2030, not the 33 of SI p. 5), battery EUR/kWh x ICM, diesel glider +
 engine + aftertreatment, times 1.219 (CPI 2020 to 2025). 2025: ICCT 152k and 354k EUR2023 x 1.045,
 the BET split as glider+drive of Hoppe 2030 plus the residual per kWh at 760 kWh.
-Evidence: params/bet_vehicle/NOTES.md section 8.
+Evidence: docs/parameters_matrix.csv.
 """
 from __future__ import annotations
 

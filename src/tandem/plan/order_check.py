@@ -1,10 +1,10 @@
 """
-Check M2 of docs/validierungsplan.md (D8, D8-R2, D55): the production vehicle order against
+Check M2 of the internal project notes (D8, D8-R2, D55): the production vehicle order against
 the cheapest stage-1 vehicle set the rules allow, on a run variant's own config chain.
 
 What is compared. Since D16 and D37 every in-scope truck that is still on ICET in stage 2 is
 two stages old and is replaced by a BET (fleet_state.FleetState.advance_stage), so the only
-vehicle choice of a run is which trucks fill the C3 target of stage 1 (D8-R2, Nachtrag
+vehicle choice of a run is which trucks fill the C3 target of stage 1 (D8-R2, addendum
 2026-09-10). This module evaluates that choice. That holds for fleet_replacement.start_age
 'zero' (all runs up to v2.1). With 'distribution' (D25, D44 B6, D80 a) the younger trucks
 age out only in stage 3, and a stage-1 set with more old trucks than the production set can
@@ -217,7 +217,7 @@ def production_set(state: FleetState, stage_index: int, target: int) -> List[str
 
 def rank_and_gap(costs: Dict[str, float], key: str) -> Tuple[int, float, float]:
     """Rank of `key` (1 = cheapest, ties share the rank), gap to the cheapest in EUR and in
-    percent of the candidate's own cost (the D8 convention, docs/decisions.md D8)."""
+    percent of the candidate's own cost (the D8 convention, decision D8)."""
     best = min(costs.values())
     own = costs[key]
     rank = 1 + sum(1 for c in costs.values() if c < own)
@@ -532,7 +532,7 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
 
     summary = {
         "run_id": run_id,
-        "check": "M2 (docs/validierungsplan.md), D55",
+        "check": "M2 (the internal project notes), D55",
         "configs": [p.as_posix() for p in evaluator.config_paths],
         "scenario": evaluator.scenario.as_posix(),
         "settings": asdict(settings),

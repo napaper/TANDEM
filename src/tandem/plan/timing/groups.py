@@ -9,7 +9,7 @@ younger one, so the trucks due by any stage form a prefix of the group order, wh
 checks.
 
 The band edges are a modelling choice and not a parameter value. Four rules exist, none is a
-default (docs/decisions.md D87, open):
+default (decision D87, open):
 - single: one band per class.
 - quantile(k): k bands of (nearly) equal size per class by rank of the annual km. Derived from the
   data only, no number enters.
@@ -24,7 +24,7 @@ from typing import Dict, FrozenSet, Iterable, List, Optional, Sequence, Tuple
 TIE_BREAKS = ("vehicle_number", "annual_km_desc")
 """Order of trucks with the same start age inside a group. 'vehicle_number': ascending vehicle
 number. 'annual_km_desc': the higher annual km first, then the vehicle number. Which one applies is
-open (docs/decisions.md D87), so build_groups has no default."""
+open (decision D87), so build_groups has no default."""
 
 BAND_MODES = ("single", "quantile", "edges", "per_truck")
 

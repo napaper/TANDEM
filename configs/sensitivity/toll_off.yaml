@@ -1,5 +1,5 @@
 # Sensitivity (D25): no toll at all, neither diesel nor BET, the accounting of v2.1. Neither the
 # reported terms nor the D55 order see a toll, so the run is comparable to v2.1 in this respect.
-# Base case: toll on (configs/base.yaml block toll, params/toll/NOTES.md).
+# Base case: toll on (configs/base.yaml block toll, docs/parameters_matrix.csv).
 toll:
   enabled: false

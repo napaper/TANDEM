@@ -58,7 +58,7 @@ class PathFleetState(FleetState):
         self.space = space
         self.num_stages = int(num_stages)
         if space == "A" and not check_c3_target:
-            raise ValueError("space A keeps the C3 floor (docs/adp_formulierung.md section 5), "
+            raise ValueError("space A keeps the C3 floor (the internal project notes, "
                              "check_c3_target must stay True")
         self.check_c3_target = bool(check_c3_target)
         # Per stage index the trucks whose diesel is replaced by a new diesel (out of scope, or in

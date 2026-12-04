@@ -10,7 +10,7 @@ scenario_overrides:
     value: 50000
   - block: bev
     key: capex_fix_charger
-    value: 25549  # EUR per charge point, as configs/charging_levels/depot_50kw.yaml (params/charger_capex/NOTES.md)
+    value: 25549  # EUR per charge point, as configs/charging_levels/depot_50kw.yaml (docs/parameters_matrix.csv)
   - block: scenario
     key: timestep
     value: 15min

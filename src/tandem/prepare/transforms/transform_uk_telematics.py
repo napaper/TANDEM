@@ -15,7 +15,7 @@ Steps, each a pure function on DataFrames (no network, no file access):
    depot circle (D20: a leg that ends inside the circle ends at the depot), operating
    day (local time, starting at ``day_start_hour`` as in the telematics analysis), valid
    odometer distance, measured km (odometer, else GPS).
-1b. ``merge_midnight_legs``: logger legs are calendar days (D94 Nachtrag), a night shift
+1b. ``merge_midnight_legs``: logger legs are calendar days (D94 addendum), a night shift
    the logger cut at its day boundary is joined back into one leg, with
    ``merged_id_map`` / ``merge_leg_rates`` for its GPS points and energy per km.
 2. ``fleet_statistics`` / ``select_fleet``: nights at the depot per truck and the fleet
@@ -122,7 +122,7 @@ MERGED_IDS_COLUMN = "merged_leg_ids"
 def merge_midnight_legs(legs: pd.DataFrame, *, sources: Sequence[str], boundary_tz: str,
                         max_gap_s: float) -> Tuple[pd.DataFrame, pd.DataFrame, dict]:
     """
-    Join legs that a logger split at its calendar-day cut back into one leg (D94 Nachtrag).
+    Join legs that a logger split at its calendar-day cut back into one leg (D94 addendum).
 
     logger legs are calendar days, not shifts: a truck driving through the night gets one leg
     ending just before the logger's day cut and the next starting just after it. Two consecutive

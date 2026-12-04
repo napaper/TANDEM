@@ -73,7 +73,7 @@ SCENARIO = "data/processed/inputs/depot_a/scenarios/base_180d.csv"
 # "_run_" infix. Groups: the base run (<depot>_base), scenarios without a prefix
 # (costs_frozen_2025, charger_<kW>kw, public_dc_motorway_only, diesel_only), sensitivities with sens_,
 # method checks with check_. The run ID is <date>_<name>_v<major>.<minor>. Runs from
-# before D52 keep their old names, runs/INDEX.md maps old to new.
+# before D52 keep their old names, the internal run register maps old to new.
 VARIANTS = {
     # D48 (a), 2026-10-17: the base chains run WITH the cost paths of configs/base.yaml (PV
     # stage path, ESS decline, charge point path, electricity price path, and the battery path
@@ -225,8 +225,9 @@ for _depot in ("depot_a", "depot_b"):
         "description": f"As {BASE_RUN[_depot]} with public DC charging only at motorway sites (D37).",
     }
 
-# Review 2 M6 (2026-11-23): Depot C with public DC only at motorway sites. The telematics data has no stop flags, the log is
-# built with OSM service and rest areas (tandem.prepare.uk_depot_c.stop_locations, configs/sensitivity/public_dc_motorway_uk.yaml).
+# Review 2 M6 (2026-11-23): Depot C with public DC only at motorway sites. The telematics data has no stop flags,
+# the log is built with OSM service and rest areas (tandem.prepare.uk_depot_c.stop_locations,
+# configs/sensitivity/public_dc_motorway_uk.yaml).
 VARIANTS["uk_depot_c_public_dc_motorway_only"] = {
     "configs": VARIANTS["uk_depot_c_base"]["configs"] + ["configs/sensitivity/public_dc_motorway_uk.yaml"],
     "scenario": VARIANTS["uk_depot_c_base"]["scenario"],
@@ -275,7 +276,7 @@ VARIANTS["depot_b_check_timestep_15min"] = {
                    "time step (D39, validation N1).",
 }
 
-# D55 (a), check M2 of docs/validierungsplan.md: the stage-1 vehicle sets the rules allow, solved
+# D55 (a), check M2 of the internal project notes: the stage-1 vehicle sets the rules allow, solved
 # on the exact base chain of the depot, ranked against the set of the configured order. Not a
 # six-stage run: entry tandem.plan.order_check, result order_check_summary.json instead of
 # multi_stage_results.json, no manifest. Depot A enumerates the space, Depot B samples it (the
@@ -365,7 +366,7 @@ for _depot in ("depot_a", "depot_b"):
 
 # D121 (b) and D122 (b), Anna 2026-11-11: vehicle price scenarios, each as a pair with its own diesel-only
 # counterpart, because the files change the diesel truck price as well (like-for-like TCO comparison).
-# Hoppe et al. 2026 LC_HTM and HC_LTM (D108 2, params/bet_vehicle/NOTES.md 8.7) go into the main text,
+# Hoppe et al. 2026 LC_HTM and HC_LTM (D108 2, docs/parameters_matrix.csv) go into the main text,
 # the stage-2025 ICCT interpolation (NOTES 8.5) is a sensitivity. One file on each depot's base run.
 _VEHICLE_PRICE_CASES = {
     "vehicle_prices_hoppe_lc_htm": ("d108_vehicle_prices_hoppe_lc_htm",
@@ -396,7 +397,7 @@ for _depot, _base_name in (("depot_a", BASE_RUN["depot_a"]), ("depot_b", BASE_RU
 # the diesel-only run has no BET and draws no public charging, its twin would equal <depot>_diesel_only bit for bit.
 # The UBA diesel file is per depot (the depot consumption is in the rate). Depot C (D127 open, configs/countries/uk.yaml
 # unchanged): the two Hoppe diesel paths with and without the ETS2 component and the Hoppe MCS price for UK.
-# params/diesel_costs/NOTES.md section 10, params/bet_vehicle/NOTES.md section 9, params/uk_market/NOTES.md D125/D127.
+# docs/parameters_matrix.csv.
 _D125_CASES = {
     # case: ({depot: file stem}, diesel-only twin, what)
     "diesel_uba_prognos": ({"depot_a": "d125_diesel_uba_prognos_depot_a", "depot_b": "d125_diesel_uba_prognos_depot_b"},
@@ -659,12 +660,35 @@ def parameter_snapshot():
     return rows, flagged
 
 
+# Status words of the parameter matrix (a German working table) as RUN.md prints them.
+STATUS_EN = {"ANNAHME": "assumption", "OFFEN": "open", "BELEGT": "sourced", "ABGELEITET": "derived",
+             "GESETZT": "set by decision", "GEKLAERT": "clarified"}
+UNIT_EN = {"Uhr (lokal)": "h (local time)", "Uhr": "h", "Jahre": "years", "Jahr": "year", "Tage": "days",
+           "EUR/Jahr": "EUR/year", "EUR/a": "EUR/year"}
+
+
+def snapshot_table_lines(flagged):
+    """The parameter snapshot of RUN.md in English: config key, value with unit, status. The source text of a row
+    stays in docs/parameters_matrix.csv, which the line points to (public repo test 2026-12-03, finding 11)."""
+    if not flagged:
+        return ["No open items."]
+    lines = ["| Config key | Value | Status | Source |", "|---|---|---|---|"]
+    for r in flagged:
+        key = (r.get("key_code") or "").strip() or "-"
+        unit = (r.get("einheit") or "").strip()
+        unit = UNIT_EN.get(unit, unit)
+        value = f"{r['wert']} {unit}" if unit and unit != "-" else f"{r['wert']}"
+        status = STATUS_EN.get(r["status"].strip(), r["status"].strip().lower())
+        lines.append(f"| `{key}` | {value} | {status} | `docs/parameters_matrix.csv`, row `{key}` |")
+    return lines
+
+
 def charging_infrastructure_name(configs):
     """Name of the charging infrastructure scenario in a config stack, or None.
 
     Later configs override earlier ones, as in MultiStageConfig.from_yaml_chain.
     None (no block anywhere, or an explicit null) is the legacy case, and RUN.md
-    then stays exactly as before. See docs/decisions.md D21.
+    then stays exactly as before. See decision D21.
     """
     import yaml
     name = None
@@ -737,13 +761,7 @@ def write_run_md(variant, folder, spec, status, vm, run_id, prov):
         f"- `{spec.get('scenario', SCENARIO)}`", f"  - SHA-256 `{sha256(scen)}`", "",
         "## Parameter snapshot: every value that is not fully sourced", "",
     ]
-    if flagged:
-        lines += ["| Parameter | Value | Status | Source |", "|---|---|---|---|"]
-        for r in flagged:
-            q = (r["quelle"] or "-").replace("|", "/")[:70]
-            lines.append(f"| {r['parameter']} | {r['wert']} | {r['status']} | {q} |")
-    else:
-        lines.append("No open items.")
+    lines += snapshot_table_lines(flagged)
     lines += [
         "", "## Not in the model", "",
         "The total cost of ownership of this run leaves out:", "",
@@ -769,7 +787,7 @@ def prepare(variant, vm="(not set)", allow_untagged=False):
     folder = RUNS / variant
     # Never write over a finished run. Since D52 a variant folder can have the name of an
     # older run folder (the golden baseline of 2026-09-02 moved to runs/_test/depot_a_golden_2026-09-02, see
-    # docs/decisions.md D53), and prepare() would replace its RUN.md, execute() its results.
+    # decision D53), and prepare() would replace its RUN.md, execute() its results.
     occupied = [n for n in RESULT_FILES if (folder / n).exists()]
     if occupied:
         raise SystemExit(

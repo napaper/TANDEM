@@ -1,6 +1,6 @@
 """
 Tests for fleet_state.py: fixed fleet size, single-vehicle ICET/BET replacement.
-See docs/decisions.md C2/C3 and src/tandem/plan/fleet_state.py.
+See the internal decision log C2/C3 and src/tandem/plan/fleet_state.py.
 
 These exercise the real module logic (not tautological synthetic-dataframe checks):
 - fixed fleet size across stages (no growth)
@@ -246,7 +246,7 @@ class TestFleetStateExclusionMask:
         """Since D17 (a) the C3 ramp is computed against the C2-feasible subset, so a
         target above the electrifiable ceiling means the wrong reference size was
         passed. Until 2026-09-30 this was silently capped; now it must fail, and the
-        excluded vehicle is still never electrified (docs/decisions.md C2, D17)."""
+        excluded vehicle is still never electrified (the internal decision log C2, D17)."""
         scores = [_score("bev0", margin=0.9), _score("bev1", excluded=True)]
         fleet = FleetState(scores, icet_max_age_stages=100, bet_max_age_stages=100)
 

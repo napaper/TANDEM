@@ -341,7 +341,7 @@ def calendar_weeks(local_times: pd.Series) -> int:
     if local_times.empty:
         return 0
     days = pd.to_datetime(local_times.dt.date.unique())
-    return int(pd.Series(days - pd.to_timedelta(days.weekday, unit="D")).nunique())
+    return int(pd.Series(days - pd.to_timedelta(days.day_of_week, unit="D")).nunique())
 
 
 def sampling_stats(raw: pd.DataFrame, max_gap_s: float) -> dict:

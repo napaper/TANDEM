@@ -162,7 +162,7 @@ Examples:
         print("❌ Config chain still has unsourced parameters (TODO(param)), run not started:")
         for key in missing:
             print(f"   - {key}")
-        print("   Source them in params/<topic>/NOTES.md and the configs, see docs/parameters.md.")
+        print("   Source them in docs/parameters_matrix.csv and the configs, see docs/parameters_matrix.csv.")
         sys.exit(2)
 
     # Determine run name

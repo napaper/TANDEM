@@ -4,7 +4,7 @@ Tests for the plan-space logic of the coupled search over electrification sets.
 Only the parts that do not need a solver are tested here: set identity, the shape
 of the enumerated plan space, and the subset rule that makes a plan monotonic.
 The solver-facing parts are exercised by the run itself, which records its own
-evidence in runs/INDEX.md.
+evidence in the internal run register.
 """
 
 import math
@@ -58,7 +58,7 @@ class TestPlanSpace:
         assert distinct_solves < 1680 / 9
 
     def test_a_plan_must_be_monotonic(self):
-        """Once electrified, a vehicle stays electrified (docs/decisions.md D8), so
+        """Once electrified, a vehicle stays electrified (decision D8), so
         a stage-1 set that is not a subset of the stage-2 set is not a plan."""
         s1 = {"bev7", "bev14", "bev6"}
         assert s1.issubset({"bev7", "bev14", "bev6", "bev4", "bev1", "bev8"})

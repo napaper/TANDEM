@@ -1,9 +1,9 @@
 """
-German GHG quota revenue (THG-Quote) per registered BET (docs/archive/decisions_entschieden.md D122 b).
+German GHG quota revenue (THG-Quote) per registered BET (the internal decision log D122 b).
 
 What it is. Under the 38th BImSchV the electricity charged at a non-public depot counts only through a
 flat estimate per registered vehicle and year (BAnz AT 28.10.2026 B4, class N3), never metered
-(params/thg_quote/NOTES.md Q1, Q6). The certificate revenue of a BET is therefore a fixed amount per
+(docs/parameters_matrix.csv). The certificate revenue of a BET is therefore a fixed amount per
 BET and year, independent of the energy it charges:
 
     revenue of a stage = BET in the fleet of the stage x revenue per BET and year (stage year) x stage years

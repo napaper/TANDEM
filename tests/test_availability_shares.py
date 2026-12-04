@@ -1,4 +1,4 @@
-"""D39 (docs/decisions.md, decided 2026-10-05): charging windows as exact availability
+"""D39 (the internal decision log, decided 2026-10-05): charging windows as exact availability
 shares per step.
 
 The bev_log builder writes, next to the boolean atbase/atac/atdc (unchanged), the share

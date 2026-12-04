@@ -13,7 +13,7 @@ import yaml
 
 
 # ---------------------------------------------------------------------------
-# Charging infrastructure scenario (docs/decisions.md D21)
+# Charging infrastructure scenario (decision D21)
 # ---------------------------------------------------------------------------
 
 TODO_PARAM = "TODO(param)"
@@ -43,7 +43,7 @@ def discount_factor(from_year: int, base_year: int, wacc: float) -> float:
 
     THE one formula of the stage discounting. MultiStageConfig.get_discount_factor,
     residual.discount_factor, vintage.compute_vintage_correction and the analysis scripts
-    call this, nothing else writes 1 / (1 + wacc) ** t for a stage year (archive/docs/repo_map.md R1,
+    call this, nothing else writes 1 / (1 + wacc) ** t for a stage year (the internal project notes R1,
     review 2026-10-27). The annuity inside a stage is diesel_opex.acc_discount_factor."""
     return 1 / ((1 + wacc) ** (from_year - base_year))
 
@@ -86,7 +86,7 @@ class ChargingLocation:
 @dataclass(frozen=True)
 class ChargingInfrastructure:
     """
-    Optional charging infrastructure scenario (docs/decisions.md D21).
+    Optional charging infrastructure scenario (decision D21).
 
     Absent from the config (None on MultiStageConfig) means legacy behavior: the
     scenario template's own bev,pwr_chg_max / pwr_ext_ac_max / pwr_ext_dc_max /
@@ -273,7 +273,7 @@ class ChargingInfrastructure:
                 f"charging_infrastructure '{self.name}' uses external charging "
                 f"({', '.join(self.external_channels)}) but these are not set: {', '.join(missing)}. "
                 f"No value is invented for a {TODO_PARAM}; source it in params/ and "
-                "docs/parameters.md first."
+                "docs/parameters_matrix.csv first."
             )
 
 
@@ -361,7 +361,7 @@ class ChargerCostTrajectory:
     The factor scales whatever 2025 charge point cost the stage runs with (the template value or
     a charging-level override), see ScenarioBuilder._update_charger_capex. Maintenance
     (bev,mntex_fix_glider) does not follow it, it stays real constant
-    (params/charger_capex/NOTES.md A5). ``index_by_year: null`` in a later config switches the
+    (docs/parameters_matrix.csv). ``index_by_year: null`` in a later config switches the
     index off again (configs/no_tech_learning.yaml).
     """
     base_year: int
@@ -485,7 +485,7 @@ class IcetCostConfig:
     glider (tandem.plan.diesel_opex.icet_capex_for_stage_present_value): the purchase
     price at the start of the stage, the linear residual value over `ls_years` credited
     at its end. Since D108 (2) the price follows ``capex_eur_by_year`` (Hoppe et al. 2026 from 2030,
-    ICCT 2023 for 2025, EUR2025, params/bet_vehicle/NOTES.md section 8): capex_for(year) reads the
+    ICCT 2023 for 2025, EUR2025, docs/parameters_matrix.csv: capex_for(year) reads the
     path, linear between its points (interpolate_path), and falls back to the flat
     ``capex_eur_per_vehicle`` without a path (every snapshot up to D108, and
     configs/no_tech_learning.yaml, which sets the path to null). ``capex_eur_per_vehicle`` is the
@@ -559,7 +559,7 @@ def _maintenance_rate(value: Any, what: str) -> ParamValue:
         return TODO_PARAM
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"vehicle_maintenance.{what} must be a number in EUR/km or the literal "
-                         f"'{TODO_PARAM}', got {value!r} (docs/decisions.md D74)")
+                         f"'{TODO_PARAM}', got {value!r} (decision D74)")
     value = float(value)
     if not math.isfinite(value) or value < 0:
         raise ValueError(f"vehicle_maintenance.{what} must be finite and >= 0, got {value}")
@@ -584,7 +584,7 @@ class VehicleMaintenanceConfig:
 
     Values are a number or the literal TODO(param) (project rule 3). A TODO(param) loads, so
     that configs/base.yaml stays readable while the source is open, but check_runnable() and
-    every accessor that would put it into a number raise. Evidence: params/diesel_costs/NOTES.md
+    every accessor that would put it into a number raise. Evidence: docs/parameters_matrix.csv
     section D74.
     """
 
@@ -629,7 +629,7 @@ class VehicleMaintenanceConfig:
             raise ValueError(
                 f"vehicle_maintenance.mode 'per_km' (D74 b) but {todo} are still {TODO_PARAM}. A run "
                 "with an unsourced maintenance rate is refused. Enter the sourced values in "
-                "configs/base.yaml (params/diesel_costs/NOTES.md section D74) or run the lump sum "
+                "configs/base.yaml (docs/parameters_matrix.csv or run the lump sum "
                 "sensitivity configs/sensitivity/maintenance_lump_sum.yaml.")
 
     def diesel_eur_per_year(self, fleet_replacement: "FleetReplacementConfig") -> float:
@@ -664,7 +664,7 @@ class DieselTailpipeCo2Config:
 
     One value per depot, set in configs/depots/<depot>.yaml: the diesel consumption from the
     depot's questionnaire times 2.67 kg CO2e per litre (GLEC v2.0), confirmed on
-    2026-10-27 (docs/decisions.md D75 addendum, params/diesel_co2/NOTES.md). configs/base.yaml
+    2026-10-27 (decision D75 addendum, docs/parameters_matrix.csv). configs/base.yaml
     carries TODO(param), so a depot without a sourced value cannot run. Reported only
     (tandem.plan.co2_accounting), never in the optimisation. Block absent (snapshots up to
     v2.1): no tailpipe term, MultiStageConfig.diesel_tailpipe_co2 is None. The duty-profile
@@ -680,7 +680,7 @@ class DieselTailpipeCo2Config:
             raise ValueError("diesel_tailpipe_co2 must be a mapping (D75)")
         if "duty_profile" in raw or "kg_per_km_by_duty_profile" in raw:
             raise ValueError("diesel_tailpipe_co2: duty profiles were replaced by one value per depot "
-                             "(kg_per_km in configs/depots/, D75 Nachtrag 2026-10-27)")
+                             "(kg_per_km in configs/depots/, D75 addendum 2026-10-27)")
         unknown = set(raw) - {"kg_per_km"}
         if unknown:
             raise ValueError(f"diesel_tailpipe_co2: unknown keys {sorted(unknown)} (D75)")
@@ -702,7 +702,7 @@ class DieselTailpipeCo2Config:
         if todo:
             raise ValueError(f"diesel_tailpipe_co2 (D75 a): {todo} still {TODO_PARAM}. A run without a "
                              "sourced tailpipe factor would report a CO2 headline without the diesel "
-                             "trucks, it is refused (params/diesel_co2/NOTES.md).")
+                             "trucks, it is refused (docs/parameters_matrix.csv).")
 
     def kg_per_km_value(self) -> float:
         self.check_runnable()
@@ -720,7 +720,7 @@ class VehicleStartAgeConfig:
     on the stock date. Years at or above `truncate_at_years` are dropped (an operator who
     replaces at that age has no older truck). `source` names the evidence per depot (D25: the
     depot config sets it, RUN.md reports it). Evidence and values:
-    params/vehicle_replacement_age/NOTES.md section D44, master docs/parameters_matrix.csv.
+    docs/parameters_matrix.csv, master docs/parameters_matrix.csv.
     """
 
     source: str
@@ -787,7 +787,7 @@ class PvFeedinTariff:
     Written as -price/1000 into pv_feedin,opex_spec_s2g (EUR/Wh, negative = revenue) by
     ScenarioBuilder._update_pv_feedin_tariff. One value per stage for every plant size: the
     annual solar market value (netztransparenz.de, JW Solar 2025, real constant,
-    docs/decisions.md D73 Nachtrag and D81), so the size-class structure of the energy branch
+    decision D73 addendum and D81), so the size-class structure of the energy branch
     is gone and the LP needs no size-dependent tariff. Every value may be the literal
     TODO(param), MultiStageConfig.check_runnable refuses a run that would read one.
     """
@@ -855,9 +855,9 @@ class TollConfig:
     the accounting of v2.1. Block absent (snapshots up to v2.1) = None, no toll.
 
     The rates and the share source may carry TODO(param), check_runnable refuses a run with toll
-    that would read one (project rule 3). Evidence: params/toll/NOTES.md.
+    that would read one (project rule 3). Evidence: docs/parameters_matrix.csv.
 
-    Time-based road user charge (UK HGV Road User Levy, params/uk_market/NOTES.md section 6): an
+    Time-based road user charge (UK HGV Road User Levy, docs/parameters_matrix.csv: an
     amount per truck and year of its drivetrain, `diesel_eur_per_vehicle_year` and
     `bet_eur_per_vehicle_year_trajectory`. It is added to the per-year toll of the truck and from
     there follows exactly the toll accounting (terms, records, D55 order). Absent = 0, the German
@@ -892,7 +892,7 @@ class TollConfig:
                 # run had no toll, and reloading its chain (global_optimum, D58 checks) keeps that.
                 return None
             raise ValueError("toll.tolled_km_share was replaced by a share per truck: toll.tolled_share_file "
-                             "and toll.forwarder in configs/depots/<depot>.yaml (D31, params/toll/NOTES.md)")
+                             "and toll.forwarder in configs/depots/<depot>.yaml (D31, docs/parameters_matrix.csv)")
         unknown = set(raw) - set(cls.KEYS)
         if unknown:
             raise ValueError(f"toll: unknown keys {sorted(unknown)}")
@@ -980,7 +980,7 @@ class TollConfig:
             raise ValueError(f"toll: {todo} still {TODO_PARAM} (project rule 3)")
 
     def diesel_rate(self, year: int) -> float:
-        """Diesel toll EUR/km in `year`, real constant (params/toll/NOTES.md 5.1)."""
+        """Diesel toll EUR/km in `year`, real constant (docs/parameters_matrix.csv)."""
         self._require()
         return float(self.diesel_eur_per_km)
 
@@ -1032,7 +1032,7 @@ class GhgQuotaConfig:
     revenue of a stage = BET in the stage x revenue_eur_per_bet_year of the stage year x stage years,
     discounted like the BET toll, added to npv_discounted_tco. A fixed amount per BET and year because
     depot charging counts only through the flat estimate per registered vehicle (38th BImSchV,
-    params/thg_quote/NOTES.md Q1, Q6). Never in the REVOL-E-TION LP.
+    docs/parameters_matrix.csv). Never in the REVOL-E-TION LP.
 
     `enabled` false (base.yaml) = no revenue anywhere, every run before D122. `country_scope`: ISO 3166
     alpha-2 code of the country whose law grants the quota ('de'), compared with the depot template's
@@ -1090,7 +1090,7 @@ class GhgQuotaConfig:
         path = self.revenue_eur_per_bet_year
         if _is_todo(path) or year not in path or _is_todo(path[year]):
             raise ValueError(f"ghg_quota.revenue_eur_per_bet_year has no sourced value for {year} "
-                             f"(still {TODO_PARAM}, params/thg_quote/NOTES.md, project rule 3)")
+                             f"(still {TODO_PARAM}, docs/parameters_matrix.csv, project rule 3)")
         return float(path[year])
 
     def to_manifest(self) -> Dict[str, Any]:
@@ -1168,7 +1168,7 @@ class FleetReplacementConfig:
     """
     Single-vehicle powertrain replacement parameters (since 2026-09-02).
 
-    See docs/decisions.md C2 for the electrifiability score and docs/parameters.md for
+    See the internal decision log C2 for the electrifiability score and docs/parameters_matrix.csv for
     the sourcing status of each threshold below - all four are TODO(param) except
     bet_max_age_years, which reuses the scenario CSV's own bev,ls (already sourced for
     REVOL-E-TION's own capex depreciation).
@@ -1192,7 +1192,7 @@ class FleetReplacementConfig:
     authoritative copy of this value is docs/parameters_matrix.csv, propagated into
     configs/base.yaml by scripts/apply_parameters.py; the default here only matters for
     configs that omit the key and is kept identical so the two cannot diverge.
-    Evidence: params/vehicle_replacement_age/NOTES.md, docs/decisions.md D16.
+    Evidence: docs/parameters_matrix.csv, decision D16.
     """
 
     bet_max_age_years: Optional[float] = None
@@ -1231,18 +1231,18 @@ class FleetReplacementConfig:
 
     soc_mode: str = "calendar"
     """
-    How C2 judges feasibility (docs/decisions.md C2, D20). 'calendar' (default) is
+    How C2 judges feasibility (the internal decision log C2, D20). 'calendar' (default) is
     today's production criterion, bit-identical: each calendar day on its own, battery
     against the day's energy and same-day chargeable energy against the day's energy,
     failure share over all simulated days. 'continuous' carries the state of charge
     through the whole log, resets it to full after a failed day, and counts the
-    failure share over driving days only (archive/analysis/diagnostics/2026-10-01_c2_charging/
+    failure share over driving days only (the internal archive
     raw_tracks_3.py, c2_soc).
     """
 
     c2_view: str = "legacy"
     """
-    Which physics C2 judges with (docs/decisions.md D35 part 1). 'legacy' (default) is
+    Which physics C2 judges with (decision D35 part 1). 'legacy' (default) is
     the pre-D35 screen bit for bit: the bev_log at its own resolution, no losses, window
     from soc_buffer_frac. 'optimizer' mirrors REVOL-E-TION: the log resampled to the
     scenario timestep exactly as blocks.Fleet.read_logfile does, the charging and
@@ -1262,7 +1262,7 @@ class FleetReplacementConfig:
 
     electrification_scope: str = "depot"
     """
-    D37 (docs/decisions.md), which trucks the C3 ramp may electrify. 'depot' (default):
+    D37 (the internal decision log), which trucks the C3 ramp may electrify. 'depot' (default):
     the C2 mask, today's behaviour. 'public', option (C): electrification classes 1
     (C2 a) and 2 (no failed day with public DC at real stops), class 1 first, class 3
     is never electrified and reported per stage. Needs c2_view 'optimizer' and
@@ -1274,7 +1274,7 @@ class FleetReplacementConfig:
 
     priority: str = "c2_margin"
     """
-    D55 (docs/decisions.md), which eligible trucks fill the C3 target of a stage, the count
+    D55 (the internal decision log), which eligible trucks fill the C3 target of a stage, the count
     is the same under both values. 'c2_margin' (default): the tighter C2 margin first, the
     order of every run before D55 and of v1.0, bit-identical, so a config snapshot without
     the key reproduces its run. 'diesel_savings', D55 (a), set in configs/base.yaml: the
@@ -1287,7 +1287,7 @@ class FleetReplacementConfig:
 
     diesel_opex_in_objective: bool = False
     """
-    D10 step 1 (docs/decisions.md), flag-gated, off by default. When True, a caller
+    D10 step 1 (the internal decision log), flag-gated, off by default. When True, a caller
     may cost the remaining ICET vehicles' diesel operating expense per stage via
     tandem.plan.diesel_opex, so that electrifying earlier has something to weigh
     against. False (the default) is today's production behavior: this flag and
@@ -1318,7 +1318,7 @@ class FleetReplacementConfig:
 
     diesel_opex_trajectory: Optional[Dict[int, float]] = None
     """
-    D10 step 1 + D15 (docs/decisions.md D15): optional per-stage diesel operating
+    D10 step 1 + D15 (decision D15): optional per-stage diesel operating
     cost, {stage_year: EUR/km}. The RISING diesel arm D15 requires - the flat
     fuel rate (0.308 EUR/km since D26) escalated by the carbon price (ICET CO2 intensity x ETS2/BEHG price,
     see configs/base.yaml where the six values and their derivation live, and
@@ -1406,7 +1406,7 @@ class MultiStageConfig:
     emissions_scope: str = "depot_grid"
 
     # Single-vehicle powertrain replacement (since 2026-09-02). See
-    # src/tandem/plan/fleet_state.py and docs/decisions.md C2. Replaces the removed
+    # src/tandem/plan/fleet_state.py and the internal decision log C2. Replaces the removed
     # fleet-growth/bev_log-cloning mechanism (formerly fleet_scaler.py).
     fleet_replacement: "FleetReplacementConfig" = field(default_factory=lambda: FleetReplacementConfig())
 
@@ -1434,7 +1434,7 @@ class MultiStageConfig:
     # enabled false = off. Both mean no revenue, every run before D122.
     ghg_quota: Optional[GhgQuotaConfig] = None
 
-    # Optional charging infrastructure scenario (docs/decisions.md D21). None keeps
+    # Optional charging infrastructure scenario (decision D21). None keeps
     # the legacy behavior number for number.
     charging_infrastructure: Optional[ChargingInfrastructure] = None
 
@@ -1841,19 +1841,19 @@ class MultiStageConfig:
         fr = self.fleet_replacement
         if fr.start_age not in START_AGE_MODES:
             raise ValueError(f"fleet_replacement.start_age must be one of {START_AGE_MODES}, got "
-                             f"{fr.start_age!r} (docs/decisions.md D25, D44 B6)")
+                             f"{fr.start_age!r} (decision D25, D44 B6)")
         if fr.start_age == "distribution" and self.vehicle_start_age is None:
             raise ValueError("fleet_replacement.start_age 'distribution' needs the block vehicle_start_age "
                              "(configs/base.yaml, D25, D44 B6)")
         if fr.priority not in PRIORITY_RULES:
             raise ValueError(f"fleet_replacement.priority must be one of {PRIORITY_RULES}, got {fr.priority!r} "
-                             "(docs/decisions.md D55)")
+                             "(decision D55)")
         if fr.c2_view not in C2_VIEWS:
             raise ValueError(f"fleet_replacement.c2_view must be one of {C2_VIEWS}, got {fr.c2_view!r}")
         if fr.c2_backup not in C2_BACKUPS + C2_BACKUP_RESERVED:
             raise ValueError(f"fleet_replacement.c2_backup must be one of {C2_BACKUPS}, got {fr.c2_backup!r}")
         if fr.c2_view == "legacy" and fr.c2_backup != "none":
-            raise ValueError("fleet_replacement.c2_backup needs c2_view 'optimizer' (docs/decisions.md D35)")
+            raise ValueError("fleet_replacement.c2_backup needs c2_view 'optimizer' (decision D35)")
         if fr.c2_view == "optimizer" and fr.soc_mode != "continuous":
             raise ValueError("fleet_replacement.c2_view 'optimizer' needs soc_mode 'continuous'")
         # D39 and D37
@@ -1862,13 +1862,13 @@ class MultiStageConfig:
                              f"got {self.demand_bev_log_availability!r}")
         if self.demand_bev_log_availability == "share" and fr.c2_view != "optimizer":
             raise ValueError("demand.bev_log_availability 'share' needs fleet_replacement.c2_view 'optimizer', "
-                             "the legacy C2 screen knows only the booleans (docs/decisions.md D39)")
+                             "the legacy C2 screen knows only the booleans (decision D39)")
         if fr.electrification_scope not in ELECTRIFICATION_SCOPES + ELECTRIFICATION_SCOPE_RESERVED:
             raise ValueError(f"fleet_replacement.electrification_scope must be one of "
                              f"{ELECTRIFICATION_SCOPES}, got {fr.electrification_scope!r}")
         if fr.electrification_scope == "public" and fr.c2_backup != "strict":
             raise ValueError("fleet_replacement.electrification_scope 'public' needs c2_backup 'strict' "
-                             "(docs/decisions.md D37)")
+                             "(decision D37)")
 
         # D74: with per-km maintenance the BET rate comes from vehicle_maintenance only. A
         # scenario override of the same row would be a second source, which one wins would
@@ -1932,7 +1932,7 @@ class MultiStageConfig:
             raise ValueError(
                 f"Config chain still has unsourced parameters ({TODO_PARAM}), run refused: "
                 + "; ".join(missing)
-                + ". Source them in params/<topic>/NOTES.md and the configs (docs/parameters.md), "
+                + ". Source them in docs/parameters_matrix.csv and the configs (docs/parameters_matrix.csv), "
                 "or use a sensitivity config that does not read them.")
 
     def calculate_co2_limit(self, year: int) -> float:
@@ -1991,7 +1991,7 @@ class MultiStageConfig:
 
             if self.emissions_final_floor_share is not None:
                 # D126 (a): the path stops at floor x base (SBTi Net Zero residual share,
-                # params/co2_pathway/NOTES.md), E(t) = E(base) x max(floor, 1 - LARR x years)
+                # docs/parameters_matrix.csv), E(t) = E(base) x max(floor, 1 - LARR x years)
                 share = max(float(self.emissions_final_floor_share), 1 - reduction_factor)
                 return self.emissions_base_limit_kg * share
 
@@ -2012,7 +2012,7 @@ class MultiStageConfig:
         (formerly `demand_base_num_vehicles * (1 + demand_annual_growth_rate) **
         years_elapsed`) with a fixed-size fleet: the vehicle count never changes, only
         each real vehicle's own powertrain state (ICET/BET) does - see
-        src/tandem/plan/fleet_state.py and docs/decisions.md C2. `year` is kept as a
+        src/tandem/plan/fleet_state.py and the internal decision log C2. `year` is kept as a
         parameter for interface stability (some callers still pass it) and to validate
         it is one of the configured stages.
         """

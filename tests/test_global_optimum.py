@@ -1,4 +1,4 @@
-"""Tests for the GO prototype (src/tandem/plan/global_optimum.py, D1 (c), docs/go_prototype.md).
+"""Tests for the GO prototype (src/tandem/plan/global_optimum.py, D1 (c), the internal project notes).
 
 Two groups:
 
@@ -196,7 +196,7 @@ class TestSyntheticGo:
 
 
 @needs_depot_a
-@pytest.mark.xfail(reason="neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters (templates and stage values changed, docs/decisions.md D108, D114), re-pin after the next base run", strict=False)
+@pytest.mark.xfail(reason="neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters (templates and stage values changed, decision D108, D114), re-pin after the next base run", strict=False)
 class TestDepotAInputs:
     def test_reference_stages_regenerate_identically(self, tmp_path):
         from tandem.plan import global_optimum as go

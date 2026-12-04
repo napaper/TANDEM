@@ -1,5 +1,5 @@
 """
-Prototype of the coupled multi-period design: compare two vehicle schedules by exact evaluation (docs/decisions.md D8).
+Prototype of the coupled multi-period design: compare two vehicle schedules by exact evaluation (decision D8).
 
 NOT production code. Does not import from or modify sequential_optimizer.py or
 fleet_state.py, and is not wired into tandem.plan.main's CLI. The interim
@@ -11,7 +11,7 @@ would produce, using REVOL-E-TION unmodified as the per-stage cost evaluator (D8
 "Weg 1: exakt durch Auswertung", not the surrogate-linearized MILP planned for the
 full-scale build).
 
-Explicitly out of scope here (see docs/decisions.md D8):
+Explicitly out of scope here (see decision D8):
 - the full six-stage rollout
 - re-freezing tests/golden/depot_a_base_baseline.json
 - age-forced replacement (the reduced case is short enough that no vehicle
@@ -36,7 +36,7 @@ class CandidateSchedule:
     """One candidate vehicle-replacement schedule for the reduced two-stage case.
 
     stage_vehicle_ids maps stage index (0, 1, ...) to the real vehicle ids (e.g.
-    "bev7") electrified by that stage - the x[v,w]=1 set from docs/decisions.md D8,
+    "bev7") electrified by that stage - the x[v,w]=1 set from decision D8,
     restricted to a hand-picked candidate rather than a solved MILP (D8 "Weg 1").
     """
 
@@ -70,10 +70,10 @@ def validate_schedule(candidate: CandidateSchedule, feasible_ids: Set[str]) -> N
 def _run_revoletion(scenario_path: Path, revoletion_output_dir: Path, input_dir: Path) -> Path:
     """Minimal standalone re-implementation of SequentialStageOptimizer._run_revoletion's
     subprocess call. Deliberately duplicated, not imported, because this prototype must
-    not depend on production code it might one day replace (docs/decisions.md D8).
+    not depend on production code it might one day replace (decision D8).
 
     No PYTHONPATH correction is needed: since the vendoring was flattened
-    (docs/decisions.md D12 (a)), src/revoletion/ is the package and the namespace
+    (decision D12 (a)), src/revoletion/ is the package and the namespace
     shadow of D-H3 that used to affect this call cannot form."""
     cmd = [
         sys.executable,
@@ -162,7 +162,7 @@ def run_candidate(
 
 
 def total_discounted_npv(stage_results: Dict[int, dict]) -> Optional[float]:
-    """Sum of discounted stage NPVs - the TCO comparison metric from docs/decisions.md
+    """Sum of discounted stage NPVs - the TCO comparison metric from the internal decision log
     D8 (less negative = lower total cost, since there is no revenue in this project)."""
     values = [r['npv_discounted'] for r in stage_results.values() if r.get('npv_discounted') is not None]
     return sum(values) if values else None
@@ -171,7 +171,7 @@ def total_discounted_npv(stage_results: Dict[int, dict]) -> Optional[float]:
 def build_baseline_candidate(feasible_priority_order: List[str], stage_targets: List[int]) -> CandidateSchedule:
     """Reproduce exactly what the greedy priority-margin driver
     (fleet_state.FleetState._priority_order) would choose, for a fair "not worse
-    than the interim heuristic" comparison - see docs/decisions.md D8."""
+    than the interim heuristic" comparison - see decision D8."""
     return CandidateSchedule(
         name="baseline_greedy",
         stage_vehicle_ids={
@@ -182,7 +182,7 @@ def build_baseline_candidate(feasible_priority_order: List[str], stage_targets: 
 
 def main() -> None:
     """
-    Reduced two-stage prototype run (docs/decisions.md D8): Depot A, stages 2025/2030,
+    Reduced two-stage prototype run (decision D8): Depot A, stages 2025/2030,
     C2-depotladefaehige subset (9 vehicles) only. Compares the exact schedule the
     greedy priority-margin driver would produce against one alternative that reaches the
     same final six-vehicle set by 2030 but brings a DIFFERENT three vehicles online

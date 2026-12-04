@@ -1,8 +1,8 @@
 """
 Diesel operating cost for the vehicles a plan has not yet electrified (D10 step 1,
-docs/decisions.md, flag-gated via fleet_replacement.diesel_opex_in_objective).
+the internal decision log, flag-gated via fleet_replacement.diesel_opex_in_objective).
 
-Why this exists. D10's own measurement (docs/decisions.md, run
+Why this exists. D10's own measurement (the internal decision log, run
 2026-09-03_a3_timing_force) found that the model has no force pulling
 electrification earlier: diesel trucks carry no cost in the objective, so
 electrifying costs money and not electrifying is free. This module is the first
@@ -143,7 +143,7 @@ def diesel_opex_for_stage(
     while testing) without every vehicle needing a duty cycle. Its maintenance still
     counts, the truck exists whether or not its duty cycle is known.
 
-    `maintenance_eur_per_year` (D26, docs/decisions.md): fixed diesel maintenance per
+    `maintenance_eur_per_year` (D26, the internal decision log): fixed diesel maintenance per
     vehicle and year, fleet_replacement.diesel_maintenance_eur_per_year. It is kept
     apart from the km rate because the km rate carries fuel only since D26. The
     default 0.0 reproduces the behaviour before this argument existed.
@@ -194,7 +194,7 @@ def diesel_opex_for_stage_present_value(
 ) -> float:
     """Diesel operating cost of one stage as a present value at the start of the stage,
     discounted year by year inside the stage the way REVOL-E-TION discounts its own cost
-    types (docs/decisions.md D41 b): fuel like opex at the end of each year, maintenance
+    types (decision D41 b): fuel like opex at the end of each year, maintenance
     like mntex at the beginning (economics/abstractclasses.py, CostType OPEX and MNTEX).
     Multiply by residual.discount_factor(stage_year, base_year, wacc) to reach the base
     year, as for the stage NPV.
@@ -424,7 +424,7 @@ def compute_diesel_opex(
     discount_factor needs. Pure: no file I/O, no REVOL-E-TION call, no mutation of
     its inputs - a caller decides where the plan and the km figures came from.
 
-    `rate_by_year` (D15 rising arm, docs/decisions.md D15): an optional
+    `rate_by_year` (D15 rising arm, decision D15): an optional
     {stage_year: EUR/km} trajectory. When given, each stage is costed at that
     year's rate (falling back to the flat diesel_opex_eur_per_km for any year the
     map omits); when None, the flat rate applies at every stage, exactly as before

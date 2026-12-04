@@ -1,4 +1,4 @@
-"""C2 in the optimizer's view (docs/decisions.md D35, decided 2026-10-05).
+"""C2 in the optimizer's view (decision D35, decided 2026-10-05).
 
 Part 1 (bug fix): C2 judges a truck with the physics REVOL-E-TION's oemof model enforces,
 on the log exactly as REVOL-E-TION resamples it to the scenario timestep, with the

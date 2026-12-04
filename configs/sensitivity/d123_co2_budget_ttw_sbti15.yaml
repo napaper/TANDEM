@@ -4,7 +4,7 @@
 #
 # Limit: SBTi Absolute Contraction Approach, E(t) = E(stage 1) x max(0.10, 1 - 0.042 x (t - 2025)).
 # 4.2 %/yr is the minimum 1.5 degC linear annual reduction rate, which SBTi Corporate Near-Term Criteria
-# V5.3 (Sep. 2025) C15 requires for Scope 1 and 2 targets (params/co2_pathway/NOTES.md).
+# V5.3 (Sep. 2025) C15 requires for Scope 1 and 2 targets (docs/parameters_matrix.csv).
 # E(stage 1) = the stage-1 Scope 1 plus 2 emissions of the run itself (auto_baseline, stage 1 unconstrained).
 # Scope ttw_grid: depot grid plus diesel tailpipe plus public charging (tandem.plan.co2_accounting).
 # D126 (a), Anna 2026-11-11: public charging is inside the LP CO2 limit (REVOL-E-TION scenario,co2_spec_ext
@@ -12,7 +12,7 @@
 # final_floor_share 0.10: the path stops at 10 % of the base, the residual of a 90 % reduction by 2050
 # after the SBTi Corporate Net-Zero Standard (D126). With 0.042 the linear term reaches 0.10 in 2046,
 # so only the 2050 stage is floored (0.10 instead of 1 - 0.042 x 25 < 0). Source: SBTi Corporate Net-Zero
-# Standard V1.3.1, Box 1, p. 18 to 19 (D129 a), params/co2_pathway/NOTES.md section D126.
+# Standard V1.3.1, Box 1, p. 18 to 19 (D129 a), docs/parameters_matrix.csv.
 # Diesel-only chains (configs/scenarios/diesel_only.yaml) are refused from stage 2030 on: the tailpipe
 # of the unchanged diesel fleet alone exceeds 79 % of its own stage-1 emissions (Co2BudgetInfeasible).
 emissions:

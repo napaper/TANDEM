@@ -1,4 +1,4 @@
-# Sensitivity "public DC only at the motorway" (docs/decisions.md D37, decided 2026-10-05).
+# Sensitivity "public DC only at the motorway" (decision D37, decided 2026-10-05).
 #
 # Same as public_dc_backup_depot_b.yaml (D34), but only stops whose track ends at a rest area or a
 # service area with fuel (location class motorway, src/tandem/prepare/bev_log_builder.py) offer

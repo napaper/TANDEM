@@ -1,9 +1,9 @@
-# Charging infrastructure scenario with sourced parameters (docs/decisions.md D21, D44 B1, decided
+# Charging infrastructure scenario with sourced parameters (decision D21, D44 B1, decided
 # 2026-10-15): depot 150 kW, MCS 1 MW at motorway stops, 150 kW at customer and company sites.
 # Same scenario as tests/fixtures/infrastructure/depot150_sites_mcs.yaml, which keeps its placeholders because
 # tests/test_charging_infrastructure.py checks that a run from it cannot be built.
 #
-# Values and sources (params/charger_capex/NOTES.md section "D44", params/bet_vehicle/NOTES.md section 6):
+# Values and sources (docs/parameters_matrix.csv section "D44", docs/parameters_matrix.csv:
 #   motorway price 0.50 EUR/kWh: chapter 4 opex_spec_ext_dc (Biedenbach2024), same as all public DC (D34).
 #     Sensitivity 0.399: d44b_depot150_sites_mcs_milence.yaml
 #   site price 0.40 EUR/kWh: chapter 4 opex_spec_ext_ac (Bakker2025, Biedenbach2024). Sensitivity 0.263

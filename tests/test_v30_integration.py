@@ -76,7 +76,7 @@ def test_depot_values(depot, litres, kg, roof):
     assert cfg.vehicle_maintenance.diesel_eur_per_km == 0.219
     assert cfg.vehicle_maintenance.bet_eur_per_km == 0.157
     assert cfg.diesel_tailpipe_co2.kg_per_km_value() == kg
-    assert kg == pytest.approx(litres / 100 * 2.67, abs=5e-4)  # GLEC v2.0, params/diesel_co2/NOTES.md
+    assert kg == pytest.approx(litres / 100 * 2.67, abs=5e-4)  # GLEC v2.0, docs/parameters_matrix.csv
     assert cfg.pv_roof_size_block_max_kwp == roof
     assert [cfg.pv_feedin_tariff.price_eur_per_kwh(y) for y in YEARS] == [0.04508] * 6
     fr = cfg.fleet_replacement

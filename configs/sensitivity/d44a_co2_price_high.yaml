@@ -6,7 +6,7 @@
 # DIFFERENCE of the two CO2 paths is added (no double counting):
 #   rate[year] = base rate[year] + 0.7735e-3 tCO2/km x (P_Guenther[year] - P_UBA[year])
 # P_UBA = Tab. 8 real column x 1.022 (CPI), configs/trends_2050.yaml ets2_co2_preis.
-# params/diesel_costs/NOTES.md section 9.4. Switches the diesel term on like diesel_opex_ets2.yaml.
+# docs/parameters_matrix.csv. Switches the diesel term on like diesel_opex_ets2.yaml.
 fleet_replacement:
   diesel_opex_in_objective: true
   diesel_opex_eur_per_km: 0.390

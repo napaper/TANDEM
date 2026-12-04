@@ -1,5 +1,5 @@
 """
-Tests for the coupled-MILP prototype (docs/decisions.md D8,
+Tests for the coupled-MILP prototype (decision D8,
 src/tandem/plan/coupled_prototype.py). Pure-logic tests only - no REVOL-E-TION
 solve here (that is exercised manually via the prototype's own run, see D8's
 "Prototyp-Ergebnis"), just the schedule validation and comparison helpers a real

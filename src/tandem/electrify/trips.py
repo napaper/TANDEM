@@ -13,18 +13,20 @@ Input: the trip table of stage 1 (``tandem.prepare.telematics``, row i is trip i
 3. Every piece (the whole trip under reject_trip) on the 1 s grid of the model (``profile.dt_s``): speed and
    altitude linearly interpolated between the samples, an identity for a clean 1 Hz series. Without a speed
    channel the speed is the distance over a centred baseline of ``speed_baseline_s`` (the Depot C method).
-4. Pieces of at most ``track_filter.min_track_km`` are not modelled (the feasibility study models tracks longer than 5 km,
+4. Pieces of at most ``track_filter.min_track_km`` are not modelled (the feasibility study models tracks longer than 5
+   km,
    R/energy_sim_functions.py:222), the model itself skips mostly standstill pieces and pieces shorter than a
    filter window (``longitudinal.track_energy``).
 5. A trip with at least one modelled piece gets kWh/km = energy of its modelled pieces over their distance, and
    kWh = that rate x the trip distance of stage 1. For a trip modelled as one piece this is the model energy.
-6. Fallback, as in the feasibility study (R/energy_sim_functions.py:310 to 322, ``uk_depot_c.fleet_fallback_kwh_per_km``): a
+6. Fallback, as in the feasibility study (R/energy_sim_functions.py:310 to 322,
+   ``uk_depot_c.fleet_fallback_kwh_per_km``): a
    trip without a modelled piece gets the unweighted mean kWh/km of all modelled pieces of the fleet times its
    distance. The reason is recorded per trip.
 
 The vehicle log is built by the production builder and the D29 year profile (``bev_log_builder``,
 ``year_profile``): the observed whole weeks are cycled onto the simulated period of the depot's scenario
-template, holidays get the Sunday profile, the checks of docs/methodik_jahresprofil.md section 3 run on every
+template, holidays get the Sunday profile, the checks of the docstring of tandem.prepare.year_profile run on every
 build and a failed check stops the build.
 
 Parameters come from ``configs/preprocessing/telematics.yaml`` and the model config it names, the depot
@@ -276,7 +278,7 @@ def infrastructure_from(settings: dict):
 def build_vehicle_log(trips_e: pd.DataFrame, *, settings: dict, tz: str, sim_start, sim_days: int,
                       obs_start, obs_end, expected_vehicles: Optional[int] = None):
     """D29 year log from the trips with energy. Returns (YearProfile, check report). Raises if a hard check of
-    docs/methodik_jahresprofil.md section 3 fails."""
+    the docstring of tandem.prepare.year_profile fails."""
     from tandem.prepare.year_profile import build_year_bev_log, year_profile_checks
 
     holidays = holidays_for(settings, obs_start.date(), obs_end.date() + timedelta(days=1))

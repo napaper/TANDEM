@@ -335,7 +335,7 @@ def test_v3_annual_gap_is_the_weighting_with_group_axes(tmp_path, monkeypatch):
     assert per == pytest.approx(want, abs=1e-6)
 
 
-# --- 3. the calls of the checks V1 to V3 (docs/adp_formulierung.md, D107) ---------------------------------
+# --- 3. the calls of the checks V1 to V3 (the internal project notes, D107) ---------------------------------
 
 
 CHECK_BASE = ["--depot", "depot_a", "--space", "B", "--bands", "quantile2", "--workers", "4", "--vm", "compute-vm"]

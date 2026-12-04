@@ -1,7 +1,7 @@
 """The GO prototype writes a manifest.yaml valid against docs/manifest.schema.json (rule 1).
 
 Before 2026-10-15 global_optimum.py wrote only go_results.json, so a GO run had no run ID,
-no commit and no config hash (runs/INDEX.md, depot_a_go_proto_365d: "Kein Manifest").
+no commit and no config hash (the internal run register, depot_a_go_proto_365d: "Kein Manifest").
 
 No solver and no depot data needed: the input regeneration is replaced by a stub, the run is
 --prepare-only. The git stamp comes from a .git_commit file in a directory without git, the

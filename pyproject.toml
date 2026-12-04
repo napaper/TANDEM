@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tandem"
-version = "6.0.0"
+version = "6.1.0"
 description = "TANDEM (Trucks AND Energy systems, Multi-stage): multi-stage depot and fleet electrification wrapper around REVOL-E-TION"
 # REVOL-E-TION 1.7.1 itself requires Python >= 3.12, and since D12 (a) it ships inside
 # this distribution, so the distribution as a whole requires 3.12.
@@ -14,7 +14,7 @@ license = "Apache-2.0"
 authors = [{name = "Anna Paper"}]
 dependencies = [
     # TANDEM's own
-    "pandas>=3.0",
+    "pandas>=3.0,<4",
     "numpy",
     "matplotlib",
     "pyyaml",

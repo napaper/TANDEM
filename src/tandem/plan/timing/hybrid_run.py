@@ -33,7 +33,8 @@ The TCO decoupled against coupled is policy_chain.tco_eur of this run against th
 --depot-cost decoupled_mix (D162, review M1) runs like decoupled, but every BET's energy is split into its own
 public and depot share (--public-split reference, the default since D163 was revised, screen or screen_capped,
 hybrid.PUBLIC_SPLIT_SOURCES) and the public share is priced at the stage's public charging price. Run name with
-'_decoupled_mix_ref', '_decoupled_mix' (screen) or '_decoupled_mix_capped'. Coupled minus decoupled_mix isolates the depot investment, decoupled_mix minus
+'_decoupled_mix_ref', '_decoupled_mix' (screen) or '_decoupled_mix_capped'. Coupled minus decoupled_mix isolates the
+depot investment, decoupled_mix minus
 decoupled the charging price information.
 
 --grid-max-nodes different from the settings file adds '_n<k>' to the run name (D109 staffel, own folders).
@@ -98,7 +99,8 @@ def hybrid_run_name(depot: str, space: str, bands: str, c3_floor_in_b: bool, res
     """'<depot>_adp_hybrid[_stage][_group][_decoupled|_decoupled_mix[_ref]][_n<k>]_<space>[_c3]_<bands>'. Class axes
     keep the name of the runs up to v3.9, group axes (D107) are marked, so the checks V1 (class) and V2 (group) on
     the stage grid never share a run folder. '_decoupled': D115 (a). '_decoupled_mix': D162 M1, '_ref' with the
-    reference chain as the source of the public share, '_capped' with the capped screen, no mark for the screen. '_n<k>': a node count per axis other than the settings
+    reference chain as the source of the public share, '_capped' with the capped screen, no mark for the screen.
+    '_n<k>': a node count per axis other than the settings
     file's (D109 staffel), passed by main only then."""
     from .hybrid import DEPOT_COSTS, GRID_AXES, PUBLIC_SPLIT_SOURCES
     from .provenance import run_name

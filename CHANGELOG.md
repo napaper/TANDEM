@@ -5,6 +5,25 @@ logic or the code structure, a minor version adds variants, fixes or merges. Ver
 internal development history, the public history starts with v6.0.0. Decision numbers (Dxx) refer to the
 internal decision log ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
+## v6.1.0 (2026-12-04)
+- Run overview: `dashboard.html` now answers three questions at a glance (cost against the diesel fleet, who switches
+  when, what the depot builds), inline SVG without Plotly, light and dark mode. The former page stays as the
+  technical report `report.html` next to it.
+- Charging points: the lower bound of the shared park no longer counts the own points of trucks that need one twice.
+  Before, a park with such points grew by their number in every later stage at a constant fleet (example depot
+  1, 4, 6, 8, 10, 12 points, now 1, 4, 6, 6, 6, 6). Runs up to v5.2 carry the old behavior, the effect on the total
+  cost of ownership of the article runs is at most 0.4 % and changes no sign (D198).
+- README: one block per stage (question, inputs, steps, outputs, example, article section), a table of the example
+  depot against the paper depots, the same base stack for your own depot as for the example, a note that configs
+  override the scenario template.
+- The example depot now costs 6.78 instead of 6.88 million EUR (charging point fix above), the diesel fleet is
+  unchanged at 8.93 million EUR.
+- pandas is pinned below 4, and the deprecated `weekday` and `infer_freq` calls are replaced, so the suite runs
+  without pandas warnings outside the vendored REVOL-E-TION.
+- `RUN.md` lists the values that are not fully sourced in English, by config key.
+- Comments, docstrings and configs are in English throughout. References to internal working files point to
+  `docs/parameters_matrix.csv` or the module docstrings instead.
+
 ## v6.0.0 (2026-12-02)
 First public release. The code follows the six stages of the method. Models and results are unchanged.
 - One package `src/tandem/` with one subpackage per stage: `prepare`, `analyze`, `electrify`, `rank`, `plan`,
@@ -24,7 +43,7 @@ First public release. The code follows the six stages of the method. Models and 
   | `src/preprocessing/bev_log_builder.py`, `year_profile.py`, `holidays_*.py`, `transforms/` | `src/tandem/prepare/` |
   | `src/preprocessing/energy/longitudinal.py` | `src/tandem/electrify/longitudinal.py` |
   | `src/reporting/` | `src/tandem/reporting/` |
-  | `analysis/scaling/scale_national.py` | `src/tandem/scale/national.py` (`tandem scale`) |
+  | `tandem.scale.national` | `src/tandem/scale/national.py` (`tandem scale`) |
   | `python -m multi_stage.main` | `python -m tandem.plan.main` |
 
 - Regression check: the example run gives a bit-identical total cost on the old example data, the national

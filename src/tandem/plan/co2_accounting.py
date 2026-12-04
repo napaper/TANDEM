@@ -12,7 +12,8 @@ acts on the depot grid import alone, as before). Per stage, all in kg over the s
   grid, so the same factor applies.
 * co2_diesel_tailpipe_prj_kg: annual km of every truck still on ICET times the tailpipe
   factor of the depot (diesel_tailpipe_co2.kg_per_km in configs/depots/, questionnaire
-  consumption times 2.67 kg CO2e/l, params/diesel_co2/NOTES.md), times the stage years. Tank-to-Wheel, no upstream chain (D75 option b not chosen).
+  consumption times 2.67 kg CO2e/l, docs/parameters_matrix.csv), times the stage years. Tank-to-Wheel, no
+  upstream chain (D75 option b not chosen).
 * co2_ttw_grid_prj_kg: the sum of the three, the D75 headline.
 
 co2_prj_kg (manifest co2_project_t) keeps its old meaning, depot grid import only.

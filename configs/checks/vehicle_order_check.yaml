@@ -1,4 +1,4 @@
-# Method check M2 of docs/validierungsplan.md (D8, D8-R2, D55 a). Appended as the one last file
+# Method check M2 of the internal project notes (D8, D8-R2, D55 a). Appended as the one last file
 # to a depot's base chain (scripts/run_variant.py, depot_a_check_vehicle_order_enumeration and depot_b_check_vehicle_order_sampled), so
 # the check runs on exactly the stack of <depot>_base. Read only by tandem.plan.order_check,
 # MultiStageConfig ignores this block. These are settings of the check, not model parameters.
@@ -20,7 +20,7 @@ vehicle_order_check:
   workers: 4                   # Parallel stage solves on the VM.
   full_chains: true            # Also run the six stages for the production set and the cheapest
                                # other set, measures the stage-linking effect (D8: 0.02 percent).
-  gap_threshold_pct: 0.5       # D8 staffel (docs/decisions.md D8, fixed before the enumeration):
+  gap_threshold_pct: 0.5       # D8 staffel (decision D8, fixed before the enumeration):
   gap_threshold_eur: 10000     # keep the rule if the gap is below 0.5 percent and below 10,000 EUR.
   local_search: true           # D65 (d), sampled mode only (enumeration ignores it): also solve the
                                # full one-swap neighbourhood of the production set, every set that

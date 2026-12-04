@@ -13,6 +13,6 @@ The package follows the six stages of the method, one subpackage per stage:
 tandem.reporting writes the run dashboard. REVOL-E-TION, the energy system LP of one stage, is the separate
 package ``revoletion``.
 """
-__version__ = "6.0.0"
+__version__ = "6.1.0"
 
 STAGES = ("prepare", "analyze", "electrify", "rank", "plan", "scale")

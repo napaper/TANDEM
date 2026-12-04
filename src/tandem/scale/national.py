@@ -2,10 +2,11 @@
 """Stage 6 Scale: national scale-up of the depot results for Germany (DE) and the United Kingdom (UK).
 
 Local calculation only. It reads the depot results of the series v4.0 (Depots A and B) and v4.9 (Depot C) from
-analysis/validation/v4.0_C-v4.9_series/ and the public statistics from params/scaling/sources/, and writes to
-analysis/scaling/out/. No solver, no run directory, nothing in src/, configs/ or paper/ is touched.
+analysis/validation/v4.0_C-v4.9_series/ and the public statistics from
+the sources named in docs/parameters_matrix.csv, and writes to analysis/scaling/out/. No solver, no run directory,
+nothing in src/, configs/ or paper/ is touched.
 
-Method (D97, D116 lean scaling, params/scaling/NOTES.md):
+Method (D97, D116 lean scaling, docs/parameters_matrix.csv):
   1. Normalisation. Every depot result of a stage is divided by the mileage of the electrifiable trucks of the depot
      (the trucks that are BET at the end of the horizon, D37 classes 1 and 2). The diesel only counterfactual runs the
      same kilometres, so the difference BET path minus diesel only belongs entirely to these trucks (class 3 costs are
@@ -60,7 +61,7 @@ STAGES = [2025, 2030, 2035, 2040, 2045, 2050]
 STAGE_YEARS = 5
 N_YEARS = STAGE_YEARS * len(STAGES)
 
-# Depot-chargeable share p per class group (params/scaling/NOTES.md section 7.1, D44 D2, D45 point 2 b, D117 C9).
+# Depot-chargeable share p per class group (docs/parameters_matrix.csv, D44 D2, D45 point 2 b, D117 C9).
 # K5 base 0.34 is equal in DE and UK. Solo K1 to K4 share one scalar.
 P_SOLO = {"low": 0.50, "base": 0.67, "high": 0.90}
 P_K5 = {"low": 0.10, "base": 0.34, "high": 0.45}
@@ -123,7 +124,9 @@ def load_series() -> dict:
 
 
 def pair_stage_table(ser: dict) -> pd.DataFrame:
-    """One row per pair and stage: gap, avoided CO2, discount weight, capital items. Checks the sums against the series."""
+    """One row per pair and stage: gap, avoided CO2, discount weight, capital items.
+
+    Checks the sums against the series."""
     norm, cost, abat = ser["norm"], ser["cost"], ser["abat"]
     rows = []
     checks = []
@@ -374,7 +377,8 @@ def load_statistics() -> dict:
 def eligible_km(country: str, scope: str, st: dict, d_star: int | None = None) -> dict:
     """Eligible national km per year (Mio km) for a scope: low, base, high of the statistics band.
 
-    scope 'K5': the measured archetype class. scope 'K2-K4': solo trucks, transfer of the K5 archetype metrics (ASSUMPTION).
+    scope 'K5': the measured archetype class. scope 'K2-K4': solo trucks, transfer of the K5 archetype metrics
+    (ASSUMPTION).
     d_star: if given, p = min(1, p_base x k_c(d*)) at base statistics only (distance axis, kept apart from the band).
     """
     parts = []  # (class key, km, sampling error, share low, share base, share high)
@@ -982,7 +986,7 @@ def main(argv: list[str] | None = None, args=None) -> None:
     # write
     # --------------------------------------------------------------------------------------------------
     def write_csv(path: Path, df: pd.DataFrame, unit: str, run_ids: str, note: str = "") -> None:
-        head = f"# unit: {unit}\n# run_ids: {run_ids}\n# series v4.0 (Depots A and B), v4.9 (Depot C), scale_national.py, positive gap = BET path dearer than diesel only. {note}\n"
+        head = f"# unit: {unit}\n# run_ids: {run_ids}\n# series v4.0 (Depots A and B), v4.9 (Depot C), tandem.scale.national, positive gap = BET path dearer than diesel only. {note}\n"
         write_public(path, head + df.to_csv(index=False, float_format="%.6g"))
 
     for country in active:
@@ -1068,7 +1072,7 @@ def main(argv: list[str] | None = None, args=None) -> None:
                 "eligible_km_low": np.nan, "eligible_km_base": np.nan, "eligible_km_high": np.nan,
                 "trucks_equiv_base": k5_stock * st["share_de_low"]["K5"] * P_K5["base"],
                 "source": f"KBA FZ 23.20.3 stock {k5_stock} x holder share Verkehr und Lagerei x p base"})
-    write_csv(OUT / "population.csv", pd.DataFrame(pop), "Mio km per year, shares dimensionless", "none (public statistics only, params/scaling/sources/)")
+    write_csv(OUT / "population.csv", pd.DataFrame(pop), "Mio km per year, shares dimensionless", "none (public statistics only, the sources named in docs/parameters_matrix.csv)")
 
     # fig 7b input
     f7 = rec[(rec["output"].isin(["capital_net_total_npv_meur", "gap_npv_meur", "gap_npv_cumulative_meur", "co2_avoided_kt"]))].copy()

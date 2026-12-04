@@ -1,6 +1,6 @@
 # Sensitivity D127 (b), Anna 2026-11-11: Depot C diesel path before D127, Green Book data tables (Nov 2023) Table 8
 # Central DERV index from the 2025 litre price 1.388 EUR/l excl. VAT at 28.3 l/100 km, no CO2 surcharge.
-# params/uk_market/NOTES.md section D125/D127.
+# docs/parameters_matrix.csv.
 fleet_replacement:
   diesel_opex_eur_per_km: 0.393
   diesel_opex_trajectory:

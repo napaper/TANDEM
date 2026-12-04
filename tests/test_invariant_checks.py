@@ -1,5 +1,5 @@
 """
-Hard chain checks after every stage (docs/validierungsplan.md V2 and V6, v3.3).
+Hard chain checks after every stage (the internal project notes V2 and V6, v3.3).
 
 V2: installed capacity (PV, storage, grid g2s and s2g, BET, charge points) never falls from one
 stage to the next beyond 1 W or 1 Wh (counts exact). V6: the closed energy balance of every stage,

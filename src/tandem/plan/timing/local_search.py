@@ -11,7 +11,8 @@ neighbouring policy is cheaper in the same exact evaluation that reports the sel
 What. A cohort is the set of trucks of one group (D37 class x km band) that the policy switches in one stage.
 A single move shifts one cohort, or part of it (--step-sizes, default 1, 2 and 5 trucks plus the whole cohort), by
 one stage earlier or later. A partial move takes the oldest trucks of the cohort when it moves earlier and the
-youngest when it moves later, so the trucks keep their oldest-first order within the group. A pairwise move applies two single moves on different cohorts. Every
+youngest when it moves later, so the trucks keep their oldest-first order within the group. A pairwise move applies two
+single moves on different cohorts. Every
 neighbour is checked against the decision space of the run (space A or B, C3 floor where it binds, the terminal
 condition of B) and dropped when it leaves it. All single moves are evaluated, pairwise moves only up to
 --pairs-budget, a seeded sample when there are more.

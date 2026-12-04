@@ -1,7 +1,7 @@
 # Depot charging power level 150 kW, one of the three levels of the discrete outer
-# optimisation over {50, 150, 350} kW (docs/decisions.md D23 recommendation 1).
+# optimisation over {50, 150, 350} kW (decision D23 recommendation 1).
 # The charge point cost follows the level: depot_charging_levels.150.capex_eur in
-# configs/base.yaml, chapter 4 (e-Prime) tab:CostSensitivity, params/charger_capex/NOTES.md.
+# configs/base.yaml, chapter 4 (e-Prime) tab:CostSensitivity, docs/parameters_matrix.csv.
 # C2 reads the overridden power (tests/test_c2_override_propagation.py), so the
 # depot-chargeable set is recomputed per level.
 # D44 A5: depot_charging_level_kw makes the code write this level's charge point maintenance

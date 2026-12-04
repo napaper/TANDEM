@@ -1,8 +1,8 @@
 # Longitudinal dynamics energy model of chapter 3 (eTransportation paper), rebuilt one to one in
 # src/tandem/electrify/longitudinal.py (D92 (c), decision 2026-10-01: rebuilt, not imported).
 # Every value is taken from the reference implementation
-#   R = _reference_repos/sm_truck_fleet_electrification/energy_sim   (read only, git-ignored)
-# with file and line. Evidence: params/longitudinal_model/NOTES.md. The chapter 3 results and the German bev_logs of Depot A and B
+#   R = the code of the eTransportation feasibility study   (read only, git-ignored)
+# with file and line. Evidence: docs/parameters_matrix.csv. The chapter 3 results and the German bev_logs of Depot A and B
 # come from the code, so the code values are the default.
 
 vehicle:

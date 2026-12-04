@@ -4,7 +4,7 @@ Why. The analysis scripts used to point at fixed folders such as runs/depot_a_ba
 collected, that folder holds a different model version than the script (and its figure label) assumes, and
 the script reads the wrong series without a message. This helper makes the series part of every lookup.
 
-Convention (rule 1, runs/INDEX.md, the run collection procedure)
+Convention (rule 1, the internal run register, the run collection procedure)
     * A run folder is runs/<variant>/ and its manifest.yaml carries the run ID
       <YYYY-MM-DD>_<variant>_<series>, for example 2026-11-11_depot_a_base_v4.0. The local runs/<variant>/
       always holds the series collected last (after /collect of v4.0 that is v4.0).
@@ -14,12 +14,14 @@ Convention (rule 1, runs/INDEX.md, the run collection procedure)
       v4.0 has replaced it in runs/<variant>/.
     * A folder counts only if its manifest run_id matches <date>_<variant>_<series> exactly. Anything else
       raises SeriesMismatch, with the run ID that was found. There is no fallback to "some other series".
-    * runs/INDEX.md is the register. resolve_run() reports whether the run ID is listed there in a table
+    * the internal run register is the register. resolve_run() reports whether the run ID is listed there in a table
       row (in_index). A series that has not been entered into INDEX yet resolves, but is flagged, because
       a number from an unlisted run must not enter the manuscript (project rule 1).
 
-Mixed series (D119 a, 2026-11-12). The paper series is v4.0 for Depot A and B and v4.9 for Depot C (src unchanged for A and B,
-only Depot C was recomputed; v4.2 until 2026-11-17, D152 to D154). Every ``series`` argument of this module and of all analysis scripts therefore also
+Mixed series (D119 a, 2026-11-12). The paper series is v4.0 for Depot A and B and v4.9 for Depot C (src unchanged for A
+and B,
+only Depot C was recomputed; v4.2 until 2026-11-17, D152 to D154). Every ``series`` argument of this module and of all
+analysis scripts therefore also
 accepts a series SPEC: ``v4.0,C=v4.9`` means base series v4.0 and, for the variants of depot C (prefix uk_depot_c),
 series v4.9. Depot letters: A = depot_a, B = depot_b, C = uk_depot_c. The manifest run ID of every folder is still
 verified, against the series that applies to its depot. PAPER_SERIES is that spec and the default. A plain tag such
@@ -112,7 +114,9 @@ def series_tags(spec: str) -> list[str]:
 
 
 def series_dir_name(spec: str) -> str:
-    """Folder stem of the outputs, analysis/validation/<stem>_series. 'v4.0' -> 'v4.0', 'v4.0,C=v4.9' -> 'v4.0_C-v4.9'."""
+    """Folder stem of the outputs, analysis/validation/<stem>_series.
+
+    'v4.0' -> 'v4.0', 'v4.0,C=v4.9' -> 'v4.0_C-v4.9'."""
     base, over = parse_series(spec)
     inv = {v: k for k, v in DEPOT_PREFIX.items()}
     return base + "".join(f"_{inv[p]}-{t}" for p, t in over.items())

@@ -153,12 +153,12 @@ class ResultsParser:
             # REVOL-E-TION's ValueAggregator (revoletion/economics/aggregators.py)
             # defines value = crev - totex, with totex/capex/opex as negative cash
             # flows, so for a scenario where every capex_..._preexisting flag is
-            # correctly set (see docs/decisions.md D-T1), capex_prj/opex_prj/npc come
+            # correctly set (see the internal decision log D-T1), capex_prj/opex_prj/npc come
             # out positive (cost) and npv/value come out negative (no-revenue project) -
             # already the same convention TANDEM's docs, prints and the historical
             # earlier-fork reference use. An earlier version of this code negated these
             # values based on a run where every capex_..._preexisting flag was still
-            # wrong (see docs/decisions.md D-T1): with that bug, REVOL-E-TION charged
+            # wrong (see the internal decision log D-T1): with that bug, REVOL-E-TION charged
             # the full replacement cost of already-installed capacity every stage,
             # which happened to invert the sign too. Fixing the flags fixed the sign;
             # negating on top of that flips already-correct values the wrong way.
@@ -169,7 +169,7 @@ class ResultsParser:
             # REVOL-E-TION writes lcoe_total/lcoe_wocs in its native EUR/Wh unit (same
             # convention as every other per-Wh cost field), not EUR/kWh - converted here
             # so this is the only place that unit conversion has to happen. Also fixed a
-            # sign bug in src/revoletion/scenario.py (docs/decisions.md D-T1):
+            # sign bug in src/revoletion/scenario.py (the internal decision log D-T1):
             # calc_meta_results() divided totex.dis by energies["sinks"].dis, whose own
             # sign is NOT stable across a stage-linked run (positive with no preexisting
             # capacity, negative once there is some - independently confirmed by e_eta,
@@ -179,11 +179,11 @@ class ResultsParser:
             # of depot_a_base shows an unrelated, unexplained magnitude anomaly in
             # energies["sinks"] (~50x smaller than neighboring stages), making its
             # lcoe_total/lcoe_wocs unreliable (~111/29 EUR/kWh) even after this fix - do
-            # not use lcoe_total for that stage until root-caused, see docs/decisions.md.
+            # not use lcoe_total for that stage until root-caused, see the internal decision log.
             'lcoe_total': _wh_to_kwh(get_value('scenario', 'lcoe_total')),
         }
 
-        # D-T1-CapexScope (docs/decisions.md): report the depot energy system
+        # D-T1-CapexScope (the internal decision log): report the depot energy system
         # (pv+ess+grid, plus core/dem as that same system's ancillary cost) and the
         # vehicle fleet separately, alongside the existing whole-scenario 'capex_prj'.
         # 'vehicles' is REVOL-E-TION's own Fleet-block aggregate over all SubFleets
@@ -295,7 +295,7 @@ class ResultsParser:
 
         # Discount NPV to present value (Invariant 4). The formula lives once, in
         # MultiStageConfig.get_discount_factor, which also owns the base year (the
-        # first configured stage). Do not inline it again here: archive/docs/repo_map.md R1
+        # first configured stage). Do not inline it again here: the internal project notes R1
         # records that this one formula had grown five separate copies.
         discount_factor = self.config.get_discount_factor(stage_year)
         results['discount_factor'] = discount_factor
@@ -489,7 +489,7 @@ class ResultsParser:
         )
 
         # D-T1-CapexScope: depot-only and fleet-only totals, reported separately
-        # (see docs/decisions.md). The manuscript's primary reported figure is
+        # (see the internal decision log). The manuscript's primary reported figure is
         # total_capex_depot, not total_capex.
         total_capex_depot = sum(
             r['capex_prj_depot']

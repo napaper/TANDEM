@@ -5,7 +5,7 @@ eTransportation feasibility study (D92 (c)).
 The feasibility study (section 3.2.1 and Appendix C) computes the traction energy of every driving track with the
 BET.OS prediction on 1 Hz speed and altitude. Decision 2026-10-01: that logic is rebuilt
 inside TANDEM, BET.OS is not imported. The reference implementation is
-``_reference_repos/sm_truck_fleet_electrification`` (read only), and this module follows it
+the code of the eTransportation feasibility study (read only), and this module follows it
 step by step, vectorised over a track instead of the reference loops:
 
 1. ``distance_profile`` = ``M31_CreateTracks.get_tracks`` (lines 45 to 155):
@@ -20,7 +20,7 @@ step by step, vectorised over a track instead of the reference loops:
    (lines 109 and 112).
 
 Two settings follow the reference code, because the results of the feasibility study and the German logs of
-Depot A and B come from it. Both are switchable and documented in ``params/longitudinal_model/NOTES.md``:
+Depot A and B come from it. Both are switchable and documented in ``docs/parameters_matrix.csv``:
 
 * ``grade_formula: reference_code`` uses ``sin(arctan(s) / 100)`` and ``cos(arctan(s) / 100)``
   with s the slope in percent (M91 lines 46 and 48). ``exact`` uses ``arctan(s / 100)``.

@@ -1,4 +1,4 @@
-# Public DC charging as the operational backup for C2 exception days (docs/decisions.md D34).
+# Public DC charging as the operational backup for C2 exception days (decision D34).
 #
 # C2 stays a depot-only screen: a truck counts as depot-chargeable if it manages at least 95 % of
 # its driving days with depot charging alone (D23 point 3). On the remaining days the operator
@@ -13,7 +13,7 @@
 #   min_stop_h 0.25: shortest legal break segment, Regulation (EC) No 561/2006 Art. 7 (the 45 min
 #     break may be split into 15 + 30 min)
 #   c_rate_max 0.626: vehicle-side maximum charging power 358 kW (market mean, D23) over 572 kWh (D24),
-#     params/bet_vehicle/NOTES.md
+#     docs/parameters_matrix.csv
 #   depot_power_kw: the depot charger of this depot in the scenario template, unused by the log build
 charging_infrastructure:
   name: public_dc_backup

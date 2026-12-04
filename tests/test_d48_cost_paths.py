@@ -1,4 +1,4 @@
-"""D48 and D46 preparation (docs/decisions.md, decided 2026-10-17).
+"""D48 and D46 preparation (the internal decision log, decided 2026-10-17).
 
 1. D48 (a): the paper base chains run WITH the cost paths. configs/no_tech_learning.yaml is no
    longer part of any base chain, frozen technology costs are the sensitivity variant
@@ -223,7 +223,7 @@ class TestTariffSensitivityScalesThePath:
 # --------------------------------------------------------------------------- 3. D46 preparation
 
 
-# D108 (2) (replaces the D46 path), params/bet_vehicle/NOTES.md section 8, docs/parameters_matrix.csv
+# D108 (2) (replaces the D46 path), docs/parameters_matrix.csv
 # "BET-Batterie Stufenwert ... (D108)". The name D46_BASE_PATH is kept for the tests below.
 D46_BASE_PATH = {2025: 0.304301, 2030: 0.190164, 2035: 0.159457, 2040: 0.133139, 2045: 0.123850, 2050: 0.123850}
 BATTERY_2025 = D46_BASE_PATH[2025]

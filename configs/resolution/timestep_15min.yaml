@@ -1,4 +1,4 @@
-# Optimizer at 15 min instead of 1 h (docs/decisions.md D39, remaining limit).
+# Optimizer at 15 min instead of 1 h (decision D39, remaining limit).
 #
 # D39 bounds charging with the exact available share of each step, but inside a step the model
 # still nets driving and charging. This variant runs REVOL-E-TION on the 15-min grid of the logs

@@ -486,7 +486,7 @@ def test_depot_a_optimizer_reads_shares_through_the_map_and_orders_by_them(tmp_p
         assert s_on[0][v] == pytest.approx(s_off[0][v] + toll[v])
 
 
-# --- 6. Time-based charge (UK HGV Road User Levy, params/uk_market/NOTES.md section 6) ---------------
+# --- 6. Time-based charge (UK HGV Road User Levy, docs/parameters_matrix.csv ---------------
 
 UK_LEVY = {"enabled": True, "diesel_eur_per_km": 0.0,
            "bet_eur_per_km_trajectory": {y: 0.0 for y in (2025, 2030, 2035, 2040, 2045, 2050)},

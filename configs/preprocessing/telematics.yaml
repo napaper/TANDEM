@@ -21,11 +21,11 @@ segmentation:                                 # stage 1, raw samples -> trips
 
 energy:                                       # stage 3, energy per trip
   model_config: configs/preprocessing/longitudinal_model.yaml   # chapter 3 model, values with source
-                                              # (params/longitudinal_model/NOTES.md). Its track_filter gives the
+                                              # (docs/parameters_matrix.csv). Its track_filter gives the
                                               # minimum length (5 km) and the largest gap (30 s)
   gap_handling: reject_trip                   # reject_trip: chapter 3 rule, a trip with a gap above track_filter.max_gap_s
                                               # or a gap ratio above max_gap_ratio is not modelled
-                                              # (R/energy_sim_functions.py:99, params/longitudinal_model/NOTES.md
+                                              # (R/energy_sim_functions.py:99, docs/parameters_matrix.csv
                                               # section 2). split_pieces: the Depot C rule (D92 (c), D95), the trip is
                                               # cut at such gaps and every piece longer than min_track_km is modelled
                                               # (src/tandem/electrify/uk_depot_c.py). OPEN which one is the default of

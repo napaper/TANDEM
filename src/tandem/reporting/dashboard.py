@@ -264,7 +264,7 @@ FIGURE_EXPLAIN = {
 
 
 def _md_to_html(md: str) -> str:
-    """Minimal, self-contained Markdown to HTML for docs/parameters.md: strips YAML
+    """Minimal, self-contained Markdown to HTML for docs/parameters_matrix.csv: strips YAML
     frontmatter, renders #/##/### headings, pipe tables, blockquotes, **bold**, `code`."""
     import re as _re
     lines = md.splitlines()
@@ -355,11 +355,11 @@ def _methodology_html(run_dir: Path, embed_parameters: bool = True) -> str:
     except Exception as exc:  # noqa: BLE001
         params_md = f"<p class='na'>parameters.md not read: {html.escape(str(exc))}</p>"
     if not params_md:
-        params_md = "<p class='na'>docs/parameters.md not found next to this run.</p>"
+        params_md = "<p class='na'>docs/parameters_matrix.csv not found next to this run.</p>"
     return (
         f"<details open><summary>Method</summary><p>{method}</p></details>"
         f"<details><summary>Key equations</summary>{eq_html}</details>"
-        f"<details><summary>Parameters (all inputs, from docs/parameters.md)</summary>"
+        f"<details><summary>Parameters (all inputs, from docs/parameters_matrix.csv)</summary>"
         f"<p class='eqg'>Source of truth is <code>params/&lt;topic&gt;/NOTES.md</code> (R5); this is the "
         f"curated overview. <code>TODO(param)</code> marks values not yet sourced.</p>{params_md}</details>"
     )
@@ -496,7 +496,7 @@ def build_html(run_dir: Path, depot: Optional[str] = None, label: Optional[str] 
             "<code>--largescalemode True</code> (sequential_optimizer.py:373), which suppresses plots "
             "and system graphs, so none is written. With plotting enabled REVOL-E-TION writes one "
             "result figure per scenario (scenario.py, <code>write_html</code>), not three. "
-            "See docs/decisions.md D-T2.</p>"
+            "See the internal decision log D-T2.</p>"
         )
 
     def _inline_svg(fp: Path) -> str:
@@ -714,13 +714,18 @@ in the model. Wall times are derived from log timestamps, not recorded by the pi
 
 def write_dashboard(run_dir: Path, depot: Optional[str] = None, label: Optional[str] = None,
                     outputs_root: Optional[Path] = None) -> Path:
-    """Render and write `dashboard.html` into the run directory."""
+    """Write the run overview `dashboard.html` (``overview.py``) and the technical report `report.html` (this
+    module, every stage in detail) into the run directory. Returns the overview."""
+    from .overview import refresh_base_twin, write_overview
+
     run_dir = Path(run_dir)
     if not run_dir.is_dir():
         raise FileNotFoundError(f"run directory not found: {run_dir}")
-    output = run_dir / "dashboard.html"
-    output.write_text(build_html(run_dir, depot=depot, label=label, outputs_root=outputs_root), encoding="utf-8")
-    return output
+    (run_dir / "report.html").write_text(build_html(run_dir, depot=depot, label=label, outputs_root=outputs_root),
+                                         encoding="utf-8")
+    page = write_overview(run_dir, depot=depot, label=label, outputs_root=outputs_root)
+    refresh_base_twin(run_dir, outputs_root=outputs_root)   # the base run now sees its diesel twin
+    return page
 
 
 def resolve_run_dir(run: str) -> Path:
@@ -746,7 +751,7 @@ def main(argv: Optional[Sequence[str]] = None) -> None:
     run_dir = resolve_run_dir(args.run)
     output = write_dashboard(run_dir, depot=args.depot, label=args.label,
                              outputs_root=Path(args.outputs) if args.outputs else None)
-    print(f"dashboard written: {output} ({output.stat().st_size / 1e6:.1f} MB)")
+    print(f"dashboard written: {output} ({output.stat().st_size / 1e3:.0f} kB), technical report: {output.parent / 'report.html'}")
 
 
 if __name__ == "__main__":

@@ -5,7 +5,7 @@
 # constraint present in a REVOL-E-TION fork but absent from this upstream version. Ninth adaptation (TANDEM D126 a,
 # 2026-11-12): the optional scenario key co2_spec_ext adds public AC and DC charging of every
 # ElectricFleetUnit to that constraint (_public_charging_co2_terms). Everything else in this file
-# is unmodified upstream code. See docs/decisions.md D-T1 for the full history.
+# is unmodified upstream code. See the internal decision log D-T1 for the full history.
 
 from dataclasses import dataclass, field
 

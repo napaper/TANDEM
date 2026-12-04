@@ -2,7 +2,7 @@
 Residual value accounting of the stage chain (invariant 3, D8 step 1).
 
 The finding, and it reverses the assumption the task was set under.
-`docs/decisions.md` D8, `docs/todo_model.md` and `docs/workflow_state.md` all
+`the internal decision log` D8, `the internal project notes` and `the internal project notes` all
 stated that residual value is missing from the code and that late investments are
 therefore penalized. Neither half is true.
 
@@ -47,7 +47,7 @@ reported as its own line item and removed for comparison, which is what makes th
 invariant auditable instead of merely asserted.
 
 What remains genuinely wrong is narrower than "residual value is missing", and it
-is recorded in `docs/todo_model.md` for the full build. Because
+is recorded in `the internal project notes` for the full build. Because
 `CapexEvaluator.__init__` forces `age_preexisting` to zero whenever
 `consider_preexisting` is true, and every `capex_*_preexisting` flag in the
 Depot A scenario is true, an asset never ages: it is charged the same per-stage
@@ -67,7 +67,7 @@ from typing import Dict, List, Optional
 # icev block, no acquisition cost, no fuel and no maintenance. Only the `bev`
 # SubFleet is costed. A residual for a vehicle whose purchase was never charged
 # would be an asymmetric gain. `icet_max_age_years` is sourced since 2026-09-14
-# (KBA FZ 16, see params/vehicle_replacement_age/NOTES.md), but the other input such
+# (KBA FZ 16, see docs/parameters_matrix.csv), but the other input such
 # a term would need, an ICET purchase price, does not exist anywhere in the model.
 ICET_RESIDUAL_STATUS = (
     "not modeled: ICET vehicles carry no capex in the scenario, so crediting their residual "

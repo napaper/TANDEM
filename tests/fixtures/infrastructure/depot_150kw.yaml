@@ -1,9 +1,9 @@
-# Charging infrastructure scenario: depot only, 150 kW (docs/decisions.md D21).
+# Charging infrastructure scenario: depot only, 150 kW (decision D21).
 #
 # The power levels in configs/infrastructure/ are SCENARIO DEFINITIONS, not sourced
 # parameters: they describe which infrastructure is assumed, they do not claim what
 # exists. Prices, c_rate_max and min_stop_h ARE parameters and stay TODO(param) until
-# they are sourced in params/ and docs/parameters.md. A run that would need one of
+# they are sourced in params/ and docs/parameters_matrix.csv. A run that would need one of
 # them fails when it is built (ChargingInfrastructure.check_runnable).
 #
 # Stack it last on a normal config chain, e.g.
@@ -15,7 +15,7 @@
 # uses 150 kW at the depot. Without external charging no price is needed.
 #
 # Caveat: the depot charge point CAPEX (bev,capex_fix_charger) is NOT scaled with the
-# power, it stays the scenario template's value. See docs/parameters.md.
+# power, it stays the scenario template's value. See docs/parameters_matrix.csv.
 
 charging_infrastructure:
   name: depot150

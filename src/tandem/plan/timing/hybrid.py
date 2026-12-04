@@ -1,4 +1,4 @@
-"""Hybrid ADP of D97 (b): annual fleet decision, depot LP per five-year stage (docs/adp_formulierung.md
+"""Hybrid ADP of D97 (b): annual fleet decision, depot LP per five-year stage (the internal project notes
 section 12). Pure building blocks, no solver.
 
 Two time grids. Periods p for the fleet: the years 2025 to 2049 with one year each and the last stage
@@ -40,6 +40,7 @@ import numpy as np
 from ..config_loader import discount_factor, interpolate_path
 from ..diesel_opex import acc_discount_factor, diesel_opex_split_present_value, icet_capex_for_stage_present_value
 from ..fleet_state import BET, ICET, forced_electrification_target
+from ..utils import infer_freq_str
 from .groups import GroupSet, Truck
 from .space import DecisionSpace
 
@@ -52,7 +53,8 @@ GRID_AXES = ("class", "group")
 INTERPOLATIONS = ("multilinear",)
 INHERITANCES = ("reference",)
 RATE_MODES = ("stage_constant", "linear", "linear_legal_toll")
-"""Prices of the years inside a stage (section 12, D99 question 1). 'linear_legal_toll' (D99 (b+)): every path linear between the stage points, the BET toll per year by the legal exemption date
+"""Prices of the years inside a stage (section 12, D99 question 1). 'linear_legal_toll' (D99 (b+)): every path linear
+between the stage points, the BET toll per year by the legal exemption date
 (VehicleCostParams.bet_toll_rate)."""
 CAPITAL_BOOKINGS = ("stage_annuity", "vintage")
 """'stage_annuity': the chain's replacement booking, every stage charges the capital at its own price (Eq. 2 of the
@@ -94,7 +96,7 @@ counts without them, require_decided refuses a solve."""
 def require_decided(settings: Mapping) -> None:
     open_keys = [k for k in OPEN_ALLOWED if settings.get(k) is None]
     if open_keys:
-        raise ValueError(f"timing_hybrid: {open_keys} still open (docs/adp_formulierung.md section 12, "
+        raise ValueError(f"timing_hybrid: {open_keys} still open (the internal project notes, "
                          "decision open), set it in the settings file or per run on the CLI")
 
 
@@ -127,7 +129,7 @@ def check_settings(settings: Mapping) -> Dict:
         # On the stage grid every period is a whole stage. The legal step books the year of the period start
         # (2030: exempt) for all five years, the chain books the stage's time-weighted rate (0.7 x the full
         # rate). The DP would then miss the BET toll of the 2030 stage. The reduction to the five-year DP is
-        # exact only with stage_constant (docs/adp_formulierung.md section 12, D107).
+        # exact only with stage_constant (the internal project notes, D107).
         raise ValueError("timing_hybrid: resolution 'stage' with rate_mode 'linear_legal_toll' books the 2030 "
                          "stage without BET toll, use rate_mode 'stage_constant' on the stage grid")
     return dict(settings)
@@ -290,7 +292,7 @@ class VehicleCostParams:
     def _exemption(self):
         """(last exempt day, first stage year that starts after it). The date must be the last day of a
         month, so that the paying share of its year is a whole number of months, the convention of
-        params/toll/NOTES.md 5.2 (1.5 years exempt in the stage 2030)."""
+        docs/parameters_matrix.csv (1.5 years exempt in the stage 2030)."""
         import calendar
         from datetime import date
 
@@ -404,7 +406,7 @@ class FleetViewParams:
 
     Not in the fleet view, by definition depot cost: PV, storage, grid connection and its capacity charge, the
     charging park (bev,capex_fix_charger and bev,mntex_fix_glider, which is charging point maintenance in TANDEM,
-    params/charger_capex/NOTES.md, scaled by the park in the chain), the public charging premium over the depot
+    docs/parameters_matrix.csv, scaled by the park in the chain), the public charging premium over the depot
     price."""
 
     energy_eur_per_kwh: Mapping[int, float]
@@ -632,7 +634,7 @@ def annual_consumption_kwh_from_bev_log(bev_log_path, num_vehicles: int,
         raise ValueError(f"sim_duration_days must be > 0, got {sim_duration_days!r}")
     df = pd.read_csv(bev_log_path, header=[0, 1], index_col=0)
     df.index = pd.to_datetime(df.index, utc=True)
-    freq = pd.infer_freq(df.index)
+    freq = infer_freq_str(df.index)
     if freq is None:
         raise ValueError(f"{bev_log_path}: no regular timestep")
     dt_h = pd.Timedelta(freq if freq[0].isdigit() else "1" + freq).total_seconds() / 3600.0

@@ -45,10 +45,10 @@ hand. Bounds follow chapter 4 (`tab:CostSensitivity`) since D26, 2026-10-01.
 | d44b_bet_battery_798kwh.yaml | bev.size_storage_preexisting | 572000 | 798000 | Schneider et al. 2023 via chapter 3 (D24, D44 B8), scenario_overrides |
 | d44b_charger_mntex_kap4.yaml | bev.mntex_fix_glider | 511 / 1568 (after D44 A5) | 3000 | Chapter 4, Funke2019 (D44 A5), scenario_overrides |
 | d44a_electricity_price_constant.yaml | public.opex_spec_g2s, grid.opex_spec_peak | path (D44 A3 b) | 0.000134, 0.18279 constant | Chapter 4 tariff package in every stage (D44 A3 a), scenario_overrides |
-| d44a_co2_price_high.yaml | fleet_replacement.diesel_opex_trajectory, flag on | 0.383 ... 0.540 (UBA/Prognos 2026) | 0.390 ... 0.674 | Guenther et al. 2025 CO2 price 55 to 480 EUR/t (D44 A2), EUR2022 deflated with CPI 1.106 (D117 C5). Still rebased on the UBA path, NOT on the Hoppe base case of D125, lies below the D125 base path from 2030 (params/diesel_costs/NOTES.md 10.5), not a registered variant |
-| d125_diesel_uba_prognos_depot_a.yaml, d125_diesel_uba_prognos_depot_b.yaml | fleet_replacement.diesel_opex_trajectory, flag on | Hoppe et al. 2026 BAU (D125) | UBA/Prognos 2026 Tab. 11 at the depot consumption, 0.3449 ... 0.4096 / 0.3573 ... 0.4243 | Former base path (D108 3), one file per depot (params/diesel_costs/NOTES.md 9.2, 10.5) |
-| d125_public_charging_flat_050.yaml | scenario_paths bev,opex_spec_ext_dc | Hoppe MCS path 0.0005 ... 0.0003218 (D125) | 0.0005 in every stage | Former flat price, chapter 4, Biedenbach2024 (params/bet_vehicle/NOTES.md 9) |
-| d125_uk_public_charging_hoppe.yaml | scenario_paths bev,opex_spec_ext_dc | 0.0005 (template, uk_depot_c.yaml null) | 0.0005 ... 0.0003359 | Depot C only, Hoppe MCS UK path, prepared while D127 is open (params/uk_market/NOTES.md D125/D127) |
+| d44a_co2_price_high.yaml | fleet_replacement.diesel_opex_trajectory, flag on | 0.383 ... 0.540 (UBA/Prognos 2026) | 0.390 ... 0.674 | Guenther et al. 2025 CO2 price 55 to 480 EUR/t (D44 A2), EUR2022 deflated with CPI 1.106 (D117 C5). Still rebased on the UBA path, NOT on the Hoppe base case of D125, lies below the D125 base path from 2030 (docs/parameters_matrix.csv), not a registered variant |
+| d125_diesel_uba_prognos_depot_a.yaml, d125_diesel_uba_prognos_depot_b.yaml | fleet_replacement.diesel_opex_trajectory, flag on | Hoppe et al. 2026 BAU (D125) | UBA/Prognos 2026 Tab. 11 at the depot consumption, 0.3449 ... 0.4096 / 0.3573 ... 0.4243 | Former base path (D108 3), one file per depot (docs/parameters_matrix.csv) |
+| d125_public_charging_flat_050.yaml | scenario_paths bev,opex_spec_ext_dc | Hoppe MCS path 0.0005 ... 0.0003218 (D125) | 0.0005 in every stage | Former flat price, chapter 4, Biedenbach2024 (docs/parameters_matrix.csv) |
+| d125_uk_public_charging_hoppe.yaml | scenario_paths bev,opex_spec_ext_dc | 0.0005 (template, uk_depot_c.yaml null) | 0.0005 ... 0.0003359 | Depot C only, Hoppe MCS UK path, prepared while D127 is open (docs/parameters_matrix.csv) |
 | d127_uk_diesel_hoppe_with_co2.yaml | fleet_replacement.diesel_opex_trajectory, flag on | 0.393 ... 0.378 (Green Book) | 0.393 / 0.616 ... 0.749 | Depot C only, D127 option (a), Hoppe UK path incl. ETS2 |
 | d127_uk_diesel_hoppe_without_co2.yaml | fleet_replacement.diesel_opex_trajectory, flag on | 0.393 ... 0.378 (Green Book) | 0.393 / 0.486 ... 0.715 | Depot C only, D127 option (b), Hoppe UK path minus its CO2 component |
 | d44a_grid_co2_cap.yaml | grid_co2_trajectory | BAU 0.350 ... 0.182 | CAP 0.350 ... 0.029 | Seckinger and Radgen 2021 Tab. 2 CAP fc (D44 B8, C2), acts only with a CO2 limit |
@@ -56,7 +56,7 @@ hand. Bounds follow chapter 4 (`tab:CostSensitivity`) since D26, 2026-10-01.
 | toll_off.yaml | toll.enabled | true | false | No toll at all, accounting of v2.1 (D25) |
 | toll_share_low.yaml | toll.share_column | tolled_share | p05 | Lower bound of the bootstrap 90 % interval per truck (D31) |
 | toll_share_high.yaml | toll.share_column | tolled_share | p95 | Upper bound of the bootstrap 90 % interval per truck (D31) |
-| uk_hgv_levy_bet_from_2031.yaml | toll.bet_eur_per_vehicle_year_trajectory | 0 in every stage | 0 / 558 / 697 ... | Depot C only. BET pays the HGV levy like diesel from 2031-01-01 (D44 C4, params/uk_market/NOTES.md section 6) |
+| uk_hgv_levy_bet_from_2031.yaml | toll.bet_eur_per_vehicle_year_trajectory | 0 in every stage | 0 / 558 / 697 ... | Depot C only. BET pays the HGV levy like diesel from 2031-01-01 (D44 C4, docs/parameters_matrix.csv |
 
 Files with `scenario_overrides` replace any other `scenario_overrides` list in the same chain
 (`config_loader.deep_merge`), for example a power level from `configs/charging_levels/`. Run them
@@ -102,7 +102,7 @@ are no longer referenced. The files stay in place.
   runs `c2_tolerance_high.yaml`. `c2_charge_high.yaml` is no longer part of any variant (D51 a), it
   merged to the same configuration as `configs/charging_levels/depot_150kw.yaml`, the 150 kW case
   is `depot_a_charger_150kw`. The mapping from the pre-D52 names (`depot_a_run_*`) is in
-  `runs/INDEX.md`.
+  `the internal run register`.
 - **Electricity price path.** `electricity_price_trajectory` is written into `public,opex_spec_g2s`
   and `grid,opex_spec_peak` per stage before the `scenario_overrides`, so an override wins in every
   stage. `grid_tariff_low.yaml` and `grid_tariff_high.yaml` scale the energy price path (D48 b,

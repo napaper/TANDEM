@@ -1,8 +1,8 @@
 # Charging infrastructure scenario: depot only, 1 MW, with the sourced megawatt charge point cost
-# (docs/decisions.md D21, D22 (b) as amended by D44 B2, decided 2026-10-15).
+# (decision D21, D22 (b) as amended by D44 B2, decided 2026-10-15).
 # Same scenario as tests/fixtures/infrastructure/depot_1mw.yaml (test fixture since D117 C3).
 #
-# Values and sources (params/charger_capex/NOTES.md section "D44"):
+# Values and sources (docs/parameters_matrix.csv section "D44"):
 #   bev,capex_fix_charger 390833 EUR per 1 MW charge point: mean of Goeckeler et al. 2023 (StratES
 #     Tab. 4-4, 600 EUR/kW mid), ACEA/McKinsey 2022 (Exhibit 27, 260 EUR/kW) and Burges and Kippelt
 #     2021 (T&E Tab. 2-4, 312.5 EUR/kW). Band 260000 to 800000 EUR

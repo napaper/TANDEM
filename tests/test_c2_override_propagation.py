@@ -9,7 +9,7 @@ measured nothing and looked like a null result.
 These tests pin the contract in both directions: an override that should move
 the split does move it, and no override leaves everything exactly as before.
 
-Expected splits are the ones measured in archive/docs/c2_split_sensitivitaet.md.
+Expected splits are the ones measured in the internal project notes.
 """
 from pathlib import Path
 

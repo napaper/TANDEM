@@ -1,8 +1,8 @@
 # Sensitivity D125 (Anna 2026-11-11): the former base diesel path of Depot A (Depot A), UBA/Prognos 2026 p.57
 # Tab. 11 (D108 3), after the base case moved to Hoppe et al. 2026 BAU. rate = end-user price incl. VAT
 # 1.6 / 1.7 / 1.8 / 1.9 / 1.9 / 1.9 EUR2024/l / 1.19 x 1.022 (CPI 2024 to 2025) x 0.251 l/km (questionnaire,
-# D75 Nachtrag), rounded to 0.0001. One file per depot, because one file at 0.283 l/km would overwrite the
-# depot consumption. params/diesel_costs/NOTES.md sections 9.2 and 10.5. Switches the diesel term on like
+# D75 addendum), rounded to 0.0001. One file per depot, because one file at 0.283 l/km would overwrite the
+# depot consumption. docs/parameters_matrix.csv. Switches the diesel term on like
 # diesel_opex_ets2.yaml.
 fleet_replacement:
   diesel_opex_in_objective: true

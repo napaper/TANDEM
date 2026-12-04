@@ -3,7 +3,7 @@ Size the depot charging point park of each stage with a preprocessing heuristic 
 
 Preprocessing step before the stage LP. Ported from the pre-analysis
 analysis/charging_points/cp_common.py and cp_sizing.py (variant B), documented in
-docs/ladepunkt_heuristik.md. Every number comes from the stage scenario or the config:
+the docstring of tandem.plan.charging_points. Every number comes from the stage scenario or the config:
 
   windows   per BET, maximal runs of log steps with atbase_share > 0 (D39). Available time =
             sum of the shares x step length. Windows shorter than charging_park.min_window_h are
@@ -26,7 +26,7 @@ docs/ladepunkt_heuristik.md. Every number comes from the stage scenario or the c
             bev,pwr_chg_max. REVOL-E-TION bounds the depot charging flow with exactly that share
             (events.availability, D39), no change in REVOL-E-TION.
 
-This is a heuristic, an upper bound of the park cost (docs/ladepunkt_heuristik.md section 3).
+This is a heuristic, an upper bound of the park cost (the docstring of tandem.plan.charging_points.
 """
 from __future__ import annotations
 
@@ -444,6 +444,22 @@ def plan_park(log: pd.DataFrame, vehicle_ids: Sequence[str], phys: ChargePhysics
         evaluations=best["evaluations"],
         energy=rec["energy"],
     )
+
+
+def shared_park_floor(n_min: Optional[Dict[float, int]], dedicated_count: int,
+                      level_kw: float) -> Optional[Dict[float, int]]:
+    """Lower bound of the shared park in a stage whose park also gets `dedicated_count` own points at
+    `level_kw` (D198). `n_min` is the previous stage's whole park, own points included. The own points of
+    this stage are added after the shared park is planned (add_dedicated_points), so they are taken off the
+    floor here, else the points the previous stage already built are counted twice. The whole park still
+    covers the previous one (capacity monotonicity): shared >= n_min - own, park = shared + own >= n_min."""
+    if n_min is None:
+        return None
+    out = dict(n_min)
+    if dedicated_count > 0:
+        lvl = float(level_kw)
+        out[lvl] = max(0, int(out.get(lvl, 0)) - int(dedicated_count))
+    return out
 
 
 def add_dedicated_points(park: StagePark, count: int, level_kw: float,

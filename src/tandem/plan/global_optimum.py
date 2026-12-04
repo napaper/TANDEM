@@ -1,6 +1,6 @@
 """Global optimum (GO) prototype: one LP of the depot energy system over all stages, decision D1 (c).
 
-Purpose and scope (prototype, docs/go_prototype.md)
+Purpose and scope (prototype, the internal project notes)
 ---------------------------------------------------
 One linear programme over all six stages (2025 to 2050) for the depot energy system only.
 The fleet path (which truck is a BET in which stage) and every load profile are taken as fixed
@@ -8,7 +8,7 @@ from a finished myopic reference run, e.g. ``runs/depot_a_base``. The decision v
 shared across stages are the expansions of the investable sizes of the depot energy system
 (PV, stationary storage, grid connection, AC/DC core). Charging infrastructure is one charge
 point per BET at template power in REVOL-E-TION, so it is fixed by the fleet path and carries
-no decision here (see docs/go_prototype.md).
+no decision here (see the internal project notes).
 
 Architecture
 ------------
@@ -857,7 +857,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--run-name", default=None,
                         help="Run name for the run ID, default: the output folder name")
     parser.add_argument("--run-id", default=None,
-                        help="Explicit run ID (as runs/INDEX.md will list it), default: "
+                        help="Explicit run ID (as the internal run register will list it), default: "
                              "<date>_<run name>_v<major>.<minor> (D52)")
     parser.add_argument("--allow-untagged", action="store_true",
                         help="Local tests only: run without a clean, tagged commit. The run ID "

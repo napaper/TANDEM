@@ -1,9 +1,9 @@
 # Charging infrastructure scenario: depot 150 kW, MCS 1 MW at motorway stops,
-# 150 kW at customer and company sites (docs/decisions.md D21).
+# 150 kW at customer and company sites (decision D21).
 #
 # The power levels in configs/infrastructure/ are SCENARIO DEFINITIONS, not sourced
 # parameters. Prices, c_rate_max and min_stop_h ARE parameters and stay TODO(param)
-# until they are sourced in params/ and docs/parameters.md. As long as they are
+# until they are sourced in params/ and docs/parameters_matrix.csv. As long as they are
 # TODO(param), building a run from this block FAILS on purpose
 # (ChargingInfrastructure.check_runnable), because no price is invented.
 #

@@ -58,8 +58,8 @@ class TestTerms:
 
 class TestConfig:
     def test_base_is_todo_and_depots_carry_annas_values(self):
-        """D75 Nachtrag 2026-10-27: Depot A 25.1 l/100 km -> 0.670, Depot B 26 l/100 km -> 0.694 kg/km
-        (2.67 kg CO2e/l, GLEC v2.0, params/diesel_co2/NOTES.md). base.yaml keeps TODO(param), so a
+        """D75 addendum 2026-10-27: Depot A 25.1 l/100 km -> 0.670, Depot B 26 l/100 km -> 0.694 kg/km
+        (2.67 kg CO2e/l, GLEC v2.0, docs/parameters_matrix.csv). base.yaml keeps TODO(param), so a
         depot without a sourced value cannot run."""
         base = yaml.safe_load((REPO / "configs/base.yaml").read_text(encoding="utf-8"))["diesel_tailpipe_co2"]
         assert base == {"kg_per_km": TODO_PARAM}

@@ -1,9 +1,9 @@
-# Charging infrastructure scenario: depot only, 1 MW (docs/decisions.md D21).
+# Charging infrastructure scenario: depot only, 1 MW (decision D21).
 #
 # The power levels in configs/infrastructure/ are SCENARIO DEFINITIONS, not sourced
 # parameters: they describe which infrastructure is assumed, they do not claim what
 # exists. Prices, c_rate_max and min_stop_h ARE parameters and stay TODO(param) until
-# they are sourced in params/ and docs/parameters.md. A run that would need one of
+# they are sourced in params/ and docs/parameters_matrix.csv. A run that would need one of
 # them fails when it is built (ChargingInfrastructure.check_runnable).
 #
 # Not part of the paper series (D21: paper plan unchanged), deliberately not listed

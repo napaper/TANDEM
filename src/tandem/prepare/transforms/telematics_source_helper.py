@@ -167,7 +167,7 @@ def sample_tracks_in_log(tracks_with_energy, log, parameters, scenario):
                     consumption = energy_consumption_kwh * share
 
                 # Store results in log
-                log.loc[t, (f"bev{vehicle_id}", "consumption")] = consumption * 1000 / 0.25 # Convert kWh to W
+                log.loc[t, (f"bev{vehicle_id}", "consumption")] = consumption * 1000 / 0.25  # Convert kWh to W
 
             # Set atbase for the successive timesteps if the trip ends at the homebase
             if row["home_base"]:

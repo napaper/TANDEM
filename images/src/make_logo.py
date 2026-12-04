@@ -1,4 +1,5 @@
-# Banner mark (used by make_banner.py): an electric truck coupled by a charging cable to a depot with PV roof, storage and grid.
+# Banner mark (used by make_banner.py): an electric truck coupled by a charging cable to a depot with PV roof, storage
+# and grid.
 BLUE, DARK, MID, LIGHT, ORANGE = "#0065BD", "#005293", "#64A0C8", "#98C6EA", "#E37222"
 
 def mark():

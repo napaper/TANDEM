@@ -10,7 +10,7 @@ demand:
   bev_log_dist_unit: km            # the bev_log builder writes km
 
 # Roof limit of the PV, kWp. Synthetic hall roof of 2,000 m2 (invented) x 0.054 kWp/m2, the usable PV
-# share per m2 of roof also used for the real depots (Agora/greenventory 2023, params/physical_constraints/NOTES.md).
+# share per m2 of roof also used for the real depots (Agora/greenventory 2023, docs/parameters_matrix.csv).
 pv_roof:
   size_block_max_kwp: 108
 

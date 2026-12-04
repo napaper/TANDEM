@@ -4,7 +4,7 @@ Synthetic tracks only, never UK data. Three layers of checks:
 
 1. hand calculations (mass, flat cruise, grade formula, recuperation), always run;
 2. a golden fixture produced by running the unmodified reference code
-   (``_reference_repos/sm_truck_fleet_electrification``) on deterministic synthetic tracks,
+   (the code of the eTransportation feasibility study) on deterministic synthetic tracks,
    always run, so the comparison survives on machines without the reference repo;
 3. a live comparison against the reference code, skipped when the reference repo is absent
    (it is git-ignored). The reference code is executed read only with its database call and

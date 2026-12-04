@@ -2,7 +2,7 @@
 # Since D23 the charge point cost follows the power level: a 150 kW charge point costs
 # the chapter-4 level value, depot_charging_levels.150.capex_eur in configs/base.yaml.
 # Before 2026-10-01 this variant raised the power and kept paying for a 50 kW unit.
-# Expected split 9 of 18, unchanged. See archive/docs/c2_split_sensitivitaet.md.
+# Expected split 9 of 18, unchanged. See the internal project notes.
 # D44 A5: depot_charging_level_kw writes the 150 kW charge point maintenance
 # (depot_charging_levels.150.mntex_eur_per_year) into bev,mntex_fix_glider and checks power
 # and charge point cost (scenario_builder._apply_charging_level).

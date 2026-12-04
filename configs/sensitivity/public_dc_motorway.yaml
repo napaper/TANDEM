@@ -1,4 +1,4 @@
-# Sensitivity "public DC only at the motorway" (docs/decisions.md D37, decided 2026-10-05).
+# Sensitivity "public DC only at the motorway" (decision D37, decided 2026-10-05).
 #
 # Points the run at the depot log built with configs/infrastructure/public_dc_motorway_<depot>.yaml:
 # public DC only at stops of location class motorway (rest area, service area with fuel), not at

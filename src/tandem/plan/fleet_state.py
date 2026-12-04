@@ -8,14 +8,14 @@ size for every stage. What changes across stages is which of the depot's REAL ve
 (the actual bev0..bevN-1 columns in the stage-1 bev_log, one per real truck) run as
 ICET or BET.
 
-This is an INTERIM, rule-based swap driver (docs/decisions.md D-T1/C2). The coupled
+This is an INTERIM, rule-based swap driver (the internal decision log D-T1/C2). The coupled
 design of D8 replaces the stage-by-stage target/priority selection below with an endogenous MILP
 decision; the electrifiability score and hard exclusion mask (C2) are expected to
 survive into that model as a fixed vehicle parameter, not as an optimization variable.
 
 Terminology: "powertrain" is one of "ICET" (internal combustion engine truck) or "BET"
 (battery electric truck), matching the dissertation's own vocabulary
-(docs/paper_plan.md), not REVOL-E-TION's own type_unit values ("icev"/"ev").
+(the internal project notes), not REVOL-E-TION's own type_unit values ("icev"/"ev").
 """
 
 import math
@@ -25,6 +25,11 @@ from typing import Dict, List, Optional, Sequence, Tuple, TYPE_CHECKING
 
 import numpy as np
 import pandas as pd
+
+try:
+    from .utils import infer_freq_str
+except ImportError:   # loaded as a standalone file (tests/test_stage1_override.py)
+    from tandem.plan.utils import infer_freq_str
 
 if TYPE_CHECKING:
     from .config_loader import ChargingInfrastructure, FleetReplacementConfig, VehicleStartAgeConfig
@@ -44,7 +49,7 @@ class VehicleScore:
     excluded: bool
     range_margin: float
     charge_margin: float
-    # Optimizer view only (docs/decisions.md D35), None on the legacy path so that the
+    # Optimizer view only (decision D35), None on the legacy path so that the
     # legacy scores stay field for field what they were.
     depot_failed_days: Optional[int] = None
     """Failed driving days with depot charging only, criterion (i)."""
@@ -68,7 +73,7 @@ class VehicleScore:
 
 
 def _infer_timestep_hours(index: pd.DatetimeIndex) -> float:
-    freq = pd.infer_freq(index)
+    freq = infer_freq_str(index)
     if freq is None:
         raise ValueError("Could not infer a regular timestep from the log's timestamps")
     td = pd.Timedelta(freq if freq[0].isdigit() else "1" + freq)
@@ -106,7 +111,7 @@ def compute_electrification_scores(
     num_vehicles : int
         Expected number of real vehicles (the fixed fleet size).
     usable_battery_capacity_wh : float
-        Nominal battery capacity already reduced by the SOC buffer (docs/decisions.md C2).
+        Nominal battery capacity already reduced by the SOC buffer (the internal decision log C2).
     depot_charge_power_w : float
         Nominal depot charging power available while a vehicle is at base.
     max_infeasible_day_frac : float
@@ -122,7 +127,7 @@ def compute_electrification_scores(
         Nominal battery capacity. Used as the full SOC in 'continuous' mode and as
         the C-rate reference. None means usable_battery_capacity_wh (no reserve).
     ext_ac_power_w, ext_dc_power_w : float
-        External charging power on steps flagged atac / atdc (docs/decisions.md D21).
+        External charging power on steps flagged atac / atdc (decision D21).
         0.0 (default) means atac/atdc are ignored, which is the legacy behavior: the
         legacy logs carry atdc = not atbase on every step away from the depot,
         including driving, so they must not be read as charging opportunities.
@@ -172,7 +177,7 @@ def compute_electrification_scores(
             )
 
         # "consumption" is a power-like rate (W), not energy-per-timestep - see
-        # docs/decisions.md D-T1/C2 for the empirical check against a known daily total.
+        # the internal decision log D-T1/C2 for the empirical check against a known daily total.
         consumption_w = df[(vehicle_id, "consumption")].astype(float)
         daily_energy_wh = (consumption_w * dt_hours).resample("1D").sum()
 
@@ -258,7 +263,7 @@ def _continuous_soc_check(
     usable_capacity_wh: float,
 ) -> Tuple[float, float]:
     """
-    Carried-SOC feasibility, as c2_soc in archive/analysis/diagnostics/2026-10-01_c2_charging/
+    Carried-SOC feasibility, as c2_soc in the internal archive
     raw_tracks_3.py: per step charge first (capped at full), then discharge; a step
     below the reserve fails its calendar day and resets the SOC to full.
 
@@ -295,7 +300,7 @@ def _continuous_soc_check(
 
 
 # ---------------------------------------------------------------------------
-# C2 in the optimizer's view (docs/decisions.md D35)
+# C2 in the optimizer's view (decision D35)
 #
 # Everything below restates what the vendored REVOL-E-TION does with a vehicle in a
 # 'go' run with mode_scheduling 'oc' and a fleet read from a log. Source lines, as of
@@ -562,7 +567,7 @@ def load_log_in_optimizer_view(bev_log_path: Path, physics: OptimizerVehiclePhys
     for unit in df.columns.get_level_values(0).unique():
         _has_shares(df[unit].columns, unit)
 
-    freq_log = pd.infer_freq(df.index)
+    freq_log = infer_freq_str(df.index)
     if freq_log is None:
         raise ValueError(f"Could not infer a regular timestep from {bev_log_path}")
     freq_log = freq_log.lower()
@@ -657,7 +662,7 @@ def compute_electrification_scores_optimizer_view(
     availability: str = "flag",
 ) -> List[VehicleScore]:
     """
-    C2 in the optimizer's view (docs/decisions.md D35).
+    C2 in the optimizer's view (decision D35).
 
     `availability` (D39, demand.bev_log_availability): 'flag' charges on whole steps
     flagged atbase/atac/atdc, 'share' charges the D39 share of each step, exactly what
@@ -680,7 +685,7 @@ def compute_electrification_scores_optimizer_view(
     """
     if backup in C2_BACKUP_RESERVED:
         raise NotImplementedError(
-            f"c2_backup {backup!r} is option (b) of docs/decisions.md D35 (priced unmet energy), "
+            f"c2_backup {backup!r} is option (b) of decision D35 (priced unmet energy), "
             "decided for later and not built yet.")
     if backup not in C2_BACKUPS:
         raise ValueError(f"c2_backup must be one of {C2_BACKUPS}, got {backup!r}")
@@ -830,7 +835,7 @@ def forced_electrification_target(stage_index: int, num_stages: int, reference_s
     driver implements - see FleetReplacementConfig.pathway_type.
 
     `reference_size` is the number of vehicles in the electrification scope
-    (FleetState.electrifiable_count): the C2-feasible vehicles (docs/decisions.md D17,
+    (FleetState.electrifiable_count): the C2-feasible vehicles (decision D17,
     option a), or classes 1 and 2 with electrification_scope 'public' (D37, option C). Rounding is half-up, not
     Python's half-to-even: for 9 vehicles over 6 stages this gives [2, 3, 5, 6, 8, 9],
     the ramp stated in D17.
@@ -870,7 +875,7 @@ def assign_start_ages(vehicle_ids: Sequence[str], cfg) -> Dict[str, float]:
     if cfg.assignment not in START_AGE_ASSIGNMENTS:
         raise NotImplementedError(
             f"vehicle_start_age.assignment {cfg.assignment!r} is not built, only {START_AGE_ASSIGNMENTS} "
-            "(params/vehicle_replacement_age/NOTES.md section D44)")
+            "(docs/parameters_matrix.csv")
     if not cfg.source:
         raise ValueError("vehicle_start_age.source is empty, D25 requires the source per depot")
     bins = []
@@ -945,7 +950,7 @@ class FleetState:
     life: a BET vehicle at max age is renewed (stays BET, age resets). An ICET vehicle
     at max age is replaced by a new ICET (age resets, powertrain unchanged) if it is
     C2 hard-excluded, since that mask means "never BET" for every stage, including an
-    age-triggered one; otherwise it is replaced by a BET (docs/decisions.md C2).
+    age-triggered one; otherwise it is replaced by a BET (the internal decision log C2).
     """
 
     def __init__(
@@ -970,7 +975,7 @@ class FleetState:
             raise ValueError(f"fleet_replacement.priority must be one of {PRIORITY_RULES}, got {priority!r}")
         if scope in ELECTRIFICATION_SCOPE_RESERVED:
             raise NotImplementedError(
-                f"electrification_scope {scope!r} is option (B) of docs/decisions.md D37 (class 3 "
+                f"electrification_scope {scope!r} is option (B) of decision D37 (class 3 "
                 "with priced unmet energy, together with D35 b), not built yet.")
         if scope not in ELECTRIFICATION_SCOPES:
             raise ValueError(f"electrification_scope must be one of {ELECTRIFICATION_SCOPES}, got {scope!r}")
@@ -988,7 +993,7 @@ class FleetState:
         self._diesel_savings: Optional[Dict[int, Dict[str, float]]] = None
 
         # The scope in C2-margin order: vehicles in scope only, most feasibility headroom
-        # first (docs/decisions.md C2). With scope 'public' (D37 C) class 1 comes before
+        # first (the internal decision log C2). With scope 'public' (D37 C) class 1 comes before
         # class 2, each class in margin order (stable sort). This is the order of the rule
         # 'c2_margin', and the set the rule 'diesel_savings' reorders (stage_order, D55).
         self._priority_order = sorted(
@@ -1022,7 +1027,7 @@ class FleetState:
         # Highest pathway target seen so far, for the monotonic-target check in
         # advance_stage. Not the achieved count - see that method's docstring.
         self._previous_target: int = 0
-        # Exact stage-1 electrification set (Baustein A, docs decisions D8 exakt);
+        # Exact stage-1 electrification set (building block A, docs decisions D8 exact);
         # None keeps the greedy priority-margin production behavior.
         self._stage1_override: Optional[List[str]] = None
 
@@ -1125,7 +1130,7 @@ class FleetState:
     @property
     def electrifiable_count(self) -> int:
         """Vehicles in the electrification scope, the reference set of the C3 ramp
-        (docs/decisions.md D17, D37)."""
+        (decision D17, D37)."""
         return len(self._priority_order)
 
     def electrified_count(self) -> int:
@@ -1189,7 +1194,7 @@ class FleetState:
         # excluded ICET vehicle ages out into a renewed ICET instead of BET - C2's hard
         # exclusion means "never BET" for every stage, including an age-triggered one,
         # so the fleet still replaces the physical truck at end of life, just not with
-        # a BET (docs/decisions.md C2).
+        # a BET (the internal decision log C2).
         forced_to_bet = []
         purchased: List[str] = []  # D76: BET bought this stage
         for vehicle_id, state in self.states.items():
@@ -1226,7 +1231,7 @@ class FleetState:
                     f"Stage {stage_index}: pathway target {target_electrified_count} BET exceeds "
                     f"the {current + len(candidates)} vehicles electrifiable under the C2 mask. "
                     "The C3 ramp must be computed against electrifiable_count "
-                    "(docs/decisions.md D17)."
+                    "(decision D17)."
                 )
             for vehicle_id in self._select_for_electrification(stage_index, candidates, need):
                 self.states[vehicle_id].powertrain = BET
@@ -1249,7 +1254,7 @@ class FleetState:
         return snapshot
 
     def set_stage1_electrification(self, vehicle_ids: Optional[List[str]]) -> None:
-        """Fix the exact set of vehicles electrified in stage 1 (Baustein A).
+        """Fix the exact set of vehicles electrified in stage 1 (building block A).
 
         Overrides the greedy priority-margin pick for the FIRST stage only; the
         age-forced replacement and the C3 floor are untouched, and every later
@@ -1319,13 +1324,13 @@ def build_fleet_state(
     FleetReplacementConfig, so they cannot drift out of sync with the scenario CSV
     scenario_builder.py otherwise reads.
 
-    `charging_infrastructure` (docs/decisions.md D21) is None in legacy mode, and then
+    `charging_infrastructure` (decision D21) is None in legacy mode, and then
     nothing below differs from before. When given, the depot power comes from the
     infrastructure (the same value ScenarioBuilder writes into bev,pwr_chg_max), and
     atac/atdc steps count at their channel power, capped by c_rate_max. The
     infrastructure is checked for unsourced values first.
 
-    `replacement_config.c2_view` selects the screen (docs/decisions.md D35). 'legacy'
+    `replacement_config.c2_view` selects the screen (decision D35). 'legacy'
     (the dataclass default) is the path above, unchanged. 'optimizer' judges with
     REVOL-E-TION's own physics (OptimizerVehiclePhysics, everything from `template`), and
     `c2_backup` 'strict' adds criterion (ii). In the optimizer view external charging
@@ -1356,19 +1361,19 @@ def build_fleet_state(
     if c2_view not in C2_VIEWS:
         raise ValueError(f"fleet_replacement.c2_view must be one of {C2_VIEWS}, got {c2_view!r}")
     if c2_view == "legacy" and c2_backup != "none":
-        raise ValueError("fleet_replacement.c2_backup needs c2_view 'optimizer' (docs/decisions.md D35)")
+        raise ValueError("fleet_replacement.c2_backup needs c2_view 'optimizer' (decision D35)")
     if availability not in AVAILABILITY_MODES:
         raise ValueError(f"demand.bev_log_availability must be one of {AVAILABILITY_MODES}, got {availability!r}")
     if availability == "share" and c2_view != "optimizer":
         raise ValueError("demand.bev_log_availability 'share' needs fleet_replacement.c2_view 'optimizer' "
-                         "(docs/decisions.md D39)")
+                         "(decision D39)")
     scope = getattr(replacement_config, "electrification_scope", "depot")
     if scope in ELECTRIFICATION_SCOPE_RESERVED:
         raise NotImplementedError(
-            f"electrification_scope {scope!r} is option (B) of docs/decisions.md D37 (class 3 with "
+            f"electrification_scope {scope!r} is option (B) of decision D37 (class 3 with "
             "priced unmet energy, together with D35 b), not built yet.")
     if scope == "public" and c2_backup != "strict":
-        raise ValueError("electrification_scope 'public' needs c2_backup 'strict' (docs/decisions.md D37)")
+        raise ValueError("electrification_scope 'public' needs c2_backup 'strict' (decision D37)")
 
     if c2_view == "optimizer":
         # D35 part 1: REVOL-E-TION's physics on REVOL-E-TION's grid, all read from the

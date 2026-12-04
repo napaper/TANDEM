@@ -5,11 +5,11 @@
 # resampling of a MultiIndex-columned log (empty pd.DataFrame() column assignment
 # silently collapses the MultiIndex to a flat Index of tuples) using pd.concat()
 # instead, which preserves it. Everything else in this file is unmodified upstream
-# code. See docs/decisions.md D-T1 for the full history.
-# Second TANDEM change in this file (D39, docs/decisions.md): read_logfile() checks the
+# code. See the internal decision log D-T1 for the full history.
+# Second TANDEM change in this file (D39, the internal decision log): read_logfile() checks the
 # optional availability share columns and averages them over each target step when it
 # resamples, instead of taking the value at the start of the step.
-# Third TANDEM change in this file (D61 d, docs/decisions.md, fifth adaptation in NOTICE):
+# Third TANDEM change in this file (D61 d, the internal decision log, fifth adaptation in NOTICE):
 # GridConnection takes the optional keys capex_spec_s2g and mntex_spec_s2g for the s2g
 # direction. Absent or None keeps upstream (s2g priced with capex_spec and mntex_spec).
 

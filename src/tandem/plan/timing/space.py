@@ -12,10 +12,10 @@ electrification is free. This is the production rule with the choice of the extr
 
 Space B (D85 (1), core): a due diesel may be replaced by a new diesel, so there is no lower bound
 from the age rule. Terminal condition: every truck in scope is BET in the last stage. Whether the
-C3 floor also binds in B is open (docs/decisions.md D87), so it is a required switch without
+C3 floor also binds in B is open (decision D87), so it is a required switch without
 default.
 
-The counts below are the sizes the doc docs/adp_formulierung.md reports. Nothing here knows about
+The counts below are the sizes the doc the internal project notes reports. Nothing here knows about
 costs.
 """
 

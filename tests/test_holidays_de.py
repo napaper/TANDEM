@@ -1,5 +1,5 @@
 """
-German public holidays for the D29 year profile (docs/methodik_jahresprofil.md).
+German public holidays for the D29 year profile (the docstring of tandem.prepare.year_profile).
 
 Dependency-free implementation in tandem.prepare.holidays_de. The Bundesland is a
 required argument without a default, because the Bundesland of the depots is an

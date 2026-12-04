@@ -1,4 +1,4 @@
-"""D37 option (C) (docs/decisions.md, decided 2026-10-05): electrification classes.
+"""D37 option (C) (the internal decision log, decided 2026-10-05): electrification classes.
 
 Class 1: C2 (a), depot-only failed driving days within max_infeasible_day_frac and no
 failed day with the public DC the log offers. Class 2: not class 1, but no failed day

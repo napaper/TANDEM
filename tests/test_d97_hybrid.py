@@ -1,4 +1,4 @@
-"""D97 (b): the hybrid ADP (docs/adp_formulierung.md section 12). Pure, no solver.
+"""D97 (b): the hybrid ADP (the internal project notes. Pure, no solver.
 
 Vehicle cost numbers below are synthetic (a hand calculation needs round numbers), never model values.
 The depot cost is a stub function of the BET counts, no LP. Real trucks only enter through the D66
@@ -693,7 +693,7 @@ def test_legal_bet_toll_per_year_2029_to_2036():
 @pytest.mark.parametrize("extra,expected_gap", [((), -0.002), (("configs/sensitivity/d44a_toll_bet_eu75.yaml",), 0.002)])
 def test_legal_toll_over_the_2030_stage_against_the_chain_stage_rate(extra, expected_gap):
     """The chain charges the 2030 stage with 0.7 x the full rate, rounded to three decimals in the config
-    (params/toll/NOTES.md 5.2). The annual legal step pays 3.5 years of the full rate. The sum over
+    (docs/parameters_matrix.csv). The annual legal step pays 3.5 years of the full rate. The sum over
     2030 to 2034 is exactly 3.5 x full, and differs from 5 x the chain's 2030 rate only by that rounding:
     base 5 x 0.118 = 0.590 against 3.5 x 0.168 = 0.588, sensitivity eu75 5 x 0.036 = 0.180 against
     3.5 x 0.052 = 0.182 (EUR/km summed over the five years, undiscounted)."""

@@ -6,7 +6,7 @@ Build the D29 year bev_log of Depot C (UK) from the local telematics extraction.
         --energy-transfer-log data/processed/inputs/depot_a/timeseries/bev_log_365d.csv
 
 No network, no telematics request: reads only the files under ``inputs`` of the config.
-Chain: transform_uk_telematics (legs, night shifts over the logger's day cut joined, D94 Nachtrag ->
+Chain: transform_uk_telematics (legs, night shifts over the logger's day cut joined, D94 addendum ->
 tracks table) -> year_profile.build_year_bev_log ->
 year_profile_checks, then the same three files as the DE logs:
 ``<stem>.csv``, ``<stem>_checks.json``, ``<stem>_vehicle_map.csv``.
@@ -38,7 +38,7 @@ from tandem.prepare.year_profile import build_year_bev_log, write_check_report, 
 
 ROOT = Path(__file__).resolve().parents[4]
 RECOMMENDED = {"fleet": "home_base", "away_charging": "public", "distance": "measured_only"}
-# Status of the three D91 options as recorded in docs/decisions.md (D91, D92, D94), written into
+# Status of the three D91 options as recorded in the internal decision log (D91, D92, D94), written into
 # the check report. Only the fleet definition is still open.
 OPTION_STATUS = {
     "fleet": "D91 Frage 1 bound to D94 (a): trucks assigned to the main site. The truck list is not "
@@ -224,7 +224,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     legs = uk.prepare_legs(pd.read_csv(_path(inputs["legs"])), depot, tz=tz,
                            day_start_hour=win["day_start_hour"],
                            odometer_max_leg_km=cfg["distance"]["odometer_max_leg_km"], gps_km=gps_km)
-    # D94 Nachtrag: night shifts the logger cut at its day boundary become one leg again
+    # D94 addendum: night shifts the logger cut at its day boundary become one leg again
     mcfg = cfg["midnight_merge"]
     merge_parts, merge_report = None, {"enabled": False}
     if mcfg["enabled"]:

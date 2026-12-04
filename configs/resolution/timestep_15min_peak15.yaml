@@ -4,7 +4,7 @@
 # grid,peak_period_measurement 1h, so the demand charge grid,opex_spec_peak (peakshaving True in the templates) is
 # billed on the hourly mean of the 15-min grid flow. The review (M7) points out that German demand charges are billed
 # on the highest 15-minute mean power. The source of the measurement period is an open point in
-# params/electricity_price/NOTES.md (section D162). This file bills the 15-min peak and lets the optimizer react to it.
+# docs/parameters_matrix.csv (section D162). This file bills the 15-min peak and lets the optimizer react to it.
 # Re-optimised run, not a post-processing of the 1h run. Applied to Depot A and B, the price is unchanged.
 #
 # CAUTION, stacking: scenario_overrides is a list and a later list in a config chain REPLACES an earlier one

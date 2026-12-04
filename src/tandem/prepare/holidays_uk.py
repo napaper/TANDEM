@@ -1,5 +1,5 @@
 """
-Bank holidays of England and Wales, dependency-free (docs/methodik_jahresprofil.md, D29).
+Bank holidays of England and Wales, dependency-free (the docstring of tandem.prepare.year_profile, D29).
 
 The UK counterpart of tandem.prepare.holidays_de for the Depot C year profile: holidays in
 the observed window and in the simulation year get the Sunday profile of their week.

@@ -2,7 +2,7 @@
 # Takes effect only with the diesel term in the objective, so this overlay switches the
 # flag on like diesel_opex_ets2.yaml. D108 (3): the path rises like the base path (UBA/Prognos 2026
 # Tab. 11), additive on the bound: rate[year] = bound + base[year] - base[2025].
-# The bound is treated like the base value (assumption, params/diesel_costs/NOTES.md 9.4).
+# The bound is treated like the base value (assumption, docs/parameters_matrix.csv).
 # Checked by tests/test_parameter_alignment.py. Maintenance stays the base value.
 fleet_replacement:
   diesel_opex_in_objective: true

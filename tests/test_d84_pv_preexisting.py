@@ -29,7 +29,7 @@ BASE = REPO / "configs/base.yaml"
 DEPOT_B = REPO / "configs/depots/depot_b_180d.yaml"
 DEPOT_A = REPO / "configs/depots/depot_a.yaml"
 DEPOT_B_TEMPLATE = REPO / "data/processed/inputs/depot_b/scenarios/base_180d.csv"
-DEPOT_B_EXISTING_KWP = 233  # params/physical_constraints/NOTES.md (D84)
+DEPOT_B_EXISTING_KWP = 233  # docs/parameters_matrix.csv (D84)
 
 
 def _run_variant():
@@ -282,7 +282,7 @@ DEPOT_A_REFERENCES = {"depot_a_base": REPO / "runs/depot_a_base",
                       "depot_a_diesel_only": REPO / "runs/depot_a_diesel_only"}
 
 
-@pytest.mark.xfail(reason="neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters (templates and stage values changed, docs/decisions.md D108, D114), re-pin after the next base run", strict=False)
+@pytest.mark.xfail(reason="neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters (templates and stage values changed, decision D108, D114), re-pin after the next base run", strict=False)
 @pytest.mark.parametrize("variant", sorted(DEPOT_A_REFERENCES))
 def test_depot_a_chains_regenerate_bit_identically(variant, tmp_path):
     """The current configs of the variant (not the run's snapshot) rebuild every stage scenario of

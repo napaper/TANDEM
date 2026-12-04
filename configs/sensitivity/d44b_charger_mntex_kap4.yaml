@@ -1,7 +1,7 @@
 # Sensitivity: charge point maintenance 3000 EUR/a per charge point, the chapter 4 value
 # (Funke2019, passenger car fast chargers), instead of 2 % of the charge point investment per
-# year (Bakker 2025 Tab. 3: Depot A 50 kW 511, Depot B 150 kW 1568 EUR/a). docs/decisions.md D44 A5,
-# decided 2026-10-15. params/charger_capex/NOTES.md section "D44".
+# year (Bakker 2025 Tab. 3: Depot A 50 kW 511, Depot B 150 kW 1568 EUR/a). decision D44 A5,
+# decided 2026-10-15. docs/parameters_matrix.csv section "D44".
 # The value sits in bev,mntex_fix_glider because REVOL-E-TION gives each BET one charge point (D26).
 #
 # CAUTION: a second scenario_overrides list in the same chain replaces this one

@@ -463,13 +463,13 @@ class Scenario:
             self.e_eta = self.energies["sinks"].eval / e_sources_eval
             self.renewable_share = self.energies["renewable_act"].eval / e_sources_eval
 
-        # TANDEM fix (docs/decisions.md D-T1, amended 2026-09-02): self.energies["sinks"]
+        # TANDEM fix (the internal decision log D-T1, amended 2026-09-02): self.energies["sinks"]
         # is meant to be a positive-magnitude energy aggregator (self.e_eta two lines
         # above divides by it with no sign flip), but empirically its sign is NOT stable
         # across a stage-linked multi-stage run: positive for a stage with no preexisting
         # capacity, negative once size_..._preexisting is nonzero (verified across all six
         # stages of depot_a_base; e_eta itself is consequently negative from stage 2
-        # onward too, a separate, still-open finding - see docs/decisions.md D-T1). A
+        # onward too, a separate, still-open finding - see the internal decision log D-T1). A
         # blanket "-1 *" (the original code) or no flip at all (an earlier version of this
         # fix) both leave lcoe_total/lcoe_wocs negative for some stages. Using abs() keeps
         # the sign always positive, matching npc/capex_prj/opex_prj, regardless of which

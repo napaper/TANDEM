@@ -1,4 +1,4 @@
-"""D44 code side (docs/decisions.md D44, decided 2026-10-15): the stage paths and level values
+"""D44 code side (decision D44, decided 2026-10-15): the stage paths and level values
 that configs/base.yaml carries since D44 actually reach the stage scenarios.
 
 1. PV stage path (A7): technology_costs.pv.cost_by_year, sensitivities scale the path.

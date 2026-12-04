@@ -1,6 +1,6 @@
 """D25 / D44 B6 (decided 2026-10-15): start ages of the existing diesel fleet from KBA FZ 15.
 
-Evidence: params/vehicle_replacement_age/NOTES.md section "D44, entschieden 2026-10-15".
+Evidence: docs/parameters_matrix.csv section "D44, entschieden 2026-10-15".
 The values live in configs/base.yaml block `vehicle_start_age`, the switch is
 `fleet_replacement.start_age`.
 
@@ -48,7 +48,7 @@ DEPOT_CONFIGS = {"depot_a": REPO / "configs/depots/depot_a.yaml",
                  "uk_depot_c": REPO / "configs/depots/uk_depot_c.yaml"}  # D108 (6): also Tab. 16
 # n, replaced in 2030 (stage index 1), replaced in 2035 (stage index 2). D80 (a) continuous rule:
 # every KBA bin from 3.5 a up reaches 7.7 a by 2030, the bins 0.5 to 2.5 a only in 2035.
-# D108 (6): Tab. 16, params/vehicle_replacement_age/NOTES.md section D108 (6). Depot C (21) 11 and 10.
+# D108 (6): Tab. 16, docs/parameters_matrix.csv (6). Depot C (21) 11 and 10.
 NOTES_SPLIT = {"depot_a": (18, 10, 8), "depot_b": (83, 44, 39), "uk_depot_c": (21, 11, 10)}
 
 

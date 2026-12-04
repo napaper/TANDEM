@@ -1,6 +1,6 @@
 """
 D29 year profile: whole observed weeks cycled onto a 365-day simulation year
-(docs/methodik_jahresprofil.md sections 2 and 3). Synthetic tracks only.
+(the docstring of tandem.prepare.year_profile). Synthetic tracks only.
 
 Synthetic fleet, observed 2023-10-04 (Wed) to 2023-11-30 (Thu), tracks from
 2023-10-02 so that both edge weeks are incomplete and must be dropped. The whole

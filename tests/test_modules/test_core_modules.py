@@ -92,7 +92,7 @@ class TestResultsParser:
         assert StageMetrics is not None
 
     def test_wh_to_kwh_converts_and_preserves_none(self):
-        """LCOE fix (2026-09-02, docs/decisions.md D-T1): REVOL-E-TION writes lcoe_total
+        """LCOE fix (2026-09-02, the internal decision log D-T1): REVOL-E-TION writes lcoe_total
         in its native EUR/Wh unit; results_parser.py must convert it to EUR/kWh, not
         pass it through raw (the bug this guards: lcoe_total read as ~0.001 instead of
         the correct ~x1000 larger EUR/kWh figure)."""

@@ -3,7 +3,7 @@ Builder for a minimal, fully upstream-1.7.1-compliant REVOL-E-TION scenario.
 
 Every field name here is verified against src/revoletion/models.py and the
 package's own shipped example (example/scenarios.csv of the upstream repository, kept
-in _reference_repos/revoletion_upstream/ since D12 dropped it from the vendored copy),
+in the upstream REVOL-E-TION repository since D12 dropped it from the vendored copy),
 not guessed. The
 scenario is intentionally tiny (one day, hourly resolution, no Fleet) so the real
 behavior tests in test_revoletion_co2_and_preexisting.py solve in seconds: FixedDemand

@@ -1,5 +1,5 @@
 """
-Build a REVOL-E-TION bev_log from a table of vehicle tracks (docs/decisions.md D20, D21).
+Build a REVOL-E-TION bev_log from a table of vehicle tracks (decision D20, D21).
 
 Pure pandas/numpy, no REVOL-E-TION import. The output has exactly the format of
 data/processed/inputs/*/timeseries/bev_log_180d.csv: a two-row header (vehicle id,
@@ -28,7 +28,7 @@ infrastructure atac and atdc are False everywhere. This is deliberately NOT the
 legacy convention of the existing logs (atdc = not atbase on every step, driving
 included), see the side finding in D21.
 
-Availability shares (D39, docs/decisions.md): atbase_share, atac_share and atdc_share are
+Availability shares (D39, the internal decision log): atbase_share, atac_share and atdc_share are
 the fraction of each step, in [0, 1], during which the vehicle is at a depot, resp. at an
 external AC / DC opportunity, computed from the stop times at their full (seconds)
 precision. They use the same stops and rules as the booleans (D20 depot definition, D21
@@ -52,13 +52,13 @@ Track energy: energy_consumption_kwh_cleaned, fallback distance_km x the mean of
 avg_energy_consumption_kwh/km_cleaned over the tracks passed in (pass one forwarder
 at a time, as the reference diagnostics do). A track with neither raises.
 
-Reference logic: archive/analysis/diagnostics/2026-10-01_c2_charging/raw_tracks_3.py (depot
+Reference logic: the internal archive (depot
 definition) and charging_potential.py (location classes, minimum stop).
 
 The CLI refuses to write into data/processed/ unless explicitly forced, because
 regenerating the processed logs is decision D20, which is still open.
 
-Year mode (--year-mode, D29, docs/methodik_jahresprofil.md): instead of one log over
+Year mode (--year-mode, D29, the docstring of tandem.prepare.year_profile): instead of one log over
 --start/--end, the whole calendar weeks of the observed window (--obs-start/--obs-end,
 default: the days covered by the tracks) are cycled onto --sim-days days from the
 Monday --sim-start, with the public holidays of --bundesland set to the Sunday profile
@@ -370,7 +370,7 @@ def build_bev_log(
 def model_vehicle_label(position: int) -> str:
     """Model id of the vehicle at `position` of the vehicle list passed to build_bev_log
     (bev0, bev1, ...). The one place that turns a local vehicle_id into a model id: position
-    i of the sorted local ids becomes bev<i> (D25 toll, docs/decisions.md D31)."""
+    i of the sorted local ids becomes bev<i> (D25 toll, decision D31)."""
     if int(position) != position or position < 0:
         raise ValueError(f"vehicle position must be a whole number >= 0, got {position!r}")
     return f"bev{int(position)}"
@@ -456,7 +456,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                         help="omit the D39 share columns, i.e. write the pre-D39 format")
     parser.add_argument("--force-processed", action="store_true",
                         help="allow writing into data/processed (only after D20 is decided)")
-    year = parser.add_argument_group("year mode (D29, docs/methodik_jahresprofil.md)")
+    year = parser.add_argument_group("year mode (D29, the docstring of tandem.prepare.year_profile)")
     year.add_argument("--year-mode", action="store_true",
                       help="cycle whole observed weeks onto a simulation year instead of --start/--end")
     year.add_argument("--obs-start", default=None,

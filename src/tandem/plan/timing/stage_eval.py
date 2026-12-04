@@ -375,7 +375,8 @@ class RevoletionStageSolver:
     """solve(request, key) through SequentialStageOptimizer's own methods. One base optimizer is built
     (C2 screen, km, toll shares) and deep-copied per LP. All LPs share one input directory (`workdir`
     with timeseries/ linked to the depot data), each writes its stage scenario to stages_<key>/ and its
-    REVOL-E-TION result to revoletion/<key>/ (stage_dirs). The stage bev log is telematics and deleted after the solve, the full
+    REVOL-E-TION result to revoletion/<key>/ (stage_dirs). The stage bev log is telematics and deleted after the solve,
+    the full
     result time series as well (V6 is computed first, as in the chain)."""
 
     def __init__(self, config_paths: Sequence[Path], scenario: Path, workdir: Path, link_inputs: bool = True):

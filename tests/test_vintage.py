@@ -23,7 +23,8 @@ from tandem.plan.vintage import (
 )
 
 # capex_spec actually written into each stage scenario of the six-stage Depot A run,
-# read back from runs/_test/depot_a_golden_2026-09-02/stages (then runs/depot_a_base)/scenario_stage_*.csv on 2026-09-03.
+# read back from runs/_test/depot_a_golden_2026-09-02/stages (then runs/depot_a_base)/scenario_stage_*.csv on
+# 2026-09-03.
 PV_PRICES = [1.0000, 0.8587, 0.7374, 0.6333, 0.5438, 0.4670]
 ESS_PRICES = [0.5000, 0.3869, 0.2994, 0.2316, 0.1792, 0.1387]
 GRID_PRICES = [0.09896] * 6

@@ -10,7 +10,7 @@ Generates stage-specific scenario CSV files with:
 - CO2 limits (decarbonization pathway)
 No investment budget: scenario,invest_max passes through from the template (D44 B4 a).
 - The stage's electrified vehicle subset (fixed fleet size, single-vehicle
-  ICET/BET replacement - see fleet_state.py and docs/decisions.md C2)
+  ICET/BET replacement - see fleet_state.py and the internal decision log C2)
 """
 
 import ast
@@ -71,7 +71,7 @@ class ScenarioBuilder:
         # Validate template has required blocks
         self._validate_template()
 
-        # Optional charging infrastructure (docs/decisions.md D21). Checked here,
+        # Optional charging infrastructure (decision D21). Checked here,
         # when a run is built, so an unsourced price or C-rate fails before any
         # stage is written instead of silently running with a placeholder.
         infra = getattr(self.config, 'charging_infrastructure', None)
@@ -403,7 +403,7 @@ class ScenarioBuilder:
     # linking (size_preexisting), results parsing and the capex split. Adding
     # 'bev' there to get a cost trajectory would silently pull the fleet into all
     # of that machinery. This override therefore touches exactly one cell per
-    # stage and nothing else. See docs/decisions.md D15.
+    # stage and nothing else. See decision D15.
     BET_CAPEX_BLOCK = 'bev'
     BET_CAPEX_KEY = 'capex_spec'          # battery share, EUR/Wh
     BET_TECH_NAME = 'bev'
@@ -505,7 +505,7 @@ class ScenarioBuilder:
         Rebuild the bev SubFleet for this stage from the electrified vehicle subset.
 
         Fixed fleet size, single-vehicle ICET/BET replacement (since 2026-09-02,
-        docs/decisions.md C2): only the vehicles FleetState.electrified_vehicle_ids()
+        the internal decision log C2): only the vehicles FleetState.electrified_vehicle_ids()
         selected for this stage carry depot charging load. Their REAL log columns
         (from the stage-1, unmodified bev_log - each real truck keeps its own actual
         duty cycle) are extracted and renamed sequentially bev0..bev{N-1}, because
@@ -887,7 +887,7 @@ class ScenarioBuilder:
         (configs/no_tech_learning.yaml).
 
         Maintenance (bev,mntex_fix_glider) is not touched, it stays real constant
-        (params/charger_capex/NOTES.md A5). No-op without a configured path.
+        (docs/parameters_matrix.csv). No-op without a configured path.
         """
         traj = getattr(self.config, 'charger_cost_trajectory', None)
         if traj is None:
@@ -995,7 +995,8 @@ class ScenarioBuilder:
                     wacc=float(self.config.wacc), life_years=num('ls'), capex_factor=factor,
                     penalty_eur_per_kwh=num('opex_spec_ext_dc') * 1000.0,
                     k=park_cfg.moves_per_point_per_day, min_window_h=float(park_cfg.min_window_h),
-                    day_start_hour=float(park_cfg.operating_day_start_hour), sim_window=window, n_min=n_min)
+                    day_start_hour=float(park_cfg.operating_day_start_hour), sim_window=window,
+                    n_min=cp.shared_park_floor(n_min, len(dedicated), level_kw))   # D198
             else:   # every truck has its own point
                 park = cp.StagePark(n={}, p_nom_kw=0.0, capex_eur=0.0, capex_2025_eur=0.0, mntex_eur_per_year=0.0,
                                     need_kwh=0.0, unserved_kwh=0.0, penalty_eur_per_kwh=num('opex_spec_ext_dc') * 1000.0,
@@ -1229,7 +1230,7 @@ class ScenarioBuilder:
         scenario is written, but the C2 electrifiability screen was built from
         the raw template, so an override of battery capacity, charge power or
         the SOC window never reached the screen. The dispatch saw the swept
-        value and the screen did not. See archive/docs/c2_split_sensitivitaet.md.
+        value and the screen did not. See the internal project notes.
 
         Returns a copy, so the raw template stays untouched for everything that
         legitimately wants it.

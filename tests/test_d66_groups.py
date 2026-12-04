@@ -1,5 +1,5 @@
 """D66 / D85: groups of the timing decision (class x annual-km band) and the mapping from a count
-per group to concrete trucks, oldest first (D66 Nachtrag iv). Pure, no solver."""
+per group to concrete trucks, oldest first (D66 addendum iv). Pure, no solver."""
 
 import pytest
 

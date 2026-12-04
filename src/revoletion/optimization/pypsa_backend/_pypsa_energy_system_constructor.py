@@ -1,7 +1,7 @@
 """Module which handles the construction of a PyPSA network from a REVOL-E-TION block structure."""
 
 # Modified by TANDEM (Anna Paper, TUM) from REVOL-E-TION v1.7.1 (Apache License 2.0),
-# decision D39 of the tandem repository (docs/decisions.md): optional charging
+# decision D39 of the tandem repository (the internal decision log): optional charging
 # availability shares per step in a fleet log. This backend does not implement them and
 # refuses a log that carries them (_refuse_availability_shares), instead of silently using the
 # booleans.

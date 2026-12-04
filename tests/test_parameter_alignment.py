@@ -1,5 +1,5 @@
 """
-Parameter alignment with chapter 4 (docs/decisions.md D23, D24, D26, D27).
+Parameter alignment with chapter 4 (decision D23, D24, D26, D27).
 
 The values themselves live in one place, docs/parameters_matrix.csv (the master),
 and are propagated by scripts/apply_parameters.py. These tests do not pin those
@@ -52,11 +52,11 @@ DEPOT_LITRES_PER_KM = {"configs/depots/depot_a.yaml": 0.251, "configs/depots/dep
 STAGE_YEARS = [2025, 2030, 2035, 2040, 2045, 2050]
 
 # D125, decided 2026-11-11: from 2030 the base diesel path and the public DC (MCS) price come from Hoppe et al. 2026,
-# BAU (fuelPricekWh.csv of the authors' dataset, copied to params/diesel_costs/sources/hoppe2026_dataset/). Every
+# BAU (fuelPricekWh.csv of the authors' dataset, copied to the sources named in docs/parameters_matrix.csv). Every
 # value there is EUR2020/kWh. Diesel rate = sum of the components x 1.219 (CPI 2020 to 2025) x 9.97 kWh/l (SI Note 3
 # p.11) x litres per km. MCS price = sum x 1.219. Stage 2025 keeps the previous value (Hoppe starts in 2030). The
 # UBA/Prognos path of D108 (3) is the sensitivity d125_diesel_uba_prognos_<depot>.yaml.
-HOPPE_CSV = REPO_ROOT / "params/diesel_costs/sources/hoppe2026_dataset/fuelPricekWh.csv"
+HOPPE_CSV = REPO_ROOT / "the sources named in docs/parameters_matrix.csv"
 CPI_2020_TO_2025 = 1.219
 HOPPE_KWH_PER_LITRE = 9.97
 HOPPE_YEARS = [2030, 2035, 2040, 2045, 2050]
@@ -197,8 +197,8 @@ def _hoppe_diesel_rate(year: int, litres_per_km: float, country: str = "DE", wit
 
 
 def test_hoppe_source_values_are_the_documented_ones():
-    """D125: the copied dataset still gives the sums of params/diesel_costs/NOTES.md 10.2 and
-    params/bet_vehicle/NOTES.md 9.1, and 'without CO2' is the authors' own Removed-CO2-price case."""
+    """D125: the copied dataset still gives the sums of docs/parameters_matrix.csv and
+    docs/parameters_matrix.csv, and 'without CO2' is the authors' own Removed-CO2-price case."""
     assert _hoppe_sum("DE", "Diesel mix")[2030] == pytest.approx(0.173532, abs=1e-6)
     assert _hoppe_sum("DE", "MCS")[2030] == pytest.approx(0.455413, abs=1e-6)
     no_co2 = _hoppe_sum("UK", "Diesel mix", scen="Sensitivity | Current Policies | Removed CO2 price")
@@ -287,7 +287,7 @@ def test_flat_public_dc_sensitivity_and_uk_switch():
 @pytest.mark.parametrize("path,bound", sorted(DIESEL_BOUND_FILES.items()), ids=lambda x: getattr(x, "name", x))
 def test_chapter4_bounds_rise_like_the_uba_path(path, bound):
     """Unchanged by D125: the chapter 4 bounds still rise like the UBA/Prognos path at 0.283 l/km
-    (params/diesel_costs/NOTES.md 9.4 and 10.5), not like the Hoppe base path."""
+    (docs/parameters_matrix.csv), not like the Hoppe base path."""
     fr = _load_yaml(path)["fleet_replacement"]
     assert fr["diesel_opex_eur_per_km"] == pytest.approx(bound)
     for year, value in fr["diesel_opex_trajectory"].items():
@@ -298,7 +298,7 @@ def test_chapter4_bounds_rise_like_the_uba_path(path, bound):
 def test_high_co2_price_sensitivity_adds_only_the_price_difference():
     """d44a_co2_price_high.yaml: UBA path plus 0.7735e-3 t/km x (P_Guenther - P_UBA). The UBA price
     is already inside Tab. 11, adding the whole Guenther price would count CO2 twice. Unchanged by D125, the
-    file is still rebased on the UBA path and not on the Hoppe base case (params/diesel_costs/NOTES.md 10.5)."""
+    file is still rebased on the UBA path and not on the Hoppe base case (docs/parameters_matrix.csv)."""
     trends = _load_yaml(TRENDS_YAML)["trends"]
     intensity_t_per_km = trends["icet_co2_intensitaet"]["wert"] / 1000.0
     p_uba = trends["ets2_co2_preis"]["werte"]

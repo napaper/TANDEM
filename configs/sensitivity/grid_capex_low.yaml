@@ -1,4 +1,4 @@
-# Sensitivity: grid connection CAPEX, low bound per component, D47 (a) and D50 (b), params/grid_connection_capex/NOTES.md.
+# Sensitivity: grid connection CAPEX, low bound per component, D47 (a) and D50 (b), docs/parameters_matrix.csv.
 # grid is investable but has no technology_costs entry, so the template value is used in
 # every stage and this override replaces it in every stage.
 scenario_overrides:

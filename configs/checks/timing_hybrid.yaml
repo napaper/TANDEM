@@ -1,6 +1,6 @@
 # Settings of the hybrid ADP of D97 (b), read only by tandem.plan.timing.hybrid_run. Method settings, not
 # model parameters: every cost value comes from the depot's base chain (scripts/run_variant.py, BASE_RUN)
-# and the stage scenarios of its reference chain. The design points of docs/adp_formulierung.md
+# and the stage scenarios of its reference chain. The design points of the internal project notes
 # section 12 are set here, the reasons and the open ones stand there. Tie-break, C3 floor in B and the Markov sample are
 # shared with the exact DP (configs/checks/timing_dp.yaml).
 timing_hybrid:

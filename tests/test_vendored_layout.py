@@ -1,4 +1,4 @@
-"""Seam tests for the flat vendoring of REVOL-E-TION (docs/decisions.md D12 (a)).
+"""Seam tests for the flat vendoring of REVOL-E-TION (decision D12 (a)).
 
 History. Until D12 the vendored REVOL-E-TION *repository* root sat at ``src/revoletion/``
 and the importable package one level deeper at ``src/revoletion/revoletion/``. With
@@ -30,7 +30,7 @@ SRC = REPO_ROOT / "src"
 PKG = SRC / "revoletion"
 
 # Upstream repository extras that D12 (a) drops from the vendored copy. They stay
-# available in _reference_repos/revoletion_upstream/.
+# available in the upstream REVOL-E-TION repository.
 DROPPED_UPSTREAM_EXTRAS = (
     "revoletion",  # the old nested package directory
     "tests",

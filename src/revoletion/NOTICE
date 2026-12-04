@@ -15,14 +15,14 @@ tests/, scripts/, utils/ (notebooks and a CSS file), example/, images/,
 Dockerfile, .dockerignore, .pre-commit-config.yaml, .gitignore, README.md and
 pyproject.toml. None of them is imported by the package at run time. The full
 upstream repository, extras included, is kept for reference in
-_reference_repos/revoletion_upstream/ of the tandem repository. The upstream
+the upstream REVOL-E-TION repository of the tandem repository. The upstream
 runtime dependencies and the console entry point now live in tandem's own
 pyproject.toml. LICENSE and this NOTICE are kept. All paths below are relative
 to this directory.
 
 The following files have been modified from that upstream commit by TANDEM.
 Each carries its own header comment describing the change; see
-docs/decisions.md D-T1 in the tandem repository for the full history and
+the internal decision log D-T1 in the tandem repository for the full history and
 verification trail.
 
 Overview, state of TANDEM model version v3.0: six adaptations that touch the
@@ -99,7 +99,7 @@ model or its results, plus convenience changes without effect on results.
   Absent, empty or None keeps the upstream behaviour (s2g priced with
   capex_spec and mntex_spec). GridConnectionModel lists both keys as optional
   (default None). TANDEM sets both to 0 in its depot templates
-  (docs/parameters_matrix.csv, params/system_topology/NOTES.md), g2s keeps the
+  (docs/parameters_matrix.csv), g2s keeps the
   full price. Test: tests/test_d61_grid_single_charge.py. Added by Anna Paper
   2026-10-20.
 

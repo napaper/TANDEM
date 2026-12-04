@@ -1,4 +1,4 @@
-# Sensitivity C4 (params/uk_market/NOTES.md section 6, docs/parameters_matrix.csv "HGV Levy BET"):
+# Sensitivity C4 (docs/parameters_matrix.csv "HGV Levy BET"):
 # zero emission HGVs pay the HGV Road User Levy like diesel from 2031-01-01. Base case: exempt in every
 # stage (configs/countries/uk.yaml). Stage 2030 (2030 to 2034) time-weighted 4 of 5 years:
 # 697 x 4 / 5 = 558 EUR/a. If "until 2030" means the end of stage 2030, the step moves to stage 2035.

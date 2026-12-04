@@ -245,13 +245,7 @@ def write_run_md(out: Path, run_id: str, prov: RunProvenance, status: str, vm: s
                   f"- Details: `{RESULT_FILE}`", ""]
     rows, flagged = mod.parameter_snapshot()
     lines += ["## Parameter snapshot: every value that is not fully sourced", ""]
-    if flagged:
-        lines += ["| Parameter | Value | Status | Source |", "|---|---|---|---|"]
-        for r in flagged:
-            q = (r["quelle"] or "-").replace("|", "/")[:70]
-            lines.append(f"| {r['parameter']} | {r['wert']} | {r['status']} | {q} |")
-    else:
-        lines.append("No open items.")
+    lines += mod.snapshot_table_lines(flagged)
     path = Path(out) / "RUN.md"
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path

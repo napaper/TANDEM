@@ -3,7 +3,7 @@
 The index on 2025 is the mean of the 50 and 150 kW rows of Table 47 (the 100 kW charger of
 Basma et al. 2021): 2030 48,888 / 55,119, 2040 43,351.5 / 55,119, 2050 41,268 / 55,119. Only the
 table years are configured, 2035 and 2045 are linear between them (interpolate_path).
-Evidence: params/charger_capex/NOTES.md section D108 (1).
+Evidence: docs/parameters_matrix.csv (1).
 """
 from __future__ import annotations
 

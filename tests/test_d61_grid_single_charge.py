@@ -3,7 +3,7 @@ D61 (d), decided 2026-10-20: one physical grid connection is charged once.
 
 Before v2.1 REVOL-E-TION's GridConnection gave both directions, g2s and s2g, the same
 `capex_spec` and `mntex_spec`. With `size_s2g_preexisting equal` and `invest_s2g equal` the
-existing 630 kW and every expansion were charged twice (D61 Belegkette: 630,000 W x 0.28448
+existing 630 kW and every expansion were charged twice (D61 chain of evidence: 630,000 W x 0.28448
 EUR/W x 2 = 358,444.80 EUR). Fix: two optional grid keys `capex_spec_s2g` and
 `mntex_spec_s2g` (fifth adaptation, src/revoletion/NOTICE), set to 0 in both depot templates
 through docs/parameters_matrix.csv. g2s keeps the full price (D61 b, Vollkosten). Absent keys

@@ -58,7 +58,7 @@ def _requirements_present() -> bool:
     return True
 
 
-@pytest.mark.xfail(reason="neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters (templates and stage values changed, docs/decisions.md D108, D114), re-pin after the next base run", strict=False)
+@pytest.mark.xfail(reason="neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters (templates and stage values changed, decision D108, D114), re-pin after the next base run", strict=False)
 @pytest.mark.slow
 @pytest.mark.skipif(not _requirements_present(), reason="depot data or solver not available")
 def test_single_stage_single_vehicle_solves_to_the_pinned_result(monkeypatch):

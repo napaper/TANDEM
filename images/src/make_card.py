@@ -1,6 +1,7 @@
 # TANDEM card and logo: two electric trucks charging at a depot with PV roof, storage and grid,
 # above a six-stage bar 2025 to 2050. Writes images/tandem-card.svg (1200x720, repo tile)
-# without tagline (Anna 2026-11-20, the portal shows the terms itself), and images/tandem-logo.svg (640x150). PNG for upload: headless Chrome, see images/src/README.md.
+# without tagline (Anna 2026-11-20, the portal shows the terms itself), and images/tandem-logo.svg (640x150). PNG for
+# upload: headless Chrome, see images/src/README.md.
 from pathlib import Path
 
 NAVY, DARK, BLUE, MID, LIGHT, PALE, ORANGE, GREY = (

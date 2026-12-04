@@ -1,5 +1,5 @@
 # Modified by TANDEM (Anna Paper, TUM) from REVOL-E-TION v1.7.1 (Apache License 2.0),
-# decision D39 of the tandem repository (docs/decisions.md): optional charging
+# decision D39 of the tandem repository (the internal decision log): optional charging
 # availability shares per step in a fleet log. visit_electric_fleet_unit() bounds depot
 # charging/discharging and the external AC/DC sources with events.availability(), i.e. the
 # share column when the log has one, else the boolean as before (astype(int)).

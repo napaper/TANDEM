@@ -1,5 +1,5 @@
 """
-Hard checks of the chain after every stage (docs/validierungsplan.md V2 and V6).
+Hard checks of the chain after every stage (the internal project notes V2 and V6).
 
 V2, capacity monotonicity (Invariant 2, the model invariants). Installed capacity only grows over the
 stages: PV, stationary storage, grid import (g2s) and export (s2g), the BET fleet and the charge

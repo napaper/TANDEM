@@ -1,4 +1,4 @@
-"""Charging infrastructure as an optional scenario input (docs/decisions.md D21).
+"""Charging infrastructure as an optional scenario input (decision D21).
 
 Synthetic tracks and logs only, no real data. Four contracts:
 

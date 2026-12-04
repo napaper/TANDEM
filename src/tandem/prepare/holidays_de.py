@@ -1,5 +1,5 @@
 """
-German statutory public holidays, dependency-free (docs/methodik_jahresprofil.md, D29).
+German statutory public holidays, dependency-free (the docstring of tandem.prepare.year_profile, D29).
 
 Used by the D29 year profile: holidays inside the observed window and in the
 simulation year get the Sunday profile of their week. Which Bundesland a depot

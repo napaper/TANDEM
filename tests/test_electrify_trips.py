@@ -47,7 +47,7 @@ def _table(tmp_path, df, cfg, seg, model, mode=None, sites=None):
 
 
 def test_flat_constant_speed_matches_the_hand_calculation(tmp_path, cfg, seg, model):
-    # params/longitudinal_model/NOTES.md section 3: 80 km/h on the flat gives 1.093 kWh/km
+    # docs/parameters_matrix.csv: 80 km/h on the flat gives 1.093 kWh/km
     df = ts.out_and_back(pd.Timestamp("2025-03-03T08:00:00+01:00"), km=20.0, kmh=80.0)
     trips, table, fallback = _table(tmp_path, df, cfg, seg, model)
     assert (table["method"] == "model").all()

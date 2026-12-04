@@ -3,7 +3,7 @@
 Assumption after Frank, Oebel, Gnann (2025), EVS38, p. 5. Written into ess,crate_chg and
 ess,crate_dis of every stage scenario through scenario_paths (ScenarioBuilder._apply_scenario_paths).
 Before 2026-11-10 both rows came unchanged from the template (0.5) in every stage.
-Evidence: params/ess_capex/NOTES.md section D108 (5).
+Evidence: docs/parameters_matrix.csv (5).
 """
 from __future__ import annotations
 

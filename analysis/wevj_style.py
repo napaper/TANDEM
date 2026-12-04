@@ -10,7 +10,8 @@ extended width for multi-column and multi-panel figures. The figure size is fixe
 bounding box), so the PDF width equals the design width.
 
 Colour encodes the nation only (TUM blue for Germany, TUM orange for the United Kingdom), references and frames are
-black, with no grey text. The only light grey lines are the gridlines on the value axis, behind the data (GRID). Panel letters are bold lowercase letters outside at the top left of
+black, with no grey text. The only light grey lines are the gridlines on the value axis, behind the data (GRID). Panel
+letters are bold lowercase letters outside at the top left of
 the panel, level with the panel heading (Nature convention).
 
 Every figure script imports this module, calls apply() once, builds the figure with grid() and ends with save().
@@ -25,7 +26,7 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 
 MM = 1 / 25.4
-FULL_MM = 138.61       # measured \linewidth of paper/main.tex (394.355 pt)
+FULL_MM = 138.61       # measured \linewidth of the manuscript (394.355 pt)
 NARROW_MM = 97.0       # 0.7 \linewidth, second width of the manuscript
 WIDE_MM = 184.70       # measured \linewidth inside adjustwidth{-\extralength}{0cm} (525.522 pt), third width (D130)
 FULL_WIDTH_MM = FULL_MM
@@ -312,7 +313,7 @@ PNG_DIR = Path(__file__).resolve().parent / "_out" / "wevj_png"
 
 
 def _preview(fig, stem) -> None:
-    """PNG only into WEVJ_PREVIEW_DIR, for style comparisons that must not touch paper/figures."""
+    """PNG only into WEVJ_PREVIEW_DIR, for style comparisons that must not touch the figure folder of the manuscript."""
     d = Path(os.environ["WEVJ_PREVIEW_DIR"])
     d.mkdir(parents=True, exist_ok=True)
     fig.savefig(d / f"{Path(str(stem)).name}.png", dpi=200)
@@ -320,8 +321,8 @@ def _preview(fig, stem) -> None:
 
 
 def save(fig, path_stem) -> None:
-    """PDF at the design size goes to paper/figures (no tight bbox, the width stays the design width), the PNG
-    preview to analysis/_out/wevj_png (not in Git)."""
+    """PDF at the design size goes to the figure folder of the manuscript (no tight bbox, the width stays the design
+    width), the PNG preview to analysis/_out/wevj_png (not in Git)."""
     _place_panel_letters(fig)
     if os.environ.get("WEVJ_PREVIEW_DIR"):
         _preview(fig, path_stem)

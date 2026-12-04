@@ -1,7 +1,7 @@
 # Sensitivity (D44 A3, option a): electricity price CONSTANT over all stages, i.e. the
 # chapter-4 tariff package of 2025 in every stage (energy 0.134 EUR/kWh, demand charge
 # 182.79 EUR/kW/a on the yearly peak). The base case after D44 (A3 b) is the stage path
-# indexed with UBA/Prognos 2026 Tab. 13, params/electricity_price/NOTES.md.
+# indexed with UBA/Prognos 2026 Tab. 13, docs/parameters_matrix.csv.
 #
 # Works before and after the src change for the path: scenario overrides are applied as the
 # last step of every stage (scenario_builder._apply_scenario_overrides) and therefore replace

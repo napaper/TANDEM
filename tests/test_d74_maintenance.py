@@ -54,7 +54,7 @@ def _chain(tmp_path, *extra, inline=None):
 
 class TestConfig:
     def test_base_is_per_km_with_annas_values(self, tmp_path):
-        """D74 Nachtrag 2026-10-27, params/maintenance/NOTES.md: diesel 0.219, BET 0.157 EUR2025/km."""
+        """D74 addendum 2026-10-27, docs/parameters_matrix.csv: diesel 0.219, BET 0.157 EUR2025/km."""
         raw = yaml.safe_load(BASE.read_text(encoding="utf-8"))["vehicle_maintenance"]
         assert raw == {"mode": "per_km", "diesel_eur_per_km": 0.219, "bet_eur_per_km": 0.157}
         cfg = _chain(tmp_path)

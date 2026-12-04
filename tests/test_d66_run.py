@@ -39,7 +39,7 @@ def test_band_labels():
 @pytest.mark.parametrize("space,bands,lp", [("A", "quantile2", 227), ("B", "quantile2", 961),
                                             ("A", "per_truck", 2104)])
 def test_lp_plan_matches_the_formulation(space, bands, lp):
-    """The LP counts of docs/adp_formulierung.md section 8 (Depot A), with the D87 tie-break."""
+    """The LP counts of the internal project notes (Depot A), with the D87 tie-break."""
     gs = build_groups(depot_trucks("depot_a"), band_rule(bands), tie_break="annual_km_desc")
     sp = build_space(gs, num_stages(), space, c3_floor_in_b=False)
     plan = lp_plan(sp, markov_extra=2, markov_max_pred=8, num_stages=num_stages())

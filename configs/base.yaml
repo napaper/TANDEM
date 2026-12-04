@@ -8,12 +8,12 @@ stages:
 technology_costs:
   pv:
     base_year: 2025
-    base_cost_per_w: 0.90        # EUR/Wp, chapter 4 (FraunhoferEE2024), D26. Was 1.00. params/pv_capex/NOTES.md
+    base_cost_per_w: 0.90        # EUR/Wp, chapter 4 (FraunhoferEE2024), D26. Was 1.00. docs/parameters_matrix.csv
     annual_decline_rate: 0.02    # D44 A7, INTERIM: mean annual rate of the ISE learning curve
                                  # 2025 to 2045 (LR 15 % on system cost, ISE LCOE 2024 p.30,
                                  # global capacity scenario "Mittel" p.42 Tab. 11): 0.676^(1/20)
                                  # = 0.981. Was 0.03 without source. The decided values are the
-                                 # stage values in cost_by_year below. params/pv_capex/NOTES.md
+                                 # stage values in cost_by_year below. docs/parameters_matrix.csv
     cost_by_year:                # D44 A7, EUR/Wp per stage, ISE learning curve, 2050 extrapolated
                                  # with 5 %/a market growth (assumption). Read by
                                  # TechCostConfig.get_cost, which then ignores the rate above. Used
@@ -27,10 +27,10 @@ technology_costs:
       2050: 0.575
   ess:
     base_year: 2025
-    base_cost_per_wh: 0.432      # EUR/Wh, chapter 4 (mean Frank2025, FraunhoferEE2024), D26. Was 0.50. params/ess_capex/NOTES.md
+    base_cost_per_wh: 0.432      # EUR/Wh, chapter 4 (mean Frank2025, FraunhoferEE2024), D26. Was 0.50. docs/parameters_matrix.csv
     annual_decline_rate: 0.05    # D44: ISE LCOE 2024 p.30 Tab. 8, lower edge of the battery row for
                                  # large rooftop PV (450 / 270 / 150 EUR/kWh in 2024 / 2035 / 2045),
-                                 # 5 %/a tracks it within 0.013 EUR/Wh. params/ess_capex/NOTES.md
+                                 # 5 %/a tracks it within 0.013 EUR/Wh. docs/parameters_matrix.csv
   bev:                           # D108 (2), Anna 2026-11-10: battery share of the BET purchase, bev,capex_spec,
                                  # written per stage by scenario_builder._update_bet_capex. Glider plus drivetrain
                                  # follows scenario_paths below, the charge point its own path.
@@ -45,7 +45,7 @@ technology_costs:
                                  # 2035) x 1.219 (CPI 2020 to 2025), retail price without VAT. Replaces the
                                  # chapter 4 / D46 path (Link et al. 2024). Absolute values: path[2025] equals
                                  # base_cost_per_wh, so bet_battery_capex_low/high still scale the whole path.
-                                 # params/bet_vehicle/NOTES.md section 8
+                                 # docs/parameters_matrix.csv
       2025: 0.304301
       2030: 0.190164
       2035: 0.159457
@@ -56,7 +56,7 @@ technology_costs:
 # D108 (2) and (5), Anna 2026-11-10: stage paths of single scenario template rows, {"block,key": {year:
 # value}}, written by scenario_builder._apply_scenario_paths before the scenario_overrides (an override
 # still wins). Linear between the points, an error outside them. A mapping, so a later config can switch
-# one row off with null. params/bet_vehicle/NOTES.md section 8, params/ess_capex/NOTES.md section D108.
+# one row off with null. docs/parameters_matrix.csv.
 scenario_paths:
   bev,capex_fix_glider:          # EUR2025 per BET, glider incl. trailer + e-motor + power electronics,
                                  # Hoppe et al. 2026 MC_MTM (salesPrices.csv, PE 26 EUR/kW as in the
@@ -70,7 +70,7 @@ scenario_paths:
   ess,crate_chg:                 # 1/h. D108 (5), Anna 2026-11-10: 0.5 (2025) to 1 (2030), then 1. ASSUMPTION
                                  # after Frank, Oebel, Gnann 2025 (EVS38) p.5, "0.5 h-1 in 2025 and 1 h-1 in
                                  # 2030", unsourced there too. Template value 0.5 (chapter 4). Years between
-                                 # 2025 and 2030 linear. params/ess_capex/NOTES.md section D108 (5)
+                                 # 2025 and 2030 linear. docs/parameters_matrix.csv (5)
     2025: 0.5
     2030: 1.0
     2035: 1.0
@@ -91,7 +91,7 @@ scenario_paths:
                                  # year. 2025 keeps 0.50 EUR/kWh (chapter 4, Biedenbach2024). Also prices the
                                  # unserved park energy (D34, D71). Depot C carries the UK path
                                  # (configs/depots/uk_depot_c.yaml, D127 b). Flat 0.50: sensitivity
-                                 # d125_public_charging_flat_050.yaml. params/bet_vehicle/NOTES.md section 9
+                                 # d125_public_charging_flat_050.yaml. docs/parameters_matrix.csv
     2025: 0.0005
     2030: 0.000517
     2035: 0.0003971
@@ -109,8 +109,8 @@ demand:
                                    # pre-D39 behaviour (stage logs then carry no share columns).
 
 # Single-vehicle ICET/BET replacement. Interim rule-based
-# driver, replaces the earlier fleet-growth/cloning model. See docs/decisions.md C2/C3,
-# docs/parameters.md, REQUESTS.md for sourcing status of the TODO(param) values.
+# driver, replaces the earlier fleet-growth/cloning model. See the internal decision log C2/C3,
+# docs/parameters_matrix.csv, REQUESTS.md for sourcing status of the TODO(param) values.
 fleet_replacement:
   pathway_type: forced            # only 'forced' (100% BET by final stage) is implemented
   icet_max_age_years: 7.7         # MEASURED: mean age of a truck with payload >= 9000 kg at
@@ -121,9 +121,9 @@ fleet_replacement:
                                    # published. Upper bound for first-owner holding: the figure
                                    # mixes ownership generations and includes dealer transit
                                    # time (KBA definition, p.47).
-                                   # Belegfuehrend: params/vehicle_replacement_age/NOTES.md.
+                                   # Evidence: docs/parameters_matrix.csv.
                                    # Was 13.4 (2 x FZ 15 stock mean under an unsourced uniform-age
-                                   # assumption), before that 8.0. See docs/decisions.md D16.
+                                   # assumption), before that 8.0. See decision D16.
   # bet_max_age_years omitted: falls back to the scenario CSV's own bev,ls
   start_age: distribution          # D25, D44 B6 (Anna, 2026-10-15): start age of each diesel truck
                                    # from the block vehicle_start_age below (KBA FZ 15 2022 Tab. 13,
@@ -135,7 +135,7 @@ fleet_replacement:
   soc_buffer_frac: 0.25            # D24: C2 usable energy = (1 - soc_buffer_frac) x capacity.
                                    # Set to 1 - (soc_max - soc_min) of the bev SOC window
                                    # 15 to 90 percent (e-Transportation paper, Tab. B.8,
-                                   # params/bet_vehicle/NOTES.md), the same window the
+                                   # docs/parameters_matrix.csv), the same window the
                                    # dispatch uses through bev,soc_min/soc_max. Was 0.05
                                    # (95 percent usable, no source). The 5 percent reserve
                                    # bev,dsoc_buffer is a Rolling Horizon parameter and has
@@ -143,11 +143,11 @@ fleet_replacement:
   max_infeasible_day_frac: 0.05   # Operational assumption (D23, D44 B3), about 12 exception days
                                    # per year, concept "days requiring adaptation" per Pearre et
                                    # al. 2011, strict case 0 per Link and Ploetz 2022
-                                   # (archive/configs/sensitivity/d44b_c2_tolerance_zero.yaml).
+                                   # (the internal archive).
                                    # This is one of the two parameters the
                                    # C2 split actually reacts to: 0.05 -> 9 of 18, 0.10 -> 11.
                                    # Reported as a sensitivity rather than a point value, see
-                                   # archive/docs/c2_split_sensitivitaet.md.
+                                   # the internal project notes.
   soc_mode: continuous               # C2 feasibility mode, 'calendar' or 'continuous'. D20 (a)
                                    # decided 'continuous' (state of charge carried through the
                                    # log, failure share over driving days). Prepared in
@@ -182,7 +182,7 @@ fleet_replacement:
                                    # Tab. 11, diesel end-user price 2025 1.6 EUR2024/l incl. VAT / 1.19 x 1.022
                                    # (CPI 2024 to 2025) x 0.283 l/km (ICCT WP 2023-14 Tab. 4) = 0.389 EUR2025/km.
                                    # Was 0.383 (ADAC 2025 market price, now cross-check only), before that 0.308
-                                   # (chapter 4). params/diesel_costs/NOTES.md section 9.
+                                   # (chapter 4). docs/parameters_matrix.csv.
                                    # Was 0.49 = fuel 0.31 + maintenance 0.18 (ICCT). The
                                    # maintenance is NOT in this rate any more, it is the
                                    # separate annual amount below. Never add both on 0.49.
@@ -190,7 +190,7 @@ fleet_replacement:
                                    # (icev,mntex_fix_glider, Syre2025). Same flag gate.
                                    # Since D74 (b) read only with vehicle_maintenance.mode
                                    # lump_sum (configs/sensitivity/maintenance_lump_sum.yaml).
-  # D15 rising arm (docs/decisions.md D15): diesel FUEL cost as a RISING stage
+  # D15 rising arm (decision D15): diesel FUEL cost as a RISING stage
   # trajectory, {stage_year: EUR/km}. Consulted ONLY when diesel_opex_in_objective is on;
   # with the flag off (the default and every production/golden run) it is never read.
   # D125, Anna 2026-11-11: from 2030 the diesel path of Hoppe et al. 2026 (Nat. Commun. 17:8013), BAU, DE,
@@ -200,7 +200,7 @@ fleet_replacement:
   # The CO2 price is a component of the path, NO CO2 term is added on top. 2025 keeps the D108 (3) value
   # (UBA/Prognos 2026 Tab. 11), Hoppe starts in 2030, so 2025 to 2030 is a change of source. The former
   # path 0.389 / 0.413 / 0.437 / 0.462 / 0.462 / 0.462 is the sensitivity d125_diesel_uba_prognos_<depot>.yaml.
-  # params/diesel_costs/NOTES.md section 10. Toll and maintenance are not in this trajectory.
+  # docs/parameters_matrix.csv. Toll and maintenance are not in this trajectory.
   diesel_opex_trajectory:
     2025: 0.389
     2030: 0.597
@@ -212,7 +212,7 @@ fleet_replacement:
 # Grid emission factor, kg CO2/kWh. 2025 UBA anchor (Climate Change 13/2025 p.21), 2050 Seckinger
 # and Radgen 2021 Tab. 2 BAU fc from 2030 on (D45 a, 2026-10-19). 2030 lies above 2025 as in the
 # source. The earlier values 0.300 / 0.260 / 0.220 / 0.200 were read from a figure. CAP pathway as
-# second DE case: configs/sensitivity/d44a_grid_co2_cap.yaml. params/grid_co2/NOTES.md section D45.
+# second DE case: configs/sensitivity/d44a_grid_co2_cap.yaml. docs/parameters_matrix.csv.
 grid_co2_trajectory:              # D45 (a): Seckinger and Radgen 2021 Tab. 2 BAU fc from 2030, UBA anchor 2025
   2025: 0.350
   2030: 0.358
@@ -228,7 +228,7 @@ grid_co2_trajectory:              # D45 (a): Seckinger and Radgen 2021 Tab. 2 BA
 # Written per stage into both template rows by scenario_builder._update_electricity_price,
 # before _apply_scenario_overrides, so an override of either row wins in every stage.
 # Constant sensitivity: configs/sensitivity/d44a_electricity_price_constant.yaml.
-# params/electricity_price/NOTES.md section 3.
+# docs/parameters_matrix.csv.
 electricity_price_trajectory:
   energy_eur_per_wh:              # public,opex_spec_g2s, EUR/Wh
     2025: 0.000134
@@ -266,7 +266,7 @@ economics:
   wacc: 0.063725                     # D27: REAL rate = (1 + wacc_nominal_basis) / (1 + inflation_target) - 1
                                    # = 1.085 / 1.02 - 1. Was 0.035 (Fraunhofer ISE 2024, real),
                                    # kept as configs/sensitivity/wacc_fraunhofer_real.yaml.
-                                   # params/financial_params/NOTES.md
+                                   # docs/parameters_matrix.csv
   wacc_nominal_basis: 0.085       # chapter 4 WACC (PwC transportation and logistics), nominal,
                                    # checked 2026-10-14 (PwC eValuation Data Plus T&L, Nov. 2025,
                                    # D44 B5). Read by no code, documents the derivation
@@ -284,7 +284,7 @@ economics:
 # (bev,pwr_chg_max: Depot A 50 kW, Depot B 150 kW), and the template's capex_fix_charger
 # must equal the level cost of that power (tests/test_parameter_alignment.py).
 # Low and high are the chapter-4 sensitivity bounds. All values were converted from USD
-# for at least one averaged source in chapter 4. params/charger_capex/NOTES.md
+# for at least one averaged source in chapter 4. docs/parameters_matrix.csv
 # mntex_eur_per_year (D44 A5): charge point maintenance, 2 % of the investment per year
 # (Bakker et al. 2025 Tab. 3), real constant. The template carries the value of its own
 # power level in bev,mntex_fix_glider. A config with depot_charging_level_kw gets the value of
@@ -317,15 +317,15 @@ grid_export:
   s2g_max: preexisting
 # (b) Feed-in price per stage, EUR/kWh, written as -price/1000 into pv_feedin,opex_spec_s2g
 #     (ScenarioBuilder._update_pv_feedin_tariff). Replaces the flat 0.06 of chapter 4 (Biedenbach2024).
-#     Anna 2026-10-27 (D73 Nachtrag): annual market value solar 2025 (JW Solar), 4.508 ct/kWh,
+#     Anna 2026-10-27 (D73 addendum): annual market value solar 2025 (JW Solar), 4.508 ct/kWh,
 #     netztransparenz.de, real constant in all stages, the same for every plant size, so no size
-#     class in the LP (D81 moot). Belegfuehrend: params/electricity_price/NOTES.md section 8.
+#     class in the LP (D81 moot). Evidence: docs/parameters_matrix.csv.
 pv_feedin_tariff:
   eur_per_kwh: {2025: 0.04508, 2030: 0.04508, 2035: 0.04508, 2040: 0.04508, 2045: 0.04508, 2050: 0.04508}
 # (a) Roof limit pv,size_block_max per depot: pv_roof.size_block_max_kwp in configs/depots/<depot>.yaml
 #     (OSM building outline times a sourced usable share, ScenarioBuilder._apply_pv_roof_limit).
 
-# D71 (a), Anna 2026-10-26 (docs/ladepunkt_heuristik.md section 9): depot charging points per stage
+# D71 (a), Anna 2026-10-26 (the docstring of tandem.plan.charging_points: depot charging points per stage
 # from a preprocessing heuristic (tandem.plan.charging_points), variant B (one charging block per
 # window, the point is free afterwards). Classes and cost per point: depot_charging_levels below.
 # Penalty for energy the park does not serve: bev,opex_spec_ext_dc of the stage (D34, stage path since D125).
@@ -336,18 +336,18 @@ charging_park:
   enabled: true
   moves_per_point_per_day: 2      # K, Anna 2026-10-26: 2 as base, 1 and 3 as band
                                   # (configs/sensitivity/d71_charging_park_k1.yaml, _k3.yaml)
-  min_window_h: 0.5               # ASSUMPTION of the pre-analysis (docs/ladepunkt_heuristik.md section 2),
+  min_window_h: 0.5               # ASSUMPTION of the pre-analysis (the docstring of tandem.plan.charging_points,
                                   # not sourced, shorter depot stays are no charging window. Moves the
-                                  # park by up to a third (section 4). Open point in docs/parameters.md.
+                                  # park by up to a third (section 4). Open point in docs/parameters_matrix.csv.
   operating_day_start_hour: 12    # ASSUMPTION of the pre-analysis: K counts per operating day noon to
-                                  # noon (local time). Open point in docs/parameters.md.
+                                  # noon (local time). Open point in docs/parameters_matrix.csv.
 
 # D108 (1), Anna 2026-11-10: charge point cost path after EC SWD(2021) 631 p.129 Table 47 to 2050,
 # index on 2025 of the mean of the 50 and 150 kW rows (Basma's 100 kW charger): 2030 48,888 / 55,119,
 # 2040 43,351.5 / 55,119, 2050 41,268 / 55,119. Only the table years, 2035 and 2045 are linear between
 # them (interpolate_path). Replaces D44 A6 (-3.2 %/a from 2025, flat from 2030). Scales
 # bev,capex_fix_charger per stage after the scenario overrides, so a charging level's cost is the 2025
-# value of the path (scenario_builder._update_charger_capex). params/charger_capex/NOTES.md section D108.
+# value of the path (scenario_builder._update_charger_capex). docs/parameters_matrix.csv.
 charger_cost_trajectory:
   base_year: 2025
   index_by_year:
@@ -356,7 +356,7 @@ charger_cost_trajectory:
     2040: 0.7865
     2050: 0.7487
 
-# Toll, Germany (params/toll/NOTES.md, D25, D26 recommendations 1 and 2, D31, D44 A4). Wired since
+# Toll, Germany (docs/parameters_matrix.csv, D25, D26 recommendations 1 and 2, D31, D44 A4). Wired since
 # v3.0 as REPORTED terms (tandem.plan.toll), never in the REVOL-E-TION LP: toll per truck and stage =
 # annual km x tolled share of the truck x rate of its drivetrain in the stage year, over the stage
 # years, discounted like the diesel fuel (end of year, D41 b). Separate diesel and BET terms in the
@@ -367,7 +367,7 @@ toll:
   enabled: true
   diesel_eur_per_km: 0.348        # Euro VI, CO2 class 1, > 18 t, >= 5 axles. BFStrMG Anlage 1 in the
                                    # version from 2026-01-01 (BGBl. 2025 I Nr. 295), real constant
-                                   # in all stages (assumption). params/toll/NOTES.md section 5.1
+                                   # in all stages (assumption). docs/parameters_matrix.csv
   bet_exempt_until: "2031-06-30"  # BFStrMG section 1 (2) sentence 1 no. 7 (documents the 2030 weight)
   bet_eur_per_km_trajectory:      # D44 A4, current law: from 2031-07-01 infrastructure 0.155 + noise
     2025: 0.0                     # 0.012 + air category G 0.001 = 0.168 EUR/km, stage 2030 time
@@ -391,19 +391,19 @@ toll:
 # flat estimate per registered vehicle and year (38th BImSchV, no metering), so the revenue is a fixed
 # amount per BET and year: BET in the stage x rate of the stage year x stage years, discounted like the
 # BET toll, added to npv_discounted_tco and to the D55 savings (equal for every truck, order unchanged).
-# Evidence and open values: params/thg_quote/NOTES.md (certificate price path, multiplier from 2027 and
+# Evidence and open values: docs/parameters_matrix.csv (certificate price path, multiplier from 2027 and
 # 2030, marketer discount). enabled true with a TODO(param) rate refuses the run.
 # country_scope: only depots whose template scenario,country matches earn it (Depot C is GB, RTFO,
 # configs/countries/uk.yaml switches the block off as well).
 # D124 (a), Anna 2026-11-11: on in the base case. Rate = 54,800 kWh x 0.0036 GJ/kWh x multiplier x (94 - 0.4 x 113)
 # kg/GJ x 255 EUR2025/t, multiplier per 38th BImSchV section 7 (6) averaged over the stage years (2025 and 2026
 # counted as 0, no primary estimate value for N3 before 2027), estimate value and grid value frozen at 2027,
-# price 260 EUR/t (lower end, vintage 2027, 14degrees market report KW 11 2026) / 1.02. params/thg_quote/NOTES.md
+# price 260 EUR/t (lower end, vintage 2027, 14degrees market report KW 11 2026) / 1.02. docs/parameters_matrix.csv
 # section 5. Sensitivities: configs/sensitivity/d124_ghg_quota_off.yaml, d124_ghg_quota_cap600.yaml.
 ghg_quota:
   enabled: true
   country_scope: de
-  revenue_eur_per_bet_year:        # EUR real 2025 per BET and year, params/thg_quote/NOTES.md section 5
+  revenue_eur_per_bet_year:        # EUR real 2025 per BET and year, docs/parameters_matrix.csv
     2025: 5890
     2030: 9816
     2035: 6135
@@ -416,10 +416,10 @@ ghg_quota:
 # 2026-11-10: semitrailer tractors dominate at Depot A and B, so KBA FZ 15 (2022) Tab. 16 p.41, column
 # "Sattelzugmaschinen zusammen", stock on 1 January 2022 by registration year, truncated at the maximum age
 # 7.7 a (registration years 2014 to 2021). Was Tab. 13 p.30 (trucks with payload >= 9 t), now the sensitivity
-# archive/configs/sensitivity/d108_start_age_tab13.yaml. Registration year y has the mean age 2022 - y - 0.5 on the
+# the internal archive. Registration year y has the mean age 2022 - y - 0.5 on the
 # stock date. Vehicle i of n (sorted by vehicle number) gets the age at quantile (i - 0.5) / n. The source per
 # depot is set again in the depot config (D25). The maximum age 7.7 a is still the FZ 16 class payload >= 9 t
-# (TODO(param) tractor tables). params/vehicle_replacement_age/NOTES.md section D108 (6).
+# (TODO(param) tractor tables). docs/parameters_matrix.csv (6).
 vehicle_start_age:
   source: kba_fz15_2022_tab16
   truncate_at_years: 7.7
@@ -442,8 +442,8 @@ vehicle_start_age:
 # D108 (2), Anna 2026-11-10: price per stage year (IcetCostConfig.capex_for). 2025 ICCT WP 2023-28
 # Tab. C1 diesel 5-LH 152k EUR2023 x 1.045, from 2030 Hoppe et al. 2026 MC_MTM glider incl. trailer +
 # engine + aftertreatment (x ICM 1.27) x 1.219, EUR2025 without VAT. Was 133,000 flat (Basma 2021).
-# ls_years chapter 4 (icev,ls, Bakker2025, the same 8 a as bev,ls). params/bet_vehicle/NOTES.md
-# section 8, params/diesel_costs/NOTES.md section 6.
+# ls_years chapter 4 (icev,ls, Bakker2025, the same 8 a as bev,ls). docs/parameters_matrix.csv
+# section 8, docs/parameters_matrix.csv.
 icet_costs:
   capex_eur_per_vehicle: 158840    # 2025 value, equal to capex_eur_by_year[2025]
   capex_eur_by_year:
@@ -462,20 +462,20 @@ icet_costs:
 # (ScenarioBuilder._apply_vehicle_maintenance), REVOL-E-TION books it as OPEX per driven km.
 # fleet_replacement.diesel_maintenance_eur_per_year (18,350 EUR/a, chapter 4) is NOT used in this
 # mode, it is the high sensitivity configs/sensitivity/maintenance_lump_sum.yaml (v2.1 accounting).
-# Values confirmed by Anna 2026-10-27 (D74 Nachtrag): Basma et al. 2021 (ICCT) Tab. 8, tractor-trailer,
+# Values confirmed by Anna 2026-10-27 (D74 addendum): Basma et al. 2021 (ICCT) Tab. 8, tractor-trailer,
 # diesel 0.185 and BET 0.1324 EUR2021/km, times CPI factor 2021 to 2025 1.182, EUR2025, real constant.
-# Band diesel 0.147 to 0.219, BET 0.098 to 0.157. Belegfuehrend: params/maintenance/NOTES.md.
+# Band diesel 0.147 to 0.219, BET 0.098 to 0.157. Evidence: docs/parameters_matrix.csv.
 vehicle_maintenance:
   mode: per_km
-  diesel_eur_per_km: 0.219         # EUR2025/km per ICET, params/maintenance/NOTES.md (D74 b)
-  bet_eur_per_km: 0.157            # EUR2025/km per BET, params/maintenance/NOTES.md (D74 b), replaces
+  diesel_eur_per_km: 0.219         # EUR2025/km per ICET, docs/parameters_matrix.csv (D74 b)
+  bet_eur_per_km: 0.157            # EUR2025/km per BET, docs/parameters_matrix.csv (D74 b), replaces
                                    # the template's bev,opex_spec_dist (0.13 EUR/km up to v2.1)
 
 # D75 (a) (Anna, 2026-10-27): CO2 headline Tank-to-Wheel plus grid, reported only
 # (tandem.plan.co2_accounting, manifest co2_ttw_grid_project_t). The diesel tailpipe term is annual km
 # of every truck on ICET x diesel_tailpipe_co2.kg_per_km. One value per depot from the depot's
 # questionnaire consumption times 2.67 kg CO2e/l (GLEC v2.0, TTW), set in configs/depots/*.yaml
-# (D75 Nachtrag 2026-10-27, params/diesel_co2/NOTES.md). TODO(param) here, so a depot without a
+# (D75 addendum 2026-10-27, docs/parameters_matrix.csv). TODO(param) here, so a depot without a
 # sourced value is refused (MultiStageConfig.check_runnable). The 773.5 g/km of
 # configs/trends_2050.yaml (ICCT VECTO 5-LH) feeds the diesel price path only.
 diesel_tailpipe_co2:
