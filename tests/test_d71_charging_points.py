@@ -232,7 +232,10 @@ def test_probe_solve_charges_within_the_handed_over_shares(tmp_path):
     """Anna 2026-10-26 (4): confirm the availability-share hand-over with one probe solve."""
     import shutil
 
-    pytest.importorskip("gurobipy")
+    from tests.fixtures.solvers import solver_usable
+
+    if not solver_usable():
+        pytest.skip("no usable solver (Gurobi licence or HiGHS)")
     from tests.fixtures.revoletion_harness import run_scenario
 
     builder, out, ids = _depot_a_stage(tmp_path)

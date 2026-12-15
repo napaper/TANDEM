@@ -38,15 +38,25 @@ EXPORT_REVENUE_EUR_PER_WH = 0.0001
 CONNECTION_W = 1000.0
 
 
-def _gurobi_available() -> bool:
-    try:
-        import gurobipy  # noqa: F401
-    except Exception:
-        return False
-    return True
+def _solver_available() -> bool:
+    """Return True if a solver for the scenario runs is usable here, Gurobi with a licence or HiGHS."""
+    from tests.fixtures.solvers import solver_usable
+
+    return solver_usable()
 
 
-needs_solver = pytest.mark.skipif(not _gurobi_available(), reason="gurobipy not available")
+needs_solver = pytest.mark.skipif(not _solver_available(), reason="no usable solver (Gurobi licence or HiGHS)")
+
+
+def _gurobi_usable() -> bool:
+    """Return True if Gurobi itself can solve here, needed where a test reads Gurobi's own status."""
+    from tests.fixtures.solvers import gurobi_usable
+
+    return gurobi_usable()
+
+
+# DualReductions=0 and the status "unbounded" are Gurobi's, HiGHS ends the same model without that verdict.
+needs_gurobi = pytest.mark.skipif(not _gurobi_usable(), reason="Gurobi not usable here (no valid licence)")
 
 
 def _set(df: pd.DataFrame, block: str, key: str, value) -> pd.DataFrame:
@@ -107,7 +117,7 @@ def dual_reductions_off(monkeypatch):
 # --- 1. solver: the ray exists before and is closed after ---------------------------------------
 
 
-@needs_solver
+@needs_gurobi
 def test_coupled_export_is_unbounded(tmp_path, dual_reductions_off):
     from tests.fixtures.revoletion_harness import run_scenario
 

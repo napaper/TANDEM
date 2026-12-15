@@ -21,28 +21,28 @@ from tandem.plan import timeseries_export as tx
 from tests.fixtures.minimal_revoletion_scenario import write_minimal_scenario
 
 
-def _gurobi_available() -> bool:
-    try:
-        import gurobipy  # noqa: F401
-    except Exception:
-        return False
-    return True
+def _solver_available() -> bool:
+    """Return True if a solver for the scenario runs is usable here, Gurobi with a licence or HiGHS."""
+    from tests.fixtures.solvers import solver_usable
+
+    return solver_usable()
 
 
 def _run_largescale(tmp_path: Path) -> Path:
-    from revoletion.optimization import OptimizationBackend, Solver
+    from revoletion.optimization import OptimizationBackend
     from revoletion.run import SimulationRun
     from revoletion.scenario import SimulationPaths
     from revoletion.simulation import SimulationSettings
+    from tests.fixtures.solvers import scenario_solver
 
     csv_path = write_minimal_scenario(tmp_path / "s.csv")
     paths = SimulationPaths.from_plain_paths(scenario=csv_path, output=tmp_path / "out")
-    settings = SimulationSettings(solver=Solver.GUROBI, backend=OptimizationBackend.OEMOF, largescalemode=True)
+    settings = SimulationSettings(solver=scenario_solver(), backend=OptimizationBackend.OEMOF, largescalemode=True)
     SimulationRun(paths=paths, settings=settings).execute()
     return Path(paths.output)
 
 
-@pytest.mark.skipif(not _gurobi_available(), reason="gurobipy not available")
+@pytest.mark.skipif(not _solver_available(), reason="no usable solver (Gurobi licence or HiGHS)")
 @pytest.mark.parametrize("flag, expected", [("1", 1), (None, 0)])
 def test_largescalemode_writes_time_series_only_with_the_switch(tmp_path, monkeypatch, flag, expected):
     if flag is None:

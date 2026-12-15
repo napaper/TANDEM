@@ -32,6 +32,11 @@ DEPOT_A_TEMPLATE = REPO / "data" / "processed" / "inputs" / "depot_a" / "scenari
 
 
 def _gurobi_available() -> bool:
+    """Return True if Pyomo finds Gurobi and a valid licence lets it solve."""
+    from tests.fixtures.solvers import gurobi_usable
+
+    if not gurobi_usable():
+        return False
     try:
         import pyomo.environ as po
 
@@ -40,7 +45,9 @@ def _gurobi_available() -> bool:
         return False
 
 
-needs_gurobi = pytest.mark.skipif(not _gurobi_available(), reason="Gurobi not available")
+needs_gurobi = pytest.mark.skipif(
+    not _gurobi_available(), reason="Gurobi not usable here (not installed or no valid licence)"
+)
 needs_depot_a = pytest.mark.skipif(
     not (REFERENCE.is_dir() and DEPOT_A_TEMPLATE.is_file()), reason="Depot A data or reference run not present"
 )

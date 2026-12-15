@@ -37,15 +37,14 @@ MNTEX = 0.0001
 DEMAND_W = 100.0  # constant load of the minimal scenario (DEMAND_CONSUMPTION_YRL / 8760)
 
 
-def _gurobi_available() -> bool:
-    try:
-        import gurobipy  # noqa: F401
-    except Exception:
-        return False
-    return True
+def _solver_available() -> bool:
+    """Return True if a solver for the scenario runs is usable here, Gurobi with a licence or HiGHS."""
+    from tests.fixtures.solvers import solver_usable
+
+    return solver_usable()
 
 
-needs_solver = pytest.mark.skipif(not _gurobi_available(), reason="gurobipy not available")
+needs_solver = pytest.mark.skipif(not _solver_available(), reason="no usable solver (Gurobi licence or HiGHS)")
 
 
 def _set(df: pd.DataFrame, block: str, key: str, value) -> pd.DataFrame:

@@ -92,15 +92,14 @@ def test_charged_preexisting_size_is_unchanged():
     assert factors[-1] == pytest.approx(-25 / 30)
 
 
-def _gurobi_available() -> bool:
-    try:
-        import gurobipy  # noqa: F401
-    except Exception:
-        return False
-    return True
+def _solver_available() -> bool:
+    """Return True if a solver for the scenario runs is usable here, Gurobi with a licence or HiGHS."""
+    from tests.fixtures.solvers import solver_usable
+
+    return solver_usable()
 
 
-@pytest.mark.skipif(not _gurobi_available(), reason="gurobipy not available")
+@pytest.mark.skipif(not _solver_available(), reason="no usable solver (Gurobi licence or HiGHS)")
 def test_solved_scenario_books_no_capex_for_an_uncharged_preexisting_source(tmp_path):
     """End to end through REVOL-E-TION: the fixture's source is pre-existing with the capex flag
     False. With a price on it (a test number, not a parameter) the block's capex must stay zero,

@@ -465,14 +465,11 @@ class TestConfigSwitch:
 # ---------------------------------------------------------------------------
 
 
-def _gurobi_available():
-    try:
-        import gurobipy
+def _solver_available() -> bool:
+    """Return True if a solver for the scenario runs is usable here, Gurobi with a licence or HiGHS."""
+    from tests.fixtures.solvers import solver_usable
 
-        gurobipy.Model().dispose()
-        return True
-    except Exception:
-        return False
+    return solver_usable()
 
 
 def _revoletion_one_truck_scenario(path, template):
@@ -539,7 +536,7 @@ def _revoletion_one_truck_scenario(path, template):
     return path
 
 
-@pytest.mark.skipif(not _gurobi_available(), reason="Gurobi not available")
+@pytest.mark.skipif(not _solver_available(), reason="no usable solver (Gurobi licence or HiGHS)")
 class TestC2AgreesWithRevoletionFeasibility:
     """Each case sits close to the boundary. C2 strict says feasible exactly when the
     optimizer finds a solution, and the lossless legacy view gets at least one wrong."""

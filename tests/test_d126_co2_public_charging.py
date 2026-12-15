@@ -155,14 +155,11 @@ def test_ttw_grid_without_grid_factor_fails_loudly():
 # --- REVOL-E-TION, solver-backed -----------------------------------------------------------------------
 
 
-def _gurobi_available():
-    try:
-        import gurobipy
+def _solver_available() -> bool:
+    """Return True if a solver for the scenario runs is usable here, Gurobi with a licence or HiGHS."""
+    from tests.fixtures.solvers import solver_usable
 
-        gurobipy.Model().dispose()
-        return True
-    except Exception:
-        return False
+    return solver_usable()
 
 
 GRID_FACTOR = 0.35  # kg/kWh, the fixture's default grid factor
@@ -265,7 +262,7 @@ def _solve(tmp_path, **kw):
     return res.flows
 
 
-@pytest.mark.skipif(not _gurobi_available(), reason="Gurobi not available")
+@pytest.mark.skipif(not _solver_available(), reason="no usable solver (Gurobi licence or HiGHS)")
 class TestPublicChargingInTheCo2Limit:
     def test_without_the_key_public_charging_escapes_the_limit(self, tmp_path):
         """Adaptation 1 as before: with no grid emissions allowed the truck moves its charge to public DC,
