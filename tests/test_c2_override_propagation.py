@@ -11,6 +11,7 @@ the split does move it, and no override leaves everything exactly as before.
 
 Expected splits are the ones measured in the internal project notes.
 """
+
 from pathlib import Path
 
 import pandas as pd
@@ -25,8 +26,7 @@ TEMPLATE = REPO / "data/processed/inputs/depot_a/scenarios/base_180d.csv"
 COLUMN = "depot_a_180d"
 CONFIGS = [REPO / "configs/base.yaml", REPO / "configs/depots/depot_a.yaml"]
 
-pytestmark = pytest.mark.skipif(
-    not TEMPLATE.exists(), reason="Depot A scenario template not available")
+pytestmark = pytest.mark.skipif(not TEMPLATE.exists(), reason="Depot A scenario template not available")
 
 
 def _config(overrides=None):
@@ -104,8 +104,7 @@ class TestChargePowerReachesTheScreen:
     8 from 150 kW. With the flags (before D39) it was 4, 6, 6, 6, 6, 6, 7, 7.
     """
 
-    @pytest.mark.parametrize("kw,expected", [(11, 5), (22, 6), (30, 6), (44, 6), (50, 6), (75, 7),
-                                             (150, 8), (350, 8)])
+    @pytest.mark.parametrize("kw,expected", [(11, 5), (22, 6), (30, 6), (44, 6), (50, 6), (75, 7), (150, 8), (350, 8)])
     def test_power_moves_the_split(self, kw, expected):
         assert _feasible_count(_power(kw * 1000)) == expected
 
@@ -145,6 +144,8 @@ class TestRawTemplateIsNotMutated:
         cfg = _config(None)
         builder = ScenarioBuilder(TEMPLATE, cfg)
         effective = builder.effective_template(COLUMN)
-        written = (effective['block'] == 'bev') & (effective['key'] == 'opex_spec_dist')
-        assert float(effective.loc[written, COLUMN].iloc[0]) == pytest.approx(cfg.vehicle_maintenance.bet_opex_spec_dist())
+        written = (effective["block"] == "bev") & (effective["key"] == "opex_spec_dist")
+        assert float(effective.loc[written, COLUMN].iloc[0]) == pytest.approx(
+            cfg.vehicle_maintenance.bet_opex_spec_dist()
+        )
         pd.testing.assert_frame_equal(effective[~written], builder.template[~written])

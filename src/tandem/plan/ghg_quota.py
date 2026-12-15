@@ -21,6 +21,7 @@ Where it goes. Reported only, never into the REVOL-E-TION LP (like the toll):
 Off by default (configs/base.yaml ghg_quota.enabled false), every chain without it is unchanged. Only
 depots whose template country (scenario,country) matches ghg_quota.country_scope earn it.
 """
+
 from __future__ import annotations
 
 from typing import Dict, Mapping, Sequence
@@ -28,11 +29,19 @@ from typing import Dict, Mapping, Sequence
 from .diesel_opex import _whole_years, acc_discount_factor
 from .fleet_state import BET, ICET
 
-__all__ = ["GHG_QUOTA_STAGE_FIELDS", "ghg_quota_terms_by_vehicle", "ghg_quota_stage_terms",
-           "ghg_quota_savings_by_vehicle"]
+__all__ = [
+    "GHG_QUOTA_STAGE_FIELDS",
+    "ghg_quota_terms_by_vehicle",
+    "ghg_quota_stage_terms",
+    "ghg_quota_savings_by_vehicle",
+]
 
-GHG_QUOTA_STAGE_FIELDS = ("ghg_quota_revenue_eur", "ghg_quota_revenue_discounted_eur", "ghg_quota_bet_count",
-                          "ghg_quota_rate_eur_per_bet_year")
+GHG_QUOTA_STAGE_FIELDS = (
+    "ghg_quota_revenue_eur",
+    "ghg_quota_revenue_discounted_eur",
+    "ghg_quota_bet_count",
+    "ghg_quota_rate_eur_per_bet_year",
+)
 
 
 def ghg_quota_terms_by_vehicle(
@@ -61,13 +70,15 @@ def ghg_quota_terms_by_vehicle(
     return out
 
 
-def ghg_quota_stage_terms(per_vehicle: Mapping[str, Mapping[str, float]],
-                          revenue_eur_per_bet_year: float) -> Dict[str, float]:
+def ghg_quota_stage_terms(
+    per_vehicle: Mapping[str, Mapping[str, float]], revenue_eur_per_bet_year: float
+) -> Dict[str, float]:
     """Stage fields: the sums of ghg_quota_terms_by_vehicle, the BET count and the rate of the stage."""
     return {
         "ghg_quota_revenue_eur": float(sum(v["ghg_quota_revenue_eur"] for v in per_vehicle.values())),
         "ghg_quota_revenue_discounted_eur": float(
-            sum(v["ghg_quota_revenue_discounted_eur"] for v in per_vehicle.values())),
+            sum(v["ghg_quota_revenue_discounted_eur"] for v in per_vehicle.values())
+        ),
         "ghg_quota_bet_count": int(sum(v["ghg_quota_bet"] for v in per_vehicle.values())),
         "ghg_quota_rate_eur_per_bet_year": float(revenue_eur_per_bet_year),
     }
@@ -82,6 +93,7 @@ def ghg_quota_savings_by_vehicle(
 ) -> Dict[str, float]:
     """D55: what each truck gains in the stage as a BET instead of an ICET, in EUR of the base year, from
     ghg_quota_terms_by_vehicle (the function of the stage terms). Equal for every truck of a stage."""
-    as_bet = ghg_quota_terms_by_vehicle({v: BET for v in vehicle_ids}, revenue_eur_per_bet_year,
-                                        stage_duration_years, wacc, to_base)
+    as_bet = ghg_quota_terms_by_vehicle(
+        {v: BET for v in vehicle_ids}, revenue_eur_per_bet_year, stage_duration_years, wacc, to_base
+    )
     return {v: as_bet[v]["ghg_quota_revenue_discounted_eur"] for v in vehicle_ids}

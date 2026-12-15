@@ -28,7 +28,7 @@ import pandas as pd
 
 try:
     from .utils import infer_freq_str
-except ImportError:   # loaded as a standalone file (tests/test_stage1_override.py)
+except ImportError:  # loaded as a standalone file (tests/test_stage1_override.py)
     from tandem.plan.utils import infer_freq_str
 
 if TYPE_CHECKING:
@@ -388,9 +388,10 @@ number. Under both the C2 mask and the D37 class rule (class 1 before class 2) c
 def _vehicle_number(vehicle_id: str) -> int:
     """'bev12' -> 12, the last tie-break of the diesel_savings order."""
     try:
-        return int(vehicle_id[len("bev"):])
+        return int(vehicle_id[len("bev") :])
     except ValueError:
-        return 10 ** 9
+        return 10**9
+
 
 # R3: REVOL-E-TION's fallback when timezonefinder finds no zone (location.py, Location
 # field default). Restated here because REVOL-E-TION is run as a subprocess and not
@@ -471,15 +472,27 @@ class OptimizerVehiclePhysics:
     @property
     def sim_dti(self) -> pd.DatetimeIndex:
         """R2, TimeFrame.dti."""
-        return pd.date_range(start=self.sim_start, end=self.sim_start + self.sim_duration,
-                             freq=self.timestep, inclusive="left", name="time")
+        return pd.date_range(
+            start=self.sim_start,
+            end=self.sim_start + self.sim_duration,
+            freq=self.timestep,
+            inclusive="left",
+            name="time",
+        )
 
     @property
     def timestep_hours(self) -> float:
+        """Simulation time step in hours."""
         return self.timestep.total_seconds() / 3600
 
     @classmethod
     def from_template(cls, template: pd.DataFrame, column: str) -> "OptimizerVehiclePhysics":
+        """Read the vehicle physics from one column of a REVOL-E-TION scenario template.
+
+        Raises ValueError for settings this view does not mirror, for example a strategy other than 'go' or a
+        scheduling mode other than 'oc'.
+        """
+
         def raw(block, key):
             return _template_raw(template, column, block, key)
 
@@ -491,19 +504,22 @@ class OptimizerVehiclePhysics:
         if strategy != "go":
             raise ValueError(
                 f"C2 optimizer view mirrors scenario,strategy 'go' only, got {strategy!r}. In 'rh' "
-                "REVOL-E-TION adds the dsoc_buffer rule and updates the SOC window per horizon.")
+                "REVOL-E-TION adds the dsoc_buffer rule and updates the SOC window per horizon."
+            )
         mode = str(raw("bev", "mode_scheduling")).strip()
         if mode != "oc":
             raise ValueError(
                 f"C2 optimizer view mirrors bev,mode_scheduling 'oc' only, got {mode!r}. The a priori "
-                "modes dispatch by rule (soc_target, soc_return), not by optimization.")
+                "modes dispatch by rule (soc_target, soc_return), not by optimization."
+            )
         data_source = str(raw("vehicles", "data_source")).strip()
         if data_source not in ("log", "logfile"):
             raise ValueError(f"C2 optimizer view needs vehicles,data_source 'log', got {data_source!r}")
         if not _is_none(raw("vehicles", "pwr_lim_s2f")):
             raise ValueError(
                 "vehicles,pwr_lim_s2f is set: a fleet-wide charging limit couples the vehicles, which "
-                "a per-vehicle C2 check cannot judge.")
+                "a per-vehicle C2 check cannot judge."
+            )
 
         system = str(raw("vehicles", "system")).strip()
         if system not in ("ac", "dc"):
@@ -513,8 +529,11 @@ class OptimizerVehiclePhysics:
         timezone = _scenario_timezone(num("scenario", "latitude"), num("scenario", "longitude"))
         freqstr = pd.tseries.frequencies.to_offset(timestep).freqstr
         start = _parse_starttime(raw("scenario", "starttime"))
-        start = (start.tz_localize(timezone, ambiguous="raise", nonexistent="raise")
-                 if start.tz is None else start.tz_convert(timezone)).floor(freqstr)
+        start = (
+            start.tz_localize(timezone, ambiguous="raise", nonexistent="raise")
+            if start.tz is None
+            else start.tz_convert(timezone)
+        ).floor(freqstr)
         duration = pd.Timedelta(num("scenario", "sim_duration"), unit="day").floor(freqstr)
 
         # R8: SOC window, capacity fade applied as update_soc_limits does.
@@ -611,7 +630,8 @@ def _availability(df: pd.DataFrame, vehicle_id: str, flag: str, availability: st
             raise ValueError(
                 f"demand.bev_log_availability is 'share' but the log of {vehicle_id!r} has no D39 "
                 "share columns. Rebuild the log with src/tandem/prepare/bev_log_builder.py or set "
-                "bev_log_availability: flag.")
+                "bev_log_availability: flag."
+            )
         return df[(vehicle_id, SHARE_OF[flag])].to_numpy(dtype=float)
     return df[(vehicle_id, flag)].to_numpy(dtype=bool).astype(float)
 
@@ -686,7 +706,8 @@ def compute_electrification_scores_optimizer_view(
     if backup in C2_BACKUP_RESERVED:
         raise NotImplementedError(
             f"c2_backup {backup!r} is option (b) of decision D35 (priced unmet energy), "
-            "decided for later and not built yet.")
+            "decided for later and not built yet."
+        )
     if backup not in C2_BACKUPS:
         raise ValueError(f"c2_backup must be one of {C2_BACKUPS}, got {backup!r}")
     if availability not in AVAILABILITY_MODES:
@@ -709,12 +730,14 @@ def compute_electrification_scores_optimizer_view(
         if vehicle_id not in available:
             raise ValueError(
                 f"Vehicle '{vehicle_id}' not found in {bev_log_path} "
-                f"(expected {num_vehicles} vehicles, bev0..bev{num_vehicles - 1})")
+                f"(expected {num_vehicles} vehicles, bev0..bev{num_vehicles - 1})"
+            )
 
         consumption_w = df[(vehicle_id, "consumption")].to_numpy(dtype=float)
         draw = consumption_w * dt_h * physics.cell_per_consumption
-        depot = (_availability(df, vehicle_id, "atbase", availability)
-                 * (physics.depot_power_w * dt_h * physics.depot_to_cell))
+        depot = _availability(df, vehicle_id, "atbase", availability) * (
+            physics.depot_power_w * dt_h * physics.depot_to_cell
+        )
 
         failed, min_content = _greedy_cell_check(draw, depot, day_codes, n_days, lo_wh, hi_wh, start_wh, decay)
         daily_draw = np.bincount(day_codes, weights=draw, minlength=n_days)
@@ -739,10 +762,10 @@ def compute_electrification_scores_optimizer_view(
         if backup == "strict":
             atac = _availability(df, vehicle_id, "atac", availability)
             atdc = _availability(df, vehicle_id, "atdc", availability)
-            external = (atac * (physics.ext_ac_power_w * dt_h * physics.ext_ac_to_cell)
-                        + atdc * (physics.ext_dc_power_w * dt_h * physics.ext_dc_to_cell))
-            failed_ext, _ = _greedy_cell_check(draw, depot + external, day_codes, n_days,
-                                               lo_wh, hi_wh, start_wh, decay)
+            external = atac * (physics.ext_ac_power_w * dt_h * physics.ext_ac_to_cell) + atdc * (
+                physics.ext_dc_power_w * dt_h * physics.ext_dc_to_cell
+            )
+            failed_ext, _ = _greedy_cell_check(draw, depot + external, day_codes, n_days, lo_wh, hi_wh, start_wh, decay)
             backup_failed_days = int(failed_ext.sum())
             excluded = excluded or backup_failed_days > 0
             # D37 classes, from the same two criteria
@@ -875,7 +898,8 @@ def assign_start_ages(vehicle_ids: Sequence[str], cfg) -> Dict[str, float]:
     if cfg.assignment not in START_AGE_ASSIGNMENTS:
         raise NotImplementedError(
             f"vehicle_start_age.assignment {cfg.assignment!r} is not built, only {START_AGE_ASSIGNMENTS} "
-            "(docs/parameters_matrix.csv")
+            "(docs/parameters_matrix.csv"
+        )
     if not cfg.source:
         raise ValueError("vehicle_start_age.source is empty, D25 requires the source per depot")
     bins = []
@@ -884,8 +908,10 @@ def assign_start_ages(vehicle_ids: Sequence[str], cfg) -> Dict[str, float]:
             raise ValueError(f"vehicle_start_age.stock_by_registration_year.{year} is negative")
         age = cfg.stock_reference_year - int(year) - 0.5
         if age < 0:
-            raise ValueError(f"vehicle_start_age: registration year {year} is not before the stock "
-                             f"date 1 January {cfg.stock_reference_year}")
+            raise ValueError(
+                f"vehicle_start_age: registration year {year} is not before the stock "
+                f"date 1 January {cfg.stock_reference_year}"
+            )
         if age < cfg.truncate_at_years and count > 0:
             bins.append((age, int(count)))
     if not bins:
@@ -906,8 +932,9 @@ def assign_start_ages(vehicle_ids: Sequence[str], cfg) -> Dict[str, float]:
     return ages
 
 
-def first_replacement_stages(ages_years: Dict[str, float], max_age_years: float,
-                             stage_duration_years: float) -> Dict[str, int]:
+def first_replacement_stages(
+    ages_years: Dict[str, float], max_age_years: float, stage_duration_years: float
+) -> Dict[str, int]:
     """Stage index in which each truck of the existing diesel fleet reaches its maximum age
     (D80 a): the first stage k >= 0 with start_age + k * stage_duration_years
     >= max_age_years. Continuous in the start age, no rounding of the age to the stage grid.
@@ -933,6 +960,8 @@ def first_replacement_stages(ages_years: Dict[str, float], max_age_years: float,
 
 @dataclass
 class VehicleState:
+    """State of one truck in the fleet: ID, powertrain and age in stages."""
+
     vehicle_id: str
     powertrain: str = ICET
     age_stages: int = 0
@@ -976,12 +1005,14 @@ class FleetState:
         if scope in ELECTRIFICATION_SCOPE_RESERVED:
             raise NotImplementedError(
                 f"electrification_scope {scope!r} is option (B) of decision D37 (class 3 "
-                "with priced unmet energy, together with D35 b), not built yet.")
+                "with priced unmet energy, together with D35 b), not built yet."
+            )
         if scope not in ELECTRIFICATION_SCOPES:
             raise ValueError(f"electrification_scope must be one of {ELECTRIFICATION_SCOPES}, got {scope!r}")
         if scope == "public" and any(s.electrification_class is None for s in scores):
-            raise ValueError("electrification_scope 'public' needs the D37 classes, i.e. c2_view "
-                             "'optimizer' with c2_backup 'strict'")
+            raise ValueError(
+                "electrification_scope 'public' needs the D37 classes, i.e. c2_view 'optimizer' with c2_backup 'strict'"
+            )
 
         self.scores: Dict[str, VehicleScore] = {s.vehicle_id: s for s in scores}
         self.icet_max_age_stages = icet_max_age_stages
@@ -1002,8 +1033,7 @@ class FleetState:
             reverse=True,
         )
         if scope == "public":
-            self._priority_order = sorted(self._priority_order,
-                                          key=lambda vid: self.scores[vid].electrification_class)
+            self._priority_order = sorted(self._priority_order, key=lambda vid: self.scores[vid].electrification_class)
 
         self.states: Dict[str, VehicleState] = {s.vehicle_id: VehicleState(s.vehicle_id) for s in scores}
         # D25 / D44 B6 / D80 a. None keeps the v2.1 counters (all 0) untouched.
@@ -1012,9 +1042,11 @@ class FleetState:
         self._original_icet: set = set()
         if first_replacement_stage is not None:
             if set(first_replacement_stage) != set(self.states):
-                raise ValueError("first_replacement_stage must name exactly the trucks of the fleet, "
-                                 f"missing {sorted(set(self.states) - set(first_replacement_stage))}, "
-                                 f"unknown {sorted(set(first_replacement_stage) - set(self.states))}")
+                raise ValueError(
+                    "first_replacement_stage must name exactly the trucks of the fleet, "
+                    f"missing {sorted(set(self.states) - set(first_replacement_stage))}, "
+                    f"unknown {sorted(set(first_replacement_stage) - set(self.states))}"
+                )
             bad = {vid: s for vid, s in first_replacement_stage.items() if int(s) != s or s < 0}
             if bad:
                 raise ValueError(f"first replacement stages must be whole numbers >= 0, got {bad}")
@@ -1057,7 +1089,8 @@ class FleetState:
             raise ValueError(
                 f"Stage {stage_index}: fleet_replacement.priority 'diesel_savings' (D55) needs the diesel "
                 "savings per truck of this stage (FleetState.set_diesel_savings), none were set. "
-                "No silent fall-back to the C2 margin.")
+                "No silent fall-back to the C2 margin."
+            )
         savings = self._diesel_savings[stage_index]
 
         def key(vid: str):
@@ -1125,6 +1158,7 @@ class FleetState:
 
     @property
     def fleet_size(self) -> int:
+        """Number of trucks in the fleet."""
         return len(self.states)
 
     @property
@@ -1134,6 +1168,7 @@ class FleetState:
         return len(self._priority_order)
 
     def electrified_count(self) -> int:
+        """Number of trucks on the BET powertrain."""
         return sum(1 for s in self.states.values() if s.powertrain == BET)
 
     def advance_stage(self, stage_index: int, target_electrified_count: int) -> Dict[str, str]:
@@ -1178,13 +1213,15 @@ class FleetState:
         if self.first_replacement_stage is not None and stage_index != len(self.history):
             raise ValueError(
                 f"Stage {stage_index}: with start ages (D80 a) the stages must be advanced as "
-                f"0, 1, 2, ... without gaps, {len(self.history)} stages are done.")
+                f"0, 1, 2, ... without gaps, {len(self.history)} stages are done."
+            )
         self._previous_target = target_electrified_count
         electrified_before = self.electrified_count()
 
         # Judged before ageing, with the rule icet_ages_out shares with order_check.
-        icet_due = {vid for vid, st in self.states.items()
-                    if st.powertrain == ICET and self.icet_ages_out(vid, stage_index)}
+        icet_due = {
+            vid for vid, st in self.states.items() if st.powertrain == ICET and self.icet_ages_out(vid, stage_index)
+        }
 
         for state in self.states.values():
             state.age_stages += 1
@@ -1280,8 +1317,7 @@ class FleetState:
                 )
             if len(chosen) != need:
                 raise ValueError(
-                    f"stage-1 electrification override has {len(chosen)} vehicles but the "
-                    f"stage-1 target needs {need}"
+                    f"stage-1 electrification override has {len(chosen)} vehicles but the stage-1 target needs {need}"
                 )
             return chosen
         return candidates[:need]
@@ -1293,12 +1329,12 @@ class FleetState:
             raise KeyError(f"Stage {stage_index} has not been advanced yet")
         return sorted(
             (vid for vid, powertrain in snapshot.items() if powertrain == BET),
-            key=lambda vid: int(vid[len("bev"):]),
+            key=lambda vid: int(vid[len("bev") :]),
         )
 
 
 def _get_template_value(template: pd.DataFrame, column: str, block: str, key: str) -> str:
-    mask = (template['block'] == block) & (template['key'] == key)
+    mask = (template["block"] == block) & (template["key"] == key)
     if not mask.any():
         raise ValueError(f"Scenario template has no '{block},{key}' row")
     return template.loc[mask, column].values[0]
@@ -1346,11 +1382,11 @@ def build_fleet_state(
     (MultiStageConfig.vehicle_start_age) and gives every truck its first replacement stage
     (first_replacement_stages, continuous rule D80 a).
     """
-    num_vehicles = int(float(_get_template_value(template, column, 'bev', 'num')))
-    battery_capacity_wh = float(_get_template_value(template, column, 'bev', 'size_storage_preexisting'))
-    depot_charge_power_w = float(_get_template_value(template, column, 'bev', 'pwr_chg_max'))
-    bev_ls_years = float(_get_template_value(template, column, 'bev', 'ls'))
-    base_log_filename = _get_template_value(template, column, 'vehicles', 'filename')
+    num_vehicles = int(float(_get_template_value(template, column, "bev", "num")))
+    battery_capacity_wh = float(_get_template_value(template, column, "bev", "size_storage_preexisting"))
+    depot_charge_power_w = float(_get_template_value(template, column, "bev", "pwr_chg_max"))
+    bev_ls_years = float(_get_template_value(template, column, "bev", "ls"))
+    base_log_filename = _get_template_value(template, column, "vehicles", "filename")
 
     usable_battery_capacity_wh = battery_capacity_wh * (1 - replacement_config.soc_buffer_frac)
     base_log_path = template_path.parent.parent / f"{base_log_filename}.csv"
@@ -1365,13 +1401,15 @@ def build_fleet_state(
     if availability not in AVAILABILITY_MODES:
         raise ValueError(f"demand.bev_log_availability must be one of {AVAILABILITY_MODES}, got {availability!r}")
     if availability == "share" and c2_view != "optimizer":
-        raise ValueError("demand.bev_log_availability 'share' needs fleet_replacement.c2_view 'optimizer' "
-                         "(decision D39)")
+        raise ValueError(
+            "demand.bev_log_availability 'share' needs fleet_replacement.c2_view 'optimizer' (decision D39)"
+        )
     scope = getattr(replacement_config, "electrification_scope", "depot")
     if scope in ELECTRIFICATION_SCOPE_RESERVED:
         raise NotImplementedError(
             f"electrification_scope {scope!r} is option (B) of decision D37 (class 3 with "
-            "priced unmet energy, together with D35 b), not built yet.")
+            "priced unmet energy, together with D35 b), not built yet."
+        )
     if scope == "public" and c2_backup != "strict":
         raise ValueError("electrification_scope 'public' needs c2_backup 'strict' (decision D37)")
 
@@ -1380,8 +1418,9 @@ def build_fleet_state(
         # template (pass the effective template, as SequentialOptimizer does). The SOC
         # window is bev,soc_min/soc_max itself, so soc_buffer_frac is not used here.
         if soc_mode != "continuous":
-            raise ValueError("fleet_replacement.c2_view 'optimizer' carries the SOC through the log, "
-                             "it needs soc_mode 'continuous'")
+            raise ValueError(
+                "fleet_replacement.c2_view 'optimizer' carries the SOC through the log, it needs soc_mode 'continuous'"
+            )
         physics = OptimizerVehiclePhysics.from_template(template, column)
         if charging_infrastructure is not None:
             charging_infrastructure.check_runnable()
@@ -1389,7 +1428,8 @@ def build_fleet_state(
                 raise ValueError(
                     "C2 optimizer view: the template's bev,pwr_chg_max differs from the charging "
                     "infrastructure's depot power. Pass ScenarioBuilder.effective_template(), which "
-                    "carries the infrastructure the dispatch runs with.")
+                    "carries the infrastructure the dispatch runs with."
+                )
         scores = compute_electrification_scores_optimizer_view(
             bev_log_path=base_log_path,
             num_vehicles=num_vehicles,
@@ -1438,13 +1478,16 @@ def build_fleet_state(
     first_replacement = None
     if start_age == "distribution":
         if vehicle_start_age is None:
-            raise ValueError("fleet_replacement.start_age 'distribution' needs vehicle_start_age "
-                             "(MultiStageConfig.vehicle_start_age, D25). No silent fall-back to age 0.")
+            raise ValueError(
+                "fleet_replacement.start_age 'distribution' needs vehicle_start_age "
+                "(MultiStageConfig.vehicle_start_age, D25). No silent fall-back to age 0."
+            )
         # D80 a: continuous rule, no rounding of the start age to the stage grid.
         first_replacement = first_replacement_stages(
             assign_start_ages([s.vehicle_id for s in scores], vehicle_start_age),
             max_age_years=replacement_config.icet_max_age_years,
-            stage_duration_years=stage_duration_years)
+            stage_duration_years=stage_duration_years,
+        )
 
     state = FleetState(
         scores=scores,

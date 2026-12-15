@@ -14,8 +14,7 @@ from tests.test_manifest_schema import _stage, _vm_tree, _write_logs
 from tandem.plan import manifest as mf
 from tandem.plan.timing import provenance as pv
 from tandem.plan.timing import run as cli
-from tandem.plan.timing.stage_eval import (THREADS_ENV, link_timeseries, stage_dirs, timeseries_source,
-                                           unlink_timeseries)
+from tandem.plan.timing.stage_eval import THREADS_ENV, link_timeseries, stage_dirs, timeseries_source, unlink_timeseries
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = mf.load_schema(ROOT / "docs" / "manifest.schema.json")
@@ -39,9 +38,9 @@ def test_run_id_format_and_schema_pattern():
     assert pv.run_name("depot_a", "B", "per_truck", False) == "depot_a_adp_b_per_truck"
     assert pv.run_name("depot_a", "B", "quantile2", True) == "depot_a_adp_b_c3_quantile2"
     assert pv.run_name("depot_a", "A", "quantile2", True) == "depot_a_adp_a_quantile2"  # C3 always binds in A
-    untagged = pv.build_timing_run_id("depot_a_adp_a_quantile2",
-                                      mf.RunProvenance(git_sha="b" * 40 + "-dirty", model_version=None),
-                                      date="2026-11-02")
+    untagged = pv.build_timing_run_id(
+        "depot_a_adp_a_quantile2", mf.RunProvenance(git_sha="b" * 40 + "-dirty", model_version=None), date="2026-11-02"
+    )
     assert untagged.endswith("_untagged_bbbbbbb-dirty")
     assert not re.search(RUN_ID_PATTERN, untagged)
 
@@ -79,8 +78,10 @@ def test_out_folder_rules(tmp_path):
     assert pv.check_out_folder(tmp_path / "new", False, prov) is None
     out = tmp_path / "run"
     out.mkdir()
-    mf._dump({"run_id": "2026-11-02_depot_a_adp_a_quantile2_v3.5", "git_sha": "d4c8304", "status": "running"},
-             out / pv.MANIFEST_FILE)
+    mf._dump(
+        {"run_id": "2026-11-02_depot_a_adp_a_quantile2_v3.5", "git_sha": "d4c8304", "status": "running"},
+        out / pv.MANIFEST_FILE,
+    )
     with pytest.raises(pv.GateRefused, match="--resume"):
         pv.check_out_folder(out, False, prov)
     assert pv.check_out_folder(out, True, prov) == "2026-11-02_depot_a_adp_a_quantile2_v3.5"
@@ -95,10 +96,20 @@ def test_out_folder_rules(tmp_path):
 
 
 def _head():
-    return {"run_name": "depot_a_adp_a_quantile2", "depot": "depot_a", "base_variant": "depot_a_base",
-            "space": "A", "bands": "quantile2", "c3_floor_in_b": None, "tie_break": "annual_km_desc",
-            "workers": 4, "threads_per_lp": 4, "markov": {"extra_states_per_stage": 2}, "years": [2025, 2030],
-            "plan": {"states_per_stage": [3, 1], "lp_states": 4}}
+    return {
+        "run_name": "depot_a_adp_a_quantile2",
+        "depot": "depot_a",
+        "base_variant": "depot_a_base",
+        "space": "A",
+        "bands": "quantile2",
+        "c3_floor_in_b": None,
+        "tie_break": "annual_km_desc",
+        "workers": 4,
+        "threads_per_lp": 4,
+        "markov": {"extra_states_per_stage": 2},
+        "years": [2025, 2030],
+        "plan": {"states_per_stage": [3, 1], "lp_states": 4},
+    }
 
 
 def _manifest(root):
@@ -123,14 +134,19 @@ def test_running_manifest_lacks_only_the_solver(no_git):
 
 def test_finished_manifest_is_schema_valid_with_policy_kpis(no_git):
     import json
+
     man, out = _manifest(no_git)
     _write_logs(out / "reference_chain")
     stages = {"2025": _stage(2025, npv_discounted_tco=-500.0), "2030": _stage(2030, npv_discounted_tco=-700.0)}
     (out / "policy_chain").mkdir()
     (out / "policy_chain" / "multi_stage_results.json").write_text(json.dumps(stages), encoding="utf-8")
-    result = {"recomputation": {"dp_value": 1150.0, "recomputed_value": 1200.0, "gap": 50.0},
-              "reference_chain": {"tco_eur": -1250.0}, "policy_chain": {"tco_eur": -1200.0, "tco_vintage_eur": -1210.0},
-              "markov_check": {"verdict": "below both thresholds"}, "policy_by_truck": {"bev1": 2025}}
+    result = {
+        "recomputation": {"dp_value": 1150.0, "recomputed_value": 1200.0, "gap": 50.0},
+        "reference_chain": {"tco_eur": -1250.0},
+        "policy_chain": {"tco_eur": -1200.0, "tco_vintage_eur": -1210.0},
+        "markov_check": {"verdict": "below both thresholds"},
+        "policy_by_truck": {"bev1": 2025},
+    }
     m = man.write(pv.STATUS_DONE, result=result)
     assert mf.validate_manifest(m, SCHEMA) == []
     assert m["run_id"] == "2026-11-02_depot_a_adp_a_quantile2_v3.5"
@@ -150,8 +166,19 @@ def test_existing_manifest_schema_stays_backwards_compatible():
 
 def test_run_md_names_id_commit_version_and_inputs(no_git):
     man, out = _manifest(no_git)
-    path = pv.write_run_md(out, man.run_id, man.prov, "running", "compute-vm", _head(), man.configs,
-                           man.scenario, no_git, cli.run_variant_module(), "python -m tandem.plan.timing.run x")
+    path = pv.write_run_md(
+        out,
+        man.run_id,
+        man.prov,
+        "running",
+        "compute-vm",
+        _head(),
+        man.configs,
+        man.scenario,
+        no_git,
+        cli.run_variant_module(),
+        "python -m tandem.plan.timing.run x",
+    )
     text = path.read_text(encoding="utf-8")
     assert text.startswith(f"# {man.run_id}\n")
     for needle in ("`v3.5`", "`d4c8304`", "compute-vm", "D90 pending", "SHA-256", "**Status:** running"):
@@ -218,9 +245,13 @@ def test_timeseries_source_needs_the_depot_folder(tmp_path):
 def test_markov_settings_default_to_the_config_and_take_overrides():
     s = cli.load_settings()
     d = cli.markov_settings(s)
-    assert d == {"extra_states_per_stage": s["markov_extra_states_per_stage"],
-                 "max_predecessors": s["markov_max_predecessors"], "seed": s["seed"],
-                 "threshold_pct": s["markov_threshold_pct"], "threshold_eur": s["markov_threshold_eur"]}
+    assert d == {
+        "extra_states_per_stage": s["markov_extra_states_per_stage"],
+        "max_predecessors": s["markov_max_predecessors"],
+        "seed": s["seed"],
+        "threshold_pct": s["markov_threshold_pct"],
+        "threshold_eur": s["markov_threshold_eur"],
+    }
     o = cli.markov_settings(s, extra=5, max_predecessors=0, seed=1)
     assert o["extra_states_per_stage"] == 5 and o["max_predecessors"] is None and o["seed"] == 1
     with pytest.raises(ValueError):
@@ -230,9 +261,22 @@ def test_markov_settings_default_to_the_config_and_take_overrides():
 
 
 def test_markov_cli_options_exist():
-    args = cli.build_parser().parse_args(["--depot", "depot_a", "--space", "A", "--bands", "quantile2",
-                                          "--markov-extra-states", "3", "--markov-max-predecessors", "4",
-                                          "--markov-seed", "9"])
+    args = cli.build_parser().parse_args(
+        [
+            "--depot",
+            "depot_a",
+            "--space",
+            "A",
+            "--bands",
+            "quantile2",
+            "--markov-extra-states",
+            "3",
+            "--markov-max-predecessors",
+            "4",
+            "--markov-seed",
+            "9",
+        ]
+    )
     assert (args.markov_extra_states, args.markov_max_predecessors, args.markov_seed) == (3, 4, 9)
 
 
@@ -253,15 +297,15 @@ def test_threads_per_lp_default_is_cores_over_workers():
 
 
 def test_thread_variable_matches_the_revoletion_adaptation():
-    src = (ROOT / "src" / "revoletion" / "optimization" / "oemof_backend" /
-           "_oemof_optimization_problem.py").read_text(encoding="utf-8")
+    src = (ROOT / "src" / "revoletion" / "optimization" / "oemof_backend" / "_oemof_optimization_problem.py").read_text(
+        encoding="utf-8"
+    )
     assert re.search(rf'SOLVER_THREADS_ENV = "{THREADS_ENV}"', src)
     assert '"Threads"' in src and "cmdline_options[option] = threads" in src
 
 
 def test_revoletion_reads_the_thread_variable():
-    mod = pytest.importorskip("revoletion.optimization.oemof_backend._oemof_optimization_problem",
-                              exc_type=ImportError)
+    mod = pytest.importorskip("revoletion.optimization.oemof_backend._oemof_optimization_problem", exc_type=ImportError)
     assert mod.solver_threads_from_env({}) is None
     assert mod.solver_threads_from_env({THREADS_ENV: " "}) is None
     assert mod.solver_threads_from_env({THREADS_ENV: "8"}) == 8
@@ -272,8 +316,9 @@ def test_revoletion_reads_the_thread_variable():
 def _solver_log(chain: Path, solver: str) -> None:
     log = chain / "revoletion" / "261120_185040_scenario_stage_2025" / "261120_185040_scenario_stage_2025_log.log"
     log.parent.mkdir(parents=True, exist_ok=True)
-    log.write_text(f"2026-11-20 18:50:40  INFO  depot  Horizon 1 of 1 - starting optimization with {solver}\n",
-                   encoding="utf-8")
+    log.write_text(
+        f"2026-11-20 18:50:40  INFO  depot  Horizon 1 of 1 - starting optimization with {solver}\n", encoding="utf-8"
+    )
 
 
 def test_stage_solver_reads_the_reference_chain_first(tmp_path):

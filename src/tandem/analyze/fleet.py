@@ -54,6 +54,7 @@ Figures (SVG and PNG): ``daily_distance`` (histogram of km per active truck-day)
 of the fleet parked at the depot per hour of day, active days and all days), ``departure_arrival`` (histograms of
 first departure and last arrival). No maps and no positions (D160: positions stay local).
 """
+
 from __future__ import annotations
 
 import json
@@ -67,18 +68,45 @@ import pandas as pd
 ACTIVE_KM = 1.0
 """A truck-day is active with at least this distance, km (definition of analysis/duty_cycle_stats.py)."""
 PERCENTILES = (10, 25, 50, 75, 90)
-PER_DAY_COLUMNS = ("truck", "vehicle_id", "date", "active", "km", "kwh", "depot_dwell_h", "first_departure_h",
-                   "last_arrival_h", "stops_away", "hours_at_stops_away")
-PER_TRUCK_COLUMNS = ("truck", "vehicle_id", "active_days", "active_days_per_year", "annual_km", "daily_km_mean",
-                     "daily_km_median", "daily_km_p90", "daily_km_max", "daily_kwh_mean", "kwh_per_km",
-                     "first_departure_median_h", "last_arrival_median_h", "depot_dwell_h_mean",
-                     "stops_away_per_active_day_mean", "hours_at_stops_away_mean", "tolled_share")
+PER_DAY_COLUMNS = (
+    "truck",
+    "vehicle_id",
+    "date",
+    "active",
+    "km",
+    "kwh",
+    "depot_dwell_h",
+    "first_departure_h",
+    "last_arrival_h",
+    "stops_away",
+    "hours_at_stops_away",
+)
+PER_TRUCK_COLUMNS = (
+    "truck",
+    "vehicle_id",
+    "active_days",
+    "active_days_per_year",
+    "annual_km",
+    "daily_km_mean",
+    "daily_km_median",
+    "daily_km_p90",
+    "daily_km_max",
+    "daily_kwh_mean",
+    "kwh_per_km",
+    "first_departure_median_h",
+    "last_arrival_median_h",
+    "depot_dwell_h_mean",
+    "stops_away_per_active_day_mean",
+    "hours_at_stops_away_mean",
+    "tolled_share",
+)
 FIGURES = ("daily_distance", "depot_dwell_by_hour", "departure_arrival")
 
 
 # --------------------------------------------------------------------------------------------- shared definitions
 # The functions in this block are imported by analysis/duty_cycle_stats.py. Changing them changes the paper's
 # duty cycle table, check it with that script before and after.
+
 
 def hours(ts: pd.Series) -> np.ndarray:
     """Hour of day with fraction, e.g. 7.5 for 07:30."""
@@ -132,10 +160,15 @@ def per_truck(df: pd.DataFrame, tid: str, step_h: float = 0.25, dist_divisor: fl
     days = truck_days(df, tid, step_h, dist_divisor)
     act = days[days["active"]]
     return {
-        "km": act["km"].to_numpy(), "kwh": act["kwh"].to_numpy(), "dwell": act["depot_dwell_h"].to_numpy(),
-        "dep": act["first_departure_h"].dropna().to_numpy(), "arr": act["last_arrival_h"].dropna().to_numpy(),
-        "stops": act["stops_away"].to_numpy(), "stop_h": act["hours_at_stops_away"].to_numpy(),
-        "active_days": len(act), "annual_km": float(df[tid]["dist"].astype(float).sum() / dist_divisor),
+        "km": act["km"].to_numpy(),
+        "kwh": act["kwh"].to_numpy(),
+        "dwell": act["depot_dwell_h"].to_numpy(),
+        "dep": act["first_departure_h"].dropna().to_numpy(),
+        "arr": act["last_arrival_h"].dropna().to_numpy(),
+        "stops": act["stops_away"].to_numpy(),
+        "stop_h": act["hours_at_stops_away"].to_numpy(),
+        "active_days": len(act),
+        "annual_km": float(df[tid]["dist"].astype(float).sum() / dist_divisor),
     }
 
 
@@ -150,16 +183,21 @@ def fleet_aggregates(rows: List[dict]) -> dict:
     return {
         "trucks": len(rows),
         "active_days_per_year_mean": round(float(np.mean([r["active_days"] for r in rows])), 1) if rows else None,
-        "daily_km_mean": round(float(km.mean()), 1) if km.size else None, "daily_km_median": round(q(km, 50), 1),
-        "daily_km_p90": round(q(km, 90), 1), "daily_km_max": round(float(km.max()), 1) if km.size else None,
+        "daily_km_mean": round(float(km.mean()), 1) if km.size else None,
+        "daily_km_median": round(q(km, 50), 1),
+        "daily_km_p90": round(q(km, 90), 1),
+        "daily_km_max": round(float(km.max()), 1) if km.size else None,
         "annual_km_mean": round(float(ann.mean()), 0) if ann.size else None,
         "annual_km_min": round(float(ann.min()), 0) if ann.size else None,
         "annual_km_max": round(float(ann.max()), 0) if ann.size else None,
-        "daily_kwh_mean": round(float(kwh.mean()), 1) if kwh.size else None, "daily_kwh_p90": round(q(kwh, 90), 1),
+        "daily_kwh_mean": round(float(kwh.mean()), 1) if kwh.size else None,
+        "daily_kwh_p90": round(q(kwh, 90), 1),
         "kwh_per_km": round(float(kwh.sum() / km.sum()), 3) if km.size and km.sum() > 0 else None,
-        "first_departure_median": hhmm(q(dep, 50)), "first_departure_p25": hhmm(q(dep, 25)),
+        "first_departure_median": hhmm(q(dep, 50)),
+        "first_departure_p25": hhmm(q(dep, 25)),
         "first_departure_p75": hhmm(q(dep, 75)),
-        "last_arrival_median": hhmm(q(arr, 50)), "last_arrival_p25": hhmm(q(arr, 25)),
+        "last_arrival_median": hhmm(q(arr, 50)),
+        "last_arrival_p25": hhmm(q(arr, 25)),
         "last_arrival_p75": hhmm(q(arr, 75)),
         "depot_dwell_h_per_active_day_mean": round(float(dwell.mean()), 1) if dwell.size else None,
         "stops_away_15min_per_active_day_mean": round(float(stops.mean()), 2) if stops.size else None,
@@ -169,6 +207,7 @@ def fleet_aggregates(rows: List[dict]) -> dict:
 
 # ------------------------------------------------------------------------------------------------- reading inputs
 
+
 def find_bev_log(depot, outputs_root: Path) -> Path:
     """The vehicle log of a depot: stage 3 output if present, else the depot's own timeseries/bev_log.csv."""
     staged = Path(outputs_root) / depot.name / "electrify" / "bev_log.csv"
@@ -176,8 +215,9 @@ def find_bev_log(depot, outputs_root: Path) -> Path:
         return staged
     if depot.bev_log.is_file():
         return depot.bev_log
-    raise FileNotFoundError(f"no vehicle log for depot '{depot.name}': neither {staged} nor {depot.bev_log}. "
-                            "Run `tandem electrify` first.")
+    raise FileNotFoundError(
+        f"no vehicle log for depot '{depot.name}': neither {staged} nor {depot.bev_log}. Run `tandem electrify` first."
+    )
 
 
 def vehicle_map_for(log_path: Path, depot) -> Optional[pd.DataFrame]:
@@ -220,10 +260,12 @@ def step_hours(index: pd.DatetimeIndex) -> float:
 
 
 def truck_ids(df: pd.DataFrame) -> List[str]:
+    """Truck ids of a vehicle log, from the first column level, sorted by the number after the third character."""
     return sorted({c[0] for c in df.columns}, key=lambda s: int(s[3:]) if s[3:].isdigit() else s)
 
 
 def dist_divisor_for(unit: str) -> float:
+    """Divisor that converts the log distance unit to km: 1000 for 'm', 1 for 'km'. Raises on any other unit."""
     if unit not in ("km", "m"):
         raise ValueError(f"dist unit must be 'km' or 'm', got {unit!r}")
     return 1000.0 if unit == "m" else 1.0
@@ -231,16 +273,28 @@ def dist_divisor_for(unit: str) -> float:
 
 # ------------------------------------------------------------------------------------------------------- analysis
 
+
 @dataclass
 class FleetAnalysis:
+    """Result of the log-based fleet analysis.
+
+    Holds the per-day and per-truck tables, a summary dict and the hourly share of the fleet at the depot.
+    """
+
     per_day: pd.DataFrame
     per_truck: pd.DataFrame
     summary: Dict
-    hourly_at_depot: pd.DataFrame   # index hour 0..23, columns active_days, all_days (share of fleet at the depot)
+    hourly_at_depot: pd.DataFrame  # index hour 0..23, columns active_days, all_days (share of fleet at the depot)
 
 
-def analyze(df: pd.DataFrame, *, dist_unit: str = "km", vehicle_map: Optional[pd.DataFrame] = None,
-            tolled_share: Optional[Dict[object, float]] = None, meta: Optional[Dict] = None) -> FleetAnalysis:
+def analyze(
+    df: pd.DataFrame,
+    *,
+    dist_unit: str = "km",
+    vehicle_map: Optional[pd.DataFrame] = None,
+    tolled_share: Optional[Dict[object, float]] = None,
+    meta: Optional[Dict] = None,
+) -> FleetAnalysis:
     """All statistics of one depot from a vehicle log with local-time index (``read_log``).
 
     `tolled_share` maps the local vehicle_id to its tolled share (needs `vehicle_map`)."""
@@ -262,17 +316,25 @@ def analyze(df: pd.DataFrame, *, dist_unit: str = "km", vehicle_map: Optional[pd
         mask = np.array([str(d) in active_dates for d in dates])
         all_cols.append(pd.Series(share, index=hod))
         act_cols.append(pd.Series(np.where(mask, share, np.nan), index=hod))
-    hourly = pd.DataFrame({
-        "active_days": pd.concat(act_cols).groupby(level=0).mean(),
-        "all_days": pd.concat(all_cols).groupby(level=0).mean(),
-    }).reindex(range(24))
+    hourly = pd.DataFrame(
+        {
+            "active_days": pd.concat(act_cols).groupby(level=0).mean(),
+            "all_days": pd.concat(all_cols).groupby(level=0).mean(),
+        }
+    ).reindex(range(24))
     hourly.index.name = "hour"
 
-    meta = dict(meta or {}, step_h=step_h, log_days=log_days, trucks=len(days_by_truck),
-                period_start=str(df.index[0]), period_end=str(df.index[-1] + pd.Timedelta(hours=step_h)),
-                active_km_threshold=ACTIVE_KM,
-                note="Descriptive statistics of the vehicle log, no model result. Per-year values are the "
-                     "log scaled to 365 days.")
+    meta = dict(
+        meta or {},
+        step_h=step_h,
+        log_days=log_days,
+        trucks=len(days_by_truck),
+        period_start=str(df.index[0]),
+        period_end=str(df.index[-1] + pd.Timedelta(hours=step_h)),
+        active_km_threshold=ACTIVE_KM,
+        note="Descriptive statistics of the vehicle log, no model result. Per-year values are the "
+        "log scaled to 365 days.",
+    )
     return _assemble(per_day, records, 365.0 / log_days, local, tolled_share, hourly, meta, energy=True)
 
 
@@ -288,9 +350,16 @@ def _per_day_frame(days_by_truck: Dict[str, pd.DataFrame], local: Dict) -> pd.Da
     return pd.concat(day_frames, ignore_index=True)
 
 
-def _assemble(per_day: pd.DataFrame, records: Dict[str, dict], scale: float, local: Dict,
-              tolled_share: Optional[Dict[object, float]], hourly: pd.DataFrame, meta: Dict,
-              energy: bool) -> FleetAnalysis:
+def _assemble(
+    per_day: pd.DataFrame,
+    records: Dict[str, dict],
+    scale: float,
+    local: Dict,
+    tolled_share: Optional[Dict[object, float]],
+    hourly: pd.DataFrame,
+    meta: Dict,
+    energy: bool,
+) -> FleetAnalysis:
     """per_truck table and summary from the day rows and the per-truck records (``per_truck`` format), shared by
     the vehicle-log path (``analyze``) and the trip-table path (``analyze_trips``). `scale` maps the period to 365
     days. Without `energy` the energy aggregates are None."""
@@ -301,32 +370,43 @@ def _assemble(per_day: pd.DataFrame, records: Dict[str, dict], scale: float, loc
         share = None
         if tolled_share is not None and tid in local:
             share = tolled_share.get(local[tid])
-        truck_rows.append({
-            "truck": tid, "vehicle_id": local.get(tid),
-            "active_days": rec["active_days"], "active_days_per_year": rec["active_days"] * scale,
-            "annual_km": rec["annual_km"] * scale,
-            "daily_km_mean": float(km.mean()) if km.size else float("nan"), "daily_km_median": med(km),
-            "daily_km_p90": float(np.percentile(km, 90)) if km.size else float("nan"),
-            "daily_km_max": float(km.max()) if km.size else float("nan"),
-            "daily_kwh_mean": float(rec["kwh"].mean()) if km.size and energy else float("nan"),
-            "kwh_per_km": float(rec["kwh"].sum() / km.sum()) if km.size and km.sum() > 0 and energy else float("nan"),
-            "first_departure_median_h": med(rec["dep"]), "last_arrival_median_h": med(rec["arr"]),
-            "depot_dwell_h_mean": float(rec["dwell"].mean()) if km.size else float("nan"),
-            "stops_away_per_active_day_mean": float(rec["stops"].mean()) if km.size else float("nan"),
-            "hours_at_stops_away_mean": float(rec["stop_h"].mean()) if km.size else float("nan"),
-            "tolled_share": share,
-        })
+        truck_rows.append(
+            {
+                "truck": tid,
+                "vehicle_id": local.get(tid),
+                "active_days": rec["active_days"],
+                "active_days_per_year": rec["active_days"] * scale,
+                "annual_km": rec["annual_km"] * scale,
+                "daily_km_mean": float(km.mean()) if km.size else float("nan"),
+                "daily_km_median": med(km),
+                "daily_km_p90": float(np.percentile(km, 90)) if km.size else float("nan"),
+                "daily_km_max": float(km.max()) if km.size else float("nan"),
+                "daily_kwh_mean": float(rec["kwh"].mean()) if km.size and energy else float("nan"),
+                "kwh_per_km": float(rec["kwh"].sum() / km.sum())
+                if km.size and km.sum() > 0 and energy
+                else float("nan"),
+                "first_departure_median_h": med(rec["dep"]),
+                "last_arrival_median_h": med(rec["arr"]),
+                "depot_dwell_h_mean": float(rec["dwell"].mean()) if km.size else float("nan"),
+                "stops_away_per_active_day_mean": float(rec["stops"].mean()) if km.size else float("nan"),
+                "hours_at_stops_away_mean": float(rec["stop_h"].mean()) if km.size else float("nan"),
+                "tolled_share": share,
+            }
+        )
     per_truck_df = pd.DataFrame(truck_rows, columns=list(PER_TRUCK_COLUMNS))
 
     act = per_day[per_day["active"]]
-    pct = lambda s: {f"p{p}": (float(np.percentile(s.dropna(), p)) if s.dropna().size else None)  # noqa: E731
-                     for p in PERCENTILES}
+
+    def pct(s):
+        return {f"p{p}": (float(np.percentile(s.dropna(), p)) if s.dropna().size else None) for p in PERCENTILES}
+
     fleet = fleet_aggregates(list(records.values()))
     if not energy:
         for key in ("daily_kwh_mean", "daily_kwh_p90", "kwh_per_km"):
             fleet[key] = None
-    fleet["active_days_per_year_mean"] = (round(float(per_truck_df["active_days_per_year"].mean()), 1)
-                                          if len(per_truck_df) else None)
+    fleet["active_days_per_year_mean"] = (
+        round(float(per_truck_df["active_days_per_year"].mean()), 1) if len(per_truck_df) else None
+    )
     for key in ("annual_km_mean", "annual_km_min", "annual_km_max"):
         if fleet[key] is not None:
             fleet[key] = round(float(getattr(per_truck_df["annual_km"], key.rsplit("_", 1)[1])()), 0)
@@ -336,15 +416,19 @@ def _assemble(per_day: pd.DataFrame, records: Dict[str, dict], scale: float, loc
         "meta": meta,
         "fleet": fleet,
         "percentiles": {
-            "daily_km": pct(act["km"]), "daily_kwh": pct(act["kwh"]),
-            "first_departure_h": pct(act["first_departure_h"]), "last_arrival_h": pct(act["last_arrival_h"]),
-            "depot_dwell_h": pct(act["depot_dwell_h"]), "annual_km": pct(per_truck_df["annual_km"]),
+            "daily_km": pct(act["km"]),
+            "daily_kwh": pct(act["kwh"]),
+            "first_departure_h": pct(act["first_departure_h"]),
+            "last_arrival_h": pct(act["last_arrival_h"]),
+            "depot_dwell_h": pct(act["depot_dwell_h"]),
+            "annual_km": pct(per_truck_df["annual_km"]),
         },
     }
     return FleetAnalysis(per_day=per_day, per_truck=per_truck_df, summary=summary, hourly_at_depot=hourly)
 
 
 # -------------------------------------------------------------------------------------------------------- figures
+
 
 def _figures(result: FleetAnalysis, out_dir: Path) -> List[Path]:
     from tandem import figstyle as fs
@@ -364,10 +448,23 @@ def _figures(result: FleetAnalysis, out_dir: Path) -> List[Path]:
 
     fig, ax = fs.figure()
     h = result.hourly_at_depot
-    ax.step(np.arange(25), np.append(h["all_days"].to_numpy(), h["all_days"].to_numpy()[-1]), where="post",
-            color=fs.INK, linewidth=fs.LW_DATA, linestyle="--", label="All days")
-    ax.step(np.arange(25), np.append(h["active_days"].to_numpy(), h["active_days"].to_numpy()[-1]), where="post",
-            color=fs.BLUE, linewidth=fs.LW_DATA, label="Active days")
+    ax.step(
+        np.arange(25),
+        np.append(h["all_days"].to_numpy(), h["all_days"].to_numpy()[-1]),
+        where="post",
+        color=fs.INK,
+        linewidth=fs.LW_DATA,
+        linestyle="--",
+        label="All days",
+    )
+    ax.step(
+        np.arange(25),
+        np.append(h["active_days"].to_numpy(), h["active_days"].to_numpy()[-1]),
+        where="post",
+        color=fs.BLUE,
+        linewidth=fs.LW_DATA,
+        label="Active days",
+    )
     ax.set_xlim(0, 24)
     ax.set_xticks(range(0, 25, 3))
     ax.set_ylim(0, 1.02)
@@ -404,7 +501,8 @@ def write_outputs(result: FleetAnalysis, out_dir: Path, figures: bool = True) ->
     from tandem.figstyle import json_clean
 
     (out_dir / "summary.json").write_text(
-        json.dumps(json_clean(result.summary), indent=2, default=str, allow_nan=False) + "\n", encoding="utf-8")
+        json.dumps(json_clean(result.summary), indent=2, default=str, allow_nan=False) + "\n", encoding="utf-8"
+    )
     written.append(out_dir / "summary.json")
     if figures:
         written += _figures(result, out_dir)
@@ -428,8 +526,9 @@ def _tolled_shares(depot, warn) -> Optional[Dict[str, float]]:
     return dict(zip(t["vehicle_id"].str.strip(), t["tolled_share"].astype(float)))
 
 
-def run_depot_from_log(depot, outputs_root: Path, out_dir: Path, *, dist_unit: str, repo_root: Path,
-                       figures: bool = True, warn=print) -> FleetAnalysis:
+def run_depot_from_log(
+    depot, outputs_root: Path, out_dir: Path, *, dist_unit: str, repo_root: Path, figures: bool = True, warn=print
+) -> FleetAnalysis:
     """The statistics from the vehicle log of stage 3 (the definitions of the paper's duty cycle table): find the
     log, analyze, write. Returns the analysis. The stage command reads the trip table instead (``run_depot``)."""
     log = find_bev_log(depot, outputs_root)
@@ -441,14 +540,19 @@ def run_depot_from_log(depot, outputs_root: Path, out_dir: Path, *, dist_unit: s
         shares = _tolled_shares(depot, warn)
         if shares is not None:
             vmap = vmap.assign(vehicle_id=vmap["vehicle_id"].astype(str).str.strip())
-    result = analyze(df, dist_unit=dist_unit, vehicle_map=vmap, tolled_share=shares,
-                     meta={"depot": depot.name, "bev_log": _rel_to(log, repo_root), "timezone": str(tz),
-                           "dist_unit": dist_unit})
+    result = analyze(
+        df,
+        dist_unit=dist_unit,
+        vehicle_map=vmap,
+        tolled_share=shares,
+        meta={"depot": depot.name, "bev_log": _rel_to(log, repo_root), "timezone": str(tz), "dist_unit": dist_unit},
+    )
     write_outputs(result, out_dir, figures=figures)
     return result
 
 
 # ------------------------------------------------------------------------------------- trip table (stage 2, D193)
+
 
 def find_trip_table(depot, outputs_root: Path) -> Path:
     """The trip table of a depot: stage 1 output if present, else the depot's own trips.csv."""
@@ -457,8 +561,9 @@ def find_trip_table(depot, outputs_root: Path) -> Path:
         return staged
     if depot.trips.is_file():
         return depot.trips
-    raise FileNotFoundError(f"no trip table for depot '{depot.name}': neither {staged} nor {depot.trips}. "
-                            "Run `tandem prepare` first.")
+    raise FileNotFoundError(
+        f"no trip table for depot '{depot.name}': neither {staged} nor {depot.trips}. Run `tandem prepare` first."
+    )
 
 
 def depot_timezone(depot):
@@ -468,17 +573,18 @@ def depot_timezone(depot):
         return tz
     if depot.scenario.is_file():
         return scenario_timezone(depot.scenario)
-    raise FileNotFoundError(f"no time zone for depot '{depot.name}': set 'timezone' in {depot.settings_file} "
-                            f"or provide the scenario template {depot.scenario} "
-                            "(template: examples/example_depot/scenarios/base.csv)")
+    raise FileNotFoundError(
+        f"no time zone for depot '{depot.name}': set 'timezone' in {depot.settings_file} "
+        f"or provide the scenario template {depot.scenario} "
+        "(template: examples/example_depot/scenarios/base.csv)"
+    )
 
 
 def _same_trips(a: pd.DataFrame, b: pd.DataFrame) -> bool:
     keys = ["vehicle_id", "start_time", "stop_time"]
     if len(a) != len(b) or any(k not in b.columns for k in keys):
         return False
-    return all((a[k].astype(str).str.strip().to_numpy() == b[k].astype(str).str.strip().to_numpy()).all()
-               for k in keys)
+    return all((a[k].astype(str).str.strip().to_numpy() == b[k].astype(str).str.strip().to_numpy()).all() for k in keys)
 
 
 def trip_energy(trips: pd.DataFrame, depot, outputs_root: Path, warn=print):
@@ -496,8 +602,10 @@ def trip_energy(trips: pd.DataFrame, depot, outputs_root: Path, warn=print):
             energy = pd.to_numeric(te[ENERGY_COLUMN], errors="coerce")
             if energy.notna().all():
                 return energy.reset_index(drop=True), staged
-        warn(f"warning: {staged} does not belong to the current trip table (rerun `tandem electrify`), "
-             "energy columns left empty")
+        warn(
+            f"warning: {staged} does not belong to the current trip table (rerun `tandem electrify`), "
+            "energy columns left empty"
+        )
         return None, None
     if ENERGY_COLUMN in trips.columns:
         energy = pd.to_numeric(trips[ENERGY_COLUMN], errors="coerce")
@@ -506,9 +614,16 @@ def trip_energy(trips: pd.DataFrame, depot, outputs_root: Path, warn=print):
     return None, None
 
 
-def analyze_trips(trips: pd.DataFrame, *, tz, window: tuple, infrastructure=None,
-                  energy_kwh: Optional[pd.Series] = None, tolled_share: Optional[Dict[str, float]] = None,
-                  meta: Optional[Dict] = None) -> FleetAnalysis:
+def analyze_trips(
+    trips: pd.DataFrame,
+    *,
+    tz,
+    window: tuple,
+    infrastructure=None,
+    energy_kwh: Optional[pd.Series] = None,
+    tolled_share: Optional[Dict[str, float]] = None,
+    meta: Optional[Dict] = None,
+) -> FleetAnalysis:
     """All statistics of one depot from its trip table (``tandem.analyze.trip_stats``), the outputs and formats of
     ``analyze``. `window` is the observed window (start, end exclusive, local midnights), `infrastructure` the
     ``charging_infrastructure`` of depot.yaml (DC stops away), `energy_kwh` the energy per trip aligned with
@@ -524,8 +639,10 @@ def analyze_trips(trips: pd.DataFrame, *, tz, window: tuple, infrastructure=None
     min_stop_ns = None
     if channel_by_class:
         if infrastructure.min_stop_h is None or isinstance(infrastructure.min_stop_h, str):
-            raise ValueError(f"charging_infrastructure '{infrastructure.name}' charges externally but min_stop_h is "
-                             f"{infrastructure.min_stop_h!r}; no value is invented for it")
+            raise ValueError(
+                f"charging_infrastructure '{infrastructure.name}' charges externally but min_stop_h is "
+                f"{infrastructure.min_stop_h!r}; no value is invented for it"
+            )
         min_stop_ns = int(round(float(infrastructure.min_stop_h) * 3600e9))
     days, edges = ts.day_edges(w0, w1, tz)
     local, days_by_truck, records, states = {}, {}, {}, {}
@@ -537,26 +654,39 @@ def analyze_trips(trips: pd.DataFrame, *, tz, window: tuple, infrastructure=None
         days_by_truck[tid], states[tid] = d, st
         act = d[d["active"]]
         records[tid] = {
-            "km": act["km"].to_numpy(), "kwh": act["kwh"].to_numpy(), "dwell": act["depot_dwell_h"].to_numpy(),
-            "dep": act["first_departure_h"].dropna().to_numpy(), "arr": act["last_arrival_h"].dropna().to_numpy(),
-            "stops": act["stops_away"].to_numpy(), "stop_h": act["hours_at_stops_away"].to_numpy(),
-            "active_days": len(act), "annual_km": float(d["km"].sum()),
+            "km": act["km"].to_numpy(),
+            "kwh": act["kwh"].to_numpy(),
+            "dwell": act["depot_dwell_h"].to_numpy(),
+            "dep": act["first_departure_h"].dropna().to_numpy(),
+            "arr": act["last_arrival_h"].dropna().to_numpy(),
+            "stops": act["stops_away"].to_numpy(),
+            "stop_h": act["hours_at_stops_away"].to_numpy(),
+            "active_days": len(act),
+            "annual_km": float(d["km"].sum()),
         }
     per_day = _per_day_frame(days_by_truck, local)
     hourly = ts.hourly_at_depot(states, per_day, w0, w1, tz)
     window_days = (int(edges[-1]) - int(edges[0])) / 86400e9
-    meta = dict(meta or {}, trucks=len(records), period_start=str(w0), period_end=str(w1), days=len(days),
-                log_days=window_days, step_h=None, active_km_threshold=ACTIVE_KM,
-                stops_away_definition="stops after a trip at a location class with DC charging in "
-                                      "charging_infrastructure of depot.yaml, at least its min_stop_h",
-                note="Descriptive statistics of the trip table, no model result. Per-year values are the observed "
-                     "window scaled to 365 days." + ("" if with_energy else " Energy columns need stage 3 "
-                                                     "(tandem electrify)."))
+    meta = dict(
+        meta or {},
+        trucks=len(records),
+        period_start=str(w0),
+        period_end=str(w1),
+        days=len(days),
+        log_days=window_days,
+        step_h=None,
+        active_km_threshold=ACTIVE_KM,
+        stops_away_definition="stops after a trip at a location class with DC charging in "
+        "charging_infrastructure of depot.yaml, at least its min_stop_h",
+        note="Descriptive statistics of the trip table, no model result. Per-year values are the observed "
+        "window scaled to 365 days." + ("" if with_energy else " Energy columns need stage 3 (tandem electrify)."),
+    )
     return _assemble(per_day, records, 365.0 / window_days, local, tolled_share, hourly, meta, energy=with_energy)
 
 
-def run_depot(depot, outputs_root: Path, out_dir: Path, *, repo_root: Path, figures: bool = True,
-              warn=print) -> FleetAnalysis:
+def run_depot(
+    depot, outputs_root: Path, out_dir: Path, *, repo_root: Path, figures: bool = True, warn=print
+) -> FleetAnalysis:
     """Stage 2 for one depot from its trip table (D193): find the trips, analyze, write. Returns the analysis."""
     from tandem.electrify.trips import infrastructure_from, observation_from
     from tandem.prepare.year_profile import observed_window_from_tracks
@@ -573,10 +703,24 @@ def run_depot(depot, outputs_root: Path, out_dir: Path, *, repo_root: Path, figu
         window = observed_window_from_tracks(trips, tz)
     energy, energy_path = trip_energy(trips, depot, outputs_root, warn)
     result = analyze_trips(
-        trips, tz=tz, window=window, infrastructure=infrastructure_from(settings), energy_kwh=energy,
+        trips,
+        tz=tz,
+        window=window,
+        infrastructure=infrastructure_from(settings),
+        energy_kwh=energy,
         tolled_share=_tolled_shares(depot, warn),
-        meta={"depot": depot.name, "trips": _rel_to(trips_path, repo_root), "timezone": str(tz),
-              "energy": (_rel_to(energy_path, repo_root) if energy_path is not None
-                         else "trip table" if energy is not None else None)})
+        meta={
+            "depot": depot.name,
+            "trips": _rel_to(trips_path, repo_root),
+            "timezone": str(tz),
+            "energy": (
+                _rel_to(energy_path, repo_root)
+                if energy_path is not None
+                else "trip table"
+                if energy is not None
+                else None
+            ),
+        },
+    )
     write_outputs(result, out_dir, figures=figures)
     return result

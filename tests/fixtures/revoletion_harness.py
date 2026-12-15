@@ -4,6 +4,7 @@ in tests. Mirrors exactly what `python -m revoletion` does (see revoletion/__mai
 minus argument parsing, so the tests exercise the real, documented execution path rather
 than an ad hoc shortcut.
 """
+
 from dataclasses import dataclass
 from pathlib import Path
 

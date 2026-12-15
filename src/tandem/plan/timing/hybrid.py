@@ -83,9 +83,19 @@ no draw). 'screen_capped': as 'screen', with the depot refill of each window cap
 depot charging class (charging_points.charging_windows, depot_cap_kw)."""
 DEFAULT_PUBLIC_SPLIT = "reference"
 
-HYBRID_SETTINGS_KEYS = ("resolution", "depot_fleet", "bet_energy", "grid_axes", "grid_max_nodes_per_axis",
-                        "interpolation", "validation_points_per_stage", "inheritance", "rate_mode",
-                        "capital_booking", "depot_cost")
+HYBRID_SETTINGS_KEYS = (
+    "resolution",
+    "depot_fleet",
+    "bet_energy",
+    "grid_axes",
+    "grid_max_nodes_per_axis",
+    "interpolation",
+    "validation_points_per_stage",
+    "inheritance",
+    "rate_mode",
+    "capital_booking",
+    "depot_cost",
+)
 
 
 OPEN_ALLOWED = ("rate_mode",)
@@ -94,10 +104,13 @@ counts without them, require_decided refuses a solve."""
 
 
 def require_decided(settings: Mapping) -> None:
+    """Raise ValueError if a key of OPEN_ALLOWED is still None in the settings, so no solve runs undecided."""
     open_keys = [k for k in OPEN_ALLOWED if settings.get(k) is None]
     if open_keys:
-        raise ValueError(f"timing_hybrid: {open_keys} still open (the internal project notes, "
-                         "decision open), set it in the settings file or per run on the CLI")
+        raise ValueError(
+            f"timing_hybrid: {open_keys} still open (the internal project notes, "
+            "decision open), set it in the settings file or per run on the CLI"
+        )
 
 
 def check_settings(settings: Mapping) -> Dict:
@@ -106,10 +119,17 @@ def check_settings(settings: Mapping) -> Dict:
     unknown = sorted(set(settings) - set(HYBRID_SETTINGS_KEYS))
     if missing or unknown:
         raise ValueError(f"timing_hybrid: missing keys {missing}, unknown keys {unknown}")
-    allowed = {"resolution": RESOLUTIONS, "depot_fleet": DEPOT_FLEETS, "bet_energy": BET_ENERGY,
-               "grid_axes": GRID_AXES, "interpolation": INTERPOLATIONS, "inheritance": INHERITANCES,
-               "rate_mode": RATE_MODES, "capital_booking": CAPITAL_BOOKINGS,
-               "depot_cost": DEPOT_COSTS}
+    allowed = {
+        "resolution": RESOLUTIONS,
+        "depot_fleet": DEPOT_FLEETS,
+        "bet_energy": BET_ENERGY,
+        "grid_axes": GRID_AXES,
+        "interpolation": INTERPOLATIONS,
+        "inheritance": INHERITANCES,
+        "rate_mode": RATE_MODES,
+        "capital_booking": CAPITAL_BOOKINGS,
+        "depot_cost": DEPOT_COSTS,
+    }
     for key, values in allowed.items():
         if key in OPEN_ALLOWED and settings[key] is None:
             continue  # open decision, require_decided refuses a solve
@@ -130,8 +150,10 @@ def check_settings(settings: Mapping) -> Dict:
         # (2030: exempt) for all five years, the chain books the stage's time-weighted rate (0.7 x the full
         # rate). The DP would then miss the BET toll of the 2030 stage. The reduction to the five-year DP is
         # exact only with stage_constant (the internal project notes, D107).
-        raise ValueError("timing_hybrid: resolution 'stage' with rate_mode 'linear_legal_toll' books the 2030 "
-                         "stage without BET toll, use rate_mode 'stage_constant' on the stage grid")
+        raise ValueError(
+            "timing_hybrid: resolution 'stage' with rate_mode 'linear_legal_toll' books the 2030 "
+            "stage without BET toll, use rate_mode 'stage_constant' on the stage grid"
+        )
     return dict(settings)
 
 
@@ -140,6 +162,8 @@ def check_settings(settings: Mapping) -> Dict:
 
 @dataclass(frozen=True)
 class Period:
+    """One period of the decision grid: start year, duration in years and index of the stage it belongs to."""
+
     year: int
     duration: int
     stage_index: int
@@ -168,6 +192,7 @@ def build_periods(stage_years: Sequence[int], stage_duration: int, resolution: s
 
 
 def stage_periods(periods: Sequence[Period], stage_index: int) -> List[int]:
+    """Return the indices of the periods that belong to stage ``stage_index``."""
     return [i for i, p in enumerate(periods) if p.stage_index == stage_index]
 
 
@@ -186,15 +211,17 @@ def depot_weights(periods: Sequence[Period], depot_fleet: str, wacc: float) -> T
         if depot_fleet == "bet_years":
             start = periods[idx[0]].year
             total = acc_discount_factor(sum(periods[j].duration for j in idx), wacc, occurs_at_begin=True)
-            out.append(acc_discount_factor(p.duration, wacc, occurs_at_begin=True)
-                       * discount_factor(p.year, start, wacc) / total)
+            out.append(
+                acc_discount_factor(p.duration, wacc, occurs_at_begin=True)
+                * discount_factor(p.year, start, wacc)
+                / total
+            )
         else:
             out.append(1.0 if i == idx[-1] else 0.0)
     return tuple(out)
 
 
-def due_periods(start_ages: Mapping[str, float], max_age_years: float, periods: Sequence[Period]
-                ) -> Dict[str, int]:
+def due_periods(start_ages: Mapping[str, float], max_age_years: float, periods: Sequence[Period]) -> Dict[str, int]:
     """First period p with start age + (year_p - base year) >= max age (D80 a), the rule of
     fleet_state.first_replacement_stages evaluated at every period start. len(periods) when the truck
     is not due inside the horizon. On the stage grid this is first_replacement_stages."""
@@ -205,8 +232,7 @@ def due_periods(start_ages: Mapping[str, float], max_age_years: float, periods: 
     for vid, age in start_ages.items():
         if not (math.isfinite(age) and age >= 0):
             raise ValueError(f"start age of {vid} must be finite and >= 0, got {age!r}")
-        out[vid] = next((i for i, p in enumerate(periods) if age + (p.year - base) >= max_age_years),
-                        len(periods))
+        out[vid] = next((i for i, p in enumerate(periods) if age + (p.year - base) >= max_age_years), len(periods))
     return out
 
 
@@ -221,18 +247,20 @@ class PeriodSpace(DecisionSpace):
     The C3 floor of stage k(p) binds in every period of that stage, the stage LP of the chain holds its
     fleet for all years of the stage. Last period: every truck in scope BET (A and B)."""
 
-    def __init__(self, groups: GroupSet, periods: Sequence[Period], num_stages: int, space: str,
-                 c3_floor_in_b: bool):
+    def __init__(self, groups: GroupSet, periods: Sequence[Period], num_stages: int, space: str, c3_floor_in_b: bool):
         super().__init__(groups, len(periods), space, c3_floor_in_b)
         self.periods = tuple(periods)
         self.num_depot_stages = int(num_stages)
         size = groups.scope_size
-        self._c3 = tuple(forced_electrification_target(p.stage_index, self.num_depot_stages, size)
-                         for p in self.periods)
+        self._c3 = tuple(
+            forced_electrification_target(p.stage_index, self.num_depot_stages, size) for p in self.periods
+        )
 
 
-def build_period_space(groups: GroupSet, periods: Sequence[Period], num_stages: int, space: str, *,
-                       c3_floor_in_b: bool) -> PeriodSpace:
+def build_period_space(
+    groups: GroupSet, periods: Sequence[Period], num_stages: int, space: str, *, c3_floor_in_b: bool
+) -> PeriodSpace:
+    """Build the PeriodSpace for the given groups, periods, number of stages and decision space."""
     return PeriodSpace(groups, periods, num_stages, space, c3_floor_in_b)
 
 
@@ -328,8 +356,11 @@ class VehicleCostParams:
         return interpolate_path(dict(path), y, "BET toll")
 
     def to_dict(self) -> Dict:
+        """Return all fields as a dict, stage paths as {int year: float value}."""
+
         def plain(v):
             return {int(k): float(x) for k, x in v.items()} if isinstance(v, Mapping) else v
+
         return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__}
 
 
@@ -347,8 +378,9 @@ def _capital_spread(ls_years: int, params: VehicleCostParams, period: Period) ->
     return per_year * acc_discount_factor(period.duration, params.wacc, occurs_at_begin=True)
 
 
-def truck_period_cost(params: VehicleCostParams, annual_km: float, tolled_share: Optional[float],
-                      powertrain: str, period: Period) -> Dict[str, float]:
+def truck_period_cost(
+    params: VehicleCostParams, annual_km: float, tolled_share: Optional[float], powertrain: str, period: Period
+) -> Dict[str, float]:
     """Cost of one truck in one period on `powertrain`, EUR of the base year, positive = cost.
     Components: capital, fuel (diesel only, BET energy stays in the depot LP, design point 2),
     maintenance, toll."""
@@ -363,31 +395,59 @@ def truck_period_cost(params: VehicleCostParams, annual_km: float, tolled_share:
             price = float(params.icet_capex_eur)
         capital = price * _capital_spread(params.icet_ls_years, params, period)
         fuel, maintenance = diesel_opex_split_present_value(
-            {"t": ICET}, {"t": km}, params.rate(params.diesel_fuel_eur_per_km, period, "diesel fuel"),
-            period.duration, params.wacc, params.diesel_maintenance_eur_per_year,
-            maintenance_eur_per_km=params.diesel_maintenance_eur_per_km)
+            {"t": ICET},
+            {"t": km},
+            params.rate(params.diesel_fuel_eur_per_km, period, "diesel fuel"),
+            period.duration,
+            params.wacc,
+            params.diesel_maintenance_eur_per_year,
+            maintenance_eur_per_km=params.diesel_maintenance_eur_per_km,
+        )
     else:
         capital = params.rate(params.bet_capex_eur, period, "BET capex") * _capital_spread(
-            params.bet_ls_years, params, period)
+            params.bet_ls_years, params, period
+        )
         fuel = 0.0
-        maintenance = km * params.rate(params.bet_maintenance_eur_per_km, period, "BET maintenance") * \
-            acc_discount_factor(period.duration, params.wacc, occurs_at_begin=False)
+        maintenance = (
+            km
+            * params.rate(params.bet_maintenance_eur_per_km, period, "BET maintenance")
+            * acc_discount_factor(period.duration, params.wacc, occurs_at_begin=False)
+        )
     toll = 0.0
     if params.toll_diesel_eur_per_km is not None:
         from ..toll import toll_terms_by_vehicle
 
         if tolled_share is None:
             raise ValueError("toll is on, every truck needs its tolled share")
-        levy_d = params.rate(params.levy_diesel_eur_per_year, period, "diesel levy")             if params.levy_diesel_eur_per_year is not None else 0.0
-        levy_b = params.rate(params.levy_bet_eur_per_year, period, "BET levy")             if params.levy_bet_eur_per_year is not None else 0.0
+        levy_d = (
+            params.rate(params.levy_diesel_eur_per_year, period, "diesel levy")
+            if params.levy_diesel_eur_per_year is not None
+            else 0.0
+        )
+        levy_b = (
+            params.rate(params.levy_bet_eur_per_year, period, "BET levy")
+            if params.levy_bet_eur_per_year is not None
+            else 0.0
+        )
         terms = toll_terms_by_vehicle(
-            {"t": powertrain}, {"t": km}, {"t": float(tolled_share)},
+            {"t": powertrain},
+            {"t": km},
+            {"t": float(tolled_share)},
             params.rate(params.toll_diesel_eur_per_km, period, "diesel toll"),
-            params.bet_toll_rate(period), period.duration, params.wacc, 1.0,
-            diesel_levy=levy_d, bet_levy=levy_b)["t"]
+            params.bet_toll_rate(period),
+            period.duration,
+            params.wacc,
+            1.0,
+            diesel_levy=levy_d,
+            bet_levy=levy_b,
+        )["t"]
         toll = terms["toll_diesel_discounted_eur"] + terms["toll_bet_discounted_eur"]
-    out = {"capital": capital * to_base, "fuel": fuel * to_base, "maintenance": maintenance * to_base,
-           "toll": toll * to_base}
+    out = {
+        "capital": capital * to_base,
+        "fuel": fuel * to_base,
+        "maintenance": maintenance * to_base,
+        "toll": toll * to_base,
+    }
     out["total"] = sum(out.values())
     return out
 
@@ -414,13 +474,17 @@ class FleetViewParams:
     quota_eur_per_bet_year: Optional[Mapping[int, float]] = None
 
     def to_dict(self) -> Dict:
+        """Return all fields as a dict, stage paths as {int year: float value}."""
+
         def plain(v):
             return {int(k): float(x) for k, x in v.items()} if isinstance(v, Mapping) else v
+
         return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__}
 
 
-def fleet_view_bet_cost(params: VehicleCostParams, fv: FleetViewParams, annual_kwh: float,
-                        period: Period) -> Dict[str, float]:
+def fleet_view_bet_cost(
+    params: VehicleCostParams, fv: FleetViewParams, annual_kwh: float, period: Period
+) -> Dict[str, float]:
     """Fleet-view cost of one BET in one period, EUR of the base year, positive = cost (D115 a). Prices by
     params.rate (the rate mode of the vehicle cost). Discounting as REVOL-E-TION and the chain book them:
     energy and the quota at the end of each year (OPEX, tandem.plan.ghg_quota)."""
@@ -476,8 +540,11 @@ class PublicChargingParams:
     cell_per_consumption: Mapping[int, float]
 
     def to_dict(self) -> Dict:
+        """Return all fields as a dict, stage paths as {int year: float value}."""
+
         def plain(v):
             return {int(k): float(x) for k, x in v.items()} if isinstance(v, Mapping) else v
+
         return {k: plain(getattr(self, k)) for k in self.__dataclass_fields__}
 
 
@@ -501,8 +568,13 @@ def public_charging_params_from_chain(config, stage_value) -> PublicChargingPara
         dc_m[y] = 1.0 / eta_cell
         ac_m[y] = 1.0 / (eff_ac * eta_cell)
         cpc[y] = 1.0 / eta_cell
-    return PublicChargingParams(dc_eur_per_kwh=dc, ac_eur_per_kwh=None if ac_missing else ac,
-                                dc_meter_per_cell=dc_m, ac_meter_per_cell=ac_m, cell_per_consumption=cpc)
+    return PublicChargingParams(
+        dc_eur_per_kwh=dc,
+        ac_eur_per_kwh=None if ac_missing else ac,
+        dc_meter_per_cell=dc_m,
+        ac_meter_per_cell=ac_m,
+        cell_per_consumption=cpc,
+    )
 
 
 def check_cell_share(vid: str, ac: float, dc: float) -> Tuple[float, float]:
@@ -513,8 +585,14 @@ def check_cell_share(vid: str, ac: float, dc: float) -> Tuple[float, float]:
     return max(ac, 0.0), max(dc, 0.0)
 
 
-def fleet_view_mix_bet_cost(params: VehicleCostParams, fv: FleetViewParams, pc: PublicChargingParams,
-                            annual_kwh: float, public_share: Tuple[float, float], period: Period) -> Dict[str, float]:
+def fleet_view_mix_bet_cost(
+    params: VehicleCostParams,
+    fv: FleetViewParams,
+    pc: PublicChargingParams,
+    annual_kwh: float,
+    public_share: Tuple[float, float],
+    period: Period,
+) -> Dict[str, float]:
     """decoupled_mix fleet-view cost of one BET in one period, EUR of the base year, positive = cost. The truck's
     cell energy (annual_kwh x cell_per_consumption) comes to `public_share` = (AC, DC) shares from public charging,
     billed at the public prices of the stage with the public meter factors, the rest from the depot at the depot
@@ -525,16 +603,28 @@ def fleet_view_mix_bet_cost(params: VehicleCostParams, fv: FleetViewParams, pc: 
     to_base = discount_factor(period.year, params.base_year, params.wacc)
     end = acc_discount_factor(period.duration, params.wacc, occurs_at_begin=False)
     kwh = float(annual_kwh)
-    depot = (1.0 - s_ac - s_dc) * kwh * params.rate(fv.meter_per_consumption, period, "meter per consumption") \
+    depot = (
+        (1.0 - s_ac - s_dc)
+        * kwh
+        * params.rate(fv.meter_per_consumption, period, "meter per consumption")
         * params.rate(fv.energy_eur_per_kwh, period, "grid energy price")
+    )
     cell = kwh * params.rate(pc.cell_per_consumption, period, "cell per consumption")
-    public = s_dc * cell * params.rate(pc.dc_meter_per_cell, period, "public DC meter") \
+    public = (
+        s_dc
+        * cell
+        * params.rate(pc.dc_meter_per_cell, period, "public DC meter")
         * params.rate(pc.dc_eur_per_kwh, period, "public DC price")
+    )
     if s_ac > 0:
         if pc.ac_eur_per_kwh is None:
             raise ValueError("a truck draws public AC but the stage scenarios carry no bev,opex_spec_ext_ac")
-        public += s_ac * cell * params.rate(pc.ac_meter_per_cell, period, "public AC meter") \
+        public += (
+            s_ac
+            * cell
+            * params.rate(pc.ac_meter_per_cell, period, "public AC meter")
             * params.rate(pc.ac_eur_per_kwh, period, "public AC price")
+        )
     quota = 0.0
     if fv.quota_eur_per_bet_year is not None:
         quota = -params.rate(fv.quota_eur_per_bet_year, period, "GHG quota") * end
@@ -543,8 +633,9 @@ def fleet_view_mix_bet_cost(params: VehicleCostParams, fv: FleetViewParams, pc: 
     return out
 
 
-def public_cell_shares(log, vehicle_ids: Sequence[str], phys, min_window_h: float,
-                       depot_cap_kw: Optional[float] = None) -> Dict[str, Optional[Tuple[float, float]]]:
+def public_cell_shares(
+    log, vehicle_ids: Sequence[str], phys, min_window_h: float, depot_cap_kw: Optional[float] = None
+) -> Dict[str, Optional[Tuple[float, float]]]:
     """Screen source of decoupled_mix: per truck the (AC, DC) shares of its cell energy that come from public
     charging, from the window model of the depot charging heuristic (charging_points.charging_windows, the LP's
     vehicle physics, depot refill to the top of the window at every kept depot stay, public charging on the way
@@ -565,8 +656,9 @@ def public_cell_shares(log, vehicle_ids: Sequence[str], phys, min_window_h: floa
     return out
 
 
-def reference_cell_shares(stage_vehicles: Mapping[int, Sequence[Mapping]], annual_kwh: Mapping[str, float],
-                          pc: PublicChargingParams) -> Dict[str, Dict[int, Tuple[float, float]]]:
+def reference_cell_shares(
+    stage_vehicles: Mapping[int, Sequence[Mapping]], annual_kwh: Mapping[str, float], pc: PublicChargingParams
+) -> Dict[str, Dict[int, Tuple[float, float]]]:
     """Reference source of decoupled_mix: per truck and stage year in which the truck is a BET in the reference
     chain, the (AC, DC) shares of its cell energy that the stage LP drew from public charging. The LP's public
     energy is billed energy (vehicle records ext_ac_kwh_per_year, ext_dc_kwh_per_year, D58), into the cell it is
@@ -594,10 +686,13 @@ def reference_cell_shares(stage_vehicles: Mapping[int, Sequence[Mapping]], annua
     return out
 
 
-def resolve_public_shares(trucks: Sequence[str], years: Sequence[int], source: str,
-                          screen: Mapping[str, Optional[Tuple[float, float]]],
-                          reference: Mapping[str, Mapping[int, Tuple[float, float]]]
-                          ) -> Tuple[Dict[str, Dict[int, Tuple[float, float]]], Dict[str, str]]:
+def resolve_public_shares(
+    trucks: Sequence[str],
+    years: Sequence[int],
+    source: str,
+    screen: Mapping[str, Optional[Tuple[float, float]]],
+    reference: Mapping[str, Mapping[int, Tuple[float, float]]],
+) -> Tuple[Dict[str, Dict[int, Tuple[float, float]]], Dict[str, str]]:
     """Per truck and stage year the (AC, DC) public share decoupled_mix prices, and per truck where it came from
     ('screen', 'reference', 'reference_mean'). See PUBLIC_SPLIT_SOURCES. A truck neither source covers raises."""
     if source not in PUBLIC_SPLIT_SOURCES:
@@ -618,13 +713,13 @@ def resolve_public_shares(trucks: Sequence[str], years: Sequence[int], source: s
             shares[vid] = {int(y): scr for y in years}
             origin[vid] = "screen"
         else:
-            raise ValueError(f"decoupled_mix: no public share for {vid}, neither the screen nor the reference chain "
-                             "gives one")
+            raise ValueError(
+                f"decoupled_mix: no public share for {vid}, neither the screen nor the reference chain gives one"
+            )
     return shares, origin
 
 
-def annual_consumption_kwh_from_bev_log(bev_log_path, num_vehicles: int,
-                                        sim_duration_days: float) -> Dict[str, float]:
+def annual_consumption_kwh_from_bev_log(bev_log_path, num_vehicles: int, sim_duration_days: float) -> Dict[str, float]:
     """Annual consumption kWh per truck from the log's 'consumption' column (W per step, as
     fleet_state.compute_electrification_scores reads it), extrapolated with 365 / sim_duration_days as
     diesel_opex.annual_km_from_bev_log does (Invariant 5)."""
@@ -664,8 +759,12 @@ class BetVintageParams:
     renewal_stages: int
 
     def to_dict(self) -> Dict:
-        return {"price_eur": {int(k): float(v) for k, v in self.price_eur.items()}, "ls_years": float(self.ls_years),
-                "renewal_stages": int(self.renewal_stages)}
+        """Return price path, lifespan in years and renewal stages as a JSON-ready dict."""
+        return {
+            "price_eur": {int(k): float(v) for k, v in self.price_eur.items()},
+            "ls_years": float(self.ls_years),
+            "renewal_stages": int(self.renewal_stages),
+        }
 
 
 def bet_vintage_params_from_chain(config, stage_value, renewal_stages: int, park: bool) -> BetVintageParams:
@@ -703,15 +802,17 @@ def bet_vintage_by_switch_stage(params: VehicleCostParams, vp: BetVintageParams)
         for k in range(p + 1, n):
             if years[k] >= years[p] + vp.ls_years:
                 break
-            out += share * (float(vp.price_eur[years[p]]) - float(vp.price_eur[years[k]])) \
+            out += (
+                share
+                * (float(vp.price_eur[years[p]]) - float(vp.price_eur[years[k]]))
                 * discount_factor(years[k], params.base_year, params.wacc)
+            )
         return out
 
     return [sum(purchase(p) for p in range(s, n, vp.renewal_stages)) for s in range(n)]
 
 
-def bet_vintage_period_terms(params: VehicleCostParams, vp: BetVintageParams, periods: Sequence[Period]
-                             ) -> List[float]:
+def bet_vintage_period_terms(params: VehicleCostParams, vp: BetVintageParams, periods: Sequence[Period]) -> List[float]:
     """The per-period term every BET carries under capital_booking 'vintage': eps_t = V(t) - V(t + 1), V(n) = 0.
     A truck that switches in stage s is a BET in every stage from s on (monotone paths), so its terms sum to V(s),
     the correction of its own purchases. The term depends on the period only, so the DP state stays the counts.
@@ -726,12 +827,20 @@ class VehicleCostTable:
     """f_p(n) for every period: all trucks (in and out of scope) on ICET, plus per group the prefix
     sums of BET minus ICET cost in the group order (oldest first, GroupSet.vehicles_for_counts)."""
 
-    def __init__(self, params: VehicleCostParams, groups: GroupSet, periods: Sequence[Period],
-                 annual_km: Mapping[str, float], tolled_share: Optional[Mapping[str, float]] = None, *,
-                 fleet_view: Optional["FleetViewParams"] = None, annual_kwh: Optional[Mapping[str, float]] = None,
-                 public_charging: Optional["PublicChargingParams"] = None,
-                 public_shares: Optional[Mapping[str, Mapping[int, Tuple[float, float]]]] = None,
-                 bet_extra_by_period: Optional[Sequence[float]] = None):
+    def __init__(
+        self,
+        params: VehicleCostParams,
+        groups: GroupSet,
+        periods: Sequence[Period],
+        annual_km: Mapping[str, float],
+        tolled_share: Optional[Mapping[str, float]] = None,
+        *,
+        fleet_view: Optional["FleetViewParams"] = None,
+        annual_kwh: Optional[Mapping[str, float]] = None,
+        public_charging: Optional["PublicChargingParams"] = None,
+        public_shares: Optional[Mapping[str, Mapping[int, Tuple[float, float]]]] = None,
+        bet_extra_by_period: Optional[Sequence[float]] = None,
+    ):
         """`fleet_view` (D115 a, decoupled only): every BET also carries fleet_view_bet_cost with its annual
         consumption `annual_kwh`. None keeps the table of the coupled DP unchanged. With `public_charging` and
         `public_shares` (decoupled_mix, D162 M1) the BET carries fleet_view_mix_bet_cost instead, with the public
@@ -762,8 +871,9 @@ class VehicleCostTable:
             raise ValueError("bet_extra_by_period needs one value per period")
         self.fleet_view = fleet_view
         self.public_charging = public_charging
-        self.bet_extra_by_period = tuple(float(x) for x in bet_extra_by_period) if bet_extra_by_period is not None \
-            else None
+        self.bet_extra_by_period = (
+            tuple(float(x) for x in bet_extra_by_period) if bet_extra_by_period is not None else None
+        )
 
         def view(v, p):
             if fleet_view is None:
@@ -779,8 +889,12 @@ class VehicleCostTable:
             self.icet.append({v: truck_period_cost(params, annual_km[v], share.get(v), ICET, p)["total"] for v in ids})
             scope = [v for g in groups.groups for v in g.members]
             extra = self.bet_extra_by_period[i] if self.bet_extra_by_period is not None else 0.0
-            self.bet.append({v: truck_period_cost(params, annual_km[v], share.get(v), BET, p)["total"] + view(v, p)
-                             + extra for v in scope})
+            self.bet.append(
+                {
+                    v: truck_period_cost(params, annual_km[v], share.get(v), BET, p)["total"] + view(v, p) + extra
+                    for v in scope
+                }
+            )
         self.base = [float(sum(d.values())) for d in self.icet]
         self.prefix: List[List[np.ndarray]] = []
         for pi in range(len(self.periods)):
@@ -791,6 +905,10 @@ class VehicleCostTable:
             self.prefix.append(per_group)
 
     def fleet_cost(self, period: int, n: Sequence[int]) -> float:
+        """Fleet cost f_p(n) of period ``period`` in EUR of the base year for group counts ``n``.
+
+        The oldest n trucks of every group are BET, all other trucks ICET.
+        """
         n = self.groups._check_counts(n)
         return self.base[period] + float(sum(pre[c] for pre, c in zip(self.prefix[period], n)))
 
@@ -803,6 +921,7 @@ class VehicleCostTable:
         return float(sum(self.bet[period][v] if v in bet else c for v, c in self.icet[period].items()))
 
     def dense(self, period: int) -> np.ndarray:
+        """Return f_p(n) of period ``period`` as an array over all group counts, one axis per group."""
         dims = tuple(s + 1 for s in self.groups.sizes)
         out = np.full(dims, self.base[period], dtype=float)
         for gi, pre in enumerate(self.prefix[period]):
@@ -812,9 +931,14 @@ class VehicleCostTable:
         return out
 
 
-def stage_vehicle_table(params: VehicleCostParams, groups: GroupSet, stage_years: Sequence[int],
-                        stage_duration: int, annual_km: Mapping[str, float],
-                        tolled_share: Optional[Mapping[str, float]] = None) -> VehicleCostTable:
+def stage_vehicle_table(
+    params: VehicleCostParams,
+    groups: GroupSet,
+    stage_years: Sequence[int],
+    stage_duration: int,
+    annual_km: Mapping[str, float],
+    tolled_share: Optional[Mapping[str, float]] = None,
+) -> VehicleCostTable:
     """The vehicle cost of the trucks of a stage LP as the stage chain books it, the table that
     depot_cost_at_node subtracts from the LP cost. Always 'stage_constant': the chain charges every year of a
     stage with the stage year's value of every path, so does REVOL-E-TION in the stage LP. With the rate mode
@@ -823,8 +947,7 @@ def stage_vehicle_table(params: VehicleCostParams, groups: GroupSet, stage_years
     charged the legal toll of 2031 to 2034 a second time (D107, about 56,500 EUR at Depot A in v3.9). On the
     stage grid 'linear' equals 'stage_constant', so only the toll changes."""
     stage = replace(params, rate_mode="stage_constant")
-    return VehicleCostTable(stage, groups, build_periods(stage_years, stage_duration, "stage"), annual_km,
-                            tolled_share)
+    return VehicleCostTable(stage, groups, build_periods(stage_years, stage_duration, "stage"), annual_km, tolled_share)
 
 
 # --- depot grid ------------------------------------------------------------------------------
@@ -841,6 +964,7 @@ def axes_of(groups: GroupSet, grid_axes: str) -> Tuple[Tuple[int, ...], ...]:
 
 
 def aggregate(n: Sequence[int], axes: Sequence[Sequence[int]]) -> State:
+    """Sum the group counts ``n`` per axis and return the axis counts."""
     return tuple(int(sum(n[gi] for gi in ax)) for ax in axes)
 
 
@@ -874,8 +998,9 @@ def node_trucks(groups: GroupSet, axes: Sequence[Sequence[int]], node: Sequence[
     return groups.vehicles_for_counts(fill_axis(groups, axes, node))
 
 
-def grid_exact_at_states(space: DecisionSpace, periods: Sequence[Period], grid: "DepotGrid",
-                         weights: Sequence[float]) -> List[bool]:
+def grid_exact_at_states(
+    space: DecisionSpace, periods: Sequence[Period], grid: "DepotGrid", weights: Sequence[float]
+) -> List[bool]:
     """Per stage: is D_k an LP of exactly the DP's trucks at every state the DP can charge it at? True when
     every axis is one group and every integer of the axis range (build_depot_grid) is a node. The multilinear
     interpolation is then the identity at those states, no D_k value is interpolated (D107 (a), Depot A with
@@ -919,20 +1044,29 @@ class DepotGrid:
 
     @property
     def num_stages(self) -> int:
+        """Number of stages of the grid."""
         return len(self.nodes_by_stage)
 
     def nodes(self, stage: int) -> List[State]:
+        """Return all grid nodes of stage ``stage`` as tuples, the product of the axis nodes."""
         import itertools
+
         return [tuple(n) for n in itertools.product(*self.nodes_by_stage[stage])]
 
     # the duck type dp.markov_sample and dp.markov_check need
     def iter_states(self, stage: int):
+        """Iterate over the grid nodes of stage ``stage``."""
         return iter(self.nodes(stage))
 
     def count(self) -> List[int]:
+        """Return the number of grid nodes per stage."""
         return [len(self.nodes(k)) for k in range(self.num_stages)]
 
     def table(self, stage: int, values: Mapping[State, float]) -> np.ndarray:
+        """Arrange the depot costs ``values`` of stage ``stage`` as an array over the axis nodes.
+
+        Raises ValueError if a node has no value.
+        """
         dims = tuple(len(ax) for ax in self.nodes_by_stage[stage])
         arr = np.empty(dims, dtype=float)
         index = [{v: i for i, v in enumerate(ax)} for ax in self.nodes_by_stage[stage]]
@@ -963,6 +1097,7 @@ class DepotGrid:
             frac.append((x - nodes[i]) / (nodes[i + 1] - nodes[i]))
         out = np.zeros(len(pts))
         import itertools
+
         for corner in itertools.product((0, 1), repeat=len(lo_idx)):
             w = np.ones(len(pts))
             idx = []
@@ -980,8 +1115,9 @@ class DepotGrid:
         return out
 
 
-def build_depot_grid(space: DecisionSpace, periods: Sequence[Period], num_stages: int, axes,
-                     weights: Sequence[float], max_nodes: int) -> DepotGrid:
+def build_depot_grid(
+    space: DecisionSpace, periods: Sequence[Period], num_stages: int, axes, weights: Sequence[float], max_nodes: int
+) -> DepotGrid:
     """Nodes per stage on the range of the axis counts the DP can ask for in that stage: from the
     smallest lower bound to the upper bound over the periods of the stage with a depot weight."""
     nodes = []
@@ -998,8 +1134,9 @@ def build_depot_grid(space: DecisionSpace, periods: Sequence[Period], num_stages
     return DepotGrid(axes, nodes)
 
 
-def depot_cost_at_node(stage_cost_eur: Optional[float], bet_ids: Iterable[str], table: VehicleCostTable,
-                       stage_index: int) -> float:
+def depot_cost_at_node(
+    stage_cost_eur: Optional[float], bet_ids: Iterable[str], table: VehicleCostTable, stage_index: int
+) -> float:
     """D_k at one node: the stage LP's cost (-npv_discounted_tco) minus the closed-form vehicle cost of
     exactly its trucks, `table` at stage resolution. What stays is REVOL-E-TION's depot (PV, storage,
     grid, charging park, depot and public charging energy) and the gap between REVOL-E-TION's BET
@@ -1011,8 +1148,15 @@ def depot_cost_at_node(stage_cost_eur: Optional[float], bet_ids: Iterable[str], 
     return float(stage_cost_eur) - table.set_cost(stage_index, bet_ids)
 
 
-def interpolation_error(grid: DepotGrid, stage: int, values: Mapping[State, float],
-                        exact: Mapping[State, float], *, threshold_eur: float, threshold_pct: float) -> Dict:
+def interpolation_error(
+    grid: DepotGrid,
+    stage: int,
+    values: Mapping[State, float],
+    exact: Mapping[State, float],
+    *,
+    threshold_eur: float,
+    threshold_pct: float,
+) -> Dict:
     """Error of the interpolated D_k against exact values at points that are not nodes. Percent of the
     exact stage cost when given as `exact` stage costs, here of the exact D_k (the conservative base).
     Verdict per point and overall by the D8 staffel (order_check.d8_verdict)."""
@@ -1027,15 +1171,31 @@ def interpolation_error(grid: DepotGrid, stage: int, values: Mapping[State, floa
         e = float(exact[p])
         err = float(a) - e
         pct = 100.0 * abs(err) / abs(e) if e else math.inf
-        rows.append({"point": list(p), "exact_eur": e, "interpolated_eur": float(a), "error_eur": err,
-                     "error_pct": pct, "verdict": d8_verdict(pct, abs(err), threshold_pct, threshold_eur)})
+        rows.append(
+            {
+                "point": list(p),
+                "exact_eur": e,
+                "interpolated_eur": float(a),
+                "error_eur": err,
+                "error_pct": pct,
+                "verdict": d8_verdict(pct, abs(err), threshold_pct, threshold_eur),
+            }
+        )
     worst_abs = max(abs(r["error_eur"]) for r in rows)
     worst_pct = max(r["error_pct"] for r in rows)
-    return {"points": rows, "max_abs_eur": worst_abs, "max_pct": worst_pct,
-            "mean_abs_eur": float(np.mean([abs(r["error_eur"]) for r in rows])),
-            "verdict": ("below both thresholds" if all(r["verdict"] == "below both thresholds" for r in rows)
-                        else "above a threshold"),
-            "threshold_eur": threshold_eur, "threshold_pct": threshold_pct}
+    return {
+        "points": rows,
+        "max_abs_eur": worst_abs,
+        "max_pct": worst_pct,
+        "mean_abs_eur": float(np.mean([abs(r["error_eur"]) for r in rows])),
+        "verdict": (
+            "below both thresholds"
+            if all(r["verdict"] == "below both thresholds" for r in rows)
+            else "above a threshold"
+        ),
+        "threshold_eur": threshold_eur,
+        "threshold_pct": threshold_pct,
+    }
 
 
 def coarse_grid(grid: DepotGrid, max_nodes: int) -> DepotGrid:
@@ -1047,6 +1207,7 @@ def coarse_grid(grid: DepotGrid, max_nodes: int) -> DepotGrid:
 def validation_points(grid: DepotGrid, stage: int, count: int, seed: int) -> List[State]:
     """Up to `count` integer points per stage that are not nodes, the rounded centres of seeded cells."""
     import itertools
+
     axes = grid.nodes_by_stage[stage]
     cells = []
     for lo in itertools.product(*[range(len(ax) - 1) if len(ax) > 1 else [0] for ax in axes]):
@@ -1062,6 +1223,7 @@ def validation_points(grid: DepotGrid, stage: int, count: int, seed: int) -> Lis
 
 
 def admissible_mask(space: DecisionSpace, t: int) -> np.ndarray:
+    """Boolean array over all group counts: True where the counts meet the lower bounds and the floor of period t."""
     dims = tuple(h + 1 for h in space.upper())
     grid = np.indices(dims)
     mask = grid.sum(axis=0) >= space.floor(t)
@@ -1070,9 +1232,13 @@ def admissible_mask(space: DecisionSpace, t: int) -> np.ndarray:
     return mask
 
 
-def period_cost_arrays(space: DecisionSpace, table: VehicleCostTable, grid: DepotGrid,
-                       depot_values: Sequence[Mapping[State, float]], weights: Sequence[float]
-                       ) -> List[np.ndarray]:
+def period_cost_arrays(
+    space: DecisionSpace,
+    table: VehicleCostTable,
+    grid: DepotGrid,
+    depot_values: Sequence[Mapping[State, float]],
+    weights: Sequence[float],
+) -> List[np.ndarray]:
     """c_p(n) = f_p(n) + w_p D_k(p)(m(n)) on the dense grid of group counts, inf where n is not
     admissible in period p."""
     periods = table.periods
@@ -1100,11 +1266,14 @@ def fleet_only_cost_arrays(space: DecisionSpace, table: VehicleCostTable) -> Lis
 
 @dataclass
 class DenseDPResult:
+    """Result of the dense backward DP: optimal value, path of states per period and cost per period."""
+
     value: float
     path: Tuple[State, ...]
     cost_by_period: List[float] = field(default_factory=list)
 
     def to_dict(self) -> Dict:
+        """Return value, path as lists and cost per period as a JSON-ready dict."""
         return {"value": self.value, "path": [list(n) for n in self.path], "cost_by_period": self.cost_by_period}
 
 
@@ -1153,11 +1322,13 @@ def costs_as_dicts(space: DecisionSpace, arrays: Sequence[np.ndarray]) -> List[D
 
 
 def switch_periods(groups: GroupSet, path: Sequence[State]) -> Dict[str, Optional[int]]:
+    """Return the period in which each truck switches to BET along ``path``, None if it never switches."""
     return groups.electrification_stages(path)
 
 
-def stage_assignment(switch: Mapping[str, Optional[int]], periods: Sequence[Period], weights: Sequence[float]
-                     ) -> Dict[str, int]:
+def stage_assignment(
+    switch: Mapping[str, Optional[int]], periods: Sequence[Period], weights: Sequence[float]
+) -> Dict[str, int]:
     """Electrification stage per truck for the exact recomputation through the stage chain
     (PathFleetState): the first stage, from the stage of the switch period on, in which the truck carries
     at least half of the stage's depot weight as a BET. With 'stage_end' weights that is the stage of the
@@ -1175,9 +1346,14 @@ def stage_assignment(switch: Mapping[str, Optional[int]], periods: Sequence[Peri
     return out
 
 
-def depot_gap_decomposition(groups: GroupSet, grid: DepotGrid, depot_values: Sequence[Mapping[State, float]],
-                            stages_of: Mapping[str, int], depot_dp_by_stage: Sequence[float],
-                            depot_chain_by_stage: Sequence[float]) -> Dict:
+def depot_gap_decomposition(
+    groups: GroupSet,
+    grid: DepotGrid,
+    depot_values: Sequence[Mapping[State, float]],
+    stages_of: Mapping[str, int],
+    depot_dp_by_stage: Sequence[float],
+    depot_chain_by_stage: Sequence[float],
+) -> Dict:
     """Split the gap recomputed minus DP value per stage. Both sides carry the same vehicle cost (f_p on the
     DP path), so the gap is the depot terms only, and per stage k:
 
@@ -1205,20 +1381,25 @@ def depot_gap_decomposition(groups: GroupSet, grid: DepotGrid, depot_values: Seq
 
     def total(xs):
         return None if any(x is None for x in xs) else float(sum(xs))
-    return {"depot_at_stage_fleet_eur": at_fleet, "weighting_gap_by_stage_eur": weighting,
-            "weighting_gap_eur": total(weighting), "chain_minus_grid_by_stage_eur": chain_minus,
-            "chain_minus_grid_eur": total(chain_minus)}
+
+    return {
+        "depot_at_stage_fleet_eur": at_fleet,
+        "weighting_gap_by_stage_eur": weighting,
+        "weighting_gap_eur": total(weighting),
+        "chain_minus_grid_by_stage_eur": chain_minus,
+        "chain_minus_grid_eur": total(chain_minus),
+    }
 
 
-def stage_counts(path: Sequence[State], periods: Sequence[Period], axes, weights: Sequence[float],
-                 num_stages: int) -> List[Tuple[float, ...]]:
+def stage_counts(
+    path: Sequence[State], periods: Sequence[Period], axes, weights: Sequence[float], num_stages: int
+) -> List[Tuple[float, ...]]:
     """Axis counts m_k the DP charged D_k at: the weighted mean over the stage's periods."""
     out = []
     for k in range(num_stages):
         idx = [i for i in stage_periods(periods, k) if weights[i] > 0]
         tot = sum(weights[i] for i in idx)
-        out.append(tuple(sum(weights[i] * aggregate(path[i], axes)[a] for i in idx) / tot
-                         for a in range(len(axes))))
+        out.append(tuple(sum(weights[i] * aggregate(path[i], axes)[a] for i in idx) / tot for a in range(len(axes))))
     return out
 
 
@@ -1248,8 +1429,9 @@ def vehicle_cost_params_from_chain(config, stage_scenario_value, rate_mode: str)
         ccr = float(stage_scenario_value(y, "ccr"))
         if ccr != 1.0:
             raise NotImplementedError(f"bev,ccr {ccr} in {y}: the closed form books like ccr 1 (chapter 4)")
-        bet_capex[y] = float(stage_scenario_value(y, "capex_fix_glider")) + \
-            float(stage_scenario_value(y, "capex_spec")) * float(stage_scenario_value(y, "size_storage_preexisting"))
+        bet_capex[y] = float(stage_scenario_value(y, "capex_fix_glider")) + float(
+            stage_scenario_value(y, "capex_spec")
+        ) * float(stage_scenario_value(y, "size_storage_preexisting"))
         bet_mnt[y] = float(stage_scenario_value(y, "opex_spec_dist"))
         ls.add(float(stage_scenario_value(y, "ls")))
     if len(ls) != 1 or int(next(iter(ls))) != next(iter(ls)):
@@ -1266,17 +1448,30 @@ def vehicle_cost_params_from_chain(config, stage_scenario_value, rate_mode: str)
         if any(ld.values()) or any(lb.values()):
             levy_d, levy_b = ld, lb
     return VehicleCostParams(
-        base_year=min(years), wacc=float(config.wacc), stage_years=years,
-        stage_duration=int(config.stage_duration_years), icet_capex_eur={y: float(ic.capex_for(y)) for y in years},
-        icet_ls_years=ic.ls_years, diesel_fuel_eur_per_km=fuel, diesel_maintenance_eur_per_km=per_km,
-        diesel_maintenance_eur_per_year=per_year, bet_capex_eur=bet_capex, bet_ls_years=int(next(iter(ls))),
-        bet_maintenance_eur_per_km=bet_mnt, toll_diesel_eur_per_km=toll_d, toll_bet_eur_per_km=toll_b,
-        rate_mode=rate_mode, toll_bet_exempt_until=(toll.bet_exempt_until if toll_b is not None else None),
-        levy_diesel_eur_per_year=levy_d, levy_bet_eur_per_year=levy_b)
+        base_year=min(years),
+        wacc=float(config.wacc),
+        stage_years=years,
+        stage_duration=int(config.stage_duration_years),
+        icet_capex_eur={y: float(ic.capex_for(y)) for y in years},
+        icet_ls_years=ic.ls_years,
+        diesel_fuel_eur_per_km=fuel,
+        diesel_maintenance_eur_per_km=per_km,
+        diesel_maintenance_eur_per_year=per_year,
+        bet_capex_eur=bet_capex,
+        bet_ls_years=int(next(iter(ls))),
+        bet_maintenance_eur_per_km=bet_mnt,
+        toll_diesel_eur_per_km=toll_d,
+        toll_bet_eur_per_km=toll_b,
+        rate_mode=rate_mode,
+        toll_bet_exempt_until=(toll.bet_exempt_until if toll_b is not None else None),
+        levy_diesel_eur_per_year=levy_d,
+        levy_bet_eur_per_year=levy_b,
+    )
 
 
-def lp_plan(grid: DepotGrid, validation_per_stage: int, markov_extra: int, markov_max_pred: Optional[int],
-            num_stages: int) -> Dict:
+def lp_plan(
+    grid: DepotGrid, validation_per_stage: int, markov_extra: int, markov_max_pred: Optional[int], num_stages: int
+) -> Dict:
     """LP count of every step of a hybrid run (upper bound for the Markov check)."""
     nodes = grid.count()
     val = []
@@ -1284,8 +1479,15 @@ def lp_plan(grid: DepotGrid, validation_per_stage: int, markov_extra: int, marko
         val.append(len(validation_points(grid, k, validation_per_stage, 0)))
     markov = 0
     for k in range(1, num_stages):
-        markov += min(nodes[k], 1 + markov_extra) * (min(nodes[k - 1], markov_max_pred) if markov_max_pred
-                                                      else nodes[k - 1])
-    return {"grid_nodes_per_stage": nodes, "lp_grid": sum(nodes), "lp_validation": sum(val),
-            "lp_reference_chain": num_stages, "lp_recomputation": num_stages, "lp_markov_upper_bound": markov,
-            "lp_total_upper_bound": sum(nodes) + sum(val) + 2 * num_stages + markov}
+        markov += min(nodes[k], 1 + markov_extra) * (
+            min(nodes[k - 1], markov_max_pred) if markov_max_pred else nodes[k - 1]
+        )
+    return {
+        "grid_nodes_per_stage": nodes,
+        "lp_grid": sum(nodes),
+        "lp_validation": sum(val),
+        "lp_reference_chain": num_stages,
+        "lp_recomputation": num_stages,
+        "lp_markov_upper_bound": markov,
+        "lp_total_upper_bound": sum(nodes) + sum(val) + 2 * num_stages + markov,
+    }

@@ -15,6 +15,7 @@ REVOL-E-TION file is deleted after the reduction. The result is
 <run>/results_timeseries/stage_<year>.csv.gz, listed with its SHA-256 in the manifest
 (manifest.ManifestGenerator.finalize, key outputs.timeseries).
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -39,10 +40,21 @@ def _keep(block: str, key: str) -> bool:
 
 
 def reduce_results(feather_path: Path) -> pd.DataFrame:
+    """Read a REVOL-E-TION result feather file and keep only the exported columns.
+
+    Columns become a (block, key) MultiIndex. Non-vehicle blocks are kept in full, vehicle units only
+    with their depot and public charging flows.
+    """
     raw = pd.read_feather(feather_path)
     raw = raw.set_index(raw.columns[0])
-    tuples = [tuple(c.split("/", 1)) if isinstance(c, str) and "/" in c else tuple(c) if isinstance(c, tuple)
-              else (str(c), "") for c in raw.columns]
+    tuples = [
+        tuple(c.split("/", 1))
+        if isinstance(c, str) and "/" in c
+        else tuple(c)
+        if isinstance(c, tuple)
+        else (str(c), "")
+        for c in raw.columns
+    ]
     raw.columns = pd.MultiIndex.from_tuples(tuples, names=["block", "key"])
     keep = [c for c in raw.columns if _keep(*c)]
     return raw[keep]
@@ -66,6 +78,7 @@ def export_stage(result_dir: Path, run_dir: Path, year: int, delete_source: bool
 
 
 def sha256(path: Path) -> str:
+    """Return the SHA-256 hex digest of a file, read in 1 MiB chunks."""
     h = hashlib.sha256()
     with open(path, "rb") as fh:
         for chunk in iter(lambda: fh.read(1 << 20), b""):
@@ -78,5 +91,6 @@ def list_outputs(run_dir: Path) -> List[Dict]:
     folder = Path(run_dir) / OUT_DIR
     if not folder.is_dir():
         return []
-    return [{"path": p.relative_to(run_dir).as_posix(), "sha256": sha256(p)}
-            for p in sorted(folder.glob("stage_*.csv.gz"))]
+    return [
+        {"path": p.relative_to(run_dir).as_posix(), "sha256": sha256(p)} for p in sorted(folder.glob("stage_*.csv.gz"))
+    ]

@@ -46,9 +46,9 @@ def revoletion_scenario_status(result_dir: Path) -> tuple:
         df = pd.read_csv(status_file)
         row = df.iloc[-1]
     except Exception:
-        return 'unknown', ''
-    exception = row.get('exception', '')
-    return str(row.get('status', 'unknown')), ('' if pd.isna(exception) else str(exception))
+        return "unknown", ""
+    exception = row.get("exception", "")
+    return str(row.get("status", "unknown")), ("" if pd.isna(exception) else str(exception))
 
 
 def find_stage_checkpoint(revoletion_output_dir: Path, year: int) -> Optional[Path]:
@@ -82,10 +82,10 @@ def find_stage_checkpoint(revoletion_output_dir: Path, year: int) -> Optional[Pa
             status_df = pd.read_csv(status_file)
             if status_df.empty:
                 continue
-            last_status = status_df.iloc[-1]['status']
+            last_status = status_df.iloc[-1]["status"]
         except Exception:
             continue
-        if last_status == 'successful':
+        if last_status == "successful":
             return candidate
     return None
 
@@ -137,10 +137,13 @@ class SequentialStageOptimizer:
         config.check_runnable()
         # The same rule for the scenario template, whose site rows are inputs too (Depot C).
         from .scenario_builder import template_unsourced
+
         unsourced_rows = template_unsourced(Path(template_scenario_path), scenario_column)
         if unsourced_rows:
-            raise ValueError(f"Scenario template {template_scenario_path} still has TODO(param) rows, run "
-                             f"refused: {'; '.join(unsourced_rows)}. Source them in docs/parameters_matrix.csv first.")
+            raise ValueError(
+                f"Scenario template {template_scenario_path} still has TODO(param) rows, run "
+                f"refused: {'; '.join(unsourced_rows)}. Source them in docs/parameters_matrix.csv first."
+            )
         self.config = config
         self.template_scenario_path = template_scenario_path
         self.output_dir = Path(output_dir).resolve()
@@ -193,8 +196,10 @@ class SequentialStageOptimizer:
         if start_ages is not None:
             # No braces in this line: order_check --dry-run parses its JSON plan from the first "{".
             per_stage = ", ".join(f"stage {s}: {n}" for s, n in start_ages.items())
-            print(f"  Start ages (D25, D80 a, {config.vehicle_start_age.source}): trucks per first "
-                  f"diesel replacement {per_stage}")
+            print(
+                f"  Start ages (D25, D80 a, {config.vehicle_start_age.source}): trucks per first "
+                f"diesel replacement {per_stage}"
+            )
 
         # D10 step 1 in the sequential path: the diesel cost of the trucks still on ICET.
         # Before 2026-10-06 fleet_replacement.diesel_opex_in_objective was read only by
@@ -207,23 +212,31 @@ class SequentialStageOptimizer:
         # D25, D31: tolled share per truck, read only where a toll term is computed (the diesel
         # term above or the D55 order below). None = no toll (block absent or toll.enabled false).
         self._toll_shares = None
-        needs_order = (config.fleet_replacement.priority == "diesel_savings"
-                       and self.fleet_state.electrifiable_count > 0)
+        needs_order = config.fleet_replacement.priority == "diesel_savings" and self.fleet_state.electrifiable_count > 0
         if self._toll_on() and (self._annual_km is not None or needs_order):
             self._toll_shares = self._load_toll_shares(resolved_column)
 
         # D122 (b): GHG quota revenue per BET, only for a depot whose template country is in the
         # quota's country_scope. Resolved before the D55 savings below, which carry it.
         from .fleet_state import _get_template_value as _tv
+
         self._ghg_quota_active = self._resolve_ghg_quota(
-            _tv(self.scenario_builder.effective_template(resolved_column), resolved_column, 'scenario', 'country')
-            if getattr(config, 'ghg_quota', None) is not None and config.ghg_quota.enabled else None)
+            _tv(self.scenario_builder.effective_template(resolved_column), resolved_column, "scenario", "country")
+            if getattr(config, "ghg_quota", None) is not None and config.ghg_quota.enabled
+            else None
+        )
 
         # D123 (b): the Scope 1 plus 2 budget needs the simulated period for the tailpipe of each set.
         self._sim_duration_days = None
-        if getattr(config, 'emissions_scope', 'depot_grid') == 'ttw_grid':
-            self._sim_duration_days = float(_tv(self.scenario_builder.effective_template(resolved_column),
-                                                resolved_column, 'scenario', 'sim_duration'))
+        if getattr(config, "emissions_scope", "depot_grid") == "ttw_grid":
+            self._sim_duration_days = float(
+                _tv(
+                    self.scenario_builder.effective_template(resolved_column),
+                    resolved_column,
+                    "scenario",
+                    "sim_duration",
+                )
+            )
 
         # D55 (a): with fleet_replacement.priority 'diesel_savings' the trucks of each stage are
         # taken by the diesel cost they save there. The km are read for the order whether or not
@@ -250,7 +263,7 @@ class SequentialStageOptimizer:
         from .fleet_state import _get_template_value
 
         template = self.scenario_builder.effective_template(column)
-        filename = _get_template_value(template, column, 'vehicles', 'filename')
+        filename = _get_template_value(template, column, "vehicles", "filename")
         return self.template_scenario_path.parent.parent / f"{filename}.csv"
 
     def _annual_km_per_vehicle(self, column: str) -> Dict[str, float]:
@@ -261,10 +274,13 @@ class SequentialStageOptimizer:
         from .fleet_state import _get_template_value
 
         template = self.scenario_builder.effective_template(column)
-        sim_days = float(_get_template_value(template, column, 'scenario', 'sim_duration'))
-        return annual_km_from_bev_log(self._bev_log_path(column), num_vehicles=self.fleet_state.fleet_size,
-                                      sim_duration_days=sim_days,
-                                      dist_unit=self.config.demand_bev_log_dist_unit)
+        sim_days = float(_get_template_value(template, column, "scenario", "sim_duration"))
+        return annual_km_from_bev_log(
+            self._bev_log_path(column),
+            num_vehicles=self.fleet_state.fleet_size,
+            sim_duration_days=sim_days,
+            dist_unit=self.config.demand_bev_log_dist_unit,
+        )
 
     def _toll_on(self) -> bool:
         return self.config.toll is not None and self.config.toll.enabled
@@ -277,63 +293,81 @@ class SequentialStageOptimizer:
 
         ids = [f"bev{i}" for i in range(self.fleet_state.fleet_size)]
         shares = load_tolled_shares(self.config.toll, ids, self._bev_log_path(column))
-        record = dict(shares.summary(), share_by_vehicle=shares.share_by_vehicle,
-                      source_by_vehicle=shares.source_by_vehicle, n_tracks_by_vehicle=shares.n_tracks_by_vehicle,
-                      rates=self.config.toll.to_manifest())
-        with open(self.output_dir / "toll_shares.json", 'w') as f:
+        record = dict(
+            shares.summary(),
+            share_by_vehicle=shares.share_by_vehicle,
+            source_by_vehicle=shares.source_by_vehicle,
+            n_tracks_by_vehicle=shares.n_tracks_by_vehicle,
+            rates=self.config.toll.to_manifest(),
+        )
+        with open(self.output_dir / "toll_shares.json", "w") as f:
             json.dump(record, f, indent=2, default=str)
         summary = shares.summary()
-        fallback = f", depot mean for {summary['trucks_depot_mean']}" if summary['trucks_depot_mean'] else ""
-        print(f"  Toll (D25, D31): {summary['trucks']} trucks, column {shares.column}, mean share "
-              f"{summary['share_mean']:.3f} ({summary['share_min']:.3f} to {summary['share_max']:.3f}){fallback}")
+        fallback = f", depot mean for {summary['trucks_depot_mean']}" if summary["trucks_depot_mean"] else ""
+        print(
+            f"  Toll (D25, D31): {summary['trucks']} trucks, column {shares.column}, mean share "
+            f"{summary['share_mean']:.3f} ({summary['share_min']:.3f} to {summary['share_max']:.3f}){fallback}"
+        )
         return shares
 
     def _resolve_ghg_quota(self, country) -> bool:
         """D122 (b): True when the config's ghg_quota is on and `country` (the depot template's
         scenario,country) is in its country_scope. A quota that is on but out of scope is reported
         once and earns nothing (Depot C, GB)."""
-        quota = getattr(self.config, 'ghg_quota', None)
+        quota = getattr(self.config, "ghg_quota", None)
         if quota is None or not quota.enabled:
             return False
         applies = quota.applies_to(country)
         if applies:
             print(f"  GHG quota (D122): revenue per BET and year on, country {country}")
         else:
-            print(f"  GHG quota (D122): enabled, but the depot country {country!r} is outside its scope "
-                  f"{quota.country_scope!r}, no revenue")
+            print(
+                f"  GHG quota (D122): enabled, but the depot country {country!r} is outside its scope "
+                f"{quota.country_scope!r}, no revenue"
+            )
         return applies
 
     def _ghg_quota_terms(self, stage_idx: int, year: int) -> Optional[Dict]:
         """D122 (b): stage terms of the GHG quota revenue (tandem.plan.ghg_quota), None when off or out
         of scope. Positive = revenue."""
-        if not getattr(self, '_ghg_quota_active', False):
+        if not getattr(self, "_ghg_quota_active", False):
             return None
         from .ghg_quota import ghg_quota_stage_terms, ghg_quota_terms_by_vehicle
         from .residual import discount_factor
 
         rate = self.config.ghg_quota.rate(year)
         per_vehicle = ghg_quota_terms_by_vehicle(
-            self.fleet_state.history[stage_idx], rate, float(self.config.stage_duration_years), self.config.wacc,
-            discount_factor(year, min(self.config.stages), self.config.wacc))
+            self.fleet_state.history[stage_idx],
+            rate,
+            float(self.config.stage_duration_years),
+            self.config.wacc,
+            discount_factor(year, min(self.config.stages), self.config.wacc),
+        )
         return ghg_quota_stage_terms(per_vehicle, rate)
 
     def _co2_non_lp_sim_kg(self, stage_idx: int) -> Optional[float]:
         """D123 (b): with emissions.scope 'ttw_grid' the tailpipe of the stage's diesel trucks over the
         simulated period (co2_accounting.tailpipe_sim_kg), the part of the Scope 1 plus 2 limit the LP
         cannot change. None on 'depot_grid'."""
-        if getattr(self.config, 'emissions_scope', 'depot_grid') != 'ttw_grid':
+        if getattr(self.config, "emissions_scope", "depot_grid") != "ttw_grid":
             return None
         from .co2_accounting import tailpipe_sim_kg
-        return tailpipe_sim_kg(self.fleet_state.history[stage_idx], self._vehicle_km,
-                               self.config.diesel_tailpipe_co2.kg_per_km_value(), self._sim_duration_days)
+
+        return tailpipe_sim_kg(
+            self.fleet_state.history[stage_idx],
+            self._vehicle_km,
+            self.config.diesel_tailpipe_co2.kg_per_km_value(),
+            self._sim_duration_days,
+        )
 
     def _baseline_co2_kg(self, stage_result: Dict) -> float:
         """The stage-1 emissions auto_baseline calibrates the pathway on, kg per simulated period:
         depot grid (co2_sim_kg) on 'depot_grid', Scope 1 plus 2 on 'ttw_grid' (D123 b)."""
-        if getattr(self.config, 'emissions_scope', 'depot_grid') == 'ttw_grid':
+        if getattr(self.config, "emissions_scope", "depot_grid") == "ttw_grid":
             from .co2_accounting import ttw_grid_sim_kg
+
             return ttw_grid_sim_kg(stage_result)
-        return stage_result.get('co2_sim_kg') or 0
+        return stage_result.get("co2_sim_kg") or 0
 
     def _toll_rates(self, year: int):
         """(diesel, BET) toll EUR/km of a stage year. One source for terms, records and order."""
@@ -353,9 +387,16 @@ class SequentialStageOptimizer:
 
         diesel_rate, bet_rate = self._toll_rates(year)
         return toll_terms_by_vehicle(
-            plan_stage, annual_km, self._toll_shares.share_by_vehicle, diesel_rate, bet_rate,
-            float(self.config.stage_duration_years), self.config.wacc,
-            discount_factor(year, min(self.config.stages), self.config.wacc), *self._toll_levies(year))
+            plan_stage,
+            annual_km,
+            self._toll_shares.share_by_vehicle,
+            diesel_rate,
+            bet_rate,
+            float(self.config.stage_duration_years),
+            self.config.wacc,
+            discount_factor(year, min(self.config.stages), self.config.wacc),
+            *self._toll_levies(year),
+        )
 
     def _diesel_rate(self, year: int) -> float:
         """Diesel fuel EUR/km of a stage year: the D15 trajectory, else the flat rate. One source
@@ -376,29 +417,47 @@ class SequentialStageOptimizer:
         per_year, per_km = self._diesel_maintenance()
         out = {
             idx: diesel_savings_by_vehicle(
-                annual_km, self._diesel_rate(year), float(self.config.stage_duration_years), self.config.wacc,
-                discount_factor(year, base_year, self.config.wacc), per_year,
-                ic.capex_for(year) if ic is not None else None, ic.ls_years if ic is not None else None,
-                maintenance_eur_per_km=per_km)
+                annual_km,
+                self._diesel_rate(year),
+                float(self.config.stage_duration_years),
+                self.config.wacc,
+                discount_factor(year, base_year, self.config.wacc),
+                per_year,
+                ic.capex_for(year) if ic is not None else None,
+                ic.ls_years if ic is not None else None,
+                maintenance_eur_per_km=per_km,
+            )
             for idx, year in enumerate(self.config.stages)
         }
         if self._toll_shares is not None:
             # D25: the toll a truck saves as a BET, diesel minus BET toll at the stage's rates.
             from .toll import toll_savings_by_vehicle
+
             for idx, year in enumerate(self.config.stages):
                 diesel_rate, bet_rate = self._toll_rates(year)
                 toll = toll_savings_by_vehicle(
-                    annual_km, self._toll_shares.share_by_vehicle, diesel_rate, bet_rate,
-                    float(self.config.stage_duration_years), self.config.wacc,
-                    discount_factor(year, base_year, self.config.wacc), *self._toll_levies(year))
+                    annual_km,
+                    self._toll_shares.share_by_vehicle,
+                    diesel_rate,
+                    bet_rate,
+                    float(self.config.stage_duration_years),
+                    self.config.wacc,
+                    discount_factor(year, base_year, self.config.wacc),
+                    *self._toll_levies(year),
+                )
                 out[idx] = {vid: value + toll[vid] for vid, value in out[idx].items()}
-        if getattr(self, '_ghg_quota_active', False):
+        if getattr(self, "_ghg_quota_active", False):
             # D122 (b): the quota revenue a truck earns as a BET, equal for every truck of a stage.
             from .ghg_quota import ghg_quota_savings_by_vehicle
+
             for idx, year in enumerate(self.config.stages):
                 quota = ghg_quota_savings_by_vehicle(
-                    list(annual_km), self.config.ghg_quota.rate(year), float(self.config.stage_duration_years),
-                    self.config.wacc, discount_factor(year, base_year, self.config.wacc))
+                    list(annual_km),
+                    self.config.ghg_quota.rate(year),
+                    float(self.config.stage_duration_years),
+                    self.config.wacc,
+                    discount_factor(year, base_year, self.config.wacc),
+                )
                 out[idx] = {vid: value + quota[vid] for vid, value in out[idx].items()}
         return out
 
@@ -430,8 +489,12 @@ class SequentialStageOptimizer:
         values, toll_discounted_eur and the two rates of the stage. npv_discounted_tco subtracts
         toll_discounted_eur, so the TCO of the base run and of the diesel-only counterfactual
         carry the toll alike (tandem.plan.toll)."""
-        from .diesel_opex import (diesel_opex_for_stage, diesel_opex_split_present_value,
-                                  icet_capex_for_stage, icet_capex_for_stage_present_value)
+        from .diesel_opex import (
+            diesel_opex_for_stage,
+            diesel_opex_split_present_value,
+            icet_capex_for_stage,
+            icet_capex_for_stage_present_value,
+        )
         from .residual import discount_factor
 
         rate = self._diesel_rate(year)
@@ -442,42 +505,46 @@ class SequentialStageOptimizer:
         # D41 (b): discounted year by year inside the stage like REVOL-E-TION, then to the base year.
         to_base = discount_factor(year, min(self.config.stages), self.config.wacc)
         fuel_pv, maintenance_pv = diesel_opex_split_present_value(
-            *args, self.config.wacc, per_year, maintenance_eur_per_km=per_km)
+            *args, self.config.wacc, per_year, maintenance_eur_per_km=per_km
+        )
         discounted = (fuel_pv + maintenance_pv) * to_base
         n_icet = sum(1 for p in self.fleet_state.history[stage_idx].values() if p == "ICET")
         out = {
-            'diesel_opex_eur': undiscounted,
-            'diesel_opex_discounted_eur': discounted,
-            'diesel_fuel_discounted_eur': fuel_pv * to_base,
-            'diesel_maintenance_discounted_eur': maintenance_pv * to_base,
-            'diesel_opex_rate_eur_per_km': rate,
-            'diesel_maintenance_mode': self.config.vehicle_maintenance.mode,
-            'diesel_icet_count': n_icet,
-            'fleet_annual_km': float(sum(self._annual_km.values())),
+            "diesel_opex_eur": undiscounted,
+            "diesel_opex_discounted_eur": discounted,
+            "diesel_fuel_discounted_eur": fuel_pv * to_base,
+            "diesel_maintenance_discounted_eur": maintenance_pv * to_base,
+            "diesel_opex_rate_eur_per_km": rate,
+            "diesel_maintenance_mode": self.config.vehicle_maintenance.mode,
+            "diesel_icet_count": n_icet,
+            "fleet_annual_km": float(sum(self._annual_km.values())),
         }
         ic = self.config.icet_costs
         if ic is not None:
-            out['icet_capex_eur'] = icet_capex_for_stage(n_icet, ic.capex_for(year), ic.ls_years, duration)
-            out['icet_capex_discounted_eur'] = icet_capex_for_stage_present_value(
-                n_icet, ic.capex_for(year), ic.ls_years, duration, self.config.wacc) * to_base
+            out["icet_capex_eur"] = icet_capex_for_stage(n_icet, ic.capex_for(year), ic.ls_years, duration)
+            out["icet_capex_discounted_eur"] = (
+                icet_capex_for_stage_present_value(n_icet, ic.capex_for(year), ic.ls_years, duration, self.config.wacc)
+                * to_base
+            )
         # D25: toll of every truck, diesel and BET apart, from the same per-truck function as the
         # records and the D55 order. Not in npv_discounted_incl_diesel (D41 meaning kept).
         toll_terms = self._toll_terms(stage_idx, year, self.fleet_state.history[stage_idx], self._annual_km)
         if toll_terms is not None:
             from .toll import toll_stage_terms
+
             out.update(toll_stage_terms(toll_terms, *self._toll_rates(year), *self._toll_levies(year)))
         # D122 (b): GHG quota revenue of the stage's BET, a revenue, so added to the TCO (costs negative).
         quota = self._ghg_quota_terms(stage_idx, year)
         if quota is not None:
             out.update(quota)
-        if stage_result.get('npv_discounted') is not None:
-            out['npv_discounted_incl_diesel'] = stage_result['npv_discounted'] - discounted
+        if stage_result.get("npv_discounted") is not None:
+            out["npv_discounted_incl_diesel"] = stage_result["npv_discounted"] - discounted
             if ic is not None:
-                out['npv_discounted_tco'] = out['npv_discounted_incl_diesel'] - out['icet_capex_discounted_eur']
+                out["npv_discounted_tco"] = out["npv_discounted_incl_diesel"] - out["icet_capex_discounted_eur"]
                 if toll_terms is not None:
-                    out['npv_discounted_tco'] -= out['toll_discounted_eur']
+                    out["npv_discounted_tco"] -= out["toll_discounted_eur"]
                 if quota is not None:
-                    out['npv_discounted_tco'] += out['ghg_quota_revenue_discounted_eur']
+                    out["npv_discounted_tco"] += out["ghg_quota_revenue_discounted_eur"]
         return out
 
     def _vehicle_fields_for_stage(self, stage_idx: int, year: int, stage_result: Dict) -> Dict:
@@ -489,33 +556,51 @@ class SequentialStageOptimizer:
         Nothing here is allocated. See tandem.plan/vehicle_records.py."""
         from .diesel_opex import diesel_terms_by_vehicle
         from .residual import discount_factor
-        from .vehicle_records import (build_vehicle_records, find_summary_csv, fleet_totals,
-                                      read_vehicle_blocks, records_meta)
+        from .vehicle_records import (
+            build_vehicle_records,
+            find_summary_csv,
+            fleet_totals,
+            read_vehicle_blocks,
+            records_meta,
+        )
 
         diesel_terms = None
         if self._annual_km is not None:
             ic = self.config.icet_costs
             per_year, per_km = self._diesel_maintenance()
             diesel_terms = diesel_terms_by_vehicle(
-                self.fleet_state.history[stage_idx], self._annual_km, self._diesel_rate(year),
-                float(self.config.stage_duration_years), self.config.wacc,
+                self.fleet_state.history[stage_idx],
+                self._annual_km,
+                self._diesel_rate(year),
+                float(self.config.stage_duration_years),
+                self.config.wacc,
                 discount_factor(year, min(self.config.stages), self.config.wacc),
                 per_year,
-                ic.capex_for(year) if ic is not None else None, ic.ls_years if ic is not None else None,
-                maintenance_eur_per_km=per_km)
+                ic.capex_for(year) if ic is not None else None,
+                ic.ls_years if ic is not None else None,
+                maintenance_eur_per_km=per_km,
+            )
 
-        summary = find_summary_csv(stage_result.get('result_dir'))             if stage_result.get('status') == 'successful' else None
+        summary = (
+            find_summary_csv(stage_result.get("result_dir")) if stage_result.get("status") == "successful" else None
+        )
         units, fleet = read_vehicle_blocks(summary) if summary is not None else (None, {})
         toll_terms = None
         if self._annual_km is not None:
             toll_terms = self._toll_terms(stage_idx, year, self.fleet_state.history[stage_idx], self._annual_km)
-        df = stage_result.get('discount_factor')
+        df = stage_result.get("discount_factor")
         out = {
-            'vehicles': build_vehicle_records(
-                self.fleet_state, stage_idx, list(self.config.stages), discount_factor=df,
-                annual_km=self._vehicle_km, diesel_terms=diesel_terms, bet_blocks=units,
-                toll_terms=toll_terms),
-            'vehicles_meta': records_meta(),
+            "vehicles": build_vehicle_records(
+                self.fleet_state,
+                stage_idx,
+                list(self.config.stages),
+                discount_factor=df,
+                annual_km=self._vehicle_km,
+                diesel_terms=diesel_terms,
+                bet_blocks=units,
+                toll_terms=toll_terms,
+            ),
+            "vehicles_meta": records_meta(),
         }
         if summary is not None and df is not None:
             out.update(fleet_totals(fleet, float(df)))
@@ -546,17 +631,18 @@ class SequentialStageOptimizer:
 
         years = list(self.config.stages)
         purchases = {year: len(self.fleet_state.bet_purchases.get(idx, [])) for idx, year in enumerate(years)}
-        correction = vintage_correction_for_run(self.config, self.stage_results, purchases,
-                                                self.config.stage_scenarios_dir)
+        correction = vintage_correction_for_run(
+            self.config, self.stage_results, purchases, self.config.stage_scenarios_dir
+        )
         for year in years:
             stage = self.stage_results[year]
             delta = correction.by_stage[year]
-            stage['vintage_correction_discounted_eur'] = delta
-            if stage.get('npv_discounted_tco') is not None:
-                stage['npv_discounted_tco_vintage'] = stage['npv_discounted_tco'] - delta
+            stage["vintage_correction_discounted_eur"] = delta
+            if stage.get("npv_discounted_tco") is not None:
+                stage["npv_discounted_tco_vintage"] = stage["npv_discounted_tco"] - delta
         out = correction.to_dict()
-        out['bet_purchases_by_stage'] = {str(y): n for y, n in purchases.items()}
-        with open(self.output_dir / "vintage_correction.json", 'w') as f:
+        out["bet_purchases_by_stage"] = {str(y): n for y, n in purchases.items()}
+        with open(self.output_dir / "vintage_correction.json", "w") as f:
             json.dump(out, f, indent=2)
         print(f"  Vintage correction (D76, reported only): {correction.delta_discounted_eur:,.0f} EUR discounted")
         return out
@@ -565,10 +651,14 @@ class SequentialStageOptimizer:
         """D75 (a): depot grid, public charging and diesel tailpipe CO2 of the stage and their sum
         (tandem.plan.co2_accounting). The optimisation does not see these terms."""
         from .co2_accounting import stage_co2_terms
+
         tp = self.config.diesel_tailpipe_co2
-        return stage_co2_terms(stage_result, stage_result.get('vehicles') or [],
-                               float(self.config.stage_duration_years),
-                               tp.kg_per_km_value() if tp is not None else None)
+        return stage_co2_terms(
+            stage_result,
+            stage_result.get("vehicles") or [],
+            float(self.config.stage_duration_years),
+            tp.kg_per_km_value() if tp is not None else None,
+        )
 
     def optimize(self) -> Dict:
         """
@@ -578,66 +668,56 @@ class SequentialStageOptimizer:
         --------
         dict : Aggregated multi-stage results
         """
-        print(f"\n{'='*80}")
+        print(f"\n{'=' * 80}")
         print("TANDEM Sequential Multi-Stage Optimization")
-        print(f"{'='*80}\n")
+        print(f"{'=' * 80}\n")
 
         total_start = time.time()
 
         # Run each stage sequentially
         for stage_idx, year in enumerate(self.config.stages):
-            print(f"\n{'='*80}")
+            print(f"\n{'=' * 80}")
             print(f"STAGE {stage_idx + 1}/{len(self.config.stages)}: Year {year}")
-            print(f"{'='*80}")
+            print(f"{'=' * 80}")
 
             try:
                 stage_start = time.time()
 
                 # 1. Build scenario for this stage
-                stage_scenario_path = self._generate_stage_scenario(
-                    year=year,
-                    stage_idx=stage_idx
-                )
+                stage_scenario_path = self._generate_stage_scenario(year=year, stage_idx=stage_idx)
 
                 # 2. Run REVOL-E-TION optimization, unless a successful checkpoint
                 # for this stage already exists and resume is enabled.
                 checkpoint_dir = self._find_stage_checkpoint(year) if self.resume else None
                 if checkpoint_dir is not None:
-                    print(
-                        f"\n✓ Resuming from checkpoint: {checkpoint_dir.name} "
-                        "(status: successful, not re-solving)"
-                    )
+                    print(f"\n✓ Resuming from checkpoint: {checkpoint_dir.name} (status: successful, not re-solving)")
                     result_dir = checkpoint_dir
                 else:
-                    result_dir = self._run_revoletion(
-                        scenario_path=stage_scenario_path,
-                        year=year
-                    )
+                    result_dir = self._run_revoletion(scenario_path=stage_scenario_path, year=year)
 
                 # 3. Parse results
-                stage_result = self.results_parser.parse_stage_results(
-                    result_dir=result_dir,
-                    stage_year=year
-                )
+                stage_result = self.results_parser.parse_stage_results(result_dir=result_dir, stage_year=year)
                 # D96 (V7): LP status of the stage with revoletion.debugmode, nothing otherwise.
                 solver_stats = self._stage_solver_stats(resumed=checkpoint_dir is not None)
                 if solver_stats is not None:
-                    stage_result['solver_stats'] = solver_stats
+                    stage_result["solver_stats"] = solver_stats
                 # v4.4: a crashed and repeated REVOL-E-TION run is on record, absent otherwise.
-                if checkpoint_dir is None and getattr(self, '_last_revoletion_retries', None):
-                    stage_result['revoletion_retries'] = list(self._last_revoletion_retries)
+                if checkpoint_dir is None and getattr(self, "_last_revoletion_retries", None):
+                    stage_result["revoletion_retries"] = list(self._last_revoletion_retries)
                 # 3a. V6: closed energy balance of the stage from its full time series, before 3b
                 # reduces or deletes the file (tandem.plan.invariant_checks). Checked in step 8.
-                if stage_result.get('status') == 'successful':
-                    stage_result['energy_balance'] = self._stage_energy_balance(
-                        result_dir, stage_scenario_path, year, resumed=checkpoint_dir is not None)
+                if stage_result.get("status") == "successful":
+                    stage_result["energy_balance"] = self._stage_energy_balance(
+                        result_dir, stage_scenario_path, year, resumed=checkpoint_dir is not None
+                    )
                 # 3b. D71 (7): reduced stage time series into <run>/results_timeseries/. Without
                 # output.save_timeseries the full file, written for 3a only, is deleted.
-                if getattr(self.config, 'save_timeseries', False):
+                if getattr(self.config, "save_timeseries", False):
                     from .timeseries_export import export_stage
+
                     series = export_stage(result_dir, self.output_dir, year)
                     if series is not None:
-                        stage_result['timeseries_file'] = series
+                        stage_result["timeseries_file"] = series
                 else:
                     for full in Path(result_dir).glob("*_results_ts.feather"):
                         full.unlink()
@@ -645,22 +725,25 @@ class SequentialStageOptimizer:
                 # 4. Store results for next stage (explicit - no fragile detection).
                 # fleet_size is the fixed real depot size; fleet_electrified is the
                 # count of BET vehicles this stage (single-vehicle replacement).
-                stage_result['fleet_size'] = self.config.calculate_fleet_size(year)
-                stage_result['fleet_electrified'] = self.fleet_state.electrified_count()
+                stage_result["fleet_size"] = self.config.calculate_fleet_size(year)
+                stage_result["fleet_electrified"] = self.fleet_state.electrified_count()
                 # D54: a stage without BET has no Fleet block (ScenarioBuilder._apply_fleet_state),
                 # so the summary has no 'vehicles' row. Its fleet CAPEX is zero, not unknown.
-                if stage_result['fleet_electrified'] == 0 and stage_result.get('capex_prj_fleet') is None \
-                        and stage_result.get('status') == 'successful':
-                    stage_result['capex_prj_fleet'] = 0.0
+                if (
+                    stage_result["fleet_electrified"] == 0
+                    and stage_result.get("capex_prj_fleet") is None
+                    and stage_result.get("status") == "successful"
+                ):
+                    stage_result["capex_prj_fleet"] = 0.0
                 # D37: trucks per electrification class, available and electrified, and the
                 # share of driving days a class-3 truck would need an adapted tour on.
                 # None when the classes are not computed (c2_backup other than 'strict').
                 classes = self.fleet_state.class_report(stage_idx)
                 if classes is not None:
-                    stage_result['electrification_classes'] = classes
+                    stage_result["electrification_classes"] = classes
                 if self._annual_km is not None:
                     stage_result.update(self._diesel_opex_for_stage(stage_idx, year, stage_result))
-                elif getattr(self, '_ghg_quota_active', False):
+                elif getattr(self, "_ghg_quota_active", False):
                     # D122 (b): without the diesel term there is no TCO, the revenue is reported alone.
                     stage_result.update(self._ghg_quota_terms(stage_idx, year))
                 # D58 (v2.0): one record per truck, so every result can be split by class later.
@@ -669,9 +752,9 @@ class SequentialStageOptimizer:
                 stage_result.update(self._co2_terms_for_stage(stage_result))
                 # D71 (a): the stage's charging point park (tandem.plan.charging_points), also the
                 # lower bound of the next stage's park (Invariant 2).
-                park = getattr(self.scenario_builder, 'last_charging_park', None)
+                park = getattr(self.scenario_builder, "last_charging_park", None)
                 if park is not None:
-                    stage_result['charging_park'] = park
+                    stage_result["charging_park"] = park
                 self.stage_results[year] = stage_result
 
                 # 5. Print summary
@@ -679,32 +762,38 @@ class SequentialStageOptimizer:
 
                 # 5b. D123 (b): Scope 1 plus 2 budget, the LP cap and its check after the solve. Since
                 # D126 (a) public charging is inside the LP limit, the check is a consistency check.
-                budget = getattr(self.scenario_builder, 'last_co2_budget', None)
-                if budget is not None and stage_result.get('status') == 'successful':
+                budget = getattr(self.scenario_builder, "last_co2_budget", None)
+                if budget is not None and stage_result.get("status") == "successful":
                     from .co2_accounting import check_ttw_grid_budget
+
                     stage_result.update(budget)
-                    stage_result.update(check_ttw_grid_budget(
-                        stage_result, budget['co2_budget_limit_sim_kg'], year))
-                    if stage_result['co2_budget_exceeded']:
-                        public_t = (stage_result['co2_budget_public_charging_sim_kg'] or 0.0) / 1000
+                    stage_result.update(check_ttw_grid_budget(stage_result, budget["co2_budget_limit_sim_kg"], year))
+                    if stage_result["co2_budget_exceeded"]:
+                        public_t = (stage_result["co2_budget_public_charging_sim_kg"] or 0.0) / 1000
                         detail = (
                             f"D126 CO2 budget consistency check failed in stage {year}: Scope 1 plus 2 "
-                            f"{stage_result['co2_budget_ttw_grid_sim_kg']/1000:,.1f} t against the limit "
-                            f"{budget['co2_budget_limit_sim_kg']/1000:,.1f} t per simulated period, although the "
+                            f"{stage_result['co2_budget_ttw_grid_sim_kg'] / 1000:,.1f} t against the limit "
+                            f"{budget['co2_budget_limit_sim_kg'] / 1000:,.1f} t per simulated period, although the "
                             f"LP constraint holds depot grid plus public charging ({public_t:,.1f} t) within "
-                            f"{budget['co2_budget_lp_cap_sim_kg']/1000:,.1f} t. LP constraint and accounting "
-                            "disagree (factor or energy of public charging), a defect. Run stopped.")
+                            f"{budget['co2_budget_lp_cap_sim_kg'] / 1000:,.1f} t. LP constraint and accounting "
+                            "disagree (factor or energy of public charging), a defect. Run stopped."
+                        )
                         print(f"\n\u274c {detail}")
                         self._print_trajectory_summary()
-                        return {'error': 'co2_budget_inconsistent', 'error_detail': detail, 'infeasible_year': year,
-                                'completed_stages': self.stage_results, 'total_stages': len(self.config.stages)}
+                        return {
+                            "error": "co2_budget_inconsistent",
+                            "error_detail": detail,
+                            "infeasible_year": year,
+                            "completed_stages": self.stage_results,
+                            "total_stages": len(self.config.stages),
+                        }
 
                 # 6. Auto-baseline: use stage 1 actual CO2 as reference for pathway
                 if self.config.emissions_auto_baseline and stage_idx == 0:
                     co2_actual = self._baseline_co2_kg(stage_result)
                     if co2_actual > 0:
                         self.config.emissions_base_limit_kg = co2_actual
-                        print(f"  CO2 auto-baseline: {co2_actual/1000:,.1f} t from stage 1")
+                        print(f"  CO2 auto-baseline: {co2_actual / 1000:,.1f} t from stage 1")
 
                 stage_elapsed = time.time() - stage_start
                 stage_min, stage_sec = divmod(int(stage_elapsed), 60)
@@ -713,8 +802,8 @@ class SequentialStageOptimizer:
                 # 7. Stop on any stage that did not solve. A 'failed' stage carries no
                 # sizes, so the next stage would silently restart from the template
                 # and break Invariant 1 (inherited capacity).
-                stage_status = stage_result.get('status')
-                if stage_status != 'successful':
+                stage_status = stage_result.get("status")
+                if stage_status != "successful":
                     total_elapsed = time.time() - total_start
                     total_hrs, remainder = divmod(int(total_elapsed), 3600)
                     total_min, total_sec = divmod(remainder, 60)
@@ -722,11 +811,11 @@ class SequentialStageOptimizer:
                     self._print_trajectory_summary()
                     self._print_infeasibility_diagnostic(year, stage_status)
                     return {
-                        'error': 'infeasible_stage' if stage_status == 'infeasible' else 'failed_stage',
-                        'stage_status': stage_status,
-                        'infeasible_year': year,
-                        'completed_stages': self.stage_results,
-                        'total_stages': len(self.config.stages)
+                        "error": "infeasible_stage" if stage_status == "infeasible" else "failed_stage",
+                        "stage_status": stage_status,
+                        "infeasible_year": year,
+                        "completed_stages": self.stage_results,
+                        "total_stages": len(self.config.stages),
                     }
 
                 # 8. Hard chain checks (the internal project notes V6 and V2), only on a solved stage.
@@ -738,8 +827,13 @@ class SequentialStageOptimizer:
                 # before the solve (expected for a diesel_only chain from 2030 on). Loud, not silent.
                 print(f"\n\u274c {e}")
                 self._print_trajectory_summary()
-                return {'error': 'co2_budget_infeasible', 'error_detail': str(e), 'infeasible_year': year,
-                        'completed_stages': self.stage_results, 'total_stages': len(self.config.stages)}
+                return {
+                    "error": "co2_budget_infeasible",
+                    "error_detail": str(e),
+                    "infeasible_year": year,
+                    "completed_stages": self.stage_results,
+                    "total_stages": len(self.config.stages),
+                }
             except subprocess.TimeoutExpired as e:
                 print(f"\n❌ ERROR: Stage {year} timed out after {e.timeout}s")
                 raise
@@ -751,10 +845,8 @@ class SequentialStageOptimizer:
         vintage = self._apply_vintage_correction()
 
         # Aggregate results across all stages
-        aggregated = self.results_parser.aggregate_multi_stage_results(
-            self.stage_results
-        )
-        aggregated['vintage_correction'] = vintage
+        aggregated = self.results_parser.aggregate_multi_stage_results(self.stage_results)
+        aggregated["vintage_correction"] = vintage
 
         # Save final results
         self._save_results(aggregated)
@@ -859,28 +951,33 @@ class SequentialStageOptimizer:
         # relative path are copied to <run>/timeseries/ by main.py).
         cmd = [
             sys.executable,  # Use current Python interpreter (from venv)
-            '-m', 'revoletion',
-            '--scenario', str(scenario_path.absolute()),
-            '--output', str(self.revoletion_output_dir.absolute()),
-            '--input', str(self.output_dir.absolute()),
+            "-m",
+            "revoletion",
+            "--scenario",
+            str(scenario_path.absolute()),
+            "--output",
+            str(self.revoletion_output_dir.absolute()),
+            "--input",
+            str(self.output_dir.absolute()),
             # Skip the interactive HTML plot and its browser popup, and the detailed
             # per-timestep feather output: a sequential multi-stage run only reads
             # each stage's summary CSV, and popping up a browser window once per
             # stage is neither wanted nor appropriate for an unattended run.
-            '--largescalemode', 'True',
+            "--largescalemode",
+            "True",
         ]
         # D96 (V7): with revoletion.debugmode the solver writes its log to stdout ('tee'), which is
         # the only place the LP status and tolerance appear. Debug mode also raises the log level
         # and writes an LP dump of the model before the solve, the model and the solve are the
         # same (tests/test_d96_revoletion_provenance_debugmode.py). Off by default, then the
         # command line is the one of every run before D96.
-        debugmode = bool(getattr(self.config, 'revoletion_debugmode', False))
+        debugmode = bool(getattr(self.config, "revoletion_debugmode", False))
         if debugmode:
-            cmd += ['--debugmode', 'True']
+            cmd += ["--debugmode", "True"]
         # D159: revoletion.solver, opt-in. Unset passes no flag, REVOL-E-TION keeps its default (Gurobi).
-        solver = getattr(self.config, 'revoletion_solver', None)
+        solver = getattr(self.config, "revoletion_solver", None)
         if solver:
-            cmd += ['--solver', solver]
+            cmd += ["--solver", solver]
         self._last_solver_stats = None
 
         # Working directory stays the repo root so that relative input paths inside
@@ -899,12 +996,14 @@ class SequentialStageOptimizer:
         while True:
             result, result_dir = self._run_revoletion_once(cmd, working_dir, year)
             status, exception = revoletion_scenario_status(result_dir)
-            if status != 'failed' or len(self._last_revoletion_retries) >= REVOLETION_CRASH_RETRIES:
+            if status != "failed" or len(self._last_revoletion_retries) >= REVOLETION_CRASH_RETRIES:
                 break
-            self._last_revoletion_retries.append({'result_dir': result_dir.name, 'exception': exception})
-            print(f"  ⚠️  REVOL-E-TION crashed in stage {year} ({exception[:200]}), folder {result_dir.name} "
-                  f"kept, solving the same stage again (retry {len(self._last_revoletion_retries)} of "
-                  f"{REVOLETION_CRASH_RETRIES})")
+            self._last_revoletion_retries.append({"result_dir": result_dir.name, "exception": exception})
+            print(
+                f"  ⚠️  REVOL-E-TION crashed in stage {year} ({exception[:200]}), folder {result_dir.name} "
+                f"kept, solving the same stage again (retry {len(self._last_revoletion_retries)} of "
+                f"{REVOLETION_CRASH_RETRIES})"
+            )
             print("Running REVOL-E-TION...", end=" ", flush=True)
 
         if debugmode:
@@ -935,8 +1034,8 @@ class SequentialStageOptimizer:
         # Check stdout for debug messages (CO2 constraint, etc.)
         if "DEBUG" in result.stdout:
             print("\n  Debug output:")
-            for line in result.stdout.split('\n'):
-                if "DEBUG" in line or (line.strip().startswith('-') and 'CO2' in line):
+            for line in result.stdout.split("\n"):
+                if "DEBUG" in line or (line.strip().startswith("-") and "CO2" in line):
                     print(f"    {line}")
 
         print("✓")
@@ -956,54 +1055,56 @@ class SequentialStageOptimizer:
         text = (stdout or "") + "\n" + (stderr or "")
         Path(result_dir, SOLVER_LOG_NAME).write_text(text, encoding="utf-8")
         stats = parse_solver_log(text).to_dict()
-        stats['solver_log'] = SOLVER_LOG_NAME
+        stats["solver_log"] = SOLVER_LOG_NAME
         dumps = sorted(Path(result_dir).glob("*_model.lp"))
         if not dumps:
-            stats['lp_dump'] = "absent"
-        elif getattr(self.config, 'revoletion_keep_lp_dump', False):
-            stats['lp_dump'] = "kept"
+            stats["lp_dump"] = "absent"
+        elif getattr(self.config, "revoletion_keep_lp_dump", False):
+            stats["lp_dump"] = "kept"
         else:
             for dump in dumps:
                 dump.unlink()
-            stats['lp_dump'] = "deleted"
+            stats["lp_dump"] = "deleted"
         return stats
 
     def _stage_solver_stats(self, resumed: bool) -> Optional[Dict]:
         """D96 (V7): `solver_stats` of the stage just run, None without revoletion.debugmode (the
         stage JSON then stays as before). A stage taken from a checkpoint was not solved now and
         says so instead of carrying another stage's figures."""
-        if not getattr(self.config, 'revoletion_debugmode', False):
+        if not getattr(self.config, "revoletion_debugmode", False):
             return None
         if resumed:
-            return {'captured': False,
-                    'note': "stage resumed from a checkpoint, not solved in this run"}
-        return getattr(self, '_last_solver_stats', None)
+            return {"captured": False, "note": "stage resumed from a checkpoint, not solved in this run"}
+        return getattr(self, "_last_solver_stats", None)
 
     def _revoletion_env(self) -> Dict:
         """subprocess_env(), plus the sixth REVOL-E-TION adaptation's switch (D71 (7)). Set for
         every stage since v3.3: the V6 energy balance is computed from the full stage time series
         (_stage_energy_balance). Without output.save_timeseries the file is deleted right after."""
         from .timeseries_export import ENV_FLAG
+
         env = subprocess_env()
         env[ENV_FLAG] = "1"
         return env
 
-    def _stage_energy_balance(self, result_dir: Path, scenario_path: Path, year: int,
-                              resumed: bool = False) -> Dict:
+    def _stage_energy_balance(self, result_dir: Path, scenario_path: Path, year: int, resumed: bool = False) -> Dict:
         """V6: closed energy balance of a solved stage from REVOL-E-TION's full result time series
         (tandem.plan.invariant_checks.stage_energy_balance), written into the stage JSON as
         `energy_balance`. A stage resumed from a checkpoint whose time series is already gone is
         marked unavailable, a fresh stage without the file is an error."""
-        from .invariant_checks import (EnergyBalanceError, read_result_timeseries, stage_energy_balance,
-                                       top_level_blocks)
+        from .invariant_checks import EnergyBalanceError, read_result_timeseries, stage_energy_balance, top_level_blocks
+
         hits = sorted(Path(result_dir).glob("*_results_ts.feather"))
         if not hits:
             if resumed:
-                return {"status": "unavailable",
-                        "reason": "stage resumed from a checkpoint whose time series was already removed"}
+                return {
+                    "status": "unavailable",
+                    "reason": "stage resumed from a checkpoint whose time series was already removed",
+                }
             raise EnergyBalanceError(
                 f"V6: stage {year} wrote no *_results_ts.feather in {result_dir}, the energy balance "
-                "cannot be computed (REVOLETION_SAVE_TIMESERIES not honoured?)")
+                "cannot be computed (REVOLETION_SAVE_TIMESERIES not honoured?)"
+            )
         balance = stage_energy_balance(read_result_timeseries(hits[-1]), top_level_blocks(scenario_path))
         print(f"  Energy balance (V6): relative residual {balance['residual_rel']:.1e}")
         return balance
@@ -1012,7 +1113,8 @@ class SequentialStageOptimizer:
         """V6 (energy balance of this stage) and V2 (no capacity below the previous stage),
         tandem.plan.invariant_checks. Raises an InvariantViolation on a violation."""
         from .invariant_checks import check_capacity_monotonic, check_energy_balance
-        check_energy_balance(year, stage_result.get('energy_balance'))
+
+        check_energy_balance(year, stage_result.get("energy_balance"))
         if stage_idx > 0:
             prev_year = self.config.stages[stage_idx - 1]
             check_capacity_monotonic(prev_year, self.stage_results[prev_year], year, stage_result)
@@ -1022,33 +1124,33 @@ class SequentialStageOptimizer:
         print("\nResults:")
 
         # Handle infeasible scenarios
-        if results.get('status') == 'infeasible':
+        if results.get("status") == "infeasible":
             print("  ❌ INFEASIBLE - no solution found!")
             return
 
         # Financials on one line
-        npv_disc = results.get('npv_discounted') or 0
-        capex = results.get('capex_prj') or 0
-        opex = results.get('opex_prj') or 0
+        npv_disc = results.get("npv_discounted") or 0
+        capex = results.get("capex_prj") or 0
+        opex = results.get("opex_prj") or 0
         print(f"  NPV (disc.): €{npv_disc:,.0f}  |  CAPEX: €{capex:,.0f}  |  OPEX: €{opex:,.0f}")
 
         # Investments - compact single line per tech with new capacity shown
         invest_parts = []
         for block_cfg in self.config.investable_blocks:
             # Grid uses special keys (bidirectional: g2s/s2g)
-            if block_cfg.name == 'grid':
-                total = results.get('grid_size_g2s', 0) or 0
-                new = results.get('grid_size_g2s_invest', 0) or 0
+            if block_cfg.name == "grid":
+                total = results.get("grid_size_g2s", 0) or 0
+                new = results.get("grid_size_g2s_invest", 0) or 0
             else:
-                total = results.get(f'{block_cfg.name}_size_total', 0) or 0
-                new = results.get(f'{block_cfg.name}_size_invest', 0) or 0
+                total = results.get(f"{block_cfg.name}_size_total", 0) or 0
+                new = results.get(f"{block_cfg.name}_size_invest", 0) or 0
 
             if total > 0:
                 unit = get_unit(block_cfg.name)
-                if unit in ['kW', 'kWh', 'kWp']:
-                    new_str = f" (+{new/1000:.1f})" if new > 0 else ""
-                    invest_parts.append(f"{block_cfg.name.upper()} {total/1000:.1f} {unit}{new_str}")
-                elif unit == 'vehicles':
+                if unit in ["kW", "kWh", "kWp"]:
+                    new_str = f" (+{new / 1000:.1f})" if new > 0 else ""
+                    invest_parts.append(f"{block_cfg.name.upper()} {total / 1000:.1f} {unit}{new_str}")
+                elif unit == "vehicles":
                     new_str = f" (+{int(new)})" if new > 0 else ""
                     invest_parts.append(f"{block_cfg.name} {int(total):,} {unit}{new_str}")
                 else:
@@ -1059,9 +1161,9 @@ class SequentialStageOptimizer:
             print(f"  {' | '.join(invest_parts)}")
 
         # CO2
-        co2 = results.get('co2_sim_kg') or 0
+        co2 = results.get("co2_sim_kg") or 0
         if co2 > 0:
-            print(f"  CO2: {co2/1000:,.1f} t")
+            print(f"  CO2: {co2 / 1000:,.1f} t")
 
         # Check for binding constraints
         self._print_binding_constraints(year, results)
@@ -1071,8 +1173,8 @@ class SequentialStageOptimizer:
         binding = []
 
         # Check invest_max constraint
-        capex = results.get('capex_prj') or 0
-        invest_max = results.get('invest_max')
+        capex = results.get("capex_prj") or 0
+        invest_max = results.get("invest_max")
         if invest_max is None:
             # Try to get from scenario file
             invest_max = self._get_stage_invest_max(year)
@@ -1082,20 +1184,23 @@ class SequentialStageOptimizer:
             if utilization >= 0.99:  # Within 1% of limit
                 binding.append(f"invest_max: €{capex:,.0f} / €{invest_max:,.0f} (100% utilized)")
             elif utilization >= 0.90:
-                binding.append(f"invest_max: €{capex:,.0f} / €{invest_max:,.0f} ({utilization*100:.0f}% utilized)")
+                binding.append(f"invest_max: €{capex:,.0f} / €{invest_max:,.0f} ({utilization * 100:.0f}% utilized)")
 
         # Check CO2 constraint
-        co2_actual = results.get('co2_sim_kg') or 0
-        co2_limit = results.get('co2_limit_kg')
+        co2_actual = results.get("co2_sim_kg") or 0
+        co2_limit = results.get("co2_limit_kg")
         if co2_limit is None:
             co2_limit = self.config.calculate_co2_limit(year)
 
         if co2_limit and co2_limit < 999999999 and co2_actual > 0:
             co2_utilization = co2_actual / co2_limit
             if co2_utilization >= 0.99:  # Within 1% of limit
-                binding.append(f"CO2 limit: {co2_actual/1000:,.1f} / {co2_limit/1000:,.1f} t (100% utilized)")
+                binding.append(f"CO2 limit: {co2_actual / 1000:,.1f} / {co2_limit / 1000:,.1f} t (100% utilized)")
             elif co2_utilization >= 0.90:
-                binding.append(f"CO2 limit: {co2_actual/1000:,.1f} / {co2_limit/1000:,.1f} t ({co2_utilization*100:.0f}% utilized)")
+                binding.append(
+                    f"CO2 limit: {co2_actual / 1000:,.1f} / {co2_limit / 1000:,.1f} t "
+                    f"({co2_utilization * 100:.0f}% utilized)"
+                )
 
         # Print binding constraints
         if binding:
@@ -1114,11 +1219,12 @@ class SequentialStageOptimizer:
         stage_scenario_path = self.config.stage_scenarios_dir / f"scenario_stage_{year}.csv"
         if stage_scenario_path.exists():
             import pandas as pd
+
             df = pd.read_csv(stage_scenario_path, dtype=str, keep_default_na=False)
-            mask = (df['block'] == 'scenario') & (df['key'] == 'invest_max')
+            mask = (df["block"] == "scenario") & (df["key"] == "invest_max")
             if mask.any():
                 # Find the scenario column (not 'block', 'key', 'unit', 'info')
-                scenario_cols = [c for c in df.columns if c not in ['block', 'key', 'unit', 'info']]
+                scenario_cols = [c for c in df.columns if c not in ["block", "key", "unit", "info"]]
                 if scenario_cols:
                     val = df.loc[mask, scenario_cols[0]].values[0]
                     try:
@@ -1132,18 +1238,18 @@ class SequentialStageOptimizer:
     def _fmt_compact(val, unit, width=10):
         """Format value compactly: use k/M suffixes for large numbers."""
         w = width - 1  # reserve 1 char for suffix (M/k)
-        if unit == '€':
+        if unit == "€":
             if abs(val) >= 1_000_000:
-                return f"{val/1_000_000:>{w}.2f}M"
+                return f"{val / 1_000_000:>{w}.2f}M"
             elif abs(val) >= 1_000:
-                return f"{val/1_000:>{w}.1f}k"
+                return f"{val / 1_000:>{w}.1f}k"
             else:
                 return f"{val:>{width},.0f}"
-        elif unit in ['kW', 'kWh', 'kWp']:
+        elif unit in ["kW", "kWh", "kWp"]:
             return f"{val:>{width}.1f}"
-        elif unit == 'kg':  # CO2 in tons (pre-divided by 1000)
+        elif unit == "kg":  # CO2 in tons (pre-divided by 1000)
             return f"{val:>{width},.0f}"
-        elif unit == 'veh':
+        elif unit == "veh":
             return f"{int(val):>{width},}"
         else:
             return f"{val:>{width},.0f}"
@@ -1151,12 +1257,10 @@ class SequentialStageOptimizer:
     def _get_base_values(self) -> dict:
         """Extract initial config values from template scenario for Base column."""
         df = self.scenario_builder.template
-        column = self.scenario_column or [
-            c for c in df.columns if c not in ['block', 'key']
-        ][0]
+        column = self.scenario_column or [c for c in df.columns if c not in ["block", "key"]][0]
 
         def get_val(block, key):
-            mask = (df['block'] == block) & (df['key'] == key)
+            mask = (df["block"] == block) & (df["key"] == key)
             if mask.any():
                 v = df.loc[mask, column].values[0]
                 try:
@@ -1166,10 +1270,10 @@ class SequentialStageOptimizer:
             return 0
 
         return {
-            'fleet_size': get_val('bev', 'num'),
-            'pv_existing': get_val('pv', 'size_existing') / 1000,   # kWp
-            'ess_existing': get_val('ess', 'size_existing') / 1000,  # kWh
-            'grid_existing': get_val('grid', 'size_g2s_existing') / 1000,  # kW
+            "fleet_size": get_val("bev", "num"),
+            "pv_existing": get_val("pv", "size_existing") / 1000,  # kWp
+            "ess_existing": get_val("ess", "size_existing") / 1000,  # kWh
+            "grid_existing": get_val("grid", "size_g2s_existing") / 1000,  # kW
         }
 
     def _print_trajectory_summary(self):
@@ -1184,7 +1288,7 @@ class SequentialStageOptimizer:
         # Build separator line: ─ for spaces, ┼ for │
         # Header pattern: {label:<15} │ {base:>col_w} │ {y1:>col_w} │ ...
         # Separator:       ───...───── ┼ ───...────── ┼ ───...──────
-        sep = '─' * 15 + '─┼─' + '─' * col_w + ('─┼─' + '─' * col_w) * len(years)
+        sep = "─" * 15 + "─┼─" + "─" * col_w + ("─┼─" + "─" * col_w) * len(years)
         table_w = len(sep)
 
         print(f"\n{'─' * table_w}")
@@ -1203,11 +1307,11 @@ class SequentialStageOptimizer:
 
         # Infrastructure rows: total + (invested)
         infra_metrics = [
-            ('fleet_size', 'Fleet (veh)', 'veh', 1, None, 'fleet_size'),
-            ('fleet_electrified', 'Fleet BET (veh)', 'veh', 1, None, None),
-            ('pv_size_total', 'PV total', 'kWp', 1000, 'pv_size_invest', 'pv_existing'),
-            ('ess_size_total', 'ESS total', 'kWh', 1000, 'ess_size_invest', 'ess_existing'),
-            ('grid_size_g2s', 'Grid total', 'kW', 1000, 'grid_size_g2s_invest', 'grid_existing'),
+            ("fleet_size", "Fleet (veh)", "veh", 1, None, "fleet_size"),
+            ("fleet_electrified", "Fleet BET (veh)", "veh", 1, None, None),
+            ("pv_size_total", "PV total", "kWp", 1000, "pv_size_invest", "pv_existing"),
+            ("ess_size_total", "ESS total", "kWh", 1000, "ess_size_invest", "ess_existing"),
+            ("grid_size_g2s", "Grid total", "kW", 1000, "grid_size_g2s_invest", "grid_existing"),
         ]
 
         for key, label, unit, divisor, invest_key, base_key in infra_metrics:
@@ -1221,10 +1325,7 @@ class SequentialStageOptimizer:
 
             # Invested sub-row (if applicable)
             if invest_key:
-                has_invest = any(
-                    (self.stage_results[y].get(invest_key, 0) or 0) > 0
-                    for y in years
-                )
+                has_invest = any((self.stage_results[y].get(invest_key, 0) or 0) > 0 for y in years)
                 if has_invest:
                     row = f"{'  (+invested)':<15} │ {'':>{col_w}}"
                     for year in years:
@@ -1240,10 +1341,10 @@ class SequentialStageOptimizer:
 
         # Financial/emissions metrics
         fin_metrics = [
-            ('npv_discounted', 'NPV disc (€)', '€', 1),
-            ('capex_prj', 'CAPEX (€)', '€', 1),
-            ('opex_prj', 'OPEX (€)', '€', 1),
-            ('co2_sim_kg', 'CO2 (t)', 'kg', 1000),
+            ("npv_discounted", "NPV disc (€)", "€", 1),
+            ("capex_prj", "CAPEX (€)", "€", 1),
+            ("opex_prj", "OPEX (€)", "€", 1),
+            ("co2_sim_kg", "CO2 (t)", "kg", 1000),
         ]
 
         for key, label, unit, divisor in fin_metrics:
@@ -1258,11 +1359,11 @@ class SequentialStageOptimizer:
 
         print(f"{'─' * table_w}\n")
 
-    def _print_infeasibility_diagnostic(self, year: int, status: str = 'infeasible'):
+    def _print_infeasibility_diagnostic(self, year: int, status: str = "infeasible"):
         """Print diagnostic information for a stage that did not solve."""
-        print(f"\n{'='*80}")
+        print(f"\n{'=' * 80}")
         print(f"❌ MULTI-STAGE OPTIMIZATION STOPPED - STAGE STATUS {str(status).upper()}")
-        print(f"{'='*80}")
+        print(f"{'=' * 80}")
         print(f"Stage {year} has status '{status}' - no usable solution.")
         print("\nNote: REVOL-E-TION reports Gurobi's INF_OR_UNBD as 'infeasible'. If only")
         print("cost parameters changed against a feasible run, the LP is most likely")
@@ -1276,49 +1377,48 @@ class SequentialStageOptimizer:
 
         # Config-driven suggestions
         co2_limit = self.config.calculate_co2_limit(year)
-        print(f"  • Increase CO2 limit (current: {co2_limit/1000:.0f} t)")
+        print(f"  • Increase CO2 limit (current: {co2_limit / 1000:.0f} t)")
         electrified = self.fleet_state.electrified_count()
-        print(f"  • Reduce electrified fleet target (current: {electrified}/{self.fleet_state.fleet_size} BET at {year})")
+        print(
+            f"  • Reduce electrified fleet target (current: {electrified}/{self.fleet_state.fleet_size} BET at {year})"
+        )
         print("  • Relax technology cost constraints")
         print("  • Check scenario constraints in template CSV")
 
         print(f"\nCompleted stages: {list(self.stage_results.keys())}")
-        print(f"{'='*80}\n")
+        print(f"{'=' * 80}\n")
 
     def _print_final_summary(self, aggregated: Dict):
         """Print final multi-stage summary."""
-        print(f"{'='*80}")
+        print(f"{'=' * 80}")
         print("MULTI-STAGE OPTIMIZATION COMPLETE")
-        print(f"{'='*80}")
+        print(f"{'=' * 80}")
         print(f"Total NPV (discounted): €{aggregated['total_npv']:,.0f}")
         print(f"Total CAPEX: €{aggregated['total_capex']:,.0f}")
-        print(
-            f"  of which depot energy system (pv+ess+grid+core+dem): "
-            f"€{aggregated['total_capex_depot']:,.0f}"
-        )
+        print(f"  of which depot energy system (pv+ess+grid+core+dem): €{aggregated['total_capex_depot']:,.0f}")
         print(f"  of which vehicle fleet: €{aggregated['total_capex_fleet']:,.0f}")
 
         # Fleet electrification trajectory (fixed fleet size, BET share grows)
         years = sorted(self.stage_results.keys())
         fleet_size = self.config.calculate_fleet_size(years[0])
-        base_electrified = self.stage_results[years[0]].get('fleet_electrified', 0)
-        final_electrified = self.stage_results[years[-1]].get('fleet_electrified', 0)
+        base_electrified = self.stage_results[years[0]].get("fleet_electrified", 0)
+        final_electrified = self.stage_results[years[-1]].get("fleet_electrified", 0)
         print(
             f"Fleet: {fleet_size} vehicles (fixed), BET {base_electrified} → "
             f"{final_electrified} ({years[0]}→{years[-1]})"
         )
 
-        print(f"{'='*80}\n")
+        print(f"{'=' * 80}\n")
 
     def _save_results(self, aggregated: Dict):
         """Save aggregated results to JSON and CSV."""
         # Save full results as JSON
         json_path = self.output_dir / "multi_stage_results.json"
-        with open(json_path, 'w') as f:
-            json.dump(aggregated['stage_results'], f, indent=2, default=str)
+        with open(json_path, "w") as f:
+            json.dump(aggregated["stage_results"], f, indent=2, default=str)
         print(f"\n✓ Results saved to: {_shown(json_path)}")
 
         # Save investment timeline as CSV
         csv_path = self.output_dir / "investment_timeline.csv"
-        aggregated['investment_timeline'].to_csv(csv_path, index=False)
+        aggregated["investment_timeline"].to_csv(csv_path, index=False)
         print(f"✓ Timeline saved to: {_shown(csv_path)}")

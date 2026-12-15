@@ -18,7 +18,7 @@ def test_without_own_points_the_floor_is_the_previous_park():
 def test_own_points_come_off_their_level_only():
     prev = {50.0: 6, 150.0: 2}
     assert cp.shared_park_floor(prev, 2, 50.0) == {50.0: 4, 150.0: 2}
-    assert prev == {50.0: 6, 150.0: 2}          # input untouched
+    assert prev == {50.0: 6, 150.0: 2}  # input untouched
 
 
 def test_floor_never_negative():

@@ -32,6 +32,7 @@ def _share(log, vehicle, flag, hhmm):
 # 1. builder
 # ---------------------------------------------------------------------------
 
+
 class TestBuilderShares:
     def test_column_names(self):
         assert SHARE_OF == {"atbase": "atbase_share", "atac": "atac_share", "atdc": "atdc_share"}
@@ -41,10 +42,12 @@ class TestBuilderShares:
     def test_depot_stop_inside_a_step_counts_with_its_minutes(self):
         # 10:05 to 10:25 at the depot: no full 15-min step, so no boolean step at all,
         # but 10 of 15 min in the 10:00 step and 10 of 15 min in the 10:15 step.
-        tracks = _tracks([
-            _track("A", "08:00", "10:05", home_base=True),
-            _track("A", "10:25", "12:00", home_base=False),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "08:00", "10:05", home_base=True),
+                _track("A", "10:25", "12:00", home_base=False),
+            ]
+        )
         log = build_bev_log(tracks, _index())
         assert not _steps(log, "bev0", "atbase") & {_step("10:00"), _step("10:15")}
         assert _share(log, "bev0", "atbase", "10:00") == pytest.approx(10 / 15)
@@ -53,32 +56,38 @@ class TestBuilderShares:
         assert _share(log, "bev0", "atbase", "10:30") == 0.0
 
     def test_seconds_precision(self):
-        tracks = _tracks([
-            _track("A", "2025-01-06 08:00:00", "2025-01-06 10:05:30", home_base=True),
-            _track("A", "2025-01-06 10:10:00", "2025-01-06 12:00:00"),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "2025-01-06 08:00:00", "2025-01-06 10:05:30", home_base=True),
+                _track("A", "2025-01-06 10:10:00", "2025-01-06 12:00:00"),
+            ]
+        )
         log = build_bev_log(tracks, _index())
         assert _share(log, "bev0", "atbase", "10:00") == pytest.approx(270 / 900)
 
     def test_boolean_columns_are_unchanged(self):
-        tracks = _tracks([
-            _track("A", "06:07", "08:52", home_base=True),
-            _track("A", "09:31", "10:03", rest_area=True),
-            _track("A", "11:00", "11:40", home_base=True),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:07", "08:52", home_base=True),
+                _track("A", "09:31", "10:03", rest_area=True),
+                _track("A", "11:00", "11:40", home_base=True),
+            ]
+        )
         with_shares = build_bev_log(tracks, _index(), infrastructure=_infra())
         without = build_bev_log(tracks, _index(), infrastructure=_infra(), with_shares=False)
         pd.testing.assert_frame_equal(with_shares[without.columns], without)
         assert list(without.columns.get_level_values(1)) == list(BASE_ATTRIBUTES)
 
     def test_boolean_true_means_share_one_and_shares_never_exceed_one(self):
-        tracks = _tracks([
-            _track("A", "06:07", "08:52", home_base=True),
-            _track("A", "09:31", "10:03", rest_area=True),
-            _track("A", "10:20", "10:20", rest_area=True),  # zero duration
-            _track("A", "11:00", "11:40", home_base=True),
-            _track("A", "11:10", "11:50", home_base=True),  # overlaps the previous track
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:07", "08:52", home_base=True),
+                _track("A", "09:31", "10:03", rest_area=True),
+                _track("A", "10:20", "10:20", rest_area=True),  # zero duration
+                _track("A", "11:00", "11:40", home_base=True),
+                _track("A", "11:10", "11:50", home_base=True),  # overlaps the previous track
+            ]
+        )
         log = build_bev_log(tracks, _index(), infrastructure=_infra())
         total = np.zeros(len(log))
         for flag, share in SHARE_OF.items():
@@ -91,10 +100,12 @@ class TestBuilderShares:
 
     def test_external_share_follows_the_d34_rules(self):
         # Motorway stop 08:05 to 08:40 (35 min >= 15 min): DC share 10/15, 1, 10/15.
-        tracks = _tracks([
-            _track("A", "06:00", "08:05", rest_area=True),
-            _track("A", "08:40", "10:00", home_base=True),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:00", "08:05", rest_area=True),
+                _track("A", "08:40", "10:00", home_base=True),
+            ]
+        )
         log = build_bev_log(tracks, _index(), infrastructure=_infra())
         assert _share(log, "bev0", "atdc", "08:00") == pytest.approx(10 / 15)
         assert _share(log, "bev0", "atdc", "08:15") == 1.0
@@ -104,24 +115,27 @@ class TestBuilderShares:
 
     def test_external_share_needs_the_whole_stop_to_reach_min_stop(self):
         # 08:05 to 08:17, 12 min: below 15 min, no external share anywhere.
-        tracks = _tracks([
-            _track("A", "06:00", "08:05", rest_area=True),
-            _track("A", "08:17", "10:00", home_base=True),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:00", "08:05", rest_area=True),
+                _track("A", "08:17", "10:00", home_base=True),
+            ]
+        )
         log = build_bev_log(tracks, _index(), infrastructure=_infra())
         assert log[("bev0", "atdc_share")].sum() == 0.0
         # the same 12 min at the depot count, the minimum stop is a public charging rule
-        tracks = _tracks([
-            _track("A", "06:00", "08:05", home_base=True),
-            _track("A", "08:17", "10:00", home_base=True),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:00", "08:05", home_base=True),
+                _track("A", "08:17", "10:00", home_base=True),
+            ]
+        )
         log = build_bev_log(tracks, _index())
         assert _share(log, "bev0", "atbase", "08:00") == pytest.approx(10 / 15)
         assert _share(log, "bev0", "atbase", "08:15") == pytest.approx(2 / 15)
 
     def test_no_external_share_without_infrastructure(self):
-        tracks = _tracks([_track("A", "06:00", "08:05", rest_area=True),
-                          _track("A", "09:40", "10:00", home_base=True)])
+        tracks = _tracks([_track("A", "06:00", "08:05", rest_area=True), _track("A", "09:40", "10:00", home_base=True)])
         log = build_bev_log(tracks, _index())
         assert log[("bev0", "atdc_share")].sum() == 0.0 and log[("bev0", "atac_share")].sum() == 0.0
 
@@ -137,10 +151,12 @@ class TestBuilderShares:
 
     def test_depot_hours_are_the_stop_time(self):
         # Shares add up to the exact stop duration inside the window.
-        tracks = _tracks([
-            _track("A", "06:07", "08:52", home_base=True),
-            _track("A", "13:31", "14:03"),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:07", "08:52", home_base=True),
+                _track("A", "13:31", "14:03"),
+            ]
+        )
         log = build_bev_log(tracks, _index(), assume_depot_before_first_track=False)
         hours = log[("bev0", "atbase_share")].sum() * 0.25
         assert hours == pytest.approx((13 * 60 + 31 - (8 * 60 + 52)) / 60)
@@ -159,8 +175,7 @@ class TestBuilderShares:
         src = tmp_path / "tracks.csv"
         tracks.to_csv(src, index=False)
         out = tmp_path / "log.csv"
-        main(["--tracks", str(src), "--out", str(out), "--start", "2025-01-06", "--end", "2025-01-07",
-              "--no-shares"])
+        main(["--tracks", str(src), "--out", str(out), "--start", "2025-01-06", "--end", "2025-01-07", "--no-shares"])
         assert out.read_text(encoding="utf-8").splitlines()[1].count("_share") == 0
         main(["--tracks", str(src), "--out", str(out), "--start", "2025-01-06", "--end", "2025-01-07"])
         assert out.read_text(encoding="utf-8").splitlines()[1].count("_share") == 3
@@ -169,6 +184,7 @@ class TestBuilderShares:
 # ---------------------------------------------------------------------------
 # 2. year profile (D29 wall-clock mapping)
 # ---------------------------------------------------------------------------
+
 
 class TestYearProfileShares:
     """One observed week, Mon 2023-11-13 to Mon 2023-11-20 (no DST change), one truck
@@ -184,15 +200,28 @@ class TestYearProfileShares:
 
         tz = "Europe/Berlin"
         track = {
-            "vehicle_id": "secret_E", "distance_km": 3.0, "energy_consumption_kwh_cleaned": 7.0,
-            "avg_energy_consumption_kwh/km_cleaned": 1.0, "home_base": True, "cid": -1,
-            "rest_area": False, "service_area_fuel": False, "industrial_area": False,
+            "vehicle_id": "secret_E",
+            "distance_km": 3.0,
+            "energy_consumption_kwh_cleaned": 7.0,
+            "avg_energy_consumption_kwh/km_cleaned": 1.0,
+            "home_base": True,
+            "cid": -1,
+            "rest_area": False,
+            "service_area_fuel": False,
+            "industrial_area": False,
             "start_time": str(pd.Timestamp("2023-11-19 02:00").tz_localize(tz)),
             "stop_time": str(pd.Timestamp("2023-11-19 02:07").tz_localize(tz)),
         }
-        return build_year_bev_log(pd.DataFrame([track]), obs_start="2023-11-13", obs_end="2023-11-20",
-                                  sim_start="2024-12-30", sim_days=cls.SIM_DAYS, holidays={},
-                                  freq="15min", tz=tz)
+        return build_year_bev_log(
+            pd.DataFrame([track]),
+            obs_start="2023-11-13",
+            obs_end="2023-11-20",
+            sim_start="2024-12-30",
+            sim_days=cls.SIM_DAYS,
+            holidays={},
+            freq="15min",
+            tz=tz,
+        )
 
     @staticmethod
     def _at(log, local):
@@ -213,8 +242,7 @@ class TestYearProfileShares:
 
     def test_repeated_autumn_hour_gets_the_share_twice(self, profile):
         log = profile.year_log
-        both = log[(log.index.tz_convert("Europe/Berlin").tz_localize(None)
-                    == pd.Timestamp("2025-10-26 02:00"))]
+        both = log[(log.index.tz_convert("Europe/Berlin").tz_localize(None) == pd.Timestamp("2025-10-26 02:00"))]
         assert len(both) == 2
         assert np.allclose(both[("bev0", "atbase_share")].to_numpy(), 8 / 15)
         assert both[("bev0", "consumption")].sum() * 0.25 / 1000 == pytest.approx(7.0)
@@ -231,8 +259,9 @@ class TestYearProfileShares:
     def test_checks_report_the_shares(self, profile):
         from tandem.prepare.year_profile import year_profile_checks
 
-        report = year_profile_checks(profile.observed_log, profile.year_log, profile.week_starts,
-                                     sim_days=self.SIM_DAYS)
+        report = year_profile_checks(
+            profile.observed_log, profile.year_log, profile.week_starts, sim_days=self.SIM_DAYS
+        )
         assert report["passed"]
         syn = report["availability_shares"]["synthetic"]
         assert syn["present"]
@@ -252,13 +281,25 @@ class TestYearProfileShares:
 
         tz = "Europe/Berlin"
         track = {
-            "vehicle_id": "x", "distance_km": 3.0, "energy_consumption_kwh_cleaned": 7.0,
-            "avg_energy_consumption_kwh/km_cleaned": 1.0, "home_base": True, "cid": -1,
+            "vehicle_id": "x",
+            "distance_km": 3.0,
+            "energy_consumption_kwh_cleaned": 7.0,
+            "avg_energy_consumption_kwh/km_cleaned": 1.0,
+            "home_base": True,
+            "cid": -1,
             "start_time": str(pd.Timestamp("2023-11-19 02:00").tz_localize(tz)),
             "stop_time": str(pd.Timestamp("2023-11-19 02:07").tz_localize(tz)),
         }
-        prof = build_year_bev_log(pd.DataFrame([track]), obs_start="2023-11-13", obs_end="2023-11-20",
-                                  sim_start="2024-12-30", sim_days=7, holidays={}, tz=tz, with_shares=False)
+        prof = build_year_bev_log(
+            pd.DataFrame([track]),
+            obs_start="2023-11-13",
+            obs_end="2023-11-20",
+            sim_start="2024-12-30",
+            sim_days=7,
+            holidays={},
+            tz=tz,
+            with_shares=False,
+        )
         assert list(prof.year_log.columns.get_level_values(1)) == list(BASE_ATTRIBUTES)
         report = year_profile_checks(prof.observed_log, prof.year_log, prof.week_starts, sim_days=7)
         assert report["availability_shares"]["synthetic"] == {"present": False}
@@ -267,6 +308,7 @@ class TestYearProfileShares:
 # ---------------------------------------------------------------------------
 # 3. REVOL-E-TION: resampling, flow bounds, pypsa guard (fourth adaptation, NOTICE)
 # ---------------------------------------------------------------------------
+
 
 def _write_share_log(path, n, freq, start="2025-01-06", **columns):
     """One truck bev0. columns: per-step arrays for any attribute, missing booleans
@@ -312,8 +354,15 @@ class TestRevoletionReadLogfile:
         n = 8  # two hours of 15-min steps
         atbase = np.array([0, 1, 1, 1, 1, 1, 1, 0], dtype=bool)
         share = np.array([0.4, 1, 1, 1, 1, 1, 1, 0.2])
-        _write_share_log(tmp_path / "timeseries" / "bev_log.csv", n, "15min", atbase=atbase,
-                         atbase_share=share, atac_share=np.zeros(n), atdc_share=np.zeros(n))
+        _write_share_log(
+            tmp_path / "timeseries" / "bev_log.csv",
+            n,
+            "15min",
+            atbase=atbase,
+            atbase_share=share,
+            atac_share=np.zeros(n),
+            atdc_share=np.zeros(n),
+        )
         dti = pd.date_range("2025-01-06", periods=2, freq="1h", tz="Europe/Berlin")
         df = blocks.Fleet.read_logfile(_fake_fleet(tmp_path, dti))
         assert df[("bev0", "atbase_share")].tolist() == pytest.approx([3.4 / 4, 3.2 / 4])
@@ -323,8 +372,9 @@ class TestRevoletionReadLogfile:
         from revoletion import blocks
 
         n = 8
-        _write_share_log(tmp_path / "timeseries" / "bev_log.csv", n, "15min",
-                         atbase=np.array([0, 1, 1, 1, 1, 1, 1, 0], dtype=bool))
+        _write_share_log(
+            tmp_path / "timeseries" / "bev_log.csv", n, "15min", atbase=np.array([0, 1, 1, 1, 1, 1, 1, 0], dtype=bool)
+        )
         dti = pd.date_range("2025-01-06", periods=2, freq="1h", tz="Europe/Berlin")
         df = blocks.Fleet.read_logfile(_fake_fleet(tmp_path, dti))
         assert set(df.columns.get_level_values(1)) == set(BASE_ATTRIBUTES)
@@ -410,8 +460,9 @@ def _verdict(tmp_path, truck, availability, tol=0.05, days=2):
     template = _set(_template(), "scenario", "sim_duration", days)
     log = _write_c2_log(tmp_path / "timeseries" / "bev_log.csv", [truck], days=days)
     physics = OptimizerVehiclePhysics.from_template(template, "synthetic")
-    s, = compute_electrification_scores_optimizer_view(log, 1, physics, tol, backup="strict",
-                                                       availability=availability)
+    (s,) = compute_electrification_scores_optimizer_view(
+        log, 1, physics, tol, backup="strict", availability=availability
+    )
     return s
 
 
@@ -420,9 +471,11 @@ def _two_trips(dc_share):
     Public DC 50 kW gives 45 kWh in the cell per full hour, needed are
     2 x 55.6 - 75 = 36.1 kWh."""
     hours = np.arange(48)
-    return {"consumption": _trip(48, 8, 1, 50_000) + _trip(48, 10, 1, 50_000),
-            "atbase": ~np.isin(hours, [8, 9, 10]),
-            "atdc_share": np.where(hours == 9, dc_share, 0.0)}
+    return {
+        "consumption": _trip(48, 8, 1, 50_000) + _trip(48, 10, 1, 50_000),
+        "atbase": ~np.isin(hours, [8, 9, 10]),
+        "atdc_share": np.where(hours == 9, dc_share, 0.0),
+    }
 
 
 class TestC2UsesShares:
@@ -443,12 +496,22 @@ class TestC2UsesShares:
         trucks = []
         for _ in range(2):
             atbase = rng.random(n) < 0.5
-            trucks.append({"consumption": np.where(atbase, 0.0, rng.random(n) * 90_000), "atbase": atbase,
-                           "atbase_share": np.where(atbase, 1.0, rng.random(n) * 0.5),
-                           "atdc_share": rng.random(n) * 0.5, "atac_share": np.zeros(n)})
+            trucks.append(
+                {
+                    "consumption": np.where(atbase, 0.0, rng.random(n) * 90_000),
+                    "atbase": atbase,
+                    "atbase_share": np.where(atbase, 1.0, rng.random(n) * 0.5),
+                    "atdc_share": rng.random(n) * 0.5,
+                    "atac_share": np.zeros(n),
+                }
+            )
         log = _write_c2_log(tmp_path / "timeseries" / "bev_log.csv", trucks, start=start, days=3, freq="15min")
-        template = _set(_set(_template(), "scenario", "starttime", pd.Timestamp(start).strftime("%d.%m.%Y")),
-                        "scenario", "sim_duration", 3)
+        template = _set(
+            _set(_template(), "scenario", "starttime", pd.Timestamp(start).strftime("%d.%m.%Y")),
+            "scenario",
+            "sim_duration",
+            3,
+        )
         physics = OptimizerVehiclePhysics.from_template(template, "synthetic")
         mine = load_log_in_optimizer_view(log, physics)
         theirs = blocks.Fleet.read_logfile(_fake_fleet(tmp_path, physics.sim_dti))
@@ -470,8 +533,7 @@ class TestC2UsesShares:
         cons = _trip(48, 8, 1, 40_000) + _trip(48, 15, 1, 40_000)
         away = (hours >= 8) & (hours <= 15)
         between = (hours >= 10) & (hours < 15)
-        truck = {"consumption": cons, "atbase": ~away,
-                 "atbase_share": np.where(between, 0.4, (~away).astype(float))}
+        truck = {"consumption": cons, "atbase": ~away, "atbase_share": np.where(between, 0.4, (~away).astype(float))}
         assert _verdict(tmp_path, truck, "share", tol=0.0).depot_failed_days == 0
         assert _verdict(tmp_path, truck, "flag", tol=0.0).depot_failed_days == 1
 
@@ -498,14 +560,15 @@ class TestC2UsesShares:
         with_shares = _write_c2_log(tmp_path / "a" / "log.csv", [truck], days=2)
         without = _write_log(tmp_path / "b" / "log.csv", [truck], days=2)
         physics = OptimizerVehiclePhysics.from_template(template, "synthetic")
-        a, = compute_electrification_scores_optimizer_view(with_shares, 1, physics, 0.05, backup="strict")
-        b, = compute_electrification_scores_optimizer_view(without, 1, physics, 0.05, backup="strict")
+        (a,) = compute_electrification_scores_optimizer_view(with_shares, 1, physics, 0.05, backup="strict")
+        (b,) = compute_electrification_scores_optimizer_view(without, 1, physics, 0.05, backup="strict")
         assert vars(a) == vars(b)
 
 
 def _gurobi_available():
     try:
         import gurobipy
+
         gurobipy.Model().dispose()
         return True
     except Exception:

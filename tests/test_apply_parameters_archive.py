@@ -3,6 +3,7 @@
 Master rows whose target file lies under archive/ (retired sensitivity configs) count as skipped when the file is
 absent, the script still exits 0. A missing target outside archive/ stays drift: reported, exit 1.
 """
+
 from __future__ import annotations
 
 import csv
@@ -10,8 +11,19 @@ import importlib.util
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FIELDS = ["thema", "parameter", "key_code", "wert", "einheit", "quelle", "seite", "status", "ziel_config",
-          "ueberschrieben_je_stufe", "anmerkung"]
+FIELDS = [
+    "thema",
+    "parameter",
+    "key_code",
+    "wert",
+    "einheit",
+    "quelle",
+    "seite",
+    "status",
+    "ziel_config",
+    "ueberschrieben_je_stufe",
+    "anmerkung",
+]
 
 
 def _module():
@@ -41,8 +53,11 @@ def _run(monkeypatch, tmp_path, targets):
 
 
 def test_absent_archive_targets_are_skipped(monkeypatch, tmp_path, capsys):
-    mod, rc = _run(monkeypatch, tmp_path, ["yaml@archive/configs/sensitivity/x.yaml:a.b",
-                                           "ovr@archive/configs/sensitivity/y.yaml:bev/size"])
+    mod, rc = _run(
+        monkeypatch,
+        tmp_path,
+        ["yaml@archive/configs/sensitivity/x.yaml:a.b", "ovr@archive/configs/sensitivity/y.yaml:bev/size"],
+    )
     assert rc == 0
     out = capsys.readouterr().out
     assert "not found" not in out

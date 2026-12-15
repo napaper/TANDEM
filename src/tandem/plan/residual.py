@@ -118,9 +118,9 @@ def stage_charge_fraction(lifespan_years: float, stage_duration_years: float, wa
     purchases = 0.0
     t = 0.0
     while t < stage_duration_years:
-        purchases += q ** -t
+        purchases += q**-t
         t += lifespan_years
-    residual = linear_residual_fraction(stage_duration_years, lifespan_years) * q ** -stage_duration_years
+    residual = linear_residual_fraction(stage_duration_years, lifespan_years) * q**-stage_duration_years
     return purchases - residual
 
 
@@ -150,16 +150,13 @@ class AssetOnBooks:
     unit: str = ""
 
     def credit_eur(self, stage_duration_years: float) -> float:
-        return embedded_residual_credit(
-            self.replacement_price_eur, self.lifespan_years, stage_duration_years
-        )
+        """Undiscounted residual credit embedded in the stage cost of this asset, in EUR."""
+        return embedded_residual_credit(self.replacement_price_eur, self.lifespan_years, stage_duration_years)
 
     def charge_eur(self, stage_duration_years: float) -> float:
         """Undiscounted charge of the stage (capex_prj basis, wacc 0), the counterpart of the
         undiscounted credit_eur: both add up to the replacement price."""
-        return self.replacement_price_eur * stage_charge_fraction(
-            self.lifespan_years, stage_duration_years, 0.0
-        )
+        return self.replacement_price_eur * stage_charge_fraction(self.lifespan_years, stage_duration_years, 0.0)
 
 
 @dataclass
@@ -182,6 +179,7 @@ class ResidualReport:
     icet_status: str = ICET_RESIDUAL_STATUS
 
     def to_dict(self) -> Dict:
+        """Return the report as a JSON-ready dict with its definition text and the totals by component and stage."""
         return {
             "definition": (
                 "Residual value credit already embedded in the reported cost. Each stage is "
@@ -209,6 +207,7 @@ def discount_factor(from_year: int, base_year: int, wacc: float) -> float:
     formula, config_loader.discount_factor (review 2026-10-27).
     """
     from .config_loader import discount_factor as _canonical
+
     return _canonical(from_year, base_year, wacc)
 
 

@@ -6,6 +6,7 @@ plus a scenario template. The screening stages read the same stack, so their par
 explicit chain instead (paths from the repository root), the scenario template is then the depot's
 ``scenarios/base.csv``.
 """
+
 from __future__ import annotations
 
 import runpy
@@ -18,9 +19,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @dataclass(frozen=True)
 class ConfigChain:
-    name: str                 # variant name, or "custom" for --config
-    configs: List[Path]       # absolute paths, in chain order
-    scenario: Path            # scenario template
+    """Config chain of a variant: name, config files in chain order and scenario template."""
+
+    name: str  # variant name, or "custom" for --config
+    configs: List[Path]  # absolute paths, in chain order
+    scenario: Path  # scenario template
 
 
 def variants() -> dict:
@@ -39,8 +42,10 @@ def resolve_chain(depot, variant: Optional[str] = None, configs: Optional[Sequen
     name = variant or f"{depot.name}_base"
     known = variants()
     if name not in known:
-        raise ValueError(f"no variant '{name}' in scripts/run_variant.py. Give --variant <name> "
-                         "(tandem plan --list) or an explicit --config chain.")
+        raise ValueError(
+            f"no variant '{name}' in scripts/run_variant.py. Give --variant <name> "
+            "(tandem plan --list) or an explicit --config chain."
+        )
     spec = known[name]
     scenario = ROOT / spec["scenario"] if "scenario" in spec else depot.scenario
     return ConfigChain(name, [ROOT / c for c in spec["configs"]], scenario)
@@ -54,7 +59,16 @@ def load_config(chain: ConfigChain):
 
 
 def add_chain_args(parser) -> None:
-    parser.add_argument("--variant", default=None,
-                        help="plan variant whose config chain supplies the parameters (default: <depot>_base)")
-    parser.add_argument("--config", action="append", default=None, metavar="YAML",
-                        help="explicit config chain instead of a variant, repeat in chain order")
+    """Add the --variant and --config options to an argument parser."""
+    parser.add_argument(
+        "--variant",
+        default=None,
+        help="plan variant whose config chain supplies the parameters (default: <depot>_base)",
+    )
+    parser.add_argument(
+        "--config",
+        action="append",
+        default=None,
+        metavar="YAML",
+        help="explicit config chain instead of a variant, repeat in chain order",
+    )

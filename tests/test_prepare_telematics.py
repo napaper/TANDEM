@@ -1,4 +1,5 @@
 """D186 stage 1: raw telematics to the trip table (src/tandem/prepare/telematics.py). Fast, no solver."""
+
 from __future__ import annotations
 
 import json
@@ -112,8 +113,15 @@ def test_sites_are_validated(tmp_path):
 
 
 def test_depot_wins_over_an_overlapping_site():
-    sites = pd.DataFrame({"site_id": ["S", "D"], "latitude": [ts.DEPOT_LAT] * 2, "longitude": [ts.DEPOT_LON] * 2,
-                          "radius_m": [500.0, 300.0], "location_class": ["site", "depot"]})
+    sites = pd.DataFrame(
+        {
+            "site_id": ["S", "D"],
+            "latitude": [ts.DEPOT_LAT] * 2,
+            "longitude": [ts.DEPOT_LON] * 2,
+            "radius_m": [500.0, 300.0],
+            "location_class": ["site", "depot"],
+        }
+    )
     assert tm.classify_position(ts.DEPOT_LAT, ts.DEPOT_LON, sites) == ("depot", "D")
 
 
@@ -149,6 +157,7 @@ def test_step_distance_drops_jumps():
 
 def test_the_example_depot_resolves_its_raw_files_and_settings(tmp_path):
     from tandem.depots import resolve
+
     depot = resolve("example")
     assert depot.raw_telematics.name == "telematics.csv.xz" and depot.raw_telematics.is_file()
     assert depot.sites.is_file()

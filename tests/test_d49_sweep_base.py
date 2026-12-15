@@ -17,6 +17,7 @@ Checks:
 Variant names after D52 (2026-10-19): <depot>_base, depot_a_sens_*. The former
 depot_a_run_c2charge_high is gone since D51 (a), it was depot_a_charger_150kw.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -32,13 +33,20 @@ DEPOTS = ("depot_a", "depot_b")
 
 # The former "D15 case" variants minus depot_a_run_d15 and (D51 a) the C2 charge variant at
 # 150 kW, with their one file, under their D52 names.
-_SWEEP_FILES = {"pv_capex": "pv_capex", "storage_capex": "ess_capex", "wacc": "wacc",
-                "electricity_price": "grid_tariff"}
+_SWEEP_FILES = {
+    "pv_capex": "pv_capex",
+    "storage_capex": "ess_capex",
+    "wacc": "wacc",
+    "electricity_price": "grid_tariff",
+}
 D49_VARIANTS = {
     "depot_a_sens_c2_charge_22kw": "configs/sensitivity/c2_charge_low.yaml",
     "depot_a_sens_c2_tolerance_10pct": "configs/sensitivity/c2_tolerance_high.yaml",
-    **{f"depot_a_sens_{case}_{s}": f"configs/sensitivity/{stem}_{s}.yaml"
-       for case, stem in _SWEEP_FILES.items() for s in ("low", "high")},
+    **{
+        f"depot_a_sens_{case}_{s}": f"configs/sensitivity/{stem}_{s}.yaml"
+        for case, stem in _SWEEP_FILES.items()
+        for s in ("low", "high")
+    },
 }
 
 # D115 (b), Anna 2026-11-13: country frame variants are exempt from the one-file rule by decision. They keep the
@@ -54,14 +62,15 @@ FRAME_VARIANTS = {
 }
 
 
-
 def _base_run(depot):
     """Base run of a depot (D69 a: Depot B is depot_b_charger_50kw), from scripts/run_variant.BASE_RUN."""
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("run_variant_base", REPO / "scripts" / "run_variant.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.BASE_RUN[depot]
+
 
 def _variants():
     spec = importlib.util.spec_from_file_location("run_variant_d49", REPO / "scripts/run_variant.py")
@@ -131,8 +140,8 @@ def test_every_derived_variant_is_the_base_chain_plus_exactly_one_file(depot):
         if "_sens_fact_" in name and "_diesel_only_" not in name:
             # D162 M6: a factorial cell at Depot A is the base chain plus two or three existing sensitivity files
             # in the order WACC, vehicle prices, diesel path (tests/test_d162_review_variants.py checks the cells).
-            extra = chain[len(base["configs"]):]
-            assert chain[:len(base["configs"])] == base["configs"] and 2 <= len(extra) <= 3, name
+            extra = chain[len(base["configs"]) :]
+            assert chain[: len(base["configs"])] == base["configs"] and 2 <= len(extra) <= 3, name
             assert all(c.startswith("configs/sensitivity/") for c in extra), name
             continue
         frame = next((f for f in FRAME_VARIANTS if name in (f, f"{f}_diesel_only")), None)
@@ -179,7 +188,7 @@ def test_the_sensitivity_file_wins_the_merge(name):
     base = _merged(variants["depot_a_base"]["configs"])
     touched = {p for p, _ in _leaves(sens)}
     for path, value in _leaves(base):
-        if not any(path[:len(t)] == t for t in touched):
+        if not any(path[: len(t)] == t for t in touched):
             assert _get(merged, path) == value, (name, path)
 
 
@@ -219,6 +228,5 @@ def test_d51_c2_charge_high_is_the_150kw_charging_level():
     variants = _variants()
     assert "depot_a_run_c2charge_high" not in variants
     assert not any("c2_charge_high" in c for spec in variants.values() for c in spec["configs"])
-    cfg = MultiStageConfig.from_yaml_chain(
-        [str(REPO / c) for c in variants["depot_a_charger_150kw"]["configs"]])
+    cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in variants["depot_a_charger_150kw"]["configs"]])
     assert cfg.depot_charging_level_kw == 150

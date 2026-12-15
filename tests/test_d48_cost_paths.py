@@ -12,6 +12,7 @@
 Battery path values in this file are SYNTHETIC test values, not model parameters. The D46
 values from Link et al. 2024 are pending (TODO(param) in configs/base.yaml).
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -32,23 +33,36 @@ STAGES = (2025, 2030, 2035, 2040, 2045, 2050)
 SYNTHETIC_BEV_PATH = {2025: 1.0, 2030: 0.8, 2035: 0.7, 2040: 0.6, 2045: 0.55, 2050: 0.5}
 
 TEMPLATE_ROWS = [
-    ("scenario", "prj_duration", "25"), ("scenario", "wacc", "0.05"),
-    ("scenario", "invest_max", ""), ("scenario", "co2_max", "None"),
-    ("pv", "capex_spec", "0.9"), ("pv", "size_block_preexisting", "0"),
-    ("ess", "capex_spec", "0.432"), ("ess", "size_storage_preexisting", "0"), ("ess", "crate_chg", "0.5"), ("ess", "crate_dis", "0.5"),  # D108 (5) scenario_paths
-    ("grid", "capex_spec", "0"), ("grid", "co2_spec_g2s", "0.35"),
-    ("grid", "opex_spec_peak", "0.18279"), ("grid", "peak_period", "year"),
+    ("scenario", "prj_duration", "25"),
+    ("scenario", "wacc", "0.05"),
+    ("scenario", "invest_max", ""),
+    ("scenario", "co2_max", "None"),
+    ("pv", "capex_spec", "0.9"),
+    ("pv", "size_block_preexisting", "0"),
+    ("ess", "capex_spec", "0.432"),
+    ("ess", "size_storage_preexisting", "0"),
+    ("ess", "crate_chg", "0.5"),
+    ("ess", "crate_dis", "0.5"),  # D108 (5) scenario_paths
+    ("grid", "capex_spec", "0"),
+    ("grid", "co2_spec_g2s", "0.35"),
+    ("grid", "opex_spec_peak", "0.18279"),
+    ("grid", "peak_period", "year"),
     ("public", "opex_spec_g2s", "0.000134"),
     ("dem", "consumption_yrl", "1000000"),
     ("vehicles", "filename", "timeseries/bev_log"),
-    ("bev", "num", "2"), ("bev", "size_storage_preexisting", "572000"),
-    ("bev", "ls", "10"), ("bev", "capex_spec", "0.304301"), ("bev", "capex_fix_glider", "138661"),
+    ("bev", "num", "2"),
+    ("bev", "size_storage_preexisting", "572000"),
+    ("bev", "ls", "10"),
+    ("bev", "capex_spec", "0.304301"),
+    ("bev", "capex_fix_glider", "138661"),
     ("bev", "opex_spec_ext_dc", "0.0005"),  # D125: scenario_paths writes this row
-    ("bev", "pwr_chg_max", "50000"), ("bev", "capex_fix_charger", "25549"),
+    ("bev", "pwr_chg_max", "50000"),
+    ("bev", "capex_fix_charger", "25549"),
     ("bev", "mntex_fix_glider", "511"),
     # v3.0 rows the production templates carry and the base chain writes: D74 BET maintenance,
     # D73 (d) roof limit and feed-in price.
-    ("bev", "opex_spec_dist", "0.13"), ("pv", "size_block_max", "None"),
+    ("bev", "opex_spec_dist", "0.13"),
+    ("pv", "size_block_max", "None"),
     ("pv_feedin", "opex_spec_s2g", "-0.00006"),
 ]
 
@@ -88,8 +102,7 @@ def _chain_config(tmp_path: Path, chain: list[str]) -> MultiStageConfig:
     """A chain of repo configs followed by a synthetic battery path, the path LAST so that it
     survives every file of the chain (a later file may still switch it off on purpose)."""
     p = tmp_path / "synthetic_bev_path.yaml"
-    p.write_text(yaml.safe_dump({"technology_costs": {"bev": {"cost_by_year": SYNTHETIC_BEV_PATH}}}),
-                 encoding="utf-8")
+    p.write_text(yaml.safe_dump({"technology_costs": {"bev": {"cost_by_year": SYNTHETIC_BEV_PATH}}}), encoding="utf-8")
     cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in chain] + [str(p)])
     return cfg
 
@@ -129,11 +142,14 @@ class TestBaseChainsCarryTheCostPaths:
     def test_every_base_derived_variant_starts_with_the_base_stack(self, depot):
         variants = _run_variant().VARIANTS
         base = variants[f"{depot}_base"]["configs"]
-        derived = [n for n in variants if n.startswith(f"{depot}_")
-                   and any(k in n for k in ("_charger_", "_public_dc_", "_check_", "_sens_"))]
+        derived = [
+            n
+            for n in variants
+            if n.startswith(f"{depot}_") and any(k in n for k in ("_charger_", "_public_dc_", "_check_", "_sens_"))
+        ]
         assert derived, depot
         for name in derived:
-            assert variants[name]["configs"][:len(base)] == base, name
+            assert variants[name]["configs"][: len(base)] == base, name
 
     def test_base_stage_runs_the_paths(self, tmp_path):
         """The base chain without no_tech_learning: PV and charger follow their path in 2040."""
@@ -142,7 +158,8 @@ class TestBaseChainsCarryTheCostPaths:
         pv_path = _yaml(BASE)["technology_costs"]["pv"]["cost_by_year"]
         assert float(scen[("pv", "capex_spec")]) == pytest.approx(pv_path[2040])
         assert float(scen[("bev", "capex_fix_charger")]) == pytest.approx(
-            25549 * cfg.charger_cost_trajectory.factor(2040))
+            25549 * cfg.charger_cost_trajectory.factor(2040)
+        )
         assert float(scen[("bev", "capex_fix_charger")]) < 25549
 
 
@@ -162,13 +179,15 @@ class TestTariffSensitivityScalesThePath:
             expected = energy[year] * anchor / energy[2025]
             assert cfg.electricity_price_trajectory["energy_eur_per_wh"][year] == pytest.approx(expected)
         assert cfg.electricity_price_trajectory["peak_eur_per_w_year"] == {
-            int(y): float(v) for y, v in raw["peak_eur_per_w_year"].items()}
+            int(y): float(v) for y, v in raw["peak_eur_per_w_year"].items()
+        }
 
     @pytest.mark.parametrize("name", ["grid_tariff_low", "grid_tariff_high"])
     def test_stage_scenario_carries_the_scaled_price(self, tmp_path, name):
         raw = _yaml(BASE)["electricity_price_trajectory"]
-        anchor = _yaml(REPO / f"configs/sensitivity/{name}.yaml")[
-            "electricity_price_trajectory"]["anchor"]["energy_eur_per_wh"]
+        anchor = _yaml(REPO / f"configs/sensitivity/{name}.yaml")["electricity_price_trajectory"]["anchor"][
+            "energy_eur_per_wh"
+        ]
         scen = _stage_from(tmp_path, _config(tmp_path, f"configs/sensitivity/{name}.yaml"), 2040)
         energy = raw["energy_eur_per_wh"]
         assert float(scen[("public", "opex_spec_g2s")]) == pytest.approx(energy[2040] * anchor / energy[2025])
@@ -177,47 +196,59 @@ class TestTariffSensitivityScalesThePath:
     def test_the_2025_anchor_is_the_sourced_bound(self, tmp_path):
         """2025 runs exactly the chapter-4 bound the matrix carries for the file."""
         import csv
-        rows = {r["parameter"]: r for r in csv.DictReader(
-            open(REPO / "docs/parameters_matrix.csv", encoding="utf-8"))}
-        for name, row in (("grid_tariff_low", "Strom-Arbeitspreis Sensitivitaet niedrig"),
-                          ("grid_tariff_high", "Strom-Arbeitspreis Sensitivitaet hoch")):
+
+        rows = {r["parameter"]: r for r in csv.DictReader(open(REPO / "docs/parameters_matrix.csv", encoding="utf-8"))}
+        for name, row in (
+            ("grid_tariff_low", "Strom-Arbeitspreis Sensitivitaet niedrig"),
+            ("grid_tariff_high", "Strom-Arbeitspreis Sensitivitaet hoch"),
+        ):
             scen = _stage_from(tmp_path, _config(tmp_path, f"configs/sensitivity/{name}.yaml"), 2025)
             assert float(scen[("public", "opex_spec_g2s")]) == pytest.approx(float(rows[row]["wert"]))
 
     def test_constant_sensitivity_still_wins_over_the_scaled_path(self, tmp_path):
-        cfg = _config(tmp_path, "configs/sensitivity/grid_tariff_low.yaml",
-                      "configs/sensitivity/d44a_electricity_price_constant.yaml")
+        cfg = _config(
+            tmp_path,
+            "configs/sensitivity/grid_tariff_low.yaml",
+            "configs/sensitivity/d44a_electricity_price_constant.yaml",
+        )
         scen = _stage_from(tmp_path, cfg, 2040)
-        overrides = {(o["block"], o["key"]): o["value"] for o in _yaml(
-            REPO / "configs/sensitivity/d44a_electricity_price_constant.yaml")["scenario_overrides"]}
+        overrides = {
+            (o["block"], o["key"]): o["value"]
+            for o in _yaml(REPO / "configs/sensitivity/d44a_electricity_price_constant.yaml")["scenario_overrides"]
+        }
         assert float(scen[("public", "opex_spec_g2s")]) == pytest.approx(overrides[("public", "opex_spec_g2s")])
 
     def test_tariff_sensitivity_combines_with_a_charging_level(self, tmp_path):
         """No scenario_overrides list any more, so a level file keeps its own overrides."""
-        cfg = _config(tmp_path, "configs/charging_levels/depot_350kw.yaml",
-                      "configs/sensitivity/grid_tariff_high.yaml")
+        cfg = _config(tmp_path, "configs/charging_levels/depot_350kw.yaml", "configs/sensitivity/grid_tariff_high.yaml")
         scen = _stage_from(tmp_path, cfg, 2025)
         assert float(scen[("bev", "pwr_chg_max")]) == pytest.approx(350000)
 
-    @pytest.mark.parametrize("anchor, match", [
-        ({"energy_eur_per_kwh": 0.1}, "anchor"),
-        ({"energy_eur_per_wh": 0.0}, "positive"),
-        ("0.1", "anchor"),
-    ])
+    @pytest.mark.parametrize(
+        "anchor, match",
+        [
+            ({"energy_eur_per_kwh": 0.1}, "anchor"),
+            ({"energy_eur_per_wh": 0.0}, "positive"),
+            ("0.1", "anchor"),
+        ],
+    )
     def test_invalid_anchor_is_rejected(self, tmp_path, anchor, match):
         with pytest.raises(ValueError, match=match):
             _config(tmp_path, inline={"electricity_price_trajectory": {"anchor": anchor}})
 
     def test_anchor_without_its_path_is_rejected(self, tmp_path):
         with pytest.raises(ValueError, match="anchor"):
-            _config(tmp_path, inline={"electricity_price_trajectory": {
-                "energy_eur_per_wh": None, "anchor": {"energy_eur_per_wh": 0.0001}}})
+            _config(
+                tmp_path,
+                inline={
+                    "electricity_price_trajectory": {"energy_eur_per_wh": None, "anchor": {"energy_eur_per_wh": 0.0001}}
+                },
+            )
 
     def test_null_anchor_keeps_the_base_path(self, tmp_path):
         raw = _yaml(BASE)["electricity_price_trajectory"]["energy_eur_per_wh"]
         cfg = _config(tmp_path, inline={"electricity_price_trajectory": {"anchor": None}})
-        assert cfg.electricity_price_trajectory["energy_eur_per_wh"] == {
-            int(y): float(v) for y, v in raw.items()}
+        assert cfg.electricity_price_trajectory["energy_eur_per_wh"] == {int(y): float(v) for y, v in raw.items()}
 
 
 # --------------------------------------------------------------------------- 3. D46 preparation
@@ -257,7 +288,8 @@ class TestBatteryCostPath:
         cfg = _chain_config(tmp_path, ["configs/base.yaml", f"configs/sensitivity/{name}.yaml"])
         for year in STAGES:
             assert cfg.tech_costs["bev"].get_cost(year) == pytest.approx(
-                SYNTHETIC_BEV_PATH[year] * level / SYNTHETIC_BEV_PATH[2025])
+                SYNTHETIC_BEV_PATH[year] * level / SYNTHETIC_BEV_PATH[2025]
+            )
 
     @pytest.mark.parametrize("name", ["bet_battery_capex_low", "bet_battery_capex_high"])
     def test_battery_sensitivities_act_without_d15(self, tmp_path, name):
@@ -267,7 +299,8 @@ class TestBatteryCostPath:
 
     def test_no_tech_learning_freezes_the_battery_path(self, tmp_path):
         p = tmp_path / "path.yaml"
-        p.write_text(yaml.safe_dump({"technology_costs": {"bev": {"cost_by_year": SYNTHETIC_BEV_PATH}}}),
-                     encoding="utf-8")
+        p.write_text(
+            yaml.safe_dump({"technology_costs": {"bev": {"cost_by_year": SYNTHETIC_BEV_PATH}}}), encoding="utf-8"
+        )
         cfg = MultiStageConfig.from_yaml_chain([str(BASE), str(p), str(REPO / NO_LEARNING)])
         assert all(cfg.tech_costs["bev"].get_cost(y) == pytest.approx(BATTERY_2025) for y in STAGES)

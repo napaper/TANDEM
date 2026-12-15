@@ -9,6 +9,7 @@ leave-one-out MAE is below gap_threshold_eur (10,000 EUR) and the relative D8 th
 `d8_verdict` of the production set, in sampled mode only. The relative threshold is applied
 to the bound in percent of the production set's own cost (the D8 convention of rank_and_gap).
 """
+
 import random
 
 import pytest
@@ -99,7 +100,8 @@ def test_depot_b_sample_size_is_the_v2_1_setting():
 
     import yaml
 
-    block = yaml.safe_load((Path(__file__).resolve().parent.parent / "configs/checks/vehicle_order_check.yaml")
-                           .read_text(encoding="utf-8"))["vehicle_order_check"]
+    block = yaml.safe_load(
+        (Path(__file__).resolve().parent.parent / "configs/checks/vehicle_order_check.yaml").read_text(encoding="utf-8")
+    )["vehicle_order_check"]
     assert block["sample_size"] == 60
     assert block["seed"] == 55  # same seed: the v2.0 sample

@@ -20,6 +20,7 @@ Usage:
     python analysis/results_by_class.py depot_a_base --series v4.0 --kpi count --powertrain bet
     python analysis/results_by_class.py runs/depot_a_base --series any --tco     (a path is an unchecked override)
 """
+
 from __future__ import annotations
 
 import argparse
@@ -37,9 +38,14 @@ CLASSES = (1, 2, 3)
 UNCLASSIFIED = "unclassified"
 DEPOT = "depot_not_allocated"
 # Per-vehicle cost terms that make up a truck's TCO share in a stage (EUR, base year, positive = cost).
-VEHICLE_TCO_FIELDS = ("bet_capex_discounted_eur", "bet_mntex_discounted_eur", "bet_opex_discounted_eur",
-                      "diesel_fuel_discounted_eur", "diesel_maintenance_discounted_eur",
-                      "icet_capex_discounted_eur")
+VEHICLE_TCO_FIELDS = (
+    "bet_capex_discounted_eur",
+    "bet_mntex_discounted_eur",
+    "bet_opex_discounted_eur",
+    "diesel_fuel_discounted_eur",
+    "diesel_maintenance_discounted_eur",
+    "icet_capex_discounted_eur",
+)
 TOLL_TCO_FIELDS = ("toll_diesel_discounted_eur", "toll_bet_discounted_eur")
 """D25: per-vehicle toll, part of the vehicle TCO in runs with toll (stage field toll_discounted_eur)."""
 FLEET_TOTAL_FIELDS = ("fleet_capex_discounted_eur", "fleet_mntex_discounted_eur", "fleet_opex_discounted_eur")
@@ -67,6 +73,7 @@ def load_results(run: RunLike) -> Dict[int, Dict]:
 
 
 def has_vehicle_records(run: RunLike) -> bool:
+    """Return True if the run has stages and every stage carries a 'vehicles' list (model v2.0 or later)."""
     stages = load_results(run)
     return bool(stages) and all(isinstance(s.get("vehicles"), list) for s in stages.values())
 
@@ -79,7 +86,8 @@ def load_vehicle_records(run: RunLike) -> pd.DataFrame:
         raise VehicleRecordsError(
             f"{run if not isinstance(run, dict) else 'run'}: stages {missing} carry no per-vehicle records "
             "('vehicles'). They are written from model version v2.0 on (D58). A v1.0 run only has the class "
-            "counts in 'electrification_classes'. Re-run the case on v2.0 to split results by class.")
+            "counts in 'electrification_classes'. Re-run the case on v2.0 to split results by class."
+        )
     rows = []
     for year in sorted(stages):
         for rec in stages[year]["vehicles"]:
@@ -93,8 +101,9 @@ def _class_label(value) -> Union[int, str]:
     return int(value)
 
 
-def split_by_class(run: Union[RunLike, pd.DataFrame], kpi: str, *, powertrain: Optional[str] = None,
-                   in_scope: Optional[bool] = None) -> pd.DataFrame:
+def split_by_class(
+    run: Union[RunLike, pd.DataFrame], kpi: str, *, powertrain: Optional[str] = None, in_scope: Optional[bool] = None
+) -> pd.DataFrame:
     """Table stage_year x class of the per-vehicle field `kpi` summed over trucks, or of the number
     of trucks for kpi 'count'. `powertrain` 'bet' or 'icet' and `in_scope` filter first. Columns
     1, 2, 3 always, 'unclassified' only if a truck has no class. A field that is None for a truck
@@ -105,7 +114,8 @@ def split_by_class(run: Union[RunLike, pd.DataFrame], kpi: str, *, powertrain: O
             fields = sorted(c for c in df.columns if c not in NON_KPI_FIELDS)
             raise VehicleRecordsError(
                 f"{kpi!r} is not a per-vehicle field. Per-vehicle fields: {fields}. Depot-level stage KPIs "
-                "are not split by class (D59), see tco_by_class for the unallocated depot part.")
+                "are not split by class (D59), see tco_by_class for the unallocated depot part."
+            )
     years = sorted(df["stage_year"].unique())
     if powertrain is not None:
         if powertrain not in ("bet", "icet"):
@@ -150,8 +160,11 @@ def tco_by_class(run: RunLike) -> pd.DataFrame:
 
 
 def main(argv=None) -> int:
+    """Command line entry point: print the class split of a per-vehicle KPI (--kpi) or the TCO by class (--tco)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("run", help="run folder with multi_stage_results.json (a path) or a variant name resolved in --series")
+    ap.add_argument(
+        "run", help="run folder with multi_stage_results.json (a path) or a variant name resolved in --series"
+    )
     ap.add_argument("--runs-dir", default=None, help="default runs/")
     rl.add_argument_series(ap)
     ap.add_argument("--kpi", help="per-vehicle field, or 'count'")

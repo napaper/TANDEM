@@ -53,8 +53,19 @@ FLEET_MODES = ("home_base", "strict", "all")
 DISTANCE_METHODS = ("measured_only", "duration_model", "typical_leg")
 AWAY_CHARGING_MODES = ("public", "depot_days_only", "none")
 KM_SOURCES = ("odometer", "gps", "imputed_duration", "imputed_typical", "zeroed_depot_days_only")
-LEG_COLUMNS = ("leg_id", "truck", "start", "end", "start_lat", "start_lon", "end_lat", "end_lon",
-               "start_odo_km", "end_odo_km", "source")
+LEG_COLUMNS = (
+    "leg_id",
+    "truck",
+    "start",
+    "end",
+    "start_lat",
+    "start_lon",
+    "end_lat",
+    "end_lon",
+    "start_odo_km",
+    "end_odo_km",
+    "source",
+)
 
 
 def haversine_km(lat1, lon1, lat2, lon2):
@@ -66,11 +77,14 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 @dataclass(frozen=True)
 class Depot:
+    """Circular depot site given by its center in degrees and its radius in km."""
+
     lat: float
     lon: float
     radius_km: float
 
     def contains(self, lat, lon):
+        """Return a boolean array that is True where a position lies within the radius, False where it is missing."""
         lat = pd.to_numeric(pd.Series(lat), errors="coerce").to_numpy(dtype=float)
         lon = pd.to_numeric(pd.Series(lon), errors="coerce").to_numpy(dtype=float)
         with np.errstate(invalid="ignore"):
@@ -80,8 +94,16 @@ class Depot:
 
 # --------------------------------------------------------------------------- 1. legs
 
-def prepare_legs(legs: pd.DataFrame, depot: Depot, *, tz: str, day_start_hour: float,
-                 odometer_max_leg_km: float, gps_km: Optional[Mapping] = None) -> pd.DataFrame:
+
+def prepare_legs(
+    legs: pd.DataFrame,
+    depot: Depot,
+    *,
+    tz: str,
+    day_start_hour: float,
+    odometer_max_leg_km: float,
+    gps_km: Optional[Mapping] = None,
+) -> pd.DataFrame:
     """
     Normalise the leg table. ``gps_km`` ({leg_id: km}) overrides or adds GPS distances,
     the drop-in point for the full GPS pull. Returns a copy sorted by truck and start.
@@ -102,8 +124,9 @@ def prepare_legs(legs: pd.DataFrame, depot: Depot, *, tz: str, day_start_hour: f
 
     odo = pd.to_numeric(out["end_odo_km"], errors="coerce") - pd.to_numeric(out["start_odo_km"], errors="coerce")
     out["odo_km"] = odo.where((odo >= 0) & (odo < float(odometer_max_leg_km)))
-    gps = pd.to_numeric(out["gps_km"], errors="coerce") if "gps_km" in out.columns \
-        else pd.Series(np.nan, index=out.index)
+    gps = (
+        pd.to_numeric(out["gps_km"], errors="coerce") if "gps_km" in out.columns else pd.Series(np.nan, index=out.index)
+    )
     if gps_km:
         override = out["leg_id"].map(dict(gps_km))
         gps = override.where(override.notna(), gps)
@@ -119,8 +142,9 @@ MERGED_IDS_COLUMN = "merged_leg_ids"
 """Column of merge_midnight_legs: the leg ids a row stands for, ';'-joined, in time order."""
 
 
-def merge_midnight_legs(legs: pd.DataFrame, *, sources: Sequence[str], boundary_tz: str,
-                        max_gap_s: float) -> Tuple[pd.DataFrame, pd.DataFrame, dict]:
+def merge_midnight_legs(
+    legs: pd.DataFrame, *, sources: Sequence[str], boundary_tz: str, max_gap_s: float
+) -> Tuple[pd.DataFrame, pd.DataFrame, dict]:
     """
     Join legs that a logger split at its calendar-day cut back into one leg (D94 addendum).
 
@@ -160,9 +184,14 @@ def merge_midnight_legs(legs: pd.DataFrame, *, sources: Sequence[str], boundary_
     kept_id = out["leg_id"].copy()
     kept_id.loc[sub.index] = chain_first
     group = kept_id
-    parts = pd.DataFrame({"leg_id": out["leg_id"].to_numpy(), "kept_id": kept_id.to_numpy(),
-                          "km_measured": out["km_measured"].to_numpy(dtype=float),
-                          "dur_h": out["dur_h"].to_numpy(dtype=float)})
+    parts = pd.DataFrame(
+        {
+            "leg_id": out["leg_id"].to_numpy(),
+            "kept_id": kept_id.to_numpy(),
+            "km_measured": out["km_measured"].to_numpy(dtype=float),
+            "dur_h": out["dur_h"].to_numpy(dtype=float),
+        }
+    )
 
     def all_or_nan(series):
         return series.sum() if series.notna().all() else np.nan
@@ -186,15 +215,18 @@ def merge_midnight_legs(legs: pd.DataFrame, *, sources: Sequence[str], boundary_
     for col in ("odo_km", "gps_km", "km_measured"):
         merged[col] = grouped[col].agg(all_or_nan).reindex(merged.index)
     merged["km_source"] = grouped["km_source"].agg(source_of).reindex(merged.index)
-    merged[MERGED_IDS_COLUMN] = grouped["leg_id"].agg(
-        lambda s: ";".join(str(int(v)) for v in s)).reindex(merged.index)
+    merged[MERGED_IDS_COLUMN] = grouped["leg_id"].agg(lambda s: ";".join(str(int(v)) for v in s)).reindex(merged.index)
     merged = merged.sort_values(["truck", "start"], kind="mergesort").reset_index(drop=True)
 
     sizes = grouped.size()
-    report = {"legs_before": int(len(out)), "legs_after": int(len(merged)),
-              "joins": int(joins.sum()), "merged_legs": int((sizes > 1).sum()),
-              "longest_chain_legs": int(sizes.max()) if len(sizes) else 0,
-              "rule": {"sources": list(sources), "boundary_tz": boundary_tz, "max_gap_s": float(max_gap_s)}}
+    report = {
+        "legs_before": int(len(out)),
+        "legs_after": int(len(merged)),
+        "joins": int(joins.sum()),
+        "merged_legs": int((sizes > 1).sum()),
+        "longest_chain_legs": int(sizes.max()) if len(sizes) else 0,
+        "rule": {"sources": list(sources), "boundary_tz": boundary_tz, "max_gap_s": float(max_gap_s)},
+    }
     return merged, parts, report
 
 
@@ -228,12 +260,13 @@ def merge_leg_rates(leg_kwh_per_km: Mapping, parts: pd.DataFrame, fallback_kwh_p
 
 # --------------------------------------------------------------------------- 2. fleet
 
+
 def fleet_statistics(legs: pd.DataFrame) -> pd.DataFrame:
     """Per truck: operating days, nights at the depot (the last leg of the operating day
     ends at the depot), night share and weekend share (Friday and Saturday operating days
     that end at the depot), as in scripts/telematics_depot_c_analysis.py."""
     last = legs.sort_values("start").groupby(["truck", "date"]).tail(1)
-    weekday = pd.to_datetime(pd.Series(last["date"].to_numpy())).dt.dayofweek.to_numpy()
+    weekday = pd.to_datetime(pd.Series(last["date"].to_numpy())).dt.day_of_week.to_numpy()
     last = last.assign(_wkend=np.isin(weekday, [4, 5]))
     stats = last.groupby("truck").agg(days=("date", "nunique"), nights_at_depot=("at_depot_end", "sum"))
     stats["night_share"] = stats["nights_at_depot"] / stats["days"]
@@ -242,9 +275,14 @@ def fleet_statistics(legs: pd.DataFrame) -> pd.DataFrame:
     return stats.reset_index()
 
 
-def select_fleet(stats: pd.DataFrame, mode: str, *, home_base_min_night_share: Optional[float] = None,
-                 home_base_min_weekend_share: Optional[float] = None,
-                 strict_min_night_share: Optional[float] = None) -> List[str]:
+def select_fleet(
+    stats: pd.DataFrame,
+    mode: str,
+    *,
+    home_base_min_night_share: Optional[float] = None,
+    home_base_min_weekend_share: Optional[float] = None,
+    strict_min_night_share: Optional[float] = None,
+) -> List[str]:
     """Trucks of the fleet for D91 Frage 1, sorted. The thresholds are the option
     definitions of D91 and are passed in, never defaulted."""
     if mode not in FLEET_MODES:
@@ -254,8 +292,10 @@ def select_fleet(stats: pd.DataFrame, mode: str, *, home_base_min_night_share: O
     elif mode == "home_base":
         if home_base_min_night_share is None or home_base_min_weekend_share is None:
             raise ValueError("fleet mode home_base needs both thresholds")
-        keep = stats[(stats["night_share"] >= home_base_min_night_share)
-                     & (stats["weekend_share"] >= home_base_min_weekend_share)]
+        keep = stats[
+            (stats["night_share"] >= home_base_min_night_share)
+            & (stats["weekend_share"] >= home_base_min_weekend_share)
+        ]
     else:
         if strict_min_night_share is None:
             raise ValueError("fleet mode strict needs strict_min_night_share")
@@ -265,8 +305,10 @@ def select_fleet(stats: pd.DataFrame, mode: str, *, home_base_min_night_share: O
 
 # --------------------------------------------------------------------------- 3. distances
 
-def resolve_distances(legs: pd.DataFrame, method: str, *, min_calibration_legs: Optional[int] = None,
-                      min_calibration_h: float = 0.0) -> Tuple[pd.DataFrame, dict]:
+
+def resolve_distances(
+    legs: pd.DataFrame, method: str, *, min_calibration_legs: Optional[int] = None, min_calibration_h: float = 0.0
+) -> Tuple[pd.DataFrame, dict]:
     """
     km per leg in column ``km`` with ``km_source``.
 
@@ -287,26 +329,36 @@ def resolve_distances(legs: pd.DataFrame, method: str, *, min_calibration_legs: 
     out = legs.copy()
     out["km"] = out["km_measured"]
     missing = out["km"].isna()
-    report = {"method": method, "legs": int(len(out)), "legs_measured": int((~missing).sum()),
-              "legs_imputed": 0, "trucks_on_fallback": []}
+    report = {
+        "method": method,
+        "legs": int(len(out)),
+        "legs_measured": int((~missing).sum()),
+        "legs_imputed": 0,
+        "trucks_on_fallback": [],
+    }
     if not missing.any():
         return out, report
     if method == "measured_only":
         per_truck = out[missing].groupby("truck").size().to_dict()
-        raise ValueError(f"{int(missing.sum())} leg(s) have no measured km (distance method "
-                         f"measured_only), per truck {per_truck}")
+        raise ValueError(
+            f"{int(missing.sum())} leg(s) have no measured km (distance method measured_only), per truck {per_truck}"
+        )
     if min_calibration_legs is None:
         raise ValueError(f"distance method {method} needs min_calibration_legs")
 
     calib = out[~missing & (out["dur_h"] >= float(min_calibration_h))]
     if method == "duration_model":
+
         def ratio(g):
             h = g["dur_h"].sum()
             return g["km_measured"].sum() / h if h > 0 else np.nan
+
         source_label = "imputed_duration"
     else:
+
         def ratio(g):
             return g["km_measured"].mean()
+
         source_label = "imputed_typical"
 
     by_truck = {t: (len(g), ratio(g)) for t, g in calib.groupby("truck")}
@@ -320,28 +372,40 @@ def resolve_distances(legs: pd.DataFrame, method: str, *, min_calibration_legs: 
             r = by_source.get(row["source"], np.nan)
             fallback.add(row["truck"])
         if not np.isfinite(r):
-            raise ValueError(f"leg {row['leg_id']}: no calibration for truck {row['truck']} "
-                             f"or source {row['source']}, no value is invented")
+            raise ValueError(
+                f"leg {row['leg_id']}: no calibration for truck {row['truck']} "
+                f"or source {row['source']}, no value is invented"
+            )
         values[pos] = r * row["dur_h"] if method == "duration_model" else r
     out.loc[missing, "km"] = values[missing.to_numpy()]
     out.loc[missing, "km_source"] = source_label
-    report.update({
-        "legs_imputed": int(missing.sum()),
-        "trucks_on_fallback": sorted(fallback),
-        "calibration_legs": int(len(calib)),
-        "min_calibration_legs": int(min_calibration_legs),
-        "min_calibration_h": float(min_calibration_h),
-        "ratio_unit": "km per leg hour" if method == "duration_model" else "km per leg",
-        "ratio_by_source": {str(k): float(v) for k, v in by_source.items()},
-    })
+    report.update(
+        {
+            "legs_imputed": int(missing.sum()),
+            "trucks_on_fallback": sorted(fallback),
+            "calibration_legs": int(len(calib)),
+            "min_calibration_legs": int(min_calibration_legs),
+            "min_calibration_h": float(min_calibration_h),
+            "ratio_unit": "km per leg hour" if method == "duration_model" else "km per leg",
+            "ratio_by_source": {str(k): float(v) for k, v in by_source.items()},
+        }
+    )
     return out, report
 
 
 # --------------------------------------------------------------------------- 4. segmentation
 
-def segment_leg(points: pd.DataFrame, leg_start: pd.Timestamp, leg_end: pd.Timestamp, *,
-                min_stop_s: float, stationary_speed_kmh: float, max_step_km: float,
-                depot: Optional[Depot] = None) -> List[dict]:
+
+def segment_leg(
+    points: pd.DataFrame,
+    leg_start: pd.Timestamp,
+    leg_end: pd.Timestamp,
+    *,
+    min_stop_s: float,
+    stationary_speed_kmh: float,
+    max_step_km: float,
+    depot: Optional[Depot] = None,
+) -> List[dict]:
     """
     Driving segments of one leg from its GPS points (columns t_ms, lat, lon).
 
@@ -388,7 +452,9 @@ def segment_leg(points: pd.DataFrame, leg_start: pd.Timestamp, leg_end: pd.Times
         whole[0]["gps_km"] = total_km
         return whole
 
-    to_ts = lambda ms: pd.Timestamp(int(ms), unit="ms", tz="UTC")
+    def to_ts(ms):
+        return pd.Timestamp(int(ms), unit="ms", tz="UTC")
+
     segments = []
     seg_start_ts, seg_first_point = leg_start, 0
     for a, b in stops:
@@ -396,21 +462,36 @@ def segment_leg(points: pd.DataFrame, leg_start: pd.Timestamp, leg_end: pd.Times
         if stop_end <= stop_start:
             continue
         at_depot = bool(depot.contains([lat[a]], [lon[a]])[0]) if depot is not None else False
-        segments.append({"start": seg_start_ts, "end": stop_start,
-                         "gps_km": float(km[seg_first_point:a].sum()), "ends_at_depot": at_depot,
-                         "stop_lat": float(lat[a]), "stop_lon": float(lon[a])})  # review 2 M6, read only with a classifier
+        segments.append(
+            {
+                "start": seg_start_ts,
+                "end": stop_start,
+                "gps_km": float(km[seg_first_point:a].sum()),
+                "ends_at_depot": at_depot,
+                "stop_lat": float(lat[a]),
+                "stop_lon": float(lon[a]),
+            }
+        )  # review 2 M6, read only with a classifier
         seg_start_ts, seg_first_point = stop_end, b
-    segments.append({"start": seg_start_ts, "end": leg_end,
-                     "gps_km": float(km[seg_first_point:].sum()), "ends_at_depot": None})
+    segments.append(
+        {"start": seg_start_ts, "end": leg_end, "gps_km": float(km[seg_first_point:].sum()), "ends_at_depot": None}
+    )
     return [s for s in segments if s["end"] >= s["start"]]
 
 
-def build_tracks_table(legs: pd.DataFrame, *, energy_kwh_per_km: float,
-                       points: Optional[pd.DataFrame] = None, min_stop_h: Optional[float] = None,
-                       stationary_speed_kmh: Optional[float] = None, max_step_km: Optional[float] = None,
-                       depot: Optional[Depot] = None, zero_legs: Iterable = (),
-                       leg_kwh_per_km: Optional[Mapping] = None,
-                       stop_classifier=None) -> Tuple[pd.DataFrame, dict]:
+def build_tracks_table(
+    legs: pd.DataFrame,
+    *,
+    energy_kwh_per_km: float,
+    points: Optional[pd.DataFrame] = None,
+    min_stop_h: Optional[float] = None,
+    stationary_speed_kmh: Optional[float] = None,
+    max_step_km: Optional[float] = None,
+    depot: Optional[Depot] = None,
+    zero_legs: Iterable = (),
+    leg_kwh_per_km: Optional[Mapping] = None,
+    stop_classifier=None,
+) -> Tuple[pd.DataFrame, dict]:
     """
     Tracks table in the schema bev_log_builder reads: vehicle_id, start_time, stop_time,
     distance_km, energy_consumption_kwh_cleaned, home_base (plus leg_id, km_source).
@@ -424,10 +505,15 @@ def build_tracks_table(legs: pd.DataFrame, *, energy_kwh_per_km: float,
     the longitudinal model of D92 (c) (tandem.electrify.uk_depot_c). Legs
     not in it take energy_kwh_per_km.
     """
-    if energy_kwh_per_km is None or isinstance(energy_kwh_per_km, str) or not np.isfinite(energy_kwh_per_km) \
-            or energy_kwh_per_km <= 0:
-        raise ValueError(f"energy_kwh_per_km must be a number > 0, got {energy_kwh_per_km!r}; "
-                         "no value is invented (TODO(param))")
+    if (
+        energy_kwh_per_km is None
+        or isinstance(energy_kwh_per_km, str)
+        or not np.isfinite(energy_kwh_per_km)
+        or energy_kwh_per_km <= 0
+    ):
+        raise ValueError(
+            f"energy_kwh_per_km must be a number > 0, got {energy_kwh_per_km!r}; no value is invented (TODO(param))"
+        )
     per_leg = dict(leg_kwh_per_km or {})
     bad = {k: v for k, v in per_leg.items() if not np.isfinite(v) or v <= 0}
     if bad:
@@ -445,8 +531,15 @@ def build_tracks_table(legs: pd.DataFrame, *, energy_kwh_per_km: float,
     for leg in legs.itertuples(index=False):
         segs = None
         if split and leg.leg_id in by_leg:
-            segs = segment_leg(by_leg[leg.leg_id], leg.start, leg.end, min_stop_s=float(min_stop_h) * 3600.0,
-                               stationary_speed_kmh=stationary_speed_kmh, max_step_km=max_step_km, depot=depot)
+            segs = segment_leg(
+                by_leg[leg.leg_id],
+                leg.start,
+                leg.end,
+                min_stop_s=float(min_stop_h) * 3600.0,
+                stationary_speed_kmh=stationary_speed_kmh,
+                max_step_km=max_step_km,
+                depot=depot,
+            )
             if len(segs) > 1:
                 n_split_legs += 1
                 n_stops += len(segs) - 1
@@ -466,10 +559,16 @@ def build_tracks_table(legs: pd.DataFrame, *, energy_kwh_per_km: float,
         for s, w in zip(segs, weights):
             km = leg_km * w
             ends_at_depot = bool(leg.at_depot_end) if s["ends_at_depot"] is None else s["ends_at_depot"]
-            row = {"vehicle_id": leg.truck, "start_time": s["start"], "stop_time": s["end"],
-                   "distance_km": km, "energy_consumption_kwh_cleaned": km * leg_rate,
-                   "home_base": ends_at_depot, "leg_id": leg.leg_id,
-                   "km_source": "zeroed_depot_days_only" if zero else leg.km_source}
+            row = {
+                "vehicle_id": leg.truck,
+                "start_time": s["start"],
+                "stop_time": s["end"],
+                "distance_km": km,
+                "energy_consumption_kwh_cleaned": km * leg_rate,
+                "home_base": ends_at_depot,
+                "leg_id": leg.leg_id,
+                "km_source": "zeroed_depot_days_only" if zero else leg.km_source,
+            }
             if stop_classifier is not None:
                 # review 2 M6: location flags of the stop after this track, inner stops from the GPS point where the
                 # stop begins, the last stop of a leg from the leg's end position
@@ -477,17 +576,31 @@ def build_tracks_table(legs: pd.DataFrame, *, energy_kwh_per_km: float,
                 lon = s.get("stop_lon", getattr(leg, "end_lon", None))
                 row.update(stop_classifier(lat, lon))
             rows.append(row)
-    columns = ["vehicle_id", "start_time", "stop_time", "distance_km", "energy_consumption_kwh_cleaned", "home_base",
-               "leg_id", "km_source"]
+    columns = [
+        "vehicle_id",
+        "start_time",
+        "stop_time",
+        "distance_km",
+        "energy_consumption_kwh_cleaned",
+        "home_base",
+        "leg_id",
+        "km_source",
+    ]
     if stop_classifier is not None:
         columns += ["rest_area", "service_area_fuel"]
     tracks = pd.DataFrame(rows, columns=columns)
-    report = {"rows": int(len(tracks)), "legs": int(len(legs)), "legs_split_at_gps_stops": n_split_legs,
-              "gps_stops_inside_legs": n_stops, "legs_zeroed": int(len(zero_legs & set(legs["leg_id"])))}
+    report = {
+        "rows": int(len(tracks)),
+        "legs": int(len(legs)),
+        "legs_split_at_gps_stops": n_split_legs,
+        "gps_stops_inside_legs": n_stops,
+        "legs_zeroed": int(len(zero_legs & set(legs["leg_id"]))),
+    }
     return tracks, report
 
 
 # --------------------------------------------------------------------------- 5. D91 Frage 2 (b)
+
 
 def depot_day_legs(legs: pd.DataFrame) -> Tuple[set, set]:
     """(legs of depot days, legs of tramping days). A depot day is an operating day whose
@@ -501,6 +614,7 @@ def depot_day_legs(legs: pd.DataFrame) -> Tuple[set, set]:
 
 # --------------------------------------------------------------------------- 6. infrastructure
 
+
 @dataclass(frozen=True)
 class _Location:
     channel: str
@@ -512,6 +626,7 @@ class PublicCharging:
     """Duck type of tandem.plan.config_loader.ChargingInfrastructure with the three
     attributes bev_log_builder reads (name, locations, min_stop_h). Prices and depot power
     are not needed to build a log and are therefore not carried."""
+
     name: str
     min_stop_h: float
     locations: Dict[str, _Location] = field(default_factory=dict)
@@ -528,21 +643,27 @@ def public_dc_infrastructure(min_stop_h, name: str = "uk_public_dc", motorway_on
     loc = _Location("dc")
     if motorway_only:
         none = _Location("none", is_external=False)
-        return PublicCharging(name=name, min_stop_h=float(min_stop_h),
-                              locations={"motorway": loc, "site": none, "other": none})
-    return PublicCharging(name=name, min_stop_h=float(min_stop_h),
-                          locations={"motorway": loc, "site": loc, "other": loc})
+        return PublicCharging(
+            name=name, min_stop_h=float(min_stop_h), locations={"motorway": loc, "site": none, "other": none}
+        )
+    return PublicCharging(
+        name=name, min_stop_h=float(min_stop_h), locations={"motorway": loc, "site": loc, "other": loc}
+    )
 
 
 # --------------------------------------------------------------------------- statistics
+
 
 def day_coverage(legs: pd.DataFrame) -> dict:
     """Share of truck operating days whose legs all have a measured km."""
     measured = legs["km_source"].isin(["odometer", "gps"])
     days = legs.assign(_m=measured).groupby(["truck", "date"])["_m"].all()
-    return {"truck_days": int(len(days)), "truck_days_fully_measured": int(days.sum()),
-            "share_fully_measured": float(days.mean()) if len(days) else 0.0,
-            "legs_by_source": {k: int(v) for k, v in legs["km_source"].value_counts().items()}}
+    return {
+        "truck_days": int(len(days)),
+        "truck_days_fully_measured": int(days.sum()),
+        "share_fully_measured": float(days.mean()) if len(days) else 0.0,
+        "legs_by_source": {k: int(v) for k, v in legs["km_source"].value_counts().items()},
+    }
 
 
 def public_charging_lower_bound(log: pd.DataFrame, usable_wh: float) -> dict:
@@ -560,8 +681,11 @@ def public_charging_lower_bound(log: pd.DataFrame, usable_wh: float) -> dict:
     per_vehicle = {}
     for v in labels:
         e = log[(v, "consumption")].to_numpy(dtype=float) * step_h
-        share = log[(v, "atbase_share")].to_numpy(dtype=float) if (v, "atbase_share") in log.columns \
+        share = (
+            log[(v, "atbase_share")].to_numpy(dtype=float)
+            if (v, "atbase_share") in log.columns
             else log[(v, "atbase")].to_numpy().astype(float)
+        )
         soc = usable_wh
         failed = set()
         for k in range(len(e)):
@@ -575,5 +699,10 @@ def public_charging_lower_bound(log: pd.DataFrame, usable_wh: float) -> dict:
         per_vehicle[v] = {"driving_days": len(driving), "days_beyond_depot": len(failed)}
         failed_total += len(failed)
         driving_total += len(driving)
-    return {"usable_wh": float(usable_wh), "driving_days": driving_total, "days_beyond_depot": failed_total,
-            "share": failed_total / driving_total if driving_total else 0.0, "per_vehicle": per_vehicle}
+    return {
+        "usable_wh": float(usable_wh),
+        "driving_days": driving_total,
+        "days_beyond_depot": failed_total,
+        "share": failed_total / driving_total if driving_total else 0.0,
+        "per_vehicle": per_vehicle,
+    }

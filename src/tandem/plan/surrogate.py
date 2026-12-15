@@ -70,9 +70,14 @@ class SurrogateFit:
     mean_abs_residual_eur: float
 
     def predict(self, vehicle_ids: Sequence[str]) -> float:
+        """Return the predicted stage cost in EUR: intercept plus the coefficients of the given vehicles.
+
+        Vehicles without a coefficient contribute zero.
+        """
         return self.intercept + sum(self.coefficients.get(v, 0.0) for v in vehicle_ids)
 
     def to_dict(self) -> Dict:
+        """Return the fit as a JSON-ready dict of intercept, per-vehicle coefficients and fit quality."""
         return {
             "stage_year": self.stage_year,
             "intercept_eur": self.intercept,
@@ -137,6 +142,11 @@ def out_of_sample_error(fit: SurrogateFit, held_out: List[Tuple[List[str], float
 
 
 def main() -> None:
+    """Command line entry point: calibrate the surrogate on a random sample, rank all plans and price its pick.
+
+    Needs the stage1 and stage2 phases of coupled_search for the run ID. Writes surrogate_summary.json
+    into the run folder and prints the summary.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--run-id", required=True)
     parser.add_argument(
@@ -270,7 +280,8 @@ def main() -> None:
         f"mean abs err {oos1.get('mean_abs_error_eur', float('nan')):,.0f} EUR\n"
         f"stage 2 fit    : R2 in {fit2.r_squared:.4f}, out {oos2.get('r_squared_out_of_sample', float('nan')):.4f}, "
         f"mean abs err {oos2.get('mean_abs_error_eur', float('nan')):,.0f} EUR\n"
-        f"true optimum   : {true_best['stage1_set']} -> {true_best['stage2_set']}  {true_best['true_npc_eur']:,.2f} EUR\n"
+        f"true optimum   : {true_best['stage1_set']} -> {true_best['stage2_set']}  "
+        f"{true_best['true_npc_eur']:,.2f} EUR\n"
         f"surrogate picks: {pick['stage1_set']} -> {pick['stage2_set']}  {pick['true_npc_eur']:,.2f} EUR "
         f"(rank {pick_rank} of {len(plans)})\n"
         f"greedy         : {greedy['stage1_set']} -> {greedy['stage2_set']}  {greedy['true_npc_eur']:,.2f} EUR "

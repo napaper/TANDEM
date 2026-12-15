@@ -43,9 +43,7 @@ class TestSingleSource:
     def test_canonical_method_matches_the_stage_years_it_is_asked_about(self, config):
         base = min(config.stages)
         for year in config.stages:
-            assert config.get_discount_factor(year) == pytest.approx(
-                1 / ((1 + config.wacc) ** (year - base))
-            )
+            assert config.get_discount_factor(year) == pytest.approx(1 / ((1 + config.wacc) ** (year - base)))
 
     def test_base_year_is_the_first_stage_and_is_undiscounted(self, config):
         assert config.get_discount_factor(min(config.stages)) == 1.0

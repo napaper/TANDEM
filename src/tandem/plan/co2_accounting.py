@@ -27,8 +27,12 @@ stays reported only.
 
 from typing import Dict, List, Mapping, Optional
 
-STAGE_CO2_FIELDS = ("co2_depot_grid_prj_kg", "co2_public_charging_prj_kg",
-                    "co2_diesel_tailpipe_prj_kg", "co2_ttw_grid_prj_kg")
+STAGE_CO2_FIELDS = (
+    "co2_depot_grid_prj_kg",
+    "co2_public_charging_prj_kg",
+    "co2_diesel_tailpipe_prj_kg",
+    "co2_ttw_grid_prj_kg",
+)
 
 
 def _bet_public_kwh_per_year(vehicles: List[Mapping]) -> float:
@@ -38,8 +42,10 @@ def _bet_public_kwh_per_year(vehicles: List[Mapping]) -> float:
             continue
         ac, dc = rec.get("ext_ac_kwh_per_year"), rec.get("ext_dc_kwh_per_year")
         if ac is None or dc is None:
-            raise ValueError(f"D75: BET {rec.get('id')} has no public charging energy in its record "
-                             "(REVOL-E-TION vehicle block missing), the public charging CO2 is unknown")
+            raise ValueError(
+                f"D75: BET {rec.get('id')} has no public charging energy in its record "
+                "(REVOL-E-TION vehicle block missing), the public charging CO2 is unknown"
+            )
         total += float(ac) + float(dc)
     return total
 
@@ -51,8 +57,9 @@ def _icet_km_per_year(vehicles: List[Mapping]) -> float:
             continue
         km = rec.get("annual_km")
         if km is None:
-            raise ValueError(f"D75: diesel truck {rec.get('id')} has no annual km in its record, "
-                             "the tailpipe CO2 is unknown")
+            raise ValueError(
+                f"D75: diesel truck {rec.get('id')} has no annual km in its record, the tailpipe CO2 is unknown"
+            )
         total += float(km)
     return total
 
@@ -109,8 +116,12 @@ class Co2BudgetInfeasible(RuntimeError):
     found before the solve."""
 
 
-def tailpipe_sim_kg(plan_stage: Mapping[str, str], annual_km_by_vehicle: Mapping[str, float],
-                    tailpipe_kg_per_km: float, sim_duration_days: float) -> float:
+def tailpipe_sim_kg(
+    plan_stage: Mapping[str, str],
+    annual_km_by_vehicle: Mapping[str, float],
+    tailpipe_kg_per_km: float,
+    sim_duration_days: float,
+) -> float:
     """Tailpipe CO2 of the trucks on ICET in `plan_stage` over the simulated period: annual km x
     tailpipe factor x sim days / 365. Fixed by the fleet set before the LP (the LP does not see the
     diesel trucks). A truck on ICET without km raises, there is no silent zero."""
@@ -138,7 +149,8 @@ def ttw_grid_lp_cap_kg(limit_kg: float, non_lp_kg: float, year: int) -> float:
             f"of the trucks still on ICET is {non_lp_kg / 1000:,.1f} t per simulated period, the Scope 1 "
             f"plus 2 limit is {limit_kg / 1000:,.1f} t. No depot energy system can close that gap, the "
             "stage would need more BET than the fleet rule (C3) gives. A diesel_only chain is expected "
-            "to stop here.")
+            "to stop here."
+        )
     return limit_kg - non_lp_kg
 
 
@@ -148,8 +160,10 @@ def ttw_grid_sim_kg(stage_result: Mapping) -> float:
     total = stage_result.get("co2_ttw_grid_prj_kg")
     factor = stage_result.get("co2_extrapolation_factor")
     if total is None or not factor:
-        raise ValueError("D123: stage without co2_ttw_grid_prj_kg or co2_extrapolation_factor, the Scope 1 "
-                         "plus 2 emissions are unknown (diesel_tailpipe_co2 block missing?)")
+        raise ValueError(
+            "D123: stage without co2_ttw_grid_prj_kg or co2_extrapolation_factor, the Scope 1 "
+            "plus 2 emissions are unknown (diesel_tailpipe_co2 block missing?)"
+        )
     return float(total) / float(factor)
 
 

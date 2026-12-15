@@ -40,8 +40,7 @@ from __future__ import annotations
 from datetime import date, timedelta
 from typing import Dict, Iterable, Optional
 
-BUNDESLAENDER = ("BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV",
-                 "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH")
+BUNDESLAENDER = ("BW", "BY", "BE", "BB", "HB", "HH", "HE", "MV", "NI", "NW", "RP", "SL", "SN", "ST", "SH", "TH")
 
 # key -> description, for holidays that hold only in parts of a Land.
 OPTIONAL_HOLIDAYS = {
@@ -60,9 +59,9 @@ def easter_sunday(year: int) -> date:
     g = (b - f + 1) // 3
     h = (19 * a + b - d - g + 15) % 30
     i, k = divmod(c, 4)
-    l = (32 + 2 * e + 2 * i - h - k) % 7
-    m = (a + 11 * h + 22 * l) // 451
-    month, day = divmod(h + l - 7 * m + 114, 31)
+    L = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * L) // 451
+    month, day = divmod(h + L - 7 * m + 114, 31)
     return date(year, month, day + 1)
 
 
@@ -115,8 +114,7 @@ def public_holidays(year: int, bundesland: str, optional: Optional[Iterable[str]
         h[date(year, 8, 8)] = "Augsburger Friedensfest"
     if bl == "TH" and year >= 2019:
         h[date(year, 9, 20)] = "Weltkindertag"
-    if (year == 2017 or bl in ("BB", "MV", "SN", "ST", "TH")
-            or (bl in ("HB", "HH", "NI", "SH") and year >= 2018)):
+    if year == 2017 or bl in ("BB", "MV", "SN", "ST", "TH") or (bl in ("HB", "HH", "NI", "SH") and year >= 2018):
         h[date(year, 10, 31)] = "Reformationstag"
     if bl in ("BW", "BY", "NW", "RP", "SL"):
         h[date(year, 11, 1)] = "Allerheiligen"
@@ -127,8 +125,9 @@ def public_holidays(year: int, bundesland: str, optional: Optional[Iterable[str]
     return h
 
 
-def holidays_between(start: date, end: date, bundesland: str,
-                     optional: Optional[Iterable[str]] = None) -> Dict[date, str]:
+def holidays_between(
+    start: date, end: date, bundesland: str, optional: Optional[Iterable[str]] = None
+) -> Dict[date, str]:
     """Public holidays with start <= day < end, {date: name}, across year boundaries."""
     _validate(bundesland, optional)
     out: Dict[date, str] = {}

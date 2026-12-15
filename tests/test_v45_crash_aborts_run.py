@@ -19,13 +19,19 @@ def _solver(statuses, calls):
         status = statuses[len(calls)] if len(calls) < len(statuses) else "successful"
         calls.append(key)
         cost = -2.0e6 if status == "successful" else None
-        return {"status": status, "npv_discounted_tco": cost, "result": {"status": status},
-                "status_dir": f"/work/revoletion/{key}/261112_173922_scenario_stage_2035"}
+        return {
+            "status": status,
+            "npv_discounted_tco": cost,
+            "result": {"status": status},
+            "status_dir": f"/work/revoletion/{key}/261112_173922_scenario_stage_2035",
+        }
+
     return solve
 
 
 def _req():
     from tandem.plan.timing.stage_eval import StageRequest
+
     return StageRequest(2, 2035, ("bev3", "bev1"), {"pv_size_total": 1.0, "charging_park": None})
 
 
@@ -53,8 +59,7 @@ def test_a_crash_inside_a_batch_propagates_also_with_workers(tmp_path):
     from tandem.plan.timing.stage_eval import CachedStageEvaluator, StageCrashError, StageRequest
 
     calls = []
-    ev = CachedStageEvaluator(_solver(["failed"] * 10, calls), tmp_path / "cache", chain="c", config=CONFIG,
-                              workers=2)
+    ev = CachedStageEvaluator(_solver(["failed"] * 10, calls), tmp_path / "cache", chain="c", config=CONFIG, workers=2)
     reqs = [StageRequest(0, 2025, (f"bev{i}",), None) for i in range(4)]
     with pytest.raises(StageCrashError):
         ev.evaluate_many(reqs)
@@ -78,8 +83,7 @@ def test_a_resume_after_the_stop_solves_the_crashed_lp_again(tmp_path):
     ev = CachedStageEvaluator(_solver(["failed"], calls), tmp_path / "cache", chain="c", config=CONFIG)
     with pytest.raises(StageCrashError):
         ev.evaluate(_req())
-    resumed = CachedStageEvaluator(_solver(["successful"], calls2 := []), tmp_path / "cache", chain="c",
-                                   config=CONFIG)
+    resumed = CachedStageEvaluator(_solver(["successful"], calls2 := []), tmp_path / "cache", chain="c", config=CONFIG)
     rec = resumed.evaluate(_req())
     assert len(calls2) == 1 and rec["status"] == "successful"
     assert rec["cost_eur"] == pytest.approx(2.0e6)
@@ -100,9 +104,14 @@ def _chain_stub(monkeypatch, tmp_path, error, status):
     class FakeOpt:
         def __init__(self, cfg, scenario, folder, run_name):
             self.revoletion_output_dir = folder / "revoletion"
-            self.stage_results = {2025: {"status": "successful", "npv_discounted_tco": -1.0},
-                                  2030: {"status": status, "npv_discounted_tco": None,
-                                         "result_dir": str(self.revoletion_output_dir / "x_stage_2030")}}
+            self.stage_results = {
+                2025: {"status": "successful", "npv_discounted_tco": -1.0},
+                2030: {
+                    "status": status,
+                    "npv_discounted_tco": None,
+                    "result_dir": str(self.revoletion_output_dir / "x_stage_2030"),
+                },
+            }
             self.fleet_state = SimpleNamespace(electrified_vehicle_ids=lambda i: ["bev1"], bet_purchases={})
 
         def optimize(self):

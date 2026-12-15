@@ -1,5 +1,6 @@
 """Stage 2 Analyze (tandem analyze, D185): definitions on a hand-checkable synthetic log, the shared definitions
 with analysis/duty_cycle_stats.py, and a full run on the example depot. Fast, no solver."""
+
 from __future__ import annotations
 
 import importlib.util
@@ -30,17 +31,27 @@ def _log(days: int = 2) -> pd.DataFrame:
         dist = np.zeros(n)
         cons = np.zeros(n)
         if t == "bev0":
-            away = slice(32, 48)            # 08:00 to 12:00
+            away = slice(32, 48)  # 08:00 to 12:00
             atbase[away] = False
-            atdc[40:42] = True              # 10:00 to 10:30
+            atdc[40:42] = True  # 10:00 to 10:30
             drive = np.zeros(n, dtype=bool)
             drive[away] = True
             drive[40:42] = False
             dist[drive] = 10.0
-            cons[drive] = 40_000.0          # 40 kW over 0.25 h = 10 kWh per step
-        cols.update({(t, "atbase"): atbase, (t, "dsoc"): 0.0, (t, "consumption"): cons, (t, "atac"): False,
-                     (t, "atdc"): atdc, (t, "dist"): dist, (t, "atbase_share"): atbase.astype(float),
-                     (t, "atac_share"): 0.0, (t, "atdc_share"): atdc.astype(float)})
+            cons[drive] = 40_000.0  # 40 kW over 0.25 h = 10 kWh per step
+        cols.update(
+            {
+                (t, "atbase"): atbase,
+                (t, "dsoc"): 0.0,
+                (t, "consumption"): cons,
+                (t, "atac"): False,
+                (t, "atdc"): atdc,
+                (t, "dist"): dist,
+                (t, "atbase_share"): atbase.astype(float),
+                (t, "atac_share"): 0.0,
+                (t, "atdc_share"): atdc.astype(float),
+            }
+        )
     return pd.DataFrame(cols, index=idx)
 
 
@@ -48,7 +59,7 @@ class TestDefinitions:
     def test_truck_days_hand_values(self):
         days = fl.truck_days(_log(), "bev0", 0.25)
         d1, d2 = days.iloc[0], days.iloc[1]
-        assert d1["km"] == pytest.approx(140.0)            # 16 away steps minus 2 at the stop
+        assert d1["km"] == pytest.approx(140.0)  # 16 away steps minus 2 at the stop
         assert d1["kwh"] == pytest.approx(140.0)
         assert d1["first_departure_h"] == 8.0 and d1["last_arrival_h"] == 12.0
         assert d1["depot_dwell_h"] == pytest.approx(20.0)
@@ -78,7 +89,7 @@ class TestDefinitions:
         assert len(res.per_day) == 4
         h = res.hourly_at_depot
         assert h.loc[9, "active_days"] == 0.0 and h.loc[3, "active_days"] == 1.0
-        assert h.loc[9, "all_days"] == pytest.approx(0.75)   # bev0 away on 1 of 2 days, bev1 always home
+        assert h.loc[9, "all_days"] == pytest.approx(0.75)  # bev0 away on 1 of 2 days, bev1 always home
 
     def test_irregular_grid_raises(self):
         df = _log().drop(index=_log().index[5])
@@ -117,18 +128,40 @@ def _trips() -> pd.DataFrame:
         ("7", "2025-04-07T10:30:00+02:00", "2025-04-07T12:00:00+02:00", 40.0, 50.0, True, False, False, False),
         ("12", "2025-04-07T22:00:00+02:00", "2025-04-08T02:00:00+02:00", 80.0, 100.0, True, False, False, False),
     ]
-    return pd.DataFrame(rows, columns=["vehicle_id", "start_time", "stop_time", "distance_km",
-                                       "energy_consumption_kwh_cleaned", "home_base", "rest_area",
-                                       "service_area_fuel", "industrial_area"])
+    return pd.DataFrame(
+        rows,
+        columns=[
+            "vehicle_id",
+            "start_time",
+            "stop_time",
+            "distance_km",
+            "energy_consumption_kwh_cleaned",
+            "home_base",
+            "rest_area",
+            "service_area_fuel",
+            "industrial_area",
+        ],
+    )
 
 
 def _infra(min_stop_h=0.25):
     from tandem.electrify.trips import infrastructure_from
 
-    return infrastructure_from({"charging_infrastructure": {
-        "name": "test_dc", "depot_power_kw": 50, "c_rate_max": 0.626, "min_stop_h": min_stop_h,
-        "locations": {"motorway": {"channel": "dc", "power_kw": 350, "price_eur_per_kwh": 0.5},
-                      "site": {"channel": "none"}, "other": {"channel": "none"}}}})
+    return infrastructure_from(
+        {
+            "charging_infrastructure": {
+                "name": "test_dc",
+                "depot_power_kw": 50,
+                "c_rate_max": 0.626,
+                "min_stop_h": min_stop_h,
+                "locations": {
+                    "motorway": {"channel": "dc", "power_kw": 350, "price_eur_per_kwh": 0.5},
+                    "site": {"channel": "none"},
+                    "other": {"channel": "none"},
+                },
+            }
+        }
+    )
 
 
 def _window():
@@ -141,10 +174,14 @@ class TestTripDefinitions:
 
     def _run(self, energy=True, infra="default"):
         t = _trips()
-        return fl.analyze_trips(t, tz="Europe/Berlin", window=_window(),
-                                infrastructure=_infra() if infra == "default" else infra,
-                                energy_kwh=t["energy_consumption_kwh_cleaned"] if energy else None,
-                                tolled_share={"7": 0.4})
+        return fl.analyze_trips(
+            t,
+            tz="Europe/Berlin",
+            window=_window(),
+            infrastructure=_infra() if infra == "default" else infra,
+            energy_kwh=t["energy_consumption_kwh_cleaned"] if energy else None,
+            tolled_share={"7": 0.4},
+        )
 
     def test_truck_order_and_ids(self):
         res = self._run()
@@ -188,7 +225,7 @@ class TestTripDefinitions:
         h = res.hourly_at_depot
         # active truck-days: bev0 Monday (away at 09:00), bev1 Monday and Tuesday (home at 09:00)
         assert h.loc[9, "active_days"] == pytest.approx(2 / 3)
-        assert h.loc[23, "active_days"] == pytest.approx(2 / 3)     # only bev1 away, Monday 22:00 to 02:00
+        assert h.loc[23, "active_days"] == pytest.approx(2 / 3)  # only bev1 away, Monday 22:00 to 02:00
         assert h.loc[3, "all_days"] == pytest.approx(1.0)
 
     def test_without_energy(self):
@@ -215,9 +252,9 @@ class TestExampleDepot:
             assert (out / name).is_file()
         for stem in fl.FIGURES:
             assert (out / f"{stem}.svg").is_file() and (out / f"{stem}.png").is_file()
-        summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))   # strict JSON, no NaN
+        summary = json.loads((out / "summary.json").read_text(encoding="utf-8"))  # strict JSON, no NaN
         assert summary["meta"]["trips"] == "examples/example_depot/trips.csv"
-        assert summary["meta"]["energy"] == "trip table"       # the example's trips.csv carries stage 3 energy
+        assert summary["meta"]["energy"] == "trip table"  # the example's trips.csv carries stage 3 energy
 
     def test_example_numbers(self, analyze_run):
         res, _ = analyze_run
@@ -239,13 +276,13 @@ class TestExampleDepot:
         """Same definitions as the vehicle log path: fleet values that do not depend on period or step agree
         (differences documented in tandem.analyze.trip_stats)."""
         res, _ = analyze_run
-        log = fl.run_depot_from_log(resolve("example"), tmp_path / "none", tmp_path / "log", dist_unit="km",
-                                    repo_root=ROOT, figures=False)
+        log = fl.run_depot_from_log(
+            resolve("example"), tmp_path / "none", tmp_path / "log", dist_unit="km", repo_root=ROOT, figures=False
+        )
         a, b = res.summary["fleet"], log.summary["fleet"]
         assert a["daily_km_mean"] == pytest.approx(b["daily_km_mean"], rel=0.01)
         assert a["kwh_per_km"] == pytest.approx(b["kwh_per_km"], abs=0.002)
-        assert a["depot_dwell_h_per_active_day_mean"] == pytest.approx(b["depot_dwell_h_per_active_day_mean"],
-                                                                       abs=0.1)
+        assert a["depot_dwell_h_per_active_day_mean"] == pytest.approx(b["depot_dwell_h_per_active_day_mean"], abs=0.1)
         assert a["stops_away_15min_per_active_day_mean"] == b["stops_away_15min_per_active_day_mean"]
 
 
@@ -270,8 +307,10 @@ class TestStageOrder:
         res = fl.run_depot(resolve("example"), outputs, tmp_path / "out", repo_root=ROOT, figures=False)
         assert res.summary["meta"]["energy"] is None and res.summary["fleet"]["kwh_per_km"] is None
         assert res.per_day["kwh"].isna().all() and res.per_day["km"].sum() > 0
-        assert res.summary["meta"]["trips"].endswith("example/prepare/trips.csv") \
+        assert (
+            res.summary["meta"]["trips"].endswith("example/prepare/trips.csv")
             or res.summary["meta"]["trips"] == "trips.csv"
+        )
 
     def test_after_electrify(self, tmp_path):
         outputs = _example_outputs(tmp_path, energy_in_electrify=True)
@@ -284,8 +323,9 @@ class TestStageOrder:
         stale = outputs / "example" / "electrify" / "trips_with_energy.csv"
         pd.read_csv(stale).iloc[:-1].to_csv(stale, index=False)
         warnings = []
-        res = fl.run_depot(resolve("example"), outputs, tmp_path / "out", repo_root=ROOT, figures=False,
-                           warn=warnings.append)
+        res = fl.run_depot(
+            resolve("example"), outputs, tmp_path / "out", repo_root=ROOT, figures=False, warn=warnings.append
+        )
         assert res.summary["fleet"]["kwh_per_km"] is None and any("rerun" in w for w in warnings)
 
 

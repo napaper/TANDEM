@@ -25,6 +25,7 @@ def _toy():
 def test_module_comes_from_this_worktree():
     import tandem.plan.timing.groups as g
     from tests.d66_support import REPO
+
     assert REPO in __import__("pathlib").Path(g.__file__).resolve().parents
 
 

@@ -14,12 +14,34 @@ from tandem.plan.config_loader import discount_factor
 from tandem.plan.fleet_state import BET, ICET, first_replacement_stages
 from tandem.plan.timing.dp import backward_dp
 from tandem.plan.timing.groups import BandRule, build_groups
-from tandem.plan.timing.hybrid import (DepotGrid, Period, VehicleCostParams, VehicleCostTable, aggregate, axes_of,
-                                       axis_nodes, build_depot_grid, build_period_space, build_periods,
-                                       check_settings, coarse_grid, costs_as_dicts, dense_backward_dp,
-                                       depot_cost_at_node, depot_weights, due_periods, fill_axis,
-                                       interpolation_error, lp_plan, period_cost_arrays, retime_trucks,
-                                       stage_assignment, switch_periods, truck_period_cost, validation_points)
+from tandem.plan.timing.hybrid import (
+    DepotGrid,
+    Period,
+    VehicleCostParams,
+    VehicleCostTable,
+    aggregate,
+    axes_of,
+    axis_nodes,
+    build_depot_grid,
+    build_period_space,
+    build_periods,
+    check_settings,
+    coarse_grid,
+    costs_as_dicts,
+    dense_backward_dp,
+    depot_cost_at_node,
+    depot_weights,
+    due_periods,
+    fill_axis,
+    interpolation_error,
+    lp_plan,
+    period_cost_arrays,
+    retime_trucks,
+    stage_assignment,
+    switch_periods,
+    truck_period_cost,
+    validation_points,
+)
 from tandem.plan.timing.space import build_space
 from tests.test_d66_groups import _toy
 
@@ -29,6 +51,7 @@ MAX_AGE = 7.7  # synthetic, the toy's ages and due stages were written for it (t
 
 def _config_max_age():
     from tests.d66_support import base_config
+
     return float(base_config()["fleet_replacement"]["icet_max_age_years"])
 
 
@@ -36,17 +59,29 @@ def _params(rate_mode="stage_constant", toll=True, lump_sum=False):
     """Synthetic round numbers for the hand calculation, not model values."""
     flat = lambda v: {y: v for y in YEARS}  # noqa: E731
     return VehicleCostParams(
-        base_year=2025, wacc=0.05, stage_years=YEARS, stage_duration=5,
-        icet_capex_eur=100_000.0, icet_ls_years=8,
+        base_year=2025,
+        wacc=0.05,
+        stage_years=YEARS,
+        stage_duration=5,
+        icet_capex_eur=100_000.0,
+        icet_ls_years=8,
         diesel_fuel_eur_per_km={2025: 0.40, 2030: 0.50, 2035: 0.60, 2040: 0.60, 2045: 0.60, 2050: 0.60},
         diesel_maintenance_eur_per_km=0.0 if lump_sum else 0.20,
         diesel_maintenance_eur_per_year=1_000.0 if lump_sum else 0.0,
-        bet_capex_eur={2025: 200_000.0, 2030: 180_000.0, 2035: 160_000.0, 2040: 150_000.0, 2045: 140_000.0,
-                       2050: 130_000.0},
-        bet_ls_years=8, bet_maintenance_eur_per_km=flat(0.15),
+        bet_capex_eur={
+            2025: 200_000.0,
+            2030: 180_000.0,
+            2035: 160_000.0,
+            2040: 150_000.0,
+            2045: 140_000.0,
+            2050: 130_000.0,
+        },
+        bet_ls_years=8,
+        bet_maintenance_eur_per_km=flat(0.15),
         toll_diesel_eur_per_km=flat(0.30) if toll else None,
         toll_bet_eur_per_km={2025: 0.0, 2030: 0.10, 2035: 0.20, 2040: 0.20, 2045: 0.20, 2050: 0.20} if toll else None,
-        rate_mode=rate_mode)
+        rate_mode=rate_mode,
+    )
 
 
 # --- annual vehicle cost against a hand calculation ----------------------------------------------
@@ -55,10 +90,10 @@ def _params(rate_mode="stage_constant", toll=True, lump_sum=False):
 def test_annual_vehicle_cost_matches_hand_calculation():
     q = 1.05
     p = Period(2027, 1, 0)
-    df = q ** -2
+    df = q**-2
     # production stage booking of a truck with ls 8 over 5 years: price now, residual 3/8 after 5 years
-    stage_factor = 1.0 - (3.0 / 8.0) / q ** 5
-    per_year = stage_factor / sum(q ** -t for t in range(5))
+    stage_factor = 1.0 - (3.0 / 8.0) / q**5
+    per_year = stage_factor / sum(q**-t for t in range(5))
     km, share = 50_000.0, 0.8
 
     icet = truck_period_cost(_params(), km, share, ICET, p)
@@ -79,15 +114,15 @@ def test_lump_sum_maintenance_is_charged_at_the_begin_of_the_year():
     q = 1.05
     p = Period(2031, 1, 1)
     c = truck_period_cost(_params(lump_sum=True), 10_000.0, 0.5, ICET, p)
-    assert c["maintenance"] == pytest.approx(1_000.0 * q ** -6, rel=1e-12)
+    assert c["maintenance"] == pytest.approx(1_000.0 * q**-6, rel=1e-12)
 
 
 def test_linear_rate_mode_interpolates_between_stage_points():
     q = 1.05
     c = truck_period_cost(_params(rate_mode="linear"), 10_000.0, 0.5, ICET, Period(2027, 1, 0))
-    assert c["fuel"] == pytest.approx(10_000.0 * (0.40 + 0.4 * 0.10) / q * q ** -2, rel=1e-12)
+    assert c["fuel"] == pytest.approx(10_000.0 * (0.40 + 0.4 * 0.10) / q * q**-2, rel=1e-12)
     b = truck_period_cost(_params(rate_mode="linear"), 10_000.0, 0.5, BET, Period(2027, 1, 0))
-    assert b["toll"] == pytest.approx(10_000.0 * 0.5 * 0.04 / q * q ** -2, rel=1e-12)
+    assert b["toll"] == pytest.approx(10_000.0 * 0.5 * 0.04 / q * q**-2, rel=1e-12)
 
 
 def test_stage_period_cost_is_the_production_stage_term():
@@ -96,12 +131,15 @@ def test_stage_period_cost_is_the_production_stage_term():
     pr = _params()
     for k, year in enumerate(YEARS):
         to_base = discount_factor(year, 2025, pr.wacc)
-        fuel, mnt = diesel_opex_split_present_value({"v": ICET}, {"v": 40_000.0}, pr.diesel_fuel_eur_per_km[year],
-                                                    5, pr.wacc, 0.0, maintenance_eur_per_km=0.20)
+        fuel, mnt = diesel_opex_split_present_value(
+            {"v": ICET}, {"v": 40_000.0}, pr.diesel_fuel_eur_per_km[year], 5, pr.wacc, 0.0, maintenance_eur_per_km=0.20
+        )
         cap = icet_capex_for_stage_present_value(1, 100_000.0, 8, 5, pr.wacc)
         from tandem.plan.toll import toll_terms_by_vehicle
-        toll = toll_terms_by_vehicle({"v": ICET}, {"v": 40_000.0}, {"v": 0.7}, 0.30, pr.toll_bet_eur_per_km[year], 5,
-                                     pr.wacc, to_base)["v"]["toll_diesel_discounted_eur"]
+
+        toll = toll_terms_by_vehicle(
+            {"v": ICET}, {"v": 40_000.0}, {"v": 0.7}, 0.30, pr.toll_bet_eur_per_km[year], 5, pr.wacc, to_base
+        )["v"]["toll_diesel_discounted_eur"]
         got = truck_period_cost(pr, 40_000.0, 0.7, ICET, Period(year, 5, k))["total"]
         assert got == pytest.approx((fuel + mnt + cap) * to_base + toll, rel=1e-12)
 
@@ -134,8 +172,9 @@ def test_due_periods_on_the_stage_grid_are_the_production_rule():
     for depot in ("depot_a", "depot_b"):
         trucks = depot_trucks(depot)
         ages = {t.vehicle_id: t.start_age_years for t in trucks}
-        assert due_periods(ages, MAX_AGE, build_periods(YEARS, 5, "stage")) == \
-            first_replacement_stages(ages, MAX_AGE, 5.0)
+        assert due_periods(ages, MAX_AGE, build_periods(YEARS, 5, "stage")) == first_replacement_stages(
+            ages, MAX_AGE, 5.0
+        )
 
 
 def test_annual_due_period_is_the_first_year_at_maximum_age():
@@ -151,8 +190,9 @@ def test_stage_resolution_space_is_the_five_year_space(mode, floor):
     stage = build_periods(YEARS, 5, "stage")
     groups = build_groups(retime_trucks(_toy(), MAX_AGE, stage), BandRule.single(), tie_break="annual_km_desc")
     hyb = build_period_space(groups, stage, len(YEARS), mode, c3_floor_in_b=floor)
-    ref = build_space(build_groups(_toy(), BandRule.single(), tie_break="annual_km_desc"), len(YEARS), mode,
-                      c3_floor_in_b=floor)
+    ref = build_space(
+        build_groups(_toy(), BandRule.single(), tie_break="annual_km_desc"), len(YEARS), mode, c3_floor_in_b=floor
+    )
     for t in range(len(YEARS)):
         assert list(hyb.iter_states(t)) == list(ref.iter_states(t))
         assert hyb.floor(t) == ref.floor(t)
@@ -162,8 +202,9 @@ def test_c3_floor_holds_in_every_year_of_its_stage():
     annual = build_periods(YEARS, 5, "annual")
     groups = build_groups(retime_trucks(_toy(), MAX_AGE, annual), BandRule.single(), tie_break="annual_km_desc")
     sp = build_period_space(groups, annual, len(YEARS), "A", c3_floor_in_b=False)
-    ref = build_space(build_groups(_toy(), BandRule.single(), tie_break="annual_km_desc"), len(YEARS), "A",
-                      c3_floor_in_b=False)
+    ref = build_space(
+        build_groups(_toy(), BandRule.single(), tie_break="annual_km_desc"), len(YEARS), "A", c3_floor_in_b=False
+    )
     for i, p in enumerate(annual):
         assert sp.c3_floor[i] == ref.c3_floor[p.stage_index]
 
@@ -249,8 +290,9 @@ def test_depot_cost_at_node_removes_exactly_the_closed_form_vehicle_cost():
 
 def _hybrid_setup(resolution, mode, floor, depot_fleet, rule=None, max_nodes=9, rate_mode="stage_constant"):
     periods = build_periods(YEARS, 5, resolution)
-    groups = build_groups(retime_trucks(_toy(), MAX_AGE, periods), rule or BandRule.single(),
-                          tie_break="annual_km_desc")
+    groups = build_groups(
+        retime_trucks(_toy(), MAX_AGE, periods), rule or BandRule.single(), tie_break="annual_km_desc"
+    )
     space = build_period_space(groups, periods, len(YEARS), mode, c3_floor_in_b=floor)
     weights = depot_weights(periods, depot_fleet, 0.05)
     axes = axes_of(groups, "class")
@@ -265,8 +307,9 @@ def _hybrid_setup(resolution, mode, floor, depot_fleet, rule=None, max_nodes=9, 
 @pytest.mark.parametrize("mode,floor", [("A", False), ("B", False), ("B", True)])
 @pytest.mark.parametrize("depot_fleet", ["bet_years", "stage_end"])
 def test_dense_dp_equals_backward_dp_on_the_annual_grid(mode, floor, depot_fleet):
-    periods, groups, space, weights, grid, table, depot = _hybrid_setup("annual", mode, floor, depot_fleet,
-                                                                         BandRule.quantile(2))
+    periods, groups, space, weights, grid, table, depot = _hybrid_setup(
+        "annual", mode, floor, depot_fleet, BandRule.quantile(2)
+    )
     arrays = period_cost_arrays(space, table, grid, depot, weights)
     dense = dense_backward_dp(arrays)
     ref = backward_dp(space, costs_as_dicts(space, arrays))
@@ -277,8 +320,9 @@ def test_dense_dp_equals_backward_dp_on_the_annual_grid(mode, floor, depot_fleet
 
 @pytest.mark.parametrize("mode,floor", [("A", False), ("B", False), ("B", True)])
 def test_policy_is_monotone_and_admissible(mode, floor):
-    periods, groups, space, weights, grid, table, depot = _hybrid_setup("annual", mode, floor, "bet_years",
-                                                                         BandRule.quantile(2))
+    periods, groups, space, weights, grid, table, depot = _hybrid_setup(
+        "annual", mode, floor, "bet_years", BandRule.quantile(2)
+    )
     dp = dense_backward_dp(period_cost_arrays(space, table, grid, depot, weights))
     assert space.contains_path(dp.path)
     for a, b in zip(dp.path, dp.path[1:]):
@@ -303,10 +347,16 @@ def test_reduction_to_the_five_year_exact_dp(mode, floor, depot_fleet):
     assert weights == (1.0,) * len(YEARS)
     dense = dense_backward_dp(period_cost_arrays(space, table, grid, depot, weights))
 
-    five = build_space(build_groups(_toy(), BandRule.single(), tie_break="annual_km_desc"), len(YEARS), mode,
-                       c3_floor_in_b=floor)
-    costs = [{n: table.fleet_cost(k, n) + float(grid.interpolate(k, depot[k], [aggregate(n, grid.axes)])[0])
-              for n in five.iter_states(k)} for k in range(len(YEARS))]
+    five = build_space(
+        build_groups(_toy(), BandRule.single(), tie_break="annual_km_desc"), len(YEARS), mode, c3_floor_in_b=floor
+    )
+    costs = [
+        {
+            n: table.fleet_cost(k, n) + float(grid.interpolate(k, depot[k], [aggregate(n, grid.axes)])[0])
+            for n in five.iter_states(k)
+        }
+        for k in range(len(YEARS))
+    ]
     ref = backward_dp(five, costs)
     assert dense.value == pytest.approx(ref.value, rel=1e-12)
     assert dense.path == ref.path
@@ -374,8 +424,8 @@ def test_depot_weights_are_present_value_shares_of_the_stage():
     q = 1.05
     w = depot_weights(periods, "bet_years", 0.05)
     first = [w[i] for i, p in enumerate(periods) if p.stage_index == 0]
-    annuity = sum(q ** -j for j in range(5))
-    assert first == pytest.approx([q ** -j / annuity for j in range(5)], rel=1e-12)
+    annuity = sum(q**-j for j in range(5))
+    assert first == pytest.approx([q**-j / annuity for j in range(5)], rel=1e-12)
     for k in range(len(YEARS)):
         assert sum(w[i] for i, p in enumerate(periods) if p.stage_index == k) == pytest.approx(1.0)
         e = depot_weights(periods, "stage_end", 0.05)
@@ -419,12 +469,27 @@ def test_solve_refuses_while_rate_mode_is_open(tmp_path):
     open_file = tmp_path / "timing_hybrid.yaml"
     open_file.write_text(yaml.safe_dump({HYBRID_BLOCK: dict(load_hybrid_settings(), rate_mode=None)}), encoding="utf-8")
     with pytest.raises(ValueError, match="still open"):
-        main(["--depot", "depot_a", "--space", "B", "--bands", "quantile2", "--out", str(tmp_path / "x"),
-              "--scenario", __file__, "--hybrid-settings", str(open_file)])
+        main(
+            [
+                "--depot",
+                "depot_a",
+                "--space",
+                "B",
+                "--bands",
+                "quantile2",
+                "--out",
+                str(tmp_path / "x"),
+                "--scenario",
+                __file__,
+                "--hybrid-settings",
+                str(open_file),
+            ]
+        )
 
 
 def test_settings_file_carries_the_decided_rate_mode():
     from tandem.plan.timing.hybrid_run import load_hybrid_settings
+
     assert load_hybrid_settings()["rate_mode"] == "linear_legal_toll"  # D99 question 1 (b+), 2026-11-03
 
 
@@ -439,8 +504,17 @@ def test_grid_lp_count_of_the_dry_run(depot, nodes):
 
     hybrid = dict(load_hybrid_settings(), grid_axes="class")
     periods, groups, space, weights, axes, grid = build_model(
-        depot_trucks(depot), BandRule.quantile(2), load_settings(), hybrid, YEARS, 5, _config_max_age(), "B", False,
-        0.05)
+        depot_trucks(depot),
+        BandRule.quantile(2),
+        load_settings(),
+        hybrid,
+        YEARS,
+        5,
+        _config_max_age(),
+        "B",
+        False,
+        0.05,
+    )
     assert grid.count() == nodes
     plan = lp_plan(grid, hybrid["validation_points_per_stage"], 2, 8, len(YEARS))
     assert plan["lp_grid"] == sum(nodes)
@@ -467,18 +541,29 @@ def test_solve_orchestration_with_stub_lp_and_stub_chain(tmp_path, monkeypatch):
     configs, _, _ = depot_chain("depot_a")
     config = MultiStageConfig.from_yaml_chain([str(c) for c in configs])
     years = [int(y) for y in config.stages]
-    bev_rows = {"capex_fix_glider": 90_000.0, "capex_spec": 0.1, "size_storage_preexisting": 500_000.0, "ls": 8.0,
-                "ccr": 1.0, "opex_spec_dist": 0.15}  # synthetic, not model values
+    bev_rows = {
+        "capex_fix_glider": 90_000.0,
+        "capex_spec": 0.1,
+        "size_storage_preexisting": 500_000.0,
+        "ls": 8.0,
+        "ccr": 1.0,
+        "opex_spec_dist": 0.15,
+    }  # synthetic, not model values
 
     def write_stage_scenarios(folder):
         import pandas as pd
+
         (folder / "stages").mkdir(parents=True, exist_ok=True)
         for y in years:
             # as ScenarioBuilder writes it: block, key and the template's own scenario column (named after
             # the template, not "value"), other blocks around the bev rows
-            pd.DataFrame({"block": ["scenario"] + ["bev"] * len(bev_rows), "key": ["wacc"] + list(bev_rows),
-                          "depot_a_180d": [0.09] + list(bev_rows.values())}).to_csv(
-                folder / "stages" / f"scenario_stage_{y}.csv", index=False)
+            pd.DataFrame(
+                {
+                    "block": ["scenario"] + ["bev"] * len(bev_rows),
+                    "key": ["wacc"] + list(bev_rows),
+                    "depot_a_180d": [0.09] + list(bev_rows.values()),
+                }
+            ).to_csv(folder / "stages" / f"scenario_stage_{y}.csv", index=False)
 
     hybrid = dict(hybrid_run.load_hybrid_settings(), rate_mode="stage_constant", grid_axes="class")  # stub per class
     settings = load_settings()
@@ -486,8 +571,17 @@ def test_solve_orchestration_with_stub_lp_and_stub_chain(tmp_path, monkeypatch):
     km = {t.vehicle_id: t.annual_km for t in trucks}
     share = {v: 0.6 for v in km}
     periods, groups, space, weights, axes, grid = hybrid_run.build_model(
-        trucks, BandRule.quantile(2), settings, hybrid, years, int(config.stage_duration_years), MAX_AGE, "B", False,
-        float(config.wacc))
+        trucks,
+        BandRule.quantile(2),
+        settings,
+        hybrid,
+        years,
+        int(config.stage_duration_years),
+        MAX_AGE,
+        "B",
+        False,
+        float(config.wacc),
+    )
     params = vehicle_cost_params_from_chain(config, lambda y, k: bev_rows[k], "stage_constant")
     stage_table = VehicleCostTable(params, groups, build_periods(years, 5, "stage"), km, share)
 
@@ -501,8 +595,9 @@ def test_solve_orchestration_with_stub_lp_and_stub_chain(tmp_path, monkeypatch):
     def solver(req, key):
         return {"status": "successful", "npv_discounted_tco": -stage_cost(req.stage_index, req.bet_ids), "result": {}}
 
-    def fake_chain(config_paths, scenario, folder, *, label, electrification_stage=None, space=None,
-                   check_c3_target=True):
+    def fake_chain(
+        config_paths, scenario, folder, *, label, electrification_stage=None, space=None, check_c3_target=True
+    ):
         folder = tmp_path / "run" / folder.name
         write_stage_scenarios(folder)
         stages = []
@@ -512,11 +607,25 @@ def test_solve_orchestration_with_stub_lp_and_stub_chain(tmp_path, monkeypatch):
             else:
                 bet = sorted(v for v, s in electrification_stage.items() if s <= k)
             c = stage_cost(k, bet)
-            stages.append({"stage_index": k, "year": y, "status": "successful", "cost_eur": c,
-                           "npv_discounted_tco": -c, "npv_discounted_tco_vintage": -c, "bet_ids": bet,
-                           "outputs": se.inheritance_from_result({}, config)})
-        return {"complete": True, "stages": stages, "tco_eur": -sum(s["cost_eur"] for s in stages),
-                "tco_vintage_eur": None, "error": None}
+            stages.append(
+                {
+                    "stage_index": k,
+                    "year": y,
+                    "status": "successful",
+                    "cost_eur": c,
+                    "npv_discounted_tco": -c,
+                    "npv_discounted_tco_vintage": -c,
+                    "bet_ids": bet,
+                    "outputs": se.inheritance_from_result({}, config),
+                }
+            )
+        return {
+            "complete": True,
+            "stages": stages,
+            "tco_eur": -sum(s["cost_eur"] for s in stages),
+            "tco_vintage_eur": None,
+            "error": None,
+        }
 
     monkeypatch.setattr(se, "run_chain", fake_chain)
     out = tmp_path / "run"
@@ -524,14 +633,32 @@ def test_solve_orchestration_with_stub_lp_and_stub_chain(tmp_path, monkeypatch):
     scenario = tmp_path / "scenario.csv"
     scenario.write_text("block,key,value\n", encoding="utf-8")
     # scenario_column None as in production (SequentialStageOptimizer default, run 2026-11-08 KeyError None)
-    fake = SimpleNamespace(base=SimpleNamespace(_annual_km=km, _toll_shares=SimpleNamespace(share_by_vehicle=share),
-                                                scenario_column=None))
+    fake = SimpleNamespace(
+        base=SimpleNamespace(_annual_km=km, _toll_shares=SimpleNamespace(share_by_vehicle=share), scenario_column=None)
+    )
     fake_solver = lambda req, key: solver(req, key)  # noqa: E731
     fake_solver.base = fake.base
     markov = markov_settings(settings)
     args = SimpleNamespace(workers=1, space="B", no_markov=False)
-    result = hybrid_run._solve(args, out, fake_solver, config, years, periods, groups, space, weights, grid, hybrid,
-                               configs, scenario, False, markov, {"years": years}, SimpleNamespace(git_sha="stub"))
+    result = hybrid_run._solve(
+        args,
+        out,
+        fake_solver,
+        config,
+        years,
+        periods,
+        groups,
+        space,
+        weights,
+        grid,
+        hybrid,
+        configs,
+        scenario,
+        False,
+        markov,
+        {"years": years},
+        SimpleNamespace(git_sha="stub"),
+    )
 
     rec = result["recomputation"]
     assert rec["complete"]
@@ -552,16 +679,27 @@ def _stage_csv(folder, year, rows, column="depot_a_180d"):
     """A stage scenario as ScenarioBuilder writes it: block, key and the one scenario column it kept, the
     column named after the template. Values are synthetic. Mixed text rows make pandas read the column
     as strings, like in the real file (starttime 30.12.2024, timestep 1h)."""
-    lines = ["block,key," + column, "scenario,starttime,30.12.2024", "scenario,timestep,1h", "scenario,wacc,0.09",
-             "dem,load_profile,const"]
+    lines = [
+        "block,key," + column,
+        "scenario,starttime,30.12.2024",
+        "scenario,timestep,1h",
+        "scenario,wacc,0.09",
+        "dem,load_profile,const",
+    ]
     lines += [f"bev,{k},{v}" for k, v in rows.items()]
     lines += ["mobile,capex_spec,0.2"]  # same key as bev,capex_spec in another block
     folder.mkdir(parents=True, exist_ok=True)
     (folder / f"scenario_stage_{year}.csv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-_BEV_ROWS = {"size_storage_preexisting": 500000, "capex_fix_glider": 90000, "ccr": 1, "ls": 8,
-             "opex_spec_dist": 0.15, "capex_spec": 0.1}  # synthetic, not model values
+_BEV_ROWS = {
+    "size_storage_preexisting": 500000,
+    "capex_fix_glider": 90000,
+    "ccr": 1,
+    "ls": 8,
+    "opex_spec_dist": 0.15,
+    "capex_spec": 0.1,
+}  # synthetic, not model values
 
 
 def test_scenario_reader_finds_the_template_column_when_the_optimizer_has_none(tmp_path):
@@ -598,15 +736,18 @@ def test_vehicle_cost_params_from_chain_with_the_real_reader(tmp_path):
     assert all(v == pytest.approx(0.15) for v in params.bet_maintenance_eur_per_km.values())
 
 
-@pytest.mark.parametrize("case, match", [
-    ("missing_row", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
-    ("missing_file", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
-    ("empty_value", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
-    ("text_value", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
-    ("duplicate_row", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
-    ("two_columns", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
-    ("named_column_absent", r"bev,opex_spec_dist.*2030.*'other'.*scenario_stage_2030\.csv"),
-])
+@pytest.mark.parametrize(
+    "case, match",
+    [
+        ("missing_row", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
+        ("missing_file", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
+        ("empty_value", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
+        ("text_value", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
+        ("duplicate_row", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
+        ("two_columns", r"bev,opex_spec_dist.*2030.*scenario_stage_2030\.csv"),
+        ("named_column_absent", r"bev,opex_spec_dist.*2030.*'other'.*scenario_stage_2030\.csv"),
+    ],
+)
 def test_scenario_reader_names_parameter_year_and_file_on_every_miss(tmp_path, case, match):
     """No KeyError None and no default: a miss stops with the parameter, the stage year and the file."""
     from tandem.plan.timing import hybrid_run
@@ -658,8 +799,14 @@ def _chain_params(extra=()):
 
     configs, _, _ = depot_chain("depot_a")
     config = MultiStageConfig.from_yaml_chain([str(c) for c in configs] + [str(REPO / e) for e in extra])
-    rows = {"capex_fix_glider": 1.0, "capex_spec": 1.0, "size_storage_preexisting": 1.0, "ls": 8.0, "ccr": 1.0,
-            "opex_spec_dist": 0.1}
+    rows = {
+        "capex_fix_glider": 1.0,
+        "capex_spec": 1.0,
+        "size_storage_preexisting": 1.0,
+        "ls": 8.0,
+        "ccr": 1.0,
+        "opex_spec_dist": 0.1,
+    }
     return config, vehicle_cost_params_from_chain(config, lambda y, k: rows[k], "linear_legal_toll")
 
 
@@ -675,22 +822,32 @@ def test_legal_bet_toll_per_year_2029_to_2036():
     end = date.fromisoformat(config.toll.bet_exempt_until)
     assert (end.month, end.day) == (6, 30)  # the hand calculation below assumes the half year
     full = float(path[2035])  # first stage that starts after the exemption
-    want = {2029: 0.0, 2030: 0.0, 2031: 0.5 * full, 2032: full, 2033: full, 2034: full,
-            2035: float(path[2035]),
-            2036: float(path[2035]) + 0.2 * (float(path[2040]) - float(path[2035]))}
+    want = {
+        2029: 0.0,
+        2030: 0.0,
+        2031: 0.5 * full,
+        2032: full,
+        2033: full,
+        2034: full,
+        2035: float(path[2035]),
+        2036: float(path[2035]) + 0.2 * (float(path[2040]) - float(path[2035])),
+    }
     got = {y: pr.bet_toll_rate(_annual_period(y)) for y in want}
     assert got == pytest.approx(want, rel=1e-12, abs=1e-15)
     # the diesel toll is unchanged, the config's own rate in every year
     for y in want:
-        assert pr.rate(pr.toll_diesel_eur_per_km, _annual_period(y), "diesel toll") == \
-            pytest.approx(config.toll.diesel_rate(y))
+        assert pr.rate(pr.toll_diesel_eur_per_km, _annual_period(y), "diesel toll") == pytest.approx(
+            config.toll.diesel_rate(y)
+        )
     # and it reaches the cost: 2031 pays half the rate, discounted like the fuel
     q = 1.0 + pr.wacc
     c = truck_period_cost(pr, 40_000.0, 0.7, BET, _annual_period(2031))
     assert c["toll"] == pytest.approx(40_000.0 * 0.7 * 0.5 * full / q * q ** -(2031 - 2025), rel=1e-12)
 
 
-@pytest.mark.parametrize("extra,expected_gap", [((), -0.002), (("configs/sensitivity/d44a_toll_bet_eu75.yaml",), 0.002)])
+@pytest.mark.parametrize(
+    "extra,expected_gap", [((), -0.002), (("configs/sensitivity/d44a_toll_bet_eu75.yaml",), 0.002)]
+)
 def test_legal_toll_over_the_2030_stage_against_the_chain_stage_rate(extra, expected_gap):
     """The chain charges the 2030 stage with 0.7 x the full rate, rounded to three decimals in the config
     (docs/parameters_matrix.csv). The annual legal step pays 3.5 years of the full rate. The sum over
@@ -715,5 +872,6 @@ def test_legal_toll_mode_needs_a_month_end_exemption_date():
     with pytest.raises(ValueError, match="bet_exempt_until"):
         dc_replace(pr, toll_bet_exempt_until=None)
     # the other modes keep the stage path and ignore the date
-    assert dc_replace(pr, rate_mode="stage_constant").bet_toll_rate(_annual_period(2031)) == \
-        pytest.approx(float(pr.toll_bet_eur_per_km[2030]))
+    assert dc_replace(pr, rate_mode="stage_constant").bet_toll_rate(_annual_period(2031)) == pytest.approx(
+        float(pr.toll_bet_eur_per_km[2030])
+    )

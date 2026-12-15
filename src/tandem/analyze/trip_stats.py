@@ -43,6 +43,7 @@ Energy (daily kWh, kWh/km) needs stage 3: ``run_depot`` in ``tandem.analyze.flee
 table's own energy column when every trip has a value (a table installed by ``tandem electrify --install``), else the
 energy columns stay empty.
 """
+
 from __future__ import annotations
 
 from datetime import timedelta
@@ -125,7 +126,7 @@ def _spread(s: np.ndarray, e: np.ndarray, values: np.ndarray, edges: np.ndarray)
     dur = (e - s).astype(float)[:, None]
     overlap = np.clip(np.minimum(e[:, None], hi) - np.maximum(s[:, None], lo), 0, None).astype(float)
     share = np.divide(overlap, dur, out=np.zeros_like(overlap), where=dur > 0)
-    point = (dur[:, 0] == 0)
+    point = dur[:, 0] == 0
     if point.any():
         k = np.searchsorted(edges, s[point], side="right") - 1
         ok = (k >= 0) & (k < len(edges) - 1)
@@ -134,8 +135,9 @@ def _spread(s: np.ndarray, e: np.ndarray, values: np.ndarray, edges: np.ndarray)
     return (values[:, None] * share).sum(axis=0)
 
 
-def truck_states(g: pd.DataFrame, w0: int, w1: int, channel_by_class: Dict[str, str],
-                 min_stop_ns: Optional[int]) -> Dict[str, np.ndarray]:
+def truck_states(
+    g: pd.DataFrame, w0: int, w1: int, channel_by_class: Dict[str, str], min_stop_ns: Optional[int]
+) -> Dict[str, np.ndarray]:
     """Depot, away and DC stop intervals (UTC ns, clipped to [w0, w1)) of one truck's trips (columns _start, _stop
     in ns, _loc the stop class), the rules of build_bev_log on exact times."""
     from tandem.prepare.bev_log_builder import DEPOT
@@ -165,8 +167,15 @@ def truck_states(g: pd.DataFrame, w0: int, w1: int, channel_by_class: Dict[str, 
     return {"depot": depot, "away": away, "dc": (dc_s[keep], dc_e[keep])}
 
 
-def truck_days_from_trips(g: pd.DataFrame, days: List, edges: np.ndarray, tz, channel_by_class: Dict[str, str],
-                          min_stop_ns: Optional[int], with_energy: bool) -> Tuple[pd.DataFrame, Dict]:
+def truck_days_from_trips(
+    g: pd.DataFrame,
+    days: List,
+    edges: np.ndarray,
+    tz,
+    channel_by_class: Dict[str, str],
+    min_stop_ns: Optional[int],
+    with_energy: bool,
+) -> Tuple[pd.DataFrame, Dict]:
     """One row per calendar day of the window for one truck (index: date), the columns of
     ``tandem.analyze.fleet.truck_days``, plus the state intervals of ``truck_states``."""
     w0, w1 = int(edges[0]), int(edges[-1])
@@ -203,15 +212,25 @@ def truck_days_from_trips(g: pd.DataFrame, days: List, edges: np.ndarray, tz, ch
         np.add.at(stops, k[(k >= 0) & (k < n)], 1)
     stop_h = interval_measure(*_union(dc_s, dc_e), edges) / NS_PER_H
 
-    out = pd.DataFrame({"km": km, "kwh": kwh, "depot_dwell_h": dwell, "first_departure_h": first_dep,
-                        "last_arrival_h": last_arr, "stops_away": stops, "hours_at_stops_away": stop_h},
-                       index=pd.Index(days, name=None))
+    out = pd.DataFrame(
+        {
+            "km": km,
+            "kwh": kwh,
+            "depot_dwell_h": dwell,
+            "first_departure_h": first_dep,
+            "last_arrival_h": last_arr,
+            "stops_away": stops,
+            "hours_at_stops_away": stop_h,
+        },
+        index=pd.Index(days, name=None),
+    )
     out["active"] = out["km"] >= ACTIVE_KM
     return out, st
 
 
-def hourly_at_depot(states: Dict[str, Dict], per_day: pd.DataFrame, window_start: pd.Timestamp,
-                    window_end: pd.Timestamp, tz) -> pd.DataFrame:
+def hourly_at_depot(
+    states: Dict[str, Dict], per_day: pd.DataFrame, window_start: pd.Timestamp, window_end: pd.Timestamp, tz
+) -> pd.DataFrame:
     """Mean share of the fleet at the depot per hour of the local day, over active truck-days and over all days
     (the ``hourly_at_depot`` frame of ``tandem.analyze.fleet.FleetAnalysis``)."""
     hours = pd.date_range(window_start, window_end, freq="h", inclusive="left").tz_convert(tz)
@@ -226,10 +245,12 @@ def hourly_at_depot(states: Dict[str, Dict], per_day: pd.DataFrame, window_start
         mask = np.array([d in active_dates for d in dates])
         all_cols.append(pd.Series(share, index=hod))
         act_cols.append(pd.Series(np.where(mask, share, np.nan), index=hod))
-    hourly = pd.DataFrame({
-        "active_days": pd.concat(act_cols).groupby(level=0).mean(),
-        "all_days": pd.concat(all_cols).groupby(level=0).mean(),
-    }).reindex(range(24))
+    hourly = pd.DataFrame(
+        {
+            "active_days": pd.concat(act_cols).groupby(level=0).mean(),
+            "all_days": pd.concat(all_cols).groupby(level=0).mean(),
+        }
+    ).reindex(range(24))
     hourly.index.name = "hour"
     return hourly
 

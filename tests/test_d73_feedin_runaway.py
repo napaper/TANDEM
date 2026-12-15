@@ -18,6 +18,7 @@ Values that are still TODO(param) leave the row untouched and make tandem.plan.m
    solves, without expanding the export side.
 2. Builder rows for (a) to (c), TODO(param) handling and the refusal list.
 """
+
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -105,6 +106,7 @@ def dual_reductions_off(monkeypatch):
 
 # --- 1. solver: the ray exists before and is closed after ---------------------------------------
 
+
 @needs_solver
 def test_coupled_export_is_unbounded(tmp_path, dual_reductions_off):
     from tests.fixtures.revoletion_harness import run_scenario
@@ -140,10 +142,15 @@ def test_export_cap_closes_the_ray(tmp_path, dual_reductions_off):
 
 # --- 2. builder rows -----------------------------------------------------------------------------
 
+
 def _grid_template(**over) -> pd.DataFrame:
     rows = {
-        "size_g2s_preexisting": "630000", "invest_g2s": "True", "size_g2s_max": "None",
-        "size_s2g_preexisting": "equal", "invest_s2g": "equal", "size_s2g_max": "equal",
+        "size_g2s_preexisting": "630000",
+        "invest_g2s": "True",
+        "size_g2s_max": "None",
+        "size_s2g_preexisting": "equal",
+        "invest_s2g": "equal",
+        "size_s2g_max": "equal",
     }
     rows.update(over)
     df = pd.DataFrame([("grid", k, v) for k, v in rows.items()], columns=["block", "key", "test"])
@@ -249,8 +256,7 @@ def test_production_chain_is_capped_and_sourced(depot):
     No D73 key of the production chain is left at TODO(param)."""
     from tandem.plan.config_loader import MultiStageConfig, unsourced_parameters
 
-    config = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                               str(REPO / "configs/depots" / depot)])
+    config = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"), str(REPO / "configs/depots" / depot)])
     assert config.grid_export_s2g_max == "preexisting"
     assert config.pv_roof_size_block_max_kwp == {"depot_a.yaml": 340.0, "depot_b_180d.yaml": 233}[depot]
     assert {config.pv_feedin_tariff.price_eur_per_kwh(y) for y in config.stages} == {0.04508}
@@ -264,10 +270,12 @@ def test_todo_roof_and_feedin_are_refused(tmp_path):
     from tandem.plan.config_loader import MultiStageConfig, unsourced_parameters
 
     extra = tmp_path / "todo.yaml"
-    extra.write_text(yaml.safe_dump({"pv_roof": {"size_block_max_kwp": TODO},
-                                     "pv_feedin_tariff": {"eur_per_kwh": TODO}}))
-    config = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                               str(REPO / "configs/depots/depot_a.yaml"), str(extra)])
+    extra.write_text(
+        yaml.safe_dump({"pv_roof": {"size_block_max_kwp": TODO}, "pv_feedin_tariff": {"eur_per_kwh": TODO}})
+    )
+    config = MultiStageConfig.from_yaml_chain(
+        [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml"), str(extra)]
+    )
     missing = unsourced_parameters(config)
     assert "pv_feedin_tariff.eur_per_kwh" in missing
     assert "pv_roof.size_block_max_kwp" in missing
@@ -282,10 +290,15 @@ def test_sourced_chain_is_not_refused(tmp_path):
 
     years = [2025, 2030, 2035, 2040, 2045, 2050]
     extra = tmp_path / "sourced.yaml"
-    extra.write_text(yaml.safe_dump({
-        "pv_roof": {"size_block_max_kwp": 100.0},
-        "pv_feedin_tariff": {"eur_per_kwh": {y: 0.05 for y in years}},
-    }))
-    config = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                               str(REPO / "configs/depots/depot_a.yaml"), str(extra)])
+    extra.write_text(
+        yaml.safe_dump(
+            {
+                "pv_roof": {"size_block_max_kwp": 100.0},
+                "pv_feedin_tariff": {"eur_per_kwh": {y: 0.05 for y in years}},
+            }
+        )
+    )
+    config = MultiStageConfig.from_yaml_chain(
+        [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml"), str(extra)]
+    )
     assert unsourced_parameters(config) == []

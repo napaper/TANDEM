@@ -4,6 +4,7 @@ Reads ``<depot>/raw/telematics.csv[.gz|.xz]`` and ``<depot>/raw/sites.csv`` (for
 series into trips at standstills of at least ``min_stop_h``, classifies the stop after each trip by the sites and
 writes ``outputs/<depot>/prepare/trips.csv`` (energy column empty, stage 3 fills it) and ``prepare_report.json``.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -12,6 +13,7 @@ from tandem.depots import add_depot_args, depot_from_args
 
 
 def run(args) -> int:
+    """Run the prepare stage for the selected depot, print a summary and return the exit code."""
     from tandem.cli import stage_dir
     from tandem.prepare import telematics as tm
 
@@ -29,21 +31,27 @@ def run(args) -> int:
         sites = None
     out = Path(args.out) if args.out else stage_dir(depot.name, "prepare")
     report = tm.run(raw, sites, tz, out, config=args.config, obs=tm.window_from_settings(settings, tz))
-    print(f"{report['trucks']} trucks, {report['trips']} trips, {report['km']:.0f} km, "
-          f"{report['observed_window']['whole_weeks']} whole observed weeks ({report['observed_window']['source']}), "
-          f"median sample step {report['sampling'].get('median_s', float('nan')):.1f} s")
+    print(
+        f"{report['trucks']} trucks, {report['trips']} trips, {report['km']:.0f} km, "
+        f"{report['observed_window']['whole_weeks']} whole observed weeks ({report['observed_window']['source']}), "
+        f"median sample step {report['sampling'].get('median_s', float('nan')):.1f} s"
+    )
     if report["observed_window"]["whole_weeks"] == 0:
-        print("warning: the observed window holds no whole calendar week (Monday 00:00 to Sunday 24:00), stage 3 "
-              "cannot build the year profile (D29). If the logger is off at weekends, set observed_window in "
-              "depot.yaml (DATA.md)")
+        print(
+            "warning: the observed window holds no whole calendar week (Monday 00:00 to Sunday 24:00), stage 3 "
+            "cannot build the year profile (D29). If the logger is off at weekends, set observed_window in "
+            "depot.yaml (DATA.md)"
+        )
     print(f"wrote {out / 'trips.csv'}")
     print(f"wrote {out / 'prepare_report.json'}")
     return 0
 
 
 def register(sub) -> None:
-    p = sub.add_parser("prepare", help="1 Prepare: raw telematics to the trip table, outputs/<depot>/prepare/",
-                       description=__doc__)
+    """Add the prepare subcommand and its arguments to the subparsers sub."""
+    p = sub.add_parser(
+        "prepare", help="1 Prepare: raw telematics to the trip table, outputs/<depot>/prepare/", description=__doc__
+    )
     add_depot_args(p)
     p.add_argument("--raw", default=None, help="raw telematics file instead of <depot>/raw/telematics.csv[.gz|.xz]")
     p.add_argument("--sites", default=None, help="sites file instead of <depot>/raw/sites.csv")

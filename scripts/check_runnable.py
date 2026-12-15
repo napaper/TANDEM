@@ -2,7 +2,8 @@
 """check_runnable.py: would a variant run, and if not, what blocks it. Starts nothing.
 
     python scripts/check_runnable.py --variant uk_depot_c_base
-    python scripts/check_runnable.py --variant uk_depot_c_base --extra configs/sensitivity/uk_hgv_levy_bet_from_2031.yaml
+    python scripts/check_runnable.py --variant uk_depot_c_base \\
+        --extra configs/sensitivity/uk_hgv_levy_bet_from_2031.yaml
 
 Checks, without a solver and without writing a run folder, the same gates a run passes first:
 1. MultiStageConfig.unsourced_parameters of the variant's chain (project rule 3, every wired key
@@ -15,6 +16,7 @@ Checks, without a solver and without writing a run folder, the same gates a run 
 Exit code 0 = nothing blocks, 1 = blocked (list printed). The version tag gate of run_variant.py is
 not part of this check.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -65,8 +67,11 @@ def blockers(configs, scenario: Path) -> list:
     if mapper and mapper != "None" and not (input_dir / f"{mapper}.py").is_file():
         out.append(f"file: timeframe mapper {mapper}.py missing")
     pv_file = _value(template, column, "pv", "filename")
-    if (_value(template, column, "pv", "data_source") or "").endswith("file") and pv_file \
-            and not (input_dir / pv_file).is_file():
+    if (
+        (_value(template, column, "pv", "data_source") or "").endswith("file")
+        and pv_file
+        and not (input_dir / pv_file).is_file()
+    ):
         out.append(f"file: PV series {pv_file} missing")
     load = _value(template, column, "dem", "load_profile") or ""
     # the standard load profile ids of REVOL-E-TION's FixedDemand (blocks.FixedDemand._SLP_IDS)
@@ -76,12 +81,18 @@ def blockers(configs, scenario: Path) -> list:
             out.append(f"file: load profile {load} missing")
     num = _value(template, column, "bev", "num")
     if num is not None and int(float(num)) != int(config.demand_base_num_vehicles):
-        out.append(f"fleet: bev,num {num} of the template differs from demand.base_num_vehicles "
-                   f"{config.demand_base_num_vehicles}")
+        out.append(
+            f"fleet: bev,num {num} of the template differs from demand.base_num_vehicles "
+            f"{config.demand_base_num_vehicles}"
+        )
     return out
 
 
 def main(argv=None) -> int:
+    """Command-line entry: print what blocks a variant from running.
+
+    Returns exit code 0 when nothing blocks and 1 when at least one blocker is found.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--variant", required=True)
     ap.add_argument("--extra", nargs="*", default=[], help="configs appended to the variant's chain")

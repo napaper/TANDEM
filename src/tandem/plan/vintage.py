@@ -114,9 +114,11 @@ class CapacityVintage:
     lifespan). None keeps it on the books in every later stage (the behaviour before 2026-10-27)."""
 
     def on_books(self, stage_year: int) -> bool:
+        """True if the vintage is installed and not yet retired in the given stage year."""
         return stage_year >= self.install_year and (self.retire_year is None or stage_year < self.retire_year)
 
     def charge_in_stage(self, stage_duration_years: float, wacc: float) -> float:
+        """Charge for this vintage in one stage, quantity times the per-unit stage charge at its install price."""
         return self.quantity * charge_for_one_stage(
             self.price_at_install, self.lifespan_years, stage_duration_years, wacc
         )
@@ -143,6 +145,7 @@ class VintageCorrection:
     """Delta per stage year, discounted to the base year. Sums to delta_discounted_eur."""
 
     def to_dict(self) -> Dict:
+        """Return the correction with its definition as a JSON-ready mapping."""
         return {
             "definition": (
                 "Correction to reported cost from charging carried-over capacity at the price "
@@ -225,10 +228,21 @@ def build_bet_vintages(
         missing = [c for c in BET_COMPONENTS if prices.get(c) is None]
         if missing:
             raise ValueError(f"D76: stage {year} buys {n} BET but has no price for {missing}")
-        vintages.append(CapacityVintage("bev_battery", year, n * battery_wh_per_bet, prices["bev_battery"],
-                                        lifespan_years, retire_year=year + lifespan_years))
-        vintages.append(CapacityVintage("bev_charger", year, float(n), prices["bev_charger"],
-                                        lifespan_years, retire_year=year + lifespan_years))
+        vintages.append(
+            CapacityVintage(
+                "bev_battery",
+                year,
+                n * battery_wh_per_bet,
+                prices["bev_battery"],
+                lifespan_years,
+                retire_year=year + lifespan_years,
+            )
+        )
+        vintages.append(
+            CapacityVintage(
+                "bev_charger", year, float(n), prices["bev_charger"], lifespan_years, retire_year=year + lifespan_years
+            )
+        )
     return vintages
 
 
@@ -262,8 +276,16 @@ def build_park_vintages(
             if added < 0:
                 raise ValueError(f"D76/D71: the park of {year} has fewer {kw:g} kW points than the stage before")
             if added:
-                vintages.append(CapacityVintage(park_component(kw), year, float(added), class_price(year, kw),
-                                                lifespan_years, retire_year=year + lifespan_years))
+                vintages.append(
+                    CapacityVintage(
+                        park_component(kw),
+                        year,
+                        float(added),
+                        class_price(year, kw),
+                        lifespan_years,
+                        retire_year=year + lifespan_years,
+                    )
+                )
         previous = points
     return vintages
 

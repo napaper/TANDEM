@@ -8,6 +8,7 @@ the D29 vehicle log over the simulated period of ``<depot>/scenarios/base.csv`` 
 ``bev_log_vehicle_map.csv``, ``bev_log_checks.json`` and ``electrify_report.json``. ``--install`` copies the
 trips with energy, the log and its vehicle map into the depot folder, where ``tandem plan`` reads them.
 """
+
 from __future__ import annotations
 
 import json
@@ -31,6 +32,11 @@ def log_stem_of(template: Path) -> str:
 
 
 def run(args) -> int:
+    """Run stage 3 (electrify) for one depot: trip energies, vehicle log and report, optionally installed.
+
+    Reads the trip table of stage 1 and the raw telematics, writes the outputs to the electrify folder and
+    returns 0. Stops with SystemExit when the time zone, the trip table or the scenario template is missing.
+    """
     from tandem.cli import stage_dir
     from tandem.electrify import longitudinal as lon
     from tandem.electrify import trips as et
@@ -47,9 +53,11 @@ def run(args) -> int:
     if not trips_path.exists():
         raise SystemExit(f"trip table not found: {trips_path}. Run `tandem prepare --depot {depot.name}` first")
     if not depot.scenario.is_file():
-        raise SystemExit(f"tandem electrify: scenario template {depot.scenario} not found, it sets the simulated "
-                         "period (scenario,starttime and sim_duration). Template: "
-                         "examples/example_depot/scenarios/base.csv")
+        raise SystemExit(
+            f"tandem electrify: scenario template {depot.scenario} not found, it sets the simulated "
+            "period (scenario,starttime and sim_duration). Template: "
+            "examples/example_depot/scenarios/base.csv"
+        )
     report_path = prep_dir / "prepare_report.json"
     prep_report = json.loads(report_path.read_text(encoding="utf-8")) if report_path.exists() else None
 
@@ -68,9 +76,16 @@ def run(args) -> int:
 
     sim_start, sim_days = et.scenario_period(depot.scenario, tz)
     obs_start, obs_end = et.observation_from(settings, prep_report, tz)
-    profile, checks = et.build_vehicle_log(trips_e, settings=settings, tz=tz, sim_start=sim_start, sim_days=sim_days,
-                                           obs_start=obs_start, obs_end=obs_end,
-                                           expected_vehicles=trips["vehicle_id"].nunique())
+    profile, checks = et.build_vehicle_log(
+        trips_e,
+        settings=settings,
+        tz=tz,
+        sim_start=sim_start,
+        sim_days=sim_days,
+        obs_start=obs_start,
+        obs_end=obs_end,
+        expected_vehicles=trips["vehicle_id"].nunique(),
+    )
     out = Path(args.out) if args.out else stage_dir(depot.name, "electrify")
     out.mkdir(parents=True, exist_ok=True)
     table.drop(columns=["sum_piece_kwh_per_km"]).to_csv(out / "trip_energy.csv", index=False, lineterminator="\n")
@@ -78,15 +93,28 @@ def run(args) -> int:
     forwarder = settings.get("forwarder") or depot.name
     log_paths = et.write_log(profile, out, forwarder)
     write_check_report(checks, out / "bev_log.csv")
-    tm.write_json({"method": "src/tandem/electrify/trips.py (D186)", "energy": summary,
-                   "period": {"sim_start": sim_start.isoformat(), "sim_days": sim_days,
-                              "observed_start": obs_start.isoformat(), "observed_end": obs_end.isoformat()}},
-                  out / "electrify_report.json")
-    print(f"{summary['trips']} trips, {summary['trips_model']} modelled, {summary['trips_fallback']} fallback "
-          f"({summary['fallback_reasons']}), fleet {summary['fleet_kwh_per_km']:.3f} kWh/km, fallback "
-          f"{fallback:.3f} kWh/km")
-    print(f"log: {checks['weeks']['observed_whole_weeks']} observed whole weeks cycled onto {sim_days} days, "
-          f"checks passed")
+    tm.write_json(
+        {
+            "method": "src/tandem/electrify/trips.py (D186)",
+            "energy": summary,
+            "period": {
+                "sim_start": sim_start.isoformat(),
+                "sim_days": sim_days,
+                "observed_start": obs_start.isoformat(),
+                "observed_end": obs_end.isoformat(),
+            },
+        },
+        out / "electrify_report.json",
+    )
+    print(
+        f"{summary['trips']} trips, {summary['trips_model']} modelled, {summary['trips_fallback']} fallback "
+        f"({summary['fallback_reasons']}), fleet {summary['fleet_kwh_per_km']:.3f} kWh/km, fallback "
+        f"{fallback:.3f} kWh/km"
+    )
+    print(
+        f"log: {checks['weeks']['observed_whole_weeks']} observed whole weeks cycled onto {sim_days} days, "
+        f"checks passed"
+    )
     print(f"wrote {out}")
     if args.install:
         stem = log_stem_of(depot.scenario)
@@ -100,18 +128,34 @@ def run(args) -> int:
 
 
 def register(sub) -> None:
-    p = sub.add_parser("electrify", help="3 Electrify: energy of every trip with the longitudinal model and the "
-                                         "vehicle log, outputs/<depot>/electrify/", description=__doc__)
+    """Register the 'electrify' subcommand and its options on the argparse subparsers `sub`."""
+    p = sub.add_parser(
+        "electrify",
+        help="3 Electrify: energy of every trip with the longitudinal model and the "
+        "vehicle log, outputs/<depot>/electrify/",
+        description=__doc__,
+    )
     add_depot_args(p)
     p.add_argument("--trips", default=None, help="trip table instead of outputs/<depot>/prepare/trips.csv")
     p.add_argument("--raw", default=None, help="raw telematics file instead of <depot>/raw/telematics.csv[.gz|.xz]")
     p.add_argument("--tz", default=None, help="time zone of the depot, overrides 'timezone' of depot.yaml")
     p.add_argument("--config", default=None, help="settings file (default configs/preprocessing/telematics.yaml)")
-    p.add_argument("--gap-handling", choices=("reject_trip", "split_pieces"), default=None,
-                   help="override energy.gap_handling of the settings file")
-    p.add_argument("--negative-energy", choices=("error", "zero"), default="error",
-                   help="trips with net recuperation: stop with an error (default) or set them to zero")
+    p.add_argument(
+        "--gap-handling",
+        choices=("reject_trip", "split_pieces"),
+        default=None,
+        help="override energy.gap_handling of the settings file",
+    )
+    p.add_argument(
+        "--negative-energy",
+        choices=("error", "zero"),
+        default="error",
+        help="trips with net recuperation: stop with an error (default) or set them to zero",
+    )
     p.add_argument("--out", default=None, help="output folder instead of outputs/<depot>/electrify/")
-    p.add_argument("--install", action="store_true",
-                   help="copy trips with energy, vehicle log and vehicle map into the depot folder for `tandem plan`")
+    p.add_argument(
+        "--install",
+        action="store_true",
+        help="copy trips with energy, vehicle log and vehicle map into the depot folder for `tandem plan`",
+    )
     p.set_defaults(func=run)

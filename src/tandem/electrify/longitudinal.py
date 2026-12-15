@@ -44,6 +44,13 @@ GRADE_FORMULAS = ("reference_code", "exact")
 
 
 class VehicleParams(NamedTuple):
+    """Driving resistance and drivetrain parameters of the longitudinal model.
+
+    Drag coefficient, frontal area in m2, air density in kg/m3, gravity in m/s2, rolling resistance coefficient,
+    rotating mass factor, gear, motor and power electronics efficiencies, auxiliary power in kW and the grade
+    formula ('reference_code' or 'exact').
+    """
+
     c_d: float
     a_front_m2: float
     rho_air_kg_m3: float
@@ -59,6 +66,8 @@ class VehicleParams(NamedTuple):
 
 @dataclass(frozen=True)
 class MassParams:
+    """Inputs of the static vehicle mass model: trailer, tractor, payload in t and powertrain sizing values."""
+
     trailer_kg: float
     tractor_without_powertrain_kg: float
     payload_t: float
@@ -75,6 +84,10 @@ class MassParams:
 
 @dataclass(frozen=True)
 class ProfileParams:
+    """Settings of the speed and slope profile: sample step in s, filter windows and orders, standstill rule
+    and creep speed floor in m/s.
+    """
+
     dt_s: float
     altitude_savgol_window: int
     altitude_savgol_polyorder: int
@@ -88,12 +101,16 @@ class ProfileParams:
 
 @dataclass(frozen=True)
 class TrackFilter:
+    """Minimum modelled track length in km and maximum tolerated sampling gap in s."""
+
     min_track_km: float
     max_gap_s: float
 
 
 @dataclass(frozen=True)
 class ModelParams:
+    """Complete parameter set of the longitudinal model: vehicle, mass, profile and track filter."""
+
     vehicle: VehicleParams
     mass: MassParams
     profile: ProfileParams
@@ -101,19 +118,24 @@ class ModelParams:
 
 
 class DistanceProfile(NamedTuple):
-    speed_m_s: np.ndarray      # filtered speed on the 1 m grid
-    slope_pct: np.ndarray      # slope in percent on the 1 m grid
-    zero_share: float          # share of standstill samples after the standstill rule
+    """Filtered speed in m/s and slope in percent on the 1 m grid, plus the standstill share."""
+
+    speed_m_s: np.ndarray  # filtered speed on the 1 m grid
+    slope_pct: np.ndarray  # slope in percent on the 1 m grid
+    zero_share: float  # share of standstill samples after the standstill rule
 
 
 class TrackEnergy(NamedTuple):
-    status: str                          # ok, mostly_standstill, too_short_for_filter
-    energy_kwh: Optional[float]          # battery energy of the track
-    steps_m: int                         # length of the 1 m grid (= modelled distance in m)
-    kwh_per_km_model: Optional[float]    # energy over the modelled distance
+    """Energy result of one track: status, battery energy in kWh, grid length in m and kWh per km."""
+
+    status: str  # ok, mostly_standstill, too_short_for_filter
+    energy_kwh: Optional[float]  # battery energy of the track
+    steps_m: int  # length of the 1 m grid (= modelled distance in m)
+    kwh_per_km_model: Optional[float]  # energy over the modelled distance
 
 
 # --------------------------------------------------------------------------- configuration
+
 
 def _block(raw: dict, name: str, cls):
     if name not in raw or not isinstance(raw[name], dict):
@@ -132,6 +154,11 @@ def _block(raw: dict, name: str, cls):
 
 
 def model_params_from_dict(raw: dict) -> ModelParams:
+    """Build ModelParams from a parsed model config dict.
+
+    Every field must be present and set. A missing value, None or a TODO string raises ValueError, as does an
+    unknown grade formula.
+    """
     v = _block(raw, "vehicle", VehicleParams)
     if v["grade_formula"] not in GRADE_FORMULAS:
         raise ValueError(f"vehicle.grade_formula must be one of {GRADE_FORMULAS}, got {v['grade_formula']!r}")
@@ -145,10 +172,12 @@ def model_params_from_dict(raw: dict) -> ModelParams:
 
 
 def load_model_config(path: Path) -> ModelParams:
+    """Read a longitudinal model YAML file and return its ModelParams."""
     return model_params_from_dict(yaml.safe_load(Path(path).read_text(encoding="utf-8")))
 
 
 # --------------------------------------------------------------------------- mass (M4)
+
 
 def vehicle_mass_kg(m: MassParams) -> float:
     """Total mass of tractor, trailer and payload as M4_Veh_Static lines 22 to 53. The
@@ -162,6 +191,7 @@ def vehicle_mass_kg(m: MassParams) -> float:
 
 
 # --------------------------------------------------------------------------- profile (M31)
+
 
 def _standstill(speed: np.ndarray, threshold: float) -> Tuple[np.ndarray, np.ndarray]:
     """Vectorised form of the standstill loop of M31 lines 70 to 78.
@@ -193,8 +223,9 @@ def distance_profile(speed_m_s: np.ndarray, altitude_m: np.ndarray, p: ProfilePa
     if s.shape != h.shape or s.ndim != 1:
         raise ValueError("speed and altitude must be 1-d arrays of equal length")
     if len(s) < p.altitude_savgol_window:
-        raise ValueError(f"track has {len(s)} samples, fewer than the altitude filter window "
-                         f"{p.altitude_savgol_window}")
+        raise ValueError(
+            f"track has {len(s)} samples, fewer than the altitude filter window {p.altitude_savgol_window}"
+        )
     dt = p.dt_s
     h_f = savgol_filter(h, window_length=p.altitude_savgol_window, polyorder=p.altitude_savgol_polyorder)
     v1, v2 = s[:-1], s[1:]
@@ -223,8 +254,8 @@ def distance_profile(speed_m_s: np.ndarray, altitude_m: np.ndarray, p: ProfilePa
 
 # --------------------------------------------------------------------------- energy (M91)
 
-def traction_energy_ws(speed_1m: np.ndarray, slope_pct_1m: np.ndarray, v: VehicleParams,
-                       mass_kg: float) -> np.ndarray:
+
+def traction_energy_ws(speed_1m: np.ndarray, slope_pct_1m: np.ndarray, v: VehicleParams, mass_kg: float) -> np.ndarray:
     """Battery energy in Ws of each 1 m step, M91 lines 32 to 57 (length n - 1).
 
     a = (v2^2 - v1^2) / 2 per metre, dt = 1 m / mean speed, force = drag (at v1) + rolling +
@@ -245,10 +276,12 @@ def traction_energy_ws(speed_1m: np.ndarray, slope_pct_1m: np.ndarray, v: Vehicl
         angle = np.arctan(slope / 100)
     else:
         raise ValueError(f"grade_formula must be one of {GRADE_FORMULAS}, got {v.grade_formula!r}")
-    force = (0.5 * v.c_d * v.rho_air_kg_m3 * v.a_front_m2 * (v1 * v1)
-             + mass_kg * v.c_rr * v.g_m_s2 * np.cos(angle)
-             + mass_kg * a * v.rotating_mass_factor
-             + mass_kg * v.g_m_s2 * np.sin(angle))
+    force = (
+        0.5 * v.c_d * v.rho_air_kg_m3 * v.a_front_m2 * (v1 * v1)
+        + mass_kg * v.c_rr * v.g_m_s2 * np.cos(angle)
+        + mass_kg * a * v.rotating_mass_factor
+        + mass_kg * v.g_m_s2 * np.sin(angle)
+    )
     p_wheel = force * v1
     p_bat = p_wheel / ((v.eta_gear * v.eta_em * v.eta_pe) ** np.sign(force))
     return p_bat * t + v.aux_kw * 1000.0 * t

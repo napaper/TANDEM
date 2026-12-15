@@ -46,6 +46,7 @@ Without arguments: dry run, shows the planned changes only.
 With --write: writes the changes.
 With --include-prepared: includes the VORBEREITET rows (dry run or --write).
 """
+
 import csv
 import re
 import sys
@@ -71,6 +72,7 @@ ARCHIVED_SKIP = "archived target, archive/ is not part of this copy"
 
 
 def num_eq(a, b):
+    """Compare two values numerically within 1e-12, or as stripped strings if either is not a number."""
     try:
         return abs(float(a) - float(b)) < 1e-12
     except (ValueError, TypeError):
@@ -79,13 +81,7 @@ def num_eq(a, b):
 
 def is_placeholder(wert, ziel):
     """Rows without a machine target or with a value that must not be written."""
-    return (
-        ziel in ("-", "")
-        or wert == ""
-        or wert.startswith("TODO")
-        or wert.startswith("~")
-        or wert == "timeseries"
-    )
+    return ziel in ("-", "") or wert == "" or wert.startswith("TODO") or wert.startswith("~") or wert == "timeseries"
 
 
 def rel_is_archived(path):
@@ -121,7 +117,7 @@ def yaml_locate_and_set(lines, dotted, new, do_write):
     for i, line in enumerate(lines):
         if not line.strip() or line.lstrip().startswith("#"):
             continue
-        m = re.match(r'^(\s*)([^:#\s][^:]*?):(.*)$', line.rstrip("\n"))
+        m = re.match(r"^(\s*)([^:#\s][^:]*?):(.*)$", line.rstrip("\n"))
         if not m:
             continue
         indent = len(m.group(1))
@@ -131,11 +127,11 @@ def yaml_locate_and_set(lines, dotted, new, do_write):
             stack.pop()
         stack.append((indent, key))
         if [k for _, k in stack] == target:
-            vm = re.match(r'^(\s*)([^#]*?)(\s*#.*)?$', rest)
+            vm = re.match(r"^(\s*)([^#]*?)(\s*#.*)?$", rest)
             lead, oldval, comment = vm.group(1) or " ", (vm.group(2) or "").strip(), vm.group(3) or ""
             if oldval == "":
                 return None, None
-            if num_eq(oldval.strip('"\''), new.strip('"\'')):
+            if num_eq(oldval.strip("\"'"), new.strip("\"'")):
                 return oldval, False
             if do_write:
                 lines[i] = f"{m.group(1)}{key}:{lead}{new}{comment}\n"
@@ -158,7 +154,7 @@ def override_locate_and_set(lines, block, key, new, do_write):
         stripped = line.strip()
         if stripped.startswith("#") or not stripped:
             continue
-        m = re.match(r'^\s*(-\s+)?(block|key|value)\s*:(.*)$', line.rstrip("\n"))
+        m = re.match(r"^\s*(-\s+)?(block|key|value)\s*:(.*)$", line.rstrip("\n"))
         if not m:
             if not line.startswith(" ") and not line.startswith("-"):
                 current = None
@@ -174,14 +170,14 @@ def override_locate_and_set(lines, block, key, new, do_write):
 
         def scalar(idx):
             rest = lines[idx].split(":", 1)[1]
-            return re.match(r'^\s*([^#]*?)\s*(#.*)?$', rest.rstrip("\n")).group(1).strip().strip('"\'')
+            return re.match(r"^\s*([^#]*?)\s*(#.*)?$", rest.rstrip("\n")).group(1).strip().strip("\"'")
 
         if scalar(item["block"]) != block or scalar(item["key"]) != key:
             continue
         idx = item["value"]
-        m = re.match(r'^(\s*value:)(\s*)([^#]*?)(\s*#.*)?$', lines[idx].rstrip("\n"))
+        m = re.match(r"^(\s*value:)(\s*)([^#]*?)(\s*#.*)?$", lines[idx].rstrip("\n"))
         oldval = m.group(3).strip()
-        if num_eq(oldval.strip('"\''), new.strip('"\'')):
+        if num_eq(oldval.strip("\"'"), new.strip("\"'")):
             return oldval, False
         if do_write:
             lines[idx] = f"{m.group(1)}{m.group(2) or ' '}{new}{m.group(4) or ''}\n"
@@ -218,13 +214,19 @@ class ScenarioTemplate:
             self.rows = list(csv.reader(f))
 
     def index(self):
+        """Map (block, key) of every data row with at least three fields to its row number."""
         return {(r[0].strip(), r[1].strip()): n for n, r in enumerate(self.rows) if len(r) >= 3 and n > 0}
 
     def get(self, block, key):
+        """Return the stripped value of the row (block, key), or None if the template has no such row."""
         n = self.index().get((block, key))
         return None if n is None else self.rows[n][2].strip()
 
     def set(self, block, key, value):
+        """Set the value of the row (block, key) in memory.
+
+        A missing row is inserted after the last row of the same block, or appended at the end if the block is new.
+        """
         n = self.index().get((block, key))
         if n is not None:
             self.rows[n][2] = value
@@ -236,6 +238,7 @@ class ScenarioTemplate:
         self.rows.insert(position, new_row)
 
     def write(self):
+        """Write all rows back to the template file with its original line terminator."""
         with open(self.path, "w", newline="") as f:
             csv.writer(f, lineterminator=self.lineterminator).writerows(self.rows)
 
@@ -245,12 +248,15 @@ class ScenarioTemplate:
 
 @dataclass
 class Plan:
-    changes: list = field(default_factory=list)   # (parameter, target, old, new)
-    missing: list = field(default_factory=list)   # (parameter, reason) for a target that does not exist
-    skips: list = field(default_factory=list)     # (parameter, reason) for rows without a machine target
+    """Result of a comparison run: value changes, missing targets and skipped rows of the master."""
+
+    changes: list = field(default_factory=list)  # (parameter, target, old, new)
+    missing: list = field(default_factory=list)  # (parameter, reason) for a target that does not exist
+    skips: list = field(default_factory=list)  # (parameter, reason) for rows without a machine target
 
 
 def load_master():
+    """Read docs/parameters_matrix.csv and return its rows as a list of dicts."""
     with open(MASTER, encoding="utf-8") as f:
         return list(csv.DictReader(f))
 
@@ -287,7 +293,7 @@ def plan(write=False, include_prepared=False):
             result.skips.append((p, "documentation, the value comes through the config chain from base.yaml"))
             continue
         if ziel.startswith("ukyaml:"):
-            spec = ziel[len("ukyaml:"):].strip()
+            spec = ziel[len("ukyaml:") :].strip()
             if not UK.exists():
                 result.missing.append((p, f"file missing: {UK.relative_to(ROOT).as_posix()}"))
                 continue
@@ -313,7 +319,7 @@ def plan(write=False, include_prepared=False):
             continue
         if ziel.startswith(("yaml:", "yamlM:", "yaml@")):
             if ziel.startswith("yaml@"):
-                rel, dotted = ziel[len("yaml@"):].split(":", 1)
+                rel, dotted = ziel[len("yaml@") :].split(":", 1)
                 path = ROOT / rel
             else:
                 path = METZ if ziel.startswith("yamlM:") else BASE
@@ -330,7 +336,7 @@ def plan(write=False, include_prepared=False):
             elif changed:
                 result.changes.append((p, ziel, old, wert))
         elif ziel.startswith("ovr@"):
-            rel, bk = ziel[len("ovr@"):].split(":", 1)
+            rel, bk = ziel[len("ovr@") :].split(":", 1)
             block, key = bk.split("/")
             path = ROOT / rel
             if not path.exists():
@@ -370,6 +376,10 @@ def plan(write=False, include_prepared=False):
 
 
 def main():
+    """Command line entry: compare (or with --write apply) the master and print changes, missing targets and skips.
+
+    Returns exit code 1 if any target is missing, else 0.
+    """
     write = "--write" in sys.argv
     include_prepared = "--include-prepared" in sys.argv
     result = plan(write=write, include_prepared=include_prepared)

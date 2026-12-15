@@ -29,14 +29,13 @@ def test_discounted_fraction_is_the_revoletion_capex_dis_share():
 def test_lifespan_shorter_than_the_stage_is_replaced_inside_it():
     """REVOL-E-TION buys again at t = L inside the stage (CapexEvaluator._calc_cashflow_factors)."""
     r = 0.05
-    assert stage_charge_fraction(4, 5, r) == pytest.approx(1 + 1.05 ** -4 - 3 / 4 * 1.05 ** -5, rel=1e-12)
+    assert stage_charge_fraction(4, 5, r) == pytest.approx(1 + 1.05**-4 - 3 / 4 * 1.05**-5, rel=1e-12)
     assert stage_charge_fraction(5, 5, r) == pytest.approx(1.0)
 
 
 def test_vintage_charge_uses_the_wacc_it_is_given():
     v = vintage.CapacityVintage("pv", 2025, 1.0, 1.0, 30)
-    out = vintage.compute_vintage_correction([v], [2025, 2030], {2025: {"pv": 1.0}, 2030: {"pv": 0.8}},
-                                             2025, WACC, 5)
+    out = vintage.compute_vintage_correction([v], [2025, 2030], {2025: {"pv": 1.0}, 2030: {"pv": 0.8}}, 2025, WACC, 5)
     f = 1 - 25 / 30 * (1 + WACC) ** -5
     assert out.vintage_charge_eur == pytest.approx(f * (1 + (1 + WACC) ** -5), rel=1e-12)
     assert out.delta_discounted_eur == pytest.approx(0.2 * f * (1 + WACC) ** -5, rel=1e-12)
@@ -87,12 +86,14 @@ def test_recompute_with_the_old_share_reproduces_the_stored_correction(name, mon
     for y, d in stored["by_stage_delta_eur"].items():
         assert old["vintage_correction"]["by_stage_delta_eur"][y] == pytest.approx(d, rel=1e-9, abs=1e-6)
     assert old["npv_total_discounted_tco_vintage_eur_new"] == pytest.approx(
-        old["npv_total_discounted_tco_vintage_eur_old"], rel=1e-12)
+        old["npv_total_discounted_tco_vintage_eur_old"], rel=1e-12
+    )
     monkeypatch.undo()
     new = vintage_run.recompute_run(run, tmp_path / "out")
     # every on-books delta grows by the ratio of the shares, never shrinks in magnitude
     assert abs(new["vintage_correction_total_discounted_eur_new"]) >= abs(
-        new["vintage_correction_total_discounted_eur_old"])
+        new["vintage_correction_total_discounted_eur_old"]
+    )
     assert (tmp_path / "out" / f"{name}_vintage.json").is_file()
     assert {p: p.stat().st_mtime_ns for p in run.rglob("*") if p.is_file()} == before  # read only
 

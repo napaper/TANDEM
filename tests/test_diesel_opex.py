@@ -8,6 +8,7 @@ this ships behind, fleet_replacement.diesel_opex_in_objective, defaults to False
 in configs/base.yaml and that adding it changed nothing else depot_a_base's own
 golden test depends on - this module is not called by any production path yet.
 """
+
 from pathlib import Path
 
 import pandas as pd
@@ -58,7 +59,9 @@ class TestDieselOpexForStage:
 
     def test_vehicle_missing_from_km_map_counts_as_zero(self):
         plan_stage = {"bev0": ICET}
-        cost = diesel_opex_for_stage(plan_stage, annual_km_by_vehicle={}, diesel_opex_eur_per_km=0.49, stage_duration_years=5)
+        cost = diesel_opex_for_stage(
+            plan_stage, annual_km_by_vehicle={}, diesel_opex_eur_per_km=0.49, stage_duration_years=5
+        )
         assert cost == 0.0
 
 
@@ -73,7 +76,10 @@ class TestDieselMaintenance:
         plan_stage = {"bev0": ICET, "bev1": BET, "bev2": ICET}
         annual_km = {"bev0": 10_000.0, "bev1": 999_999.0, "bev2": 5_000.0}
         cost = diesel_opex_for_stage(
-            plan_stage, annual_km, diesel_opex_eur_per_km=0.308, stage_duration_years=5,
+            plan_stage,
+            annual_km,
+            diesel_opex_eur_per_km=0.308,
+            stage_duration_years=5,
             maintenance_eur_per_year=18_350.0,
         )
         # Hand-computed: fuel for the two ICET trucks plus two maintenance years x 5.
@@ -82,8 +88,11 @@ class TestDieselMaintenance:
     def test_maintenance_applies_even_without_a_km_figure(self):
         """A truck with no duty cycle in the map still exists and is still serviced."""
         cost = diesel_opex_for_stage(
-            {"bev0": ICET}, annual_km_by_vehicle={}, diesel_opex_eur_per_km=0.308,
-            stage_duration_years=5, maintenance_eur_per_year=18_350.0,
+            {"bev0": ICET},
+            annual_km_by_vehicle={},
+            diesel_opex_eur_per_km=0.308,
+            stage_duration_years=5,
+            maintenance_eur_per_year=18_350.0,
         )
         assert cost == pytest.approx(18_350.0 * 5)
 
@@ -95,11 +104,16 @@ class TestDieselMaintenance:
     def test_compute_discounts_maintenance_like_fuel(self):
         plan = {0: {"bev0": ICET}, 1: {"bev0": ICET}}
         report = compute_diesel_opex(
-            plan=plan, stage_years=[2025, 2030], annual_km_by_vehicle={"bev0": 0.0},
-            diesel_opex_eur_per_km=0.308, stage_duration_years=5, base_year=2025, wacc=0.0637,
+            plan=plan,
+            stage_years=[2025, 2030],
+            annual_km_by_vehicle={"bev0": 0.0},
+            diesel_opex_eur_per_km=0.308,
+            stage_duration_years=5,
+            base_year=2025,
+            wacc=0.0637,
             maintenance_eur_per_year=18_350.0,
         )
-        expected = 18_350.0 * 5 * (1.0 + 1.0 / 1.0637 ** 5)
+        expected = 18_350.0 * 5 * (1.0 + 1.0 / 1.0637**5)
         assert report.total_discounted_eur == pytest.approx(expected)
         assert report.maintenance_eur_per_year == 18_350.0
 
@@ -157,25 +171,26 @@ class TestComputeDieselOpex:
             wacc=0.035,
         )
 
-        electrify_late = compute_diesel_opex(
-            plan={0: {"bev0": ICET}, 1: {"bev0": ICET}, 2: {"bev0": BET}}, **common
-        )
-        electrify_early = compute_diesel_opex(
-            plan={0: {"bev0": ICET}, 1: {"bev0": BET}, 2: {"bev0": BET}}, **common
-        )
+        electrify_late = compute_diesel_opex(plan={0: {"bev0": ICET}, 1: {"bev0": ICET}, 2: {"bev0": BET}}, **common)
+        electrify_early = compute_diesel_opex(plan={0: {"bev0": ICET}, 1: {"bev0": BET}, 2: {"bev0": BET}}, **common)
         assert electrify_early.total_discounted_eur < electrify_late.total_discounted_eur
 
     def test_empty_plan_is_zero_not_an_error(self):
         report = compute_diesel_opex(
-            plan={}, stage_years=[], annual_km_by_vehicle={}, diesel_opex_eur_per_km=0.49,
-            stage_duration_years=5, base_year=2025, wacc=0.035,
+            plan={},
+            stage_years=[],
+            annual_km_by_vehicle={},
+            diesel_opex_eur_per_km=0.49,
+            stage_duration_years=5,
+            base_year=2025,
+            wacc=0.035,
         )
         assert report.total_discounted_eur == 0.0
 
 
 @pytest.mark.skipif(not DEPOT_A_BEV_LOG.is_file(), reason="Depot A bev_log not present")
 class TestAnnualKmFromBevLog:
-    """"dist" is in meters, not km, despite its cost parameter (opex_spec_dist)
+    """ "dist" is in meters, not km, despite its cost parameter (opex_spec_dist)
     being documented in EUR/km - see diesel_opex.py's module docstring for the
     cross-check against the DT-TECH consumption figure that found this. These
     pin the plausible range so a regression (e.g. someone removing the /1000)
@@ -227,7 +242,8 @@ class TestFlagDefaultsToProductionBehavior:
         # D75 addendum (v3.0): the depot config scales the master fuel rate (28.3 l/100 km) by the
         # questionnaire consumption, Depot A 25.1 l/100 km, rounded to 0.0001 in configs/depots/depot_a.yaml.
         assert fr.diesel_opex_eur_per_km == pytest.approx(
-            values["fleet_replacement.diesel_opex_eur_per_km"] * 25.1 / 28.3, abs=5e-4)  # D108 (3): rounding of the master
+            values["fleet_replacement.diesel_opex_eur_per_km"] * 25.1 / 28.3, abs=5e-4
+        )  # D108 (3): rounding of the master
         assert fr.diesel_maintenance_eur_per_year == pytest.approx(
             values["fleet_replacement.diesel_maintenance_eur_per_year"]
         )
@@ -256,6 +272,7 @@ class TestFlagDefaultsToProductionBehavior:
 def _tiny_log(path, dist_values):
     """Two-row-header bev_log with one vehicle and a dist column, synthetic."""
     import pandas as pd
+
     idx = pd.date_range("2025-01-01", periods=len(dist_values), freq="15min", tz="UTC")
     df = pd.DataFrame({("bev0", "dist"): dist_values, ("bev0", "consumption"): [0.0] * len(dist_values)}, index=idx)
     df.columns = pd.MultiIndex.from_tuples(df.columns)

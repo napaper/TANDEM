@@ -18,6 +18,7 @@ parsed status (problem class, optimality tolerance, optimal termination) in the 
 The last test solves one real Depot A week twice, with and without --debugmode, and requires
 bit-identical results.
 """
+
 import shutil
 import subprocess
 from pathlib import Path
@@ -43,15 +44,18 @@ def _git_available() -> bool:
 
 
 def _git(cwd, *args) -> str:
-    return subprocess.run(["git", *args], cwd=str(cwd), capture_output=True, text=True,
-                          check=True, timeout=30).stdout.strip()
+    return subprocess.run(
+        ["git", *args], cwd=str(cwd), capture_output=True, text=True, check=True, timeout=30
+    ).stdout.strip()
 
 
-needs_git = pytest.mark.skipif(not _git_available() or not (ROOT / ".git").exists(),
-                               reason="git or the repository of this project not available")
+needs_git = pytest.mark.skipif(
+    not _git_available() or not (ROOT / ".git").exists(), reason="git or the repository of this project not available"
+)
 
 
 # --- M4: version of the vendored copy -----------------------------------------------------------
+
 
 class TestVendoredVersion:
     def test_version_comes_from_the_vendored_record_without_a_warning(self, caplog):
@@ -73,13 +77,14 @@ class TestVendoredVersion:
 
 # --- M4: git tree hash without git ----------------------------------------------------------------
 
+
 @needs_git
 def test_tree_hash_equals_git_for_crlf_binary_nested_and_cache_files(tmp_path):
     repo = tmp_path / "repo"
     pkg = repo / "pkg"
     (pkg / "sub").mkdir(parents=True)
     (pkg / "__pycache__").mkdir()
-    (pkg / "a.py").write_bytes(b"x = 1\r\ny = 2\r\n")           # CRLF as on a Windows checkout
+    (pkg / "a.py").write_bytes(b"x = 1\r\ny = 2\r\n")  # CRLF as on a Windows checkout
     (pkg / "b.txt").write_bytes(b"plain\n")
     (pkg / "data.pkl").write_bytes(b"\x80\x04\x00\r\n\x00binary")  # NUL: binary, never converted
     (pkg / "sub" / "c.py").write_bytes(b"z = 3\n")
@@ -110,13 +115,18 @@ def test_tree_hash_of_a_missing_or_empty_directory_is_none(tmp_path):
 
 # --- M4: the manifest block -----------------------------------------------------------------------
 
+
 def _fake_config(**extra):
     base = dict(
-        stages=[2025, 2030], stage_duration_years=5, wacc=0.035, demand_base_num_vehicles=4,
+        stages=[2025, 2030],
+        stage_duration_years=5,
+        wacc=0.035,
+        demand_base_num_vehicles=4,
         demand_annual_growth_rate=0.0,
-        fleet_replacement=SimpleNamespace(pathway_type="forced", icet_max_age_years=7.7,
-                                          bet_max_age_years=None),
-        tech_costs={}, emissions_base_limit_kg=None, emissions_final_limit_kg=None,
+        fleet_replacement=SimpleNamespace(pathway_type="forced", icet_max_age_years=7.7, bet_max_age_years=None),
+        tech_costs={},
+        emissions_base_limit_kg=None,
+        emissions_final_limit_kg=None,
     )
     base.update(extra)
     return SimpleNamespace(**base)
@@ -136,9 +146,15 @@ def _generate(repo_root, out_root, config=None):
     configs, scenario = _inputs(out_root)
     out = out_root / "runs" / "depot_a_base"
     out.mkdir(parents=True)
-    gen = mf.ManifestGenerator(run_name="depot_a_base", run_type="base", config_path=configs,
-                               scenario_path=scenario, output_dir=out, command="test",
-                               repo_root=repo_root)
+    gen = mf.ManifestGenerator(
+        run_name="depot_a_base",
+        run_type="base",
+        config_path=configs,
+        scenario_path=scenario,
+        output_dir=out,
+        command="test",
+        repo_root=repo_root,
+    )
     return gen, gen.generate(config or _fake_config()), out
 
 
@@ -206,15 +222,26 @@ class TestManifestBlock:
     def test_finalize_copies_stage_solver_status_into_the_manifest(self, no_git):
         gen, m, out = _generate(no_git, no_git, _fake_config(revoletion_debugmode=True))
         path = gen.save(m)
-        stats = {"captured": True, "problem_class": "LP", "optimality_tol": 1e-9,
-                 "terminated_optimal": True, "objective": 1.0, "solve_seconds": 2.0,
-                 "n_rows": 10, "note": ""}
-        stage = {"stage_year": 2025, "status": "successful", "npv_discounted": -1.0,
-                 "solver_stats": stats}
+        stats = {
+            "captured": True,
+            "problem_class": "LP",
+            "optimality_tol": 1e-9,
+            "terminated_optimal": True,
+            "objective": 1.0,
+            "solve_seconds": 2.0,
+            "n_rows": 10,
+            "note": "",
+        }
+        stage = {"stage_year": 2025, "status": "successful", "npv_discounted": -1.0, "solver_stats": stats}
         done = gen.finalize(path, {"stage_results": {2025: stage}}, {"status": "completed"})
         assert done["revoletion"]["solver_stats"]["2025"] == {
-            "captured": True, "problem_class": "LP", "optimality_tol": 1e-9,
-            "terminated_optimal": True, "objective": 1.0, "solve_seconds": 2.0}
+            "captured": True,
+            "problem_class": "LP",
+            "optimality_tol": 1e-9,
+            "terminated_optimal": True,
+            "objective": 1.0,
+            "solve_seconds": 2.0,
+        }
 
 
 class TestSchema:
@@ -225,18 +252,27 @@ class TestSchema:
 
     def test_bad_tree_and_types_are_caught_by_both_validators(self):
         bad = {"revoletion": {"tree": "not-a-sha", "dirty": "no", "source": "submodule"}}
-        for errors in (mf._minimal_errors(bad, {"properties": SCHEMA["properties"]}, "manifest"),
-                       mf.validate_manifest({**_valid_top(), **bad}, SCHEMA)):
+        for errors in (
+            mf._minimal_errors(bad, {"properties": SCHEMA["properties"]}, "manifest"),
+            mf.validate_manifest({**_valid_top(), **bad}, SCHEMA),
+        ):
             joined = "\n".join(errors)
             assert "tree" in joined and "dirty" in joined and "source" in joined, joined
 
 
 def _valid_top():
-    return {"run_id": "2026-11-02_depot_a_base_v3.6", "git_sha": "a" * 40, "config_hash": "x",
-            "solver": "gurobi", "started": "2026-11-02T10:00:00+00:00", "status": "done"}
+    return {
+        "run_id": "2026-11-02_depot_a_base_v3.6",
+        "git_sha": "a" * 40,
+        "config_hash": "x",
+        "solver": "gurobi",
+        "started": "2026-11-02T10:00:00+00:00",
+        "status": "done",
+    }
 
 
 # --- M4: backfill of existing runs ----------------------------------------------------------------
+
 
 @needs_git
 def test_backfill_fills_the_block_from_the_run_commit():
@@ -259,6 +295,7 @@ def test_backfill_leaves_a_dirty_or_unknown_commit_alone():
 
 def _load_script(name):
     import importlib.util
+
     spec = importlib.util.spec_from_file_location(name, ROOT / "scripts" / f"{name}.py")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
@@ -272,6 +309,7 @@ DEPOT_A_CHAIN = ["configs/base.yaml", "configs/depots/depot_a.yaml"]
 
 def _load_chain(tmp_path, override=None):
     from tandem.plan.config_loader import MultiStageConfig
+
     paths = [str(ROOT / p) for p in DEPOT_A_CHAIN]
     if override is not None:
         extra = tmp_path / "override.yaml"
@@ -341,11 +379,16 @@ class TestDebugmodeCommandAndRecord:
         opt, calls, scenario = _stub_optimizer(tmp_path, monkeypatch, debug=False)
         result_dir = opt._run_revoletion(scenario, 2025)
         assert calls[0][1:] == [
-            "-m", "revoletion",
-            "--scenario", str(scenario.absolute()),
-            "--output", str(opt.revoletion_output_dir.absolute()),
-            "--input", str(opt.output_dir.absolute()),
-            "--largescalemode", "True",
+            "-m",
+            "revoletion",
+            "--scenario",
+            str(scenario.absolute()),
+            "--output",
+            str(opt.revoletion_output_dir.absolute()),
+            "--input",
+            str(opt.output_dir.absolute()),
+            "--largescalemode",
+            "True",
         ]
         assert opt._stage_solver_stats(resumed=False) is None
         assert not (result_dir / mf_solver_log()).exists()
@@ -379,10 +422,12 @@ class TestDebugmodeCommandAndRecord:
 
 def mf_solver_log():
     from tandem.plan.sequential_optimizer import SOLVER_LOG_NAME
+
     return SOLVER_LOG_NAME
 
 
 # --- V7: bit identity on a real stage --------------------------------------------------------------
+
 
 def _solver_and_data_present() -> bool:
     try:

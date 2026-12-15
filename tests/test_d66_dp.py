@@ -8,8 +8,17 @@ import math
 import pytest
 
 from tests.test_d66_groups import _toy
-from tandem.plan.timing.dp import (DPResult, backward_dp, brute_force, evaluate_states, markov_check,
-                                   markov_sample, markov_spread, path_cost, recompute_path)
+from tandem.plan.timing.dp import (
+    DPResult,
+    backward_dp,
+    brute_force,
+    evaluate_states,
+    markov_check,
+    markov_sample,
+    markov_spread,
+    path_cost,
+    recompute_path,
+)
 from tandem.plan.timing.groups import BandRule, build_groups
 from tandem.plan.timing.space import build_space
 
@@ -106,8 +115,7 @@ def test_ties_are_broken_deterministically():
     flat = [{n: 1.0 for n in space.iter_states(t)} for t in range(3)]
     dp = backward_dp(space, flat)
     # all paths cost the same: the lexicographically smallest state wins in every stage
-    assert dp.path == (min(space.iter_states(0)), min(space.iter_actions(1, min(space.iter_states(0)))),
-                       space.upper())
+    assert dp.path == (min(space.iter_states(0)), min(space.iter_actions(1, min(space.iter_states(0)))), space.upper())
     assert backward_dp(space, flat).path == dp.path
 
 
@@ -195,13 +203,15 @@ def test_recomputation_shows_the_gap_of_a_coupled_toy():
 
 
 def test_markov_spread_uses_the_d8_staffel():
-    ok = markov_spread({(0, 0): 100_000.0, (1, 0): 100_100.0}, reference_cost=100_000.0,
-                       threshold_eur=10_000.0, threshold_pct=0.5)
+    ok = markov_spread(
+        {(0, 0): 100_000.0, (1, 0): 100_100.0}, reference_cost=100_000.0, threshold_eur=10_000.0, threshold_pct=0.5
+    )
     assert ok["spread_eur"] == pytest.approx(100.0)
     assert ok["spread_pct"] == pytest.approx(0.1)
     assert ok["verdict"] == "below both thresholds"
-    bad = markov_spread({(0, 0): 100_000.0, (1, 0): 101_000.0}, reference_cost=100_000.0,
-                        threshold_eur=10_000.0, threshold_pct=0.5)
+    bad = markov_spread(
+        {(0, 0): 100_000.0, (1, 0): 101_000.0}, reference_cost=100_000.0, threshold_eur=10_000.0, threshold_pct=0.5
+    )
     assert bad["verdict"] == "above a threshold"
     none = markov_spread({(0, 0): math.inf}, reference_cost=1.0, threshold_eur=1.0, threshold_pct=1.0)
     assert none["verdict"] == "not evaluable"
@@ -227,8 +237,7 @@ def _toy_markov(coupling):
     costs, outputs = evaluate_states(space, model.evaluate_batch, _reference_inheritance(model, ref))
     dp = backward_dp(space, costs)
     sample = markov_sample(space, dp.path, extra_per_stage=2, seed=1)
-    return markov_check(space, costs, outputs, sample, model.evaluate_batch, threshold_eur=0.5,
-                        threshold_pct=1e-6)
+    return markov_check(space, costs, outputs, sample, model.evaluate_batch, threshold_eur=0.5, threshold_pct=1e-6)
 
 
 def test_markov_check_passes_a_markov_toy():
@@ -253,8 +262,18 @@ def test_markov_check_caps_predecessors_and_keeps_the_policy_one():
     costs, outputs = evaluate_states(space, model.evaluate_batch, _reference_inheritance(model, ref))
     dp = backward_dp(space, costs)
     sample = {2: [dp.path[2]]}
-    rep = markov_check(space, costs, outputs, sample, model.evaluate_batch, threshold_eur=1.0,
-                       threshold_pct=1.0, max_predecessors=2, seed=3, policy=dp.path)
+    rep = markov_check(
+        space,
+        costs,
+        outputs,
+        sample,
+        model.evaluate_batch,
+        threshold_eur=1.0,
+        threshold_pct=1.0,
+        max_predecessors=2,
+        seed=3,
+        policy=dp.path,
+    )
     entry = rep["states"][0]
     assert entry["n_predecessors"] == 2
     assert list(dp.path[1]) in [list(p) for p in entry["predecessors"]]

@@ -157,16 +157,25 @@ def diesel_opex_for_stage(
     )
     if maintenance_eur_per_km:
         # Kept apart so that the lump sum path (per km 0) is bit for bit the v2.1 sum.
-        total += sum(annual_km_by_vehicle.get(vehicle_id, 0.0) for vehicle_id, powertrain in plan_stage.items()
-                     if powertrain == ICET) * maintenance_eur_per_km * stage_duration_years
+        total += (
+            sum(
+                annual_km_by_vehicle.get(vehicle_id, 0.0)
+                for vehicle_id, powertrain in plan_stage.items()
+                if powertrain == ICET
+            )
+            * maintenance_eur_per_km
+            * stage_duration_years
+        )
     return total
 
 
 def _check_maintenance_forms(per_year: float, per_km: float) -> None:
     """D74: maintenance is either per year (lump sum) or per km, never both on one truck."""
     if per_year and per_km:
-        raise ValueError("diesel maintenance given both per year and per km, the forms are alternatives "
-                         "(D74, vehicle_maintenance.mode)")
+        raise ValueError(
+            "diesel maintenance given both per year and per km, the forms are alternatives "
+            "(D74, vehicle_maintenance.mode)"
+        )
 
 
 def acc_discount_factor(years: int, wacc: float, occurs_at_begin: bool) -> float:
@@ -176,7 +185,7 @@ def acc_discount_factor(years: int, wacc: float, occurs_at_begin: bool) -> float
     if wacc == 0:
         return float(years)
     q = 1.0 + wacc
-    return (q ** (1.0 if occurs_at_begin else 0.0)) * (1.0 - q ** -years) / wacc
+    return (q ** (1.0 if occurs_at_begin else 0.0)) * (1.0 - q**-years) / wacc
 
 
 _acc_discount_factor = acc_discount_factor  # name used before 2026-10-27
@@ -203,8 +212,14 @@ def diesel_opex_for_stage_present_value(
     for coupled_search, whose pinned D8-R2 results depend on it.
     """
     fuel, maintenance = diesel_opex_split_present_value(
-        plan_stage, annual_km_by_vehicle, diesel_opex_eur_per_km, stage_duration_years, wacc,
-        maintenance_eur_per_year, maintenance_eur_per_km=maintenance_eur_per_km)
+        plan_stage,
+        annual_km_by_vehicle,
+        diesel_opex_eur_per_km,
+        stage_duration_years,
+        wacc,
+        maintenance_eur_per_year,
+        maintenance_eur_per_km=maintenance_eur_per_km,
+    )
     return fuel + maintenance
 
 
@@ -262,8 +277,9 @@ def _icet_capex_factors(ls_years: int, stage_duration_years: float):
     return factors
 
 
-def icet_capex_for_stage(n_icet: int, capex_eur_per_vehicle: float, ls_years: int,
-                         stage_duration_years: float) -> float:
+def icet_capex_for_stage(
+    n_icet: int, capex_eur_per_vehicle: float, ls_years: int, stage_duration_years: float
+) -> float:
     """ICET capital of one stage, undiscounted, purchase minus residual value, the same
     quantity as REVOL-E-TION's capex_prj for a BET (D54). Every truck on ICET in the stage
     is charged, as every BET in a stage is charged by REVOL-E-TION
@@ -271,8 +287,9 @@ def icet_capex_for_stage(n_icet: int, capex_eur_per_vehicle: float, ls_years: in
     return n_icet * capex_eur_per_vehicle * sum(_icet_capex_factors(ls_years, stage_duration_years))
 
 
-def icet_capex_for_stage_present_value(n_icet: int, capex_eur_per_vehicle: float, ls_years: int,
-                                       stage_duration_years: float, wacc: float) -> float:
+def icet_capex_for_stage_present_value(
+    n_icet: int, capex_eur_per_vehicle: float, ls_years: int, stage_duration_years: float, wacc: float
+) -> float:
     """icet_capex_for_stage as a present value at the start of the stage, discounted like
     REVOL-E-TION discounts capex (OccursAt.BEGIN, factor 1 / (1 + wacc)^t for year t), the
     quantity of capex_dis. Multiply by residual.discount_factor(stage_year, base_year, wacc)
@@ -304,13 +321,20 @@ def diesel_savings_by_vehicle(
     ranking follows the annual km either way."""
     capex = 0.0
     if icet_capex_eur_per_vehicle is not None and icet_ls_years is not None:
-        capex = icet_capex_for_stage_present_value(1, icet_capex_eur_per_vehicle, icet_ls_years,
-                                                   stage_duration_years, wacc)
+        capex = icet_capex_for_stage_present_value(
+            1, icet_capex_eur_per_vehicle, icet_ls_years, stage_duration_years, wacc
+        )
     out: Dict[str, float] = {}
     for vehicle_id in annual_km_by_vehicle:
         fuel, maintenance = diesel_opex_split_present_value(
-            {vehicle_id: ICET}, annual_km_by_vehicle, diesel_opex_eur_per_km, stage_duration_years, wacc,
-            maintenance_eur_per_year, maintenance_eur_per_km=maintenance_eur_per_km)
+            {vehicle_id: ICET},
+            annual_km_by_vehicle,
+            diesel_opex_eur_per_km,
+            stage_duration_years,
+            wacc,
+            maintenance_eur_per_year,
+            maintenance_eur_per_km=maintenance_eur_per_km,
+        )
         out[vehicle_id] = (fuel + maintenance + capex) * to_base
     return out
 
@@ -338,8 +362,10 @@ def diesel_terms_by_vehicle(
     sum over trucks."""
     capex_pv = capex_undisc = None
     if icet_capex_eur_per_vehicle is not None and icet_ls_years is not None:
-        capex_pv = icet_capex_for_stage_present_value(1, icet_capex_eur_per_vehicle, icet_ls_years,
-                                                      stage_duration_years, wacc) * to_base
+        capex_pv = (
+            icet_capex_for_stage_present_value(1, icet_capex_eur_per_vehicle, icet_ls_years, stage_duration_years, wacc)
+            * to_base
+        )
         capex_undisc = icet_capex_for_stage(1, icet_capex_eur_per_vehicle, icet_ls_years, stage_duration_years)
     out: Dict[str, Dict[str, Optional[float]]] = {}
     for vehicle_id, powertrain in plan_stage.items():
@@ -347,15 +373,26 @@ def diesel_terms_by_vehicle(
             continue
         single = {vehicle_id: ICET}
         fuel, maintenance = diesel_opex_split_present_value(
-            single, annual_km_by_vehicle, diesel_opex_eur_per_km, stage_duration_years, wacc,
-            maintenance_eur_per_year, maintenance_eur_per_km=maintenance_eur_per_km)
+            single,
+            annual_km_by_vehicle,
+            diesel_opex_eur_per_km,
+            stage_duration_years,
+            wacc,
+            maintenance_eur_per_year,
+            maintenance_eur_per_km=maintenance_eur_per_km,
+        )
         out[vehicle_id] = {
             "diesel_fuel_discounted_eur": fuel * to_base,
             "diesel_maintenance_discounted_eur": maintenance * to_base,
             "diesel_opex_discounted_eur": (fuel + maintenance) * to_base,
-            "diesel_opex_eur": diesel_opex_for_stage(single, annual_km_by_vehicle, diesel_opex_eur_per_km,
-                                                     stage_duration_years, maintenance_eur_per_year,
-                                                     maintenance_eur_per_km=maintenance_eur_per_km),
+            "diesel_opex_eur": diesel_opex_for_stage(
+                single,
+                annual_km_by_vehicle,
+                diesel_opex_eur_per_km,
+                stage_duration_years,
+                maintenance_eur_per_year,
+                maintenance_eur_per_km=maintenance_eur_per_km,
+            ),
             "icet_capex_discounted_eur": capex_pv,
             "icet_capex_eur": capex_undisc,
         }
@@ -385,6 +422,7 @@ class DieselOpexReport:
     """D74 (b): maintenance per ICET km included in the totals, the alternative to the lump sum."""
 
     def to_dict(self) -> Dict:
+        """Return the report as a JSON-ready dict with a definition text, the inputs and the discounted totals."""
         return {
             "definition": (
                 "Diesel operating cost of the vehicles a plan has not yet "
@@ -441,12 +479,14 @@ def compute_diesel_opex(
     for stage_index, plan_stage in plan.items():
         stage_year = stage_years[stage_index]
         stage_rate = (
-            rate_by_year.get(stage_year, diesel_opex_eur_per_km)
-            if rate_by_year is not None
-            else diesel_opex_eur_per_km
+            rate_by_year.get(stage_year, diesel_opex_eur_per_km) if rate_by_year is not None else diesel_opex_eur_per_km
         )
         undiscounted = diesel_opex_for_stage(
-            plan_stage, annual_km_by_vehicle, stage_rate, stage_duration_years, maintenance_eur_per_year,
+            plan_stage,
+            annual_km_by_vehicle,
+            stage_rate,
+            stage_duration_years,
+            maintenance_eur_per_year,
             maintenance_eur_per_km=maintenance_eur_per_km,
         )
         discounted = undiscounted * discount_factor(stage_year, base_year, wacc)

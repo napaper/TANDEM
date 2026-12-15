@@ -4,6 +4,7 @@ Pure-python (no REVOL-E-TION / Gurobi): checks that a fixed stage-1 set override
 the greedy priority pick for stage 1 only, that it is validated, and that later
 stages are unaffected.
 """
+
 import importlib.util
 from pathlib import Path
 
@@ -29,30 +30,39 @@ def _fresh():
 
 
 def test_greedy_default_picks_top_margin():
-    g = _fresh(); g.advance_stage(0, 3)
+    g = _fresh()
+    g.advance_stage(0, 3)
     assert g.electrified_vehicle_ids(0) == ["bev0", "bev1", "bev2"]
 
 
 def test_override_picks_exact_set():
-    e = _fresh(); e.set_stage1_electrification(["bev3", "bev5", "bev8"]); e.advance_stage(0, 3)
+    e = _fresh()
+    e.set_stage1_electrification(["bev3", "bev5", "bev8"])
+    e.advance_stage(0, 3)
     assert e.electrified_vehicle_ids(0) == ["bev3", "bev5", "bev8"]
 
 
 def test_override_only_affects_stage_one():
-    e = _fresh(); e.set_stage1_electrification(["bev3", "bev5", "bev8"])
-    e.advance_stage(0, 3); e.advance_stage(1, 9)
+    e = _fresh()
+    e.set_stage1_electrification(["bev3", "bev5", "bev8"])
+    e.advance_stage(0, 3)
+    e.advance_stage(1, 9)
     assert len(e.electrified_vehicle_ids(1)) == 9  # all feasible forced by stage 2
 
 
 def test_override_validation():
     import pytest
+
     for bad in (["bev3", "bev5"], ["bev3", "bev5", "bev9"], ["bev3", "bev5", "bevX"]):
-        b = _fresh(); b.set_stage1_electrification(bad)
+        b = _fresh()
+        b.set_stage1_electrification(bad)
         with pytest.raises(ValueError):
             b.advance_stage(0, 3)
 
 
 def test_none_restores_greedy():
-    n = _fresh(); n.set_stage1_electrification(["bev3", "bev5", "bev8"]); n.set_stage1_electrification(None)
+    n = _fresh()
+    n.set_stage1_electrification(["bev3", "bev5", "bev8"])
+    n.set_stage1_electrification(None)
     n.advance_stage(0, 3)
     assert n.electrified_vehicle_ids(0) == ["bev0", "bev1", "bev2"]

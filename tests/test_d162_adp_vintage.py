@@ -6,9 +6,16 @@ Synthetic round numbers only."""
 import pytest
 
 from tandem.plan.timing.groups import BandRule, build_groups
-from tandem.plan.timing.hybrid import (BetVintageParams, VehicleCostTable, bet_vintage_by_switch_stage,
-                                       bet_vintage_params_from_chain, bet_vintage_period_terms, build_periods,
-                                       check_settings, retime_trucks)
+from tandem.plan.timing.hybrid import (
+    BetVintageParams,
+    VehicleCostTable,
+    bet_vintage_by_switch_stage,
+    bet_vintage_params_from_chain,
+    bet_vintage_period_terms,
+    build_periods,
+    check_settings,
+    retime_trucks,
+)
 from tandem.plan.vintage import build_bet_vintages, compute_vintage_correction
 from tests.test_d66_groups import _toy
 from tests.test_d97_hybrid import MAX_AGE, YEARS, _params
@@ -19,8 +26,9 @@ CHARGER = {2025: 20_000.0, 2030: 18_000.0, 2035: 16_000.0, 2040: 15_000.0, 2045:
 
 
 def _vp(renewal=2, ls=8.0):
-    return BetVintageParams(price_eur={y: WH_PRICE[y] * BATTERY_WH + CHARGER[y] for y in YEARS}, ls_years=ls,
-                            renewal_stages=renewal)
+    return BetVintageParams(
+        price_eur={y: WH_PRICE[y] * BATTERY_WH + CHARGER[y] for y in YEARS}, ls_years=ls, renewal_stages=renewal
+    )
 
 
 def _chain_correction(s, renewal=2, ls=8.0):
@@ -29,12 +37,14 @@ def _chain_correction(s, renewal=2, ls=8.0):
     purchases = {y: (1 if (k >= s and (k - s) % renewal == 0) else 0) for k, y in enumerate(YEARS)}
     prices = {y: {"bev_battery": WH_PRICE[y], "bev_charger": CHARGER[y]} for y in YEARS}
     vint = build_bet_vintages(purchases, prices, BATTERY_WH, ls)
-    return compute_vintage_correction(vint, YEARS, prices, base_year=2025, wacc=pr.wacc,
-                                      stage_duration_years=pr.stage_duration).delta_discounted_eur
+    return compute_vintage_correction(
+        vint, YEARS, prices, base_year=2025, wacc=pr.wacc, stage_duration_years=pr.stage_duration
+    ).delta_discounted_eur
 
 
 def test_settings_vintage_needs_the_stage_grid():
     from tandem.plan.timing.hybrid_run import load_hybrid_settings
+
     s = load_hybrid_settings()
     assert s["capital_booking"] == "stage_annuity"
     check_settings(dict(s, capital_booking="vintage", resolution="stage", rate_mode="stage_constant"))
@@ -88,8 +98,12 @@ def test_params_from_chain_with_and_without_park():
     class Cfg:
         stages = list(YEARS)
 
-    rows = {"capex_spec": WH_PRICE, "size_storage_preexisting": {y: BATTERY_WH for y in YEARS},
-            "capex_fix_charger": CHARGER, "ls": {y: 8.0 for y in YEARS}}
+    rows = {
+        "capex_spec": WH_PRICE,
+        "size_storage_preexisting": {y: BATTERY_WH for y in YEARS},
+        "capex_fix_charger": CHARGER,
+        "ls": {y: 8.0 for y in YEARS},
+    }
     read = lambda y, key: rows[key][y]  # noqa: E731
     no_park = bet_vintage_params_from_chain(Cfg(), read, 2, park=False)
     assert no_park.price_eur[2030] == pytest.approx(0.25 * BATTERY_WH + 18_000.0)
@@ -101,7 +115,14 @@ def test_params_from_chain_with_and_without_park():
 
 def test_vintage_run_name():
     from tandem.plan.timing.hybrid_run import hybrid_run_name
-    assert hybrid_run_name("depot_a", "B", "quantile2", False, "stage", "group", capital_booking="vintage") == \
-        "depot_a_adp_hybrid_stage_group_vintage_b_quantile2"
-    assert hybrid_run_name("depot_a", "B", "quantile2", False, "stage", "group", depot_cost="decoupled",
-                           capital_booking="vintage") == "depot_a_adp_hybrid_stage_group_decoupled_vintage_b_quantile2"
+
+    assert (
+        hybrid_run_name("depot_a", "B", "quantile2", False, "stage", "group", capital_booking="vintage")
+        == "depot_a_adp_hybrid_stage_group_vintage_b_quantile2"
+    )
+    assert (
+        hybrid_run_name(
+            "depot_a", "B", "quantile2", False, "stage", "group", depot_cost="decoupled", capital_booking="vintage"
+        )
+        == "depot_a_adp_hybrid_stage_group_decoupled_vintage_b_quantile2"
+    )

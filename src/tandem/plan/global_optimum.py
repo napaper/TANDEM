@@ -116,6 +116,12 @@ class ReferenceRun:
 
     @classmethod
     def load(cls, folder: Path, repo_root: Path) -> "ReferenceRun":
+        """Load a finished myopic run folder into a ReferenceRun.
+
+        Reads the config chain (config_<i>_*.yaml in chain order), the input template and its SHA-256 from RUN.md,
+        multi_stage_results.json and, if present, the removed telematics hashes of REMOVED_TELEMATICS.md. Raises
+        FileNotFoundError without a config chain and ValueError if RUN.md names no template with SHA-256.
+        """
         folder = Path(folder).resolve()
         # main.py copies every config of the chain as config_<i>_<name>.yaml, in chain order.
         indexed = []
@@ -139,12 +145,16 @@ class ReferenceRun:
         removed = {}
         removed_md = folder / "REMOVED_TELEMATICS.md"
         if removed_md.is_file():
-            for name, digest in re.findall(r"\| `([^`]+)` \| `([0-9a-f]{64})` \|", removed_md.read_text(encoding="utf-8")):
+            for name, digest in re.findall(
+                r"\| `([^`]+)` \| `([0-9a-f]{64})` \|", removed_md.read_text(encoding="utf-8")
+            ):
                 removed[name] = digest
-        return cls(folder, config_files, template, template_sha, results, removed,
-                   run_id=cls.read_run_id(folder, run_md))
+        return cls(
+            folder, config_files, template, template_sha, results, removed, run_id=cls.read_run_id(folder, run_md)
+        )
 
     def reference_stage_csv(self, year: int) -> Path:
+        """Return the scenario CSV the reference run wrote for stage ``year`` (the last match if several)."""
         hits = sorted(self.folder.glob(f"revoletion/*_scenario_stage_{year}/scenario_stage_{year}.csv"))
         if not hits:
             raise FileNotFoundError(f"Reference run has no scenario file for stage {year}")
@@ -188,14 +198,17 @@ def regenerate_reference_stages(reference: ReferenceRun, workdir: Path, verify: 
     if reference.template_sha256 is not None and verify:
         actual = hashlib.sha256(reference.template.read_bytes()).hexdigest()
         if actual != reference.template_sha256:
-            raise ValueError(f"Template {reference.template} changed since the reference run "
-                             f"(SHA-256 {actual} != {reference.template_sha256})")
+            raise ValueError(
+                f"Template {reference.template} changed since the reference run "
+                f"(SHA-256 {actual} != {reference.template_sha256})"
+            )
 
     config = MultiStageConfig.from_yaml_chain([str(p) for p in reference.config_files])
     workdir.mkdir(parents=True, exist_ok=True)
     with contextlib.redirect_stdout(io.StringIO()):
         optimizer = SequentialStageOptimizer(
-            config=config, template_scenario_path=reference.template, output_dir=workdir)
+            config=config, template_scenario_path=reference.template, output_dir=workdir
+        )
         stage_files: Dict[int, Path] = {}
         for idx, year in enumerate(config.stages):
             if idx > 0:
@@ -295,6 +308,8 @@ class LinkedSize:
 
 @dataclass
 class StageModel:
+    """One stage of the GO problem: its scenario, the oemof model, the linked sizes and build statistics."""
+
     year: int
     scenario: object  # revoletion Scenario
     model: object  # oemof.solph.Model, REVOL-E-TION constraints applied
@@ -305,10 +320,12 @@ class StageModel:
 
     @property
     def wacc(self) -> float:
+        """Discount rate of the stage scenario."""
         return float(self.scenario.eco_params.discount_rate)
 
     @property
     def stage_duration(self) -> int:
+        """Stage duration in years (project duration of the stage scenario)."""
         return int(self.scenario.eco_params.prj_duration_yrs)
 
 
@@ -457,6 +474,11 @@ class GoProblem:
     _operation_by_stage: Dict[int, object] = field(default_factory=dict, repr=False)
 
     def build(self) -> po.ConcreteModel:
+        """Build the coupled Pyomo model over all stages and return it.
+
+        Adds the expansion variables ``new[size, stage]``, the linking constraint per size and stage, and the objective
+        of discounted operation, capex and maintenance. All stages must share one WACC, else ValueError.
+        """
         stages = sorted(self.stages, key=lambda s: s.year)
         self.stages = stages
         if self.horizon_end is None:
@@ -524,8 +546,13 @@ class GoProblem:
         self.coefficients = coef
         return m
 
-    def solve(self, solver: str = "gurobi", options: Optional[Dict] = None,
-              logfile: Optional[Path] = None, tee: bool = False) -> Dict:
+    def solve(
+        self, solver: str = "gurobi", options: Optional[Dict] = None, logfile: Optional[Path] = None, tee: bool = False
+    ) -> Dict:
+        """Solve the model (building it first if needed) and return status, wall time and, if optimal, the report.
+
+        With a logfile the Gurobi size and time statistics parsed from it are added.
+        """
         if self.model is None:
             self.build()
         opt = po.SolverFactory(solver, solver_io="lp")
@@ -558,11 +585,13 @@ class GoProblem:
                     "expansion_cumulative": po.value(sz.var),
                     "new": po.value(m.new[key, stage.year]),
                 }
-            stages.append({
-                "year": stage.year,
-                "sizes": sizes,
-                "operation_discounted_eur": po.value(self._operation_by_stage[stage.year]),
-            })
+            stages.append(
+                {
+                    "year": stage.year,
+                    "sizes": sizes,
+                    "operation_discounted_eur": po.value(self._operation_by_stage[stage.year]),
+                }
+            )
         return {
             "objective_eur": po.value(m.objective),
             "operation_eur": po.value(m.operation),
@@ -574,6 +603,7 @@ class GoProblem:
         }
 
     def size_statistics(self) -> Dict:
+        """Return the number of Pyomo variables and constraints, time steps and build seconds per stage."""
         m = self.model
         return {
             "pyomo_variables": m.nvariables(),
@@ -598,14 +628,16 @@ _GUROBI_TIME2 = re.compile(r"Solved in \d+ iterations and ([\d.]+) seconds")
 
 
 def parse_gurobi_log(text: str) -> Dict:
+    """Extract model size, presolved size and solve seconds from a Gurobi log text, as far as present."""
     out = {}
     m = _GUROBI_SIZE.search(text)
     if m:
         out.update(rows=int(m.group(1)), columns=int(m.group(2)), nonzeros=int(m.group(3)))
     m = _GUROBI_PRESOLVED.search(text)
     if m:
-        out.update(presolved_rows=int(m.group(1)), presolved_columns=int(m.group(2)),
-                   presolved_nonzeros=int(m.group(3)))
+        out.update(
+            presolved_rows=int(m.group(1)), presolved_columns=int(m.group(2)), presolved_nonzeros=int(m.group(3))
+        )
     m = _GUROBI_TIME2.search(text) or _GUROBI_TIME.search(text)
     if m:
         out["gurobi_seconds"] = float(m.group(1))
@@ -617,14 +649,21 @@ def parse_gurobi_log(text: str) -> Dict:
 # ---------------------------------------------------------------------------------------------
 
 
-def build_stages(go_files: Dict[int, Path], input_dir: Path, scratch_dir: Path,
-                 years: Optional[Sequence[int]] = None) -> List[StageModel]:
+def build_stages(
+    go_files: Dict[int, Path], input_dir: Path, scratch_dir: Path, years: Optional[Sequence[int]] = None
+) -> List[StageModel]:
+    """Build the stage models for the given years (default all stages of ``go_files``) in year order."""
     years = sorted(go_files) if years is None else sorted(years)
     return [build_stage_model(y, go_files[y], input_dir, scratch_dir / f"stage_{y}") for y in years]
 
 
-def solve_go(go_files, input_dir, scratch_dir, base_year, solver, options, logdir,
-             years=None, fixed_new=None, tag="go") -> Tuple[Dict, GoProblem]:
+def solve_go(
+    go_files, input_dir, scratch_dir, base_year, solver, options, logdir, years=None, fixed_new=None, tag="go"
+) -> Tuple[Dict, GoProblem]:
+    """Build and solve one GO problem over the given stages and return (summary dict, GoProblem).
+
+    ``fixed_new`` fixes the expansion per stage, ``tag`` names the scratch folder and the solver log file.
+    """
     t0 = time.perf_counter()
     stages = build_stages(go_files, input_dir, scratch_dir / tag, years)
     problem = GoProblem(stages=stages, base_year=base_year, fixed_new=fixed_new)
@@ -637,8 +676,7 @@ def solve_go(go_files, input_dir, scratch_dir, base_year, solver, options, logdi
     return out, problem
 
 
-def solve_myopic_chain(go_files, input_dir, scratch_dir, base_year, solver, options, logdir,
-                       years=None) -> Dict:
+def solve_myopic_chain(go_files, input_dir, scratch_dir, base_year, solver, options, logdir, years=None) -> Dict:
     """The myopic chain inside the same construction: one stage at a time, horizon end at the
     stage end, earlier expansion as ``prior``. Equals REVOL-E-TION's stage decision by
     construction (consistency test), so it is the like-for-like reference on any input."""
@@ -657,11 +695,19 @@ def solve_myopic_chain(go_files, input_dir, scratch_dir, base_year, solver, opti
         new[year] = stage_new
         for key, value in stage_new.items():
             prior[key] = prior.get(key, 0.0) + value
-        per_stage.append({k: res.get(k) for k in ("objective_eur", "gurobi_seconds", "rows", "columns",
-                                                    "wall_seconds_write_and_solve")} | {"year": year})
+        per_stage.append(
+            {
+                k: res.get(k)
+                for k in ("objective_eur", "gurobi_seconds", "rows", "columns", "wall_seconds_write_and_solve")
+            }
+            | {"year": year}
+        )
         del problem, stage
-    return {"status": "optimal", "new": {y: {"/".join(k): v for k, v in d.items()} for y, d in new.items()},
-            "stages": per_stage}
+    return {
+        "status": "optimal",
+        "new": {y: {"/".join(k): v for k, v in d.items()} for y, d in new.items()},
+        "stages": per_stage,
+    }
 
 
 def strip_inputs(workdir: Path) -> List[Tuple[str, str, int]]:
@@ -677,10 +723,15 @@ def strip_inputs(workdir: Path) -> List[Tuple[str, str, int]]:
                 removed.append((f"timeseries/{p.name}", _sha256_normalised(p), p.stat().st_size))
         shutil.rmtree(ts)
     if removed:
-        lines = ["# Removed input files", "",
-                 "Regenerated from the reference run and removed after the run, because raw telematics",
-                 "belong neither in a run folder nor in git. SHA-256 after converting CRLF to LF.", "",
-                 "| File | SHA-256 | Bytes |", "|---|---|---|"]
+        lines = [
+            "# Removed input files",
+            "",
+            "Regenerated from the reference run and removed after the run, because raw telematics",
+            "belong neither in a run folder nor in git. SHA-256 after converting CRLF to LF.",
+            "",
+            "| File | SHA-256 | Bytes |",
+            "|---|---|---|",
+        ]
         lines += [f"| `{n}` | `{h}` | {s} |" for n, h, s in removed]
         (workdir / "REMOVED_INPUTS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return removed
@@ -750,9 +801,16 @@ class GoManifest:
     modes, prepare_only, results_file, git, environment, inputs.
     """
 
-    def __init__(self, out: Path, reference: ReferenceRun, repo_root: Path, solver: str,
-                 run_name: Optional[str] = None, run_id: Optional[str] = None,
-                 provenance=None):
+    def __init__(
+        self,
+        out: Path,
+        reference: ReferenceRun,
+        repo_root: Path,
+        solver: str,
+        run_name: Optional[str] = None,
+        run_id: Optional[str] = None,
+        provenance=None,
+    ):
         """``provenance`` is the result of the start gate in ``main``. Without it the gate is
         applied here, strictly: a GO run, too, names a clean, tagged commit (D52)."""
         from datetime import datetime, timezone
@@ -769,14 +827,25 @@ class GoManifest:
         self.git_sha = prov.git_sha
         self.model_version = prov.model_version
         self.run_name = run_name or default_run_name(out)
-        self.run_id = run_id or build_run_id(self.run_name, self.model_version,
-                                             self.started.astimezone().strftime("%Y-%m-%d"),
-                                             git_sha=self.git_sha)
+        self.run_id = run_id or build_run_id(
+            self.run_name, self.model_version, self.started.astimezone().strftime("%Y-%m-%d"), git_sha=self.git_sha
+        )
 
     def build(self, summary: Dict, status: str, reason: Optional[str] = None) -> Dict:
+        """Assemble the manifest dict of the GO run for the given summary and status.
+
+        ``reason`` is stored as status_reason when given.
+        """
         from .manifest import (
-            RUNTIME_MEASURED, _repo_relative, config_stack_hash, depot_from_path, get_git_info,
-            get_gurobi_version, get_package_version, solver_version_for)
+            RUNTIME_MEASURED,
+            _repo_relative,
+            config_stack_hash,
+            depot_from_path,
+            get_git_info,
+            get_gurobi_version,
+            get_package_version,
+            solver_version_for,
+        )
 
         environment = {
             "python": sys.version.split()[0],
@@ -824,6 +893,7 @@ class GoManifest:
         return m
 
     def write(self, summary: Dict, status: str, reason: Optional[str] = None) -> Path:
+        """Write manifest.yaml of the GO run into the output folder and return its path."""
         from .manifest import _dump
 
         _dump(self.build(summary, status, reason), self.path)
@@ -831,37 +901,58 @@ class GoManifest:
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command line entry of the GO prototype: check the start gate, load the reference run and run the modes.
+
+    Writes manifest.yaml and go_results.json into --out. Returns the exit code.
+    """
     parser = argparse.ArgumentParser(
         prog="python -m tandem.plan.global_optimum",
         description="GO prototype (D1 c): depot energy system over all stages as one LP, fleet "
-                    "path and load profiles fixed from a myopic reference run.",
+        "path and load profiles fixed from a myopic reference run.",
     )
-    parser.add_argument("--reference", required=True,
-                        help="Finished myopic run folder, e.g. runs/depot_a_base")
+    parser.add_argument("--reference", required=True, help="Finished myopic run folder, e.g. runs/depot_a_base")
     parser.add_argument("--out", required=True, help="Output folder (created)")
-    parser.add_argument("--sim-days", type=float, default=None,
-                        help="Shorten every stage to this many days (timing and tests only). "
-                             "Default: the configured sim_duration (invariant 5).")
+    parser.add_argument(
+        "--sim-days",
+        type=float,
+        default=None,
+        help="Shorten every stage to this many days (timing and tests only). "
+        "Default: the configured sim_duration (invariant 5).",
+    )
     parser.add_argument("--stages", default="all", help="Comma separated stage years, default all")
-    parser.add_argument("--modes", default="go,myopic,reference",
-                        help="go: coupled optimum. myopic: chain in the same construction. "
-                             "reference: GO accounting of the reference run's own expansion path.")
+    parser.add_argument(
+        "--modes",
+        default="go,myopic,reference",
+        help="go: coupled optimum. myopic: chain in the same construction. "
+        "reference: GO accounting of the reference run's own expansion path.",
+    )
     parser.add_argument("--solver", default="gurobi")
-    parser.add_argument("--optimality-tol", type=float, default=1e-9,
-                        help="Same default as REVOL-E-TION (SimulationSettings.optimality_tol)")
+    parser.add_argument(
+        "--optimality-tol",
+        type=float,
+        default=1e-9,
+        help="Same default as REVOL-E-TION (SimulationSettings.optimality_tol)",
+    )
     parser.add_argument("--method", type=int, default=None, help="Gurobi Method, default: solver default")
     parser.add_argument("--threads", type=int, default=None)
     parser.add_argument("--prepare-only", action="store_true", help="Regenerate and verify inputs, do not solve")
-    parser.add_argument("--keep-inputs", action="store_true",
-                        help="Keep regenerated stage logs and timeseries (never for runs that leave the machine)")
-    parser.add_argument("--run-name", default=None,
-                        help="Run name for the run ID, default: the output folder name")
-    parser.add_argument("--run-id", default=None,
-                        help="Explicit run ID (as the internal run register will list it), default: "
-                             "<date>_<run name>_v<major>.<minor> (D52)")
-    parser.add_argument("--allow-untagged", action="store_true",
-                        help="Local tests only: run without a clean, tagged commit. The run ID "
-                             "ends in _untagged_<sha7> and fails the manifest schema (D52)")
+    parser.add_argument(
+        "--keep-inputs",
+        action="store_true",
+        help="Keep regenerated stage logs and timeseries (never for runs that leave the machine)",
+    )
+    parser.add_argument("--run-name", default=None, help="Run name for the run ID, default: the output folder name")
+    parser.add_argument(
+        "--run-id",
+        default=None,
+        help="Explicit run ID for the internal run register, default: <date>_<run name>_v<major>.<minor> (D52)",
+    )
+    parser.add_argument(
+        "--allow-untagged",
+        action="store_true",
+        help="Local tests only: run without a clean, tagged commit. The run ID "
+        "ends in _untagged_<sha7> and fails the manifest schema (D52)",
+    )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.WARNING)
@@ -870,6 +961,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     # D52 start gate, before anything is created: a clean tree with a version tag on HEAD
     # (on the VM the .git_commit and .model_version stamps of `make sync-up`).
     from .manifest import UntaggedRunError, resolve_run_provenance
+
     try:
         provenance = resolve_run_provenance(repo_root, allow_untagged=args.allow_untagged)
     except UntaggedRunError as exc:
@@ -880,8 +972,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     # manifest.yaml from the start (status running), completed or marked failed at the end,
     # whatever happens in between (project rule 1, docs/manifest.schema.json).
-    manifest = GoManifest(out, reference, repo_root, args.solver, args.run_name, args.run_id,
-                          provenance=provenance)
+    manifest = GoManifest(out, reference, repo_root, args.solver, args.run_name, args.run_id, provenance=provenance)
     summary: Dict = {
         "run_id": manifest.run_id,
         "reference": str(reference.folder),
@@ -909,12 +1000,14 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         prep_seconds = time.perf_counter() - t0
         years = sorted(go_files) if args.stages == "all" else sorted(int(y) for y in args.stages.split(","))
         base_year = min(go_files)
-        summary.update({
-            "stages": years,
-            "base_year": base_year,
-            "prepare_seconds": prep_seconds,
-            "inputs_verified_against_reference": True,
-        })
+        summary.update(
+            {
+                "stages": years,
+                "base_year": base_year,
+                "prepare_seconds": prep_seconds,
+                "inputs_verified_against_reference": True,
+            }
+        )
         options = {}
         if args.solver == "gurobi":
             if args.optimality_tol:
@@ -935,21 +1028,44 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                 del problem
                 _write_summary()
             if "myopic" in modes:
-                summary["myopic_chain"] = solve_myopic_chain(go_files, out, scratch, base_year, args.solver,
-                                                             options, logdir, years)
+                summary["myopic_chain"] = solve_myopic_chain(
+                    go_files, out, scratch, base_year, args.solver, options, logdir, years
+                )
                 _write_summary()
                 if summary["myopic_chain"]["status"] == "optimal":
-                    fixed = {int(y): {tuple(k.split("/")): v for k, v in d.items()}
-                             for y, d in summary["myopic_chain"]["new"].items()}
-                    res, problem = solve_go(go_files, out, scratch, base_year, args.solver, options, logdir,
-                                            years, fixed_new=fixed, tag="myopic_in_go_accounting")
+                    fixed = {
+                        int(y): {tuple(k.split("/")): v for k, v in d.items()}
+                        for y, d in summary["myopic_chain"]["new"].items()
+                    }
+                    res, problem = solve_go(
+                        go_files,
+                        out,
+                        scratch,
+                        base_year,
+                        args.solver,
+                        options,
+                        logdir,
+                        years,
+                        fixed_new=fixed,
+                        tag="myopic_in_go_accounting",
+                    )
                     summary["myopic_in_go_accounting"] = res
                     del problem
                     _write_summary()
             if "reference" in modes:
                 fixed = {y: reference.myopic_expansion(y) for y in years}
-                res, problem = solve_go(go_files, out, scratch, base_year, args.solver, options, logdir,
-                                        years, fixed_new=fixed, tag="reference_in_go_accounting")
+                res, problem = solve_go(
+                    go_files,
+                    out,
+                    scratch,
+                    base_year,
+                    args.solver,
+                    options,
+                    logdir,
+                    years,
+                    fixed_new=fixed,
+                    tag="reference_in_go_accounting",
+                )
                 summary["reference_in_go_accounting"] = res
                 del problem
             shutil.rmtree(scratch, ignore_errors=True)
@@ -968,6 +1084,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             manifest.write(summary, go_status(summary))
     print(f"GO prototype written to {results_path}, manifest {manifest.path} ({manifest.run_id})")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -11,6 +11,7 @@ behavior tests in test_revoletion_co2_and_preexisting.py solve in seconds: Fixed
 ControllableSource (gen) as the fallback the optimizer can shift to under a tight
 co2_max.
 """
+
 from pathlib import Path
 from typing import Any
 

@@ -7,6 +7,7 @@
 3. Discounting: residual.discount_factor, MultiStageConfig.get_discount_factor, vintage and
    analysis/tco_comparison._acc_end all go through the canonical functions.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -22,8 +23,11 @@ from tandem.plan.results_parser import ResultsParser
 from tandem.plan.scenario_builder import ScenarioBuilder
 
 REPO = Path(__file__).resolve().parents[1]
-CHAIN = [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml"),
-         str(REPO / "configs/sensitivity/maintenance_lump_sum.yaml")]
+CHAIN = [
+    str(REPO / "configs/base.yaml"),
+    str(REPO / "configs/depots/depot_a.yaml"),
+    str(REPO / "configs/sensitivity/maintenance_lump_sum.yaml"),
+]
 
 
 def _config(tmp_path):
@@ -33,10 +37,16 @@ def _config(tmp_path):
     return cfg
 
 
-SUMMARY = {("scenario", "npv"): "-1000.0", ("scenario", "npc"): "1000.0",
-           ("scenario", "capex_prj"): "10.0", ("scenario", "opex_prj"): "5.0",
-           ("scenario", "sim_duration"): "365", ("grid", "energy_out_eval"): "2000000",
-           ("grid", "energy_in_eval"): "0", ("pv", "energy_out_eval"): "500000"}
+SUMMARY = {
+    ("scenario", "npv"): "-1000.0",
+    ("scenario", "npc"): "1000.0",
+    ("scenario", "capex_prj"): "10.0",
+    ("scenario", "opex_prj"): "5.0",
+    ("scenario", "sim_duration"): "365",
+    ("grid", "energy_out_eval"): "2000000",
+    ("grid", "energy_in_eval"): "0",
+    ("pv", "energy_out_eval"): "500000",
+}
 
 
 def _stage(tmp_path, cfg, summary=None, scenario_rows=None, status="successful"):
@@ -45,11 +55,13 @@ def _stage(tmp_path, cfg, summary=None, scenario_rows=None, status="successful")
     pd.DataFrame([{"status": status}]).to_csv(result_dir / f"{result_dir.name}_status.csv", index=False)
     rows = summary if summary is not None else SUMMARY
     pd.DataFrame([(b, k, v) for (b, k), v in rows.items()], columns=["block", "key", "s"]).to_csv(
-        result_dir / "x_summary.csv", index=False)
+        result_dir / "x_summary.csv", index=False
+    )
     if scenario_rows is not False:
         rows = scenario_rows or [("scenario", "sim_duration", "365"), ("grid", "co2_spec_g2s", "0.3")]
         pd.DataFrame(rows, columns=["block", "key", "s"]).to_csv(
-            cfg.stage_scenarios_dir / "scenario_stage_2030.csv", index=False)
+            cfg.stage_scenarios_dir / "scenario_stage_2030.csv", index=False
+        )
     return ResultsParser(cfg).parse_stage_results(result_dir, 2030)
 
 
@@ -70,8 +82,11 @@ class TestParser:
 
     def test_non_numeric_grid_factor_raises(self, tmp_path):
         with pytest.raises(ValueError, match="not a number"):
-            _stage(tmp_path, _config(tmp_path),
-                   scenario_rows=[("scenario", "sim_duration", "365"), ("grid", "co2_spec_g2s", "abc")])
+            _stage(
+                tmp_path,
+                _config(tmp_path),
+                scenario_rows=[("scenario", "sim_duration", "365"), ("grid", "co2_spec_g2s", "abc")],
+            )
 
     def test_missing_grid_energy_raises_instead_of_zero(self, tmp_path):
         summary = {k: v for k, v in SUMMARY.items() if k != ("grid", "energy_out_eval")}
@@ -117,9 +132,10 @@ class TestDiscountingSingleSource:
     def test_vintage_uses_the_canonical_factor(self, monkeypatch):
         monkeypatch.setattr(vintage, "discount_factor", lambda *a: 0.5)
         v = vintage.CapacityVintage("pv", 2025, 1.0, 1.0, 30)
-        out = vintage.compute_vintage_correction([v], [2025, 2030], {2025: {"pv": 1.0}, 2030: {"pv": 0.8}},
-                                                 2025, 0.06, 5)
-        assert out.vintage_charge_eur == pytest.approx(2 * (1 - 25 / 30 * 1.06 ** -5) * 0.5)  # D154 2 share
+        out = vintage.compute_vintage_correction(
+            [v], [2025, 2030], {2025: {"pv": 1.0}, 2030: {"pv": 0.8}}, 2025, 0.06, 5
+        )
+        assert out.vintage_charge_eur == pytest.approx(2 * (1 - 25 / 30 * 1.06**-5) * 0.5)  # D154 2 share
 
     def test_tco_comparison_annuity_is_the_diesel_opex_one(self, monkeypatch):
         spec = importlib.util.spec_from_file_location("tco_cmp_review", REPO / "analysis/tco_comparison.py")

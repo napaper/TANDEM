@@ -6,7 +6,8 @@ bev_log_builder.stop_location_classes maps rest_area or service_area_fuel to the
 data of Depot C has no such flags, so this module derives the two motorway flags from public
 OpenStreetMap features:
 
-    service_area_fuel  stop inside a feature tagged highway=services (motorway service area), or within TOLERANCE_M of it
+    service_area_fuel  stop inside a feature tagged highway=services (motorway service area), or within
+                       TOLERANCE_M of it
     rest_area          stop inside a feature tagged highway=rest_area, or within TOLERANCE_M of it
 
 Areas (closed ways, multipolygon relations) count by distance to their outline, open ways and nodes by distance to the
@@ -79,12 +80,19 @@ class StopClassifier:
             for m in el.get("members", []):
                 if m.get("geometry"):
                     xy = self._xy(m["geometry"])
-                    out.append(Polygon(xy) if len(xy) >= 4 and xy[0] == xy[-1] else
-                               (LineString(xy) if len(xy) >= 2 else Point(*xy[0])))
+                    out.append(
+                        Polygon(xy)
+                        if len(xy) >= 4 and xy[0] == xy[-1]
+                        else (LineString(xy) if len(xy) >= 2 else Point(*xy[0]))
+                    )
             return out
         return []
 
     def __call__(self, lat: float, lon: float) -> Dict[str, bool]:
+        """Flags of the stop at (lat, lon): True for each class with a feature within tolerance_m.
+
+        A stop without finite coordinates gets both flags False.
+        """
         out = {"rest_area": False, "service_area_fuel": False}
         if lat is None or lon is None or not np.isfinite(lat) or not np.isfinite(lon):
             return out

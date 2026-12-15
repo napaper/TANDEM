@@ -1,5 +1,6 @@
 """D186 stage 3: energy per trip from raw speed and altitude, fallback, vehicle log (src/tandem/electrify/trips.py).
 Fast, no solver."""
+
 from __future__ import annotations
 
 from datetime import date
@@ -59,14 +60,14 @@ def test_flat_constant_speed_matches_the_hand_calculation(tmp_path, cfg, seg, mo
 def test_a_climb_costs_more_than_the_descent(tmp_path, cfg, seg, model):
     df = ts.out_and_back(pd.Timestamp("2025-03-03T08:00:00+01:00"), km=20.0, kmh=80.0)
     x = (df["longitude"] - ts.DEPOT_LON) * ts.M_PER_DEG_LON
-    df["altitude_m"] = 300.0 + 0.01 * x   # 1 % up on the way out
+    df["altitude_m"] = 300.0 + 0.01 * x  # 1 % up on the way out
     _, table, _ = _table(tmp_path, df, cfg, seg, model)
     assert table["kwh"].iloc[0] > table["kwh"].iloc[1]
 
 
 def test_a_gap_rejects_the_trip_under_chapter_3_and_splits_it_otherwise(tmp_path, cfg, seg, model):
     df = ts.out_and_back(pd.Timestamp("2025-03-03T08:00:00+01:00"), km=20.0, kmh=80.0)
-    df = df.drop(index=range(400, 460)).reset_index(drop=True)          # 60 s dropout on the way out
+    df = df.drop(index=range(400, 460)).reset_index(drop=True)  # 60 s dropout on the way out
     _, table, fallback = _table(tmp_path, df, cfg, seg, model, mode="reject_trip")
     assert table["method"].tolist() == ["fallback", "model"]
     assert table["reason"].iloc[0] == "gap" and table["largest_gap_s"].iloc[0] == pytest.approx(60.0)
@@ -146,8 +147,15 @@ def test_vehicle_log_cycles_the_observed_week(tmp_path, cfg, seg, model):
     trips_e = et.trips_with_energy(trips, table)
     settings = {"holidays": {"country": "DE", "region": "TH"}, "forwarder": "test"}
     profile, report = et.build_vehicle_log(
-        trips_e, settings=settings, tz=TZ, sim_start=pd.Timestamp("2025-04-07", tz=TZ), sim_days=28,
-        obs_start=pd.Timestamp("2025-03-03", tz=TZ), obs_end=pd.Timestamp("2025-03-10", tz=TZ), expected_vehicles=2)
+        trips_e,
+        settings=settings,
+        tz=TZ,
+        sim_start=pd.Timestamp("2025-04-07", tz=TZ),
+        sim_days=28,
+        obs_start=pd.Timestamp("2025-03-03", tz=TZ),
+        obs_end=pd.Timestamp("2025-03-10", tz=TZ),
+        expected_vehicles=2,
+    )
     assert report["passed"] and report["weeks"]["observed_whole_weeks"] == 1
     assert len(profile.year_log) == 28 * 96
     assert report["holidays"]["target_replaced"] == ["2025-04-18", "2025-04-21", "2025-05-01"]
@@ -157,7 +165,7 @@ def test_vehicle_log_cycles_the_observed_week(tmp_path, cfg, seg, model):
     # the observed week's energy reappears in every full simulated week without a holiday
     week_kwh = trips_e["energy_consumption_kwh_cleaned"].sum()
     log = profile.year_log
-    first_week = sum(log[(v, "consumption")].iloc[:7 * 96].sum() for v in ("bev0", "bev1")) * 0.25 / 1000
+    first_week = sum(log[(v, "consumption")].iloc[: 7 * 96].sum() for v in ("bev0", "bev1")) * 0.25 / 1000
     assert first_week == pytest.approx(week_kwh, rel=1e-6)
 
 
@@ -185,6 +193,7 @@ def test_negative_energy_is_refused_unless_zeroed(tmp_path, cfg, seg, model, mon
 
 def test_cli_prepare_then_electrify_installs_the_log(tmp_path):
     from tandem.cli import main
+
     depot = tmp_path / "depot"
     (depot / "raw").mkdir(parents=True)
     ts.week(km=20.0, trucks=("7", "8")).to_csv(depot / "raw" / "telematics.csv.gz", index=False)
@@ -192,15 +201,37 @@ def test_cli_prepare_then_electrify_installs_the_log(tmp_path):
     (depot / "scenarios").mkdir()
     (depot / "scenarios" / "base.csv").write_text(
         "block,key,x\nscenario,starttime,07.04.2025\nscenario,sim_duration,14\nvehicles,filename,timeseries/log\n",
-        encoding="utf-8")
+        encoding="utf-8",
+    )
     (depot / "depot.yaml").write_text(
         "timezone: Europe/Berlin\nholidays: none\nforwarder: test\n"
-        "observed_window: {start: '2025-03-03', end: '2025-03-10'}\n", encoding="utf-8")
+        "observed_window: {start: '2025-03-03', end: '2025-03-10'}\n",
+        encoding="utf-8",
+    )
     assert main(["prepare", "--depot-dir", str(depot), "--out", str(tmp_path / "prep")]) == 0
-    assert main(["electrify", "--depot-dir", str(depot), "--trips", str(tmp_path / "prep" / "trips.csv"),
-                 "--out", str(tmp_path / "el"), "--install"]) == 0
-    for name in ("trip_energy.csv", "trips_with_energy.csv", "bev_log.csv", "bev_log_vehicle_map.csv",
-                 "bev_log_checks.json", "electrify_report.json"):
+    assert (
+        main(
+            [
+                "electrify",
+                "--depot-dir",
+                str(depot),
+                "--trips",
+                str(tmp_path / "prep" / "trips.csv"),
+                "--out",
+                str(tmp_path / "el"),
+                "--install",
+            ]
+        )
+        == 0
+    )
+    for name in (
+        "trip_energy.csv",
+        "trips_with_energy.csv",
+        "bev_log.csv",
+        "bev_log_vehicle_map.csv",
+        "bev_log_checks.json",
+        "electrify_report.json",
+    ):
         assert (tmp_path / "el" / name).is_file(), name
     energy = pd.read_csv(tmp_path / "el" / "trip_energy.csv")
     assert list(energy.columns) == et.TRIP_ENERGY_COLUMNS and len(energy) == 20

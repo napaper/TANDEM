@@ -184,8 +184,13 @@ def _hoppe_sum(country: str, carrier: str, scen: str = "Current policies", witho
     out = {}
     with open(HOPPE_CSV, newline="", encoding="utf-8") as f:
         for r in csv.DictReader(f, delimiter=";"):
-            if (r["energyCarrierParameterScenario"] == "BAU" and r["paperScen"] == scen and r["country"] == country
-                    and r["energyCarrier"] == carrier and r["parameter"] not in without):
+            if (
+                r["energyCarrierParameterScenario"] == "BAU"
+                and r["paperScen"] == scen
+                and r["country"] == country
+                and r["energyCarrier"] == carrier
+                and r["parameter"] not in without
+            ):
                 out[int(r["period"])] = out.get(int(r["period"]), 0.0) + float(r["value"].replace(",", "."))
     assert sorted(out) == HOPPE_YEARS, (country, carrier, scen)
     return out
@@ -241,8 +246,9 @@ def test_uba_sensitivity_is_the_former_tab11_path_at_the_depot_consumption(depot
         assert value == pytest.approx(_tab11_rate(year, litres), abs=5e-5), (depot, year)
 
 
-@pytest.mark.parametrize("name,without", [("d127_uk_diesel_hoppe_with_co2", ()),
-                                          ("d127_uk_diesel_hoppe_without_co2", ("CO2 tax",))])
+@pytest.mark.parametrize(
+    "name,without", [("d127_uk_diesel_hoppe_with_co2", ()), ("d127_uk_diesel_hoppe_without_co2", ("CO2 tax",))]
+)
 def test_uk_hoppe_diesel_files_follow_the_uk_path(name, without):
     """D127 prepared: Hoppe BAU UK with and without its CO2 component, 2025 keeps today's UK rate of uk.yaml."""
     uk = _load_yaml(REPO_ROOT / "configs/countries/uk.yaml")["fleet_replacement"]
@@ -255,9 +261,11 @@ def test_uk_hoppe_diesel_files_follow_the_uk_path(name, without):
         assert fr["diesel_opex_trajectory"][year] == pytest.approx(expected, abs=5e-4), (name, year)
 
 
-@pytest.mark.parametrize("path,country", [(BASE_YAML, "DE"),
-                                          (SENSITIVITY_DIR / "d125_uk_public_charging_hoppe.yaml", "UK")],
-                         ids=["base_DE", "uk_sensitivity"])
+@pytest.mark.parametrize(
+    "path,country",
+    [(BASE_YAML, "DE"), (SENSITIVITY_DIR / "d125_uk_public_charging_hoppe.yaml", "UK")],
+    ids=["base_DE", "uk_sensitivity"],
+)
 def test_public_dc_price_path_is_hoppe_mcs(path, country):
     """D125 and D128 (1): bev,opex_spec_ext_dc from 2030 = (Hoppe MCS BAU minus VAT) x 1.219, in EUR/Wh, 2025 the
     template's 0.0005. VAT = r / (1 + r) x (wholesale + network + taxes), r = 0.19 (DE), 0.20 (UK)."""
@@ -265,8 +273,9 @@ def test_public_dc_price_path_is_hoppe_mcs(path, country):
     assert sorted(row) == STAGE_YEARS
     assert row[2025] == 0.0005
     mcs = _hoppe_sum(country, "MCS")
-    no_vat_base = _hoppe_sum(country, "MCS", without=("Station", "Grid extension",
-                                                      "Station Overhead, Profit and Mark-Up"))
+    no_vat_base = _hoppe_sum(
+        country, "MCS", without=("Station", "Grid extension", "Station Overhead, Profit and Mark-Up")
+    )
     r = {"DE": 0.19, "UK": 0.20}[country]
     for year in HOPPE_YEARS:
         net = mcs[year] - r / (1.0 + r) * no_vat_base[year]
@@ -359,8 +368,7 @@ def test_charge_power_sensitivities_carry_their_level_cost(base):
     ScenarioBuilder._apply_charging_level). The maintenance itself is never duplicated
     into the file, it comes from depot_charging_levels in configs/base.yaml."""
     levels = base["depot_charging_levels"]
-    paths = sorted(SENSITIVITY_DIR.glob("*.yaml")) + sorted(
-        (REPO_ROOT / "configs" / "charging_levels").glob("*.yaml"))
+    paths = sorted(SENSITIVITY_DIR.glob("*.yaml")) + sorted((REPO_ROOT / "configs" / "charging_levels").glob("*.yaml"))
     seen = []
     for path in paths:
         cfg = _load_yaml(path)
@@ -429,8 +437,7 @@ def test_fraunhofer_wacc_is_kept_as_sensitivity():
 def test_base_battery_cost_starts_at_the_template_price(base, scen):
     """D46 preparation: base.yaml writes bev,capex_spec in every stage. Its 2025 value must be
     the template's, otherwise the base run would change without a decision."""
-    assert base["technology_costs"]["bev"]["base_cost_per_wh"] == pytest.approx(
-        _num(scen[("bev", "capex_spec")]))
+    assert base["technology_costs"]["bev"]["base_cost_per_wh"] == pytest.approx(_num(scen[("bev", "capex_spec")]))
 
 
 # --------------------------------------------------------------------------- toll
@@ -458,15 +465,25 @@ def test_toll_is_not_in_the_lp():
     only tandem.plan.toll, the config, the optimizer's reporting and order, records, manifest and the
     M2 text may name it, the scenario builder (the LP's input) must not."""
     pattern = re.compile(r"toll")
-    allowed = {"toll.py", "config_loader.py", "sequential_optimizer.py", "vehicle_records.py", "manifest.py",
-               "order_check.py"}
+    allowed = {
+        "toll.py",
+        "config_loader.py",
+        "sequential_optimizer.py",
+        "vehicle_records.py",
+        "manifest.py",
+        "order_check.py",
+    }
     hits = [
         f"{p.relative_to(REPO_ROOT)}:{i}"
-        for p in (REPO_ROOT / "src" / "tandem" / "plan").glob("*.py") if p.name not in allowed
+        for p in (REPO_ROOT / "src" / "tandem" / "plan").glob("*.py")
+        if p.name not in allowed
         for i, line in enumerate(p.read_text(encoding="utf-8", errors="ignore").splitlines(), 1)
         if pattern.search(line)
     ]
     assert hits == []
-    revoletion = [p for p in (REPO_ROOT / "src" / "revoletion").rglob("*.py")
-                  if pattern.search(p.read_text(encoding="utf-8", errors="ignore"))]
+    revoletion = [
+        p
+        for p in (REPO_ROOT / "src" / "revoletion").rglob("*.py")
+        if pattern.search(p.read_text(encoding="utf-8", errors="ignore"))
+    ]
     assert revoletion == []

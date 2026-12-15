@@ -15,6 +15,7 @@ from docs/parameters_matrix.csv by documented decisions (D44 and later, scripts/
 The reference is now the v3.1 run ``runs/depot_a_base`` (tag v3.1, run 2026-10-28), whose template
 hash matches the current template.
 """
+
 from __future__ import annotations
 
 import math
@@ -176,14 +177,26 @@ class TestSyntheticGo:
         from tandem.plan import global_optimum as go
 
         years = sorted(_DEMAND_W)
-        res_go, _ = go.solve_go(synthetic_stages, tmp_path, tmp_path / "scratch", 2025, "gurobi",
-                                {"OptimalityTol": 1e-9}, tmp_path, years)
-        chain = go.solve_myopic_chain(synthetic_stages, tmp_path, tmp_path / "scratch", 2025, "gurobi",
-                                      {"OptimalityTol": 1e-9}, tmp_path, years)
+        res_go, _ = go.solve_go(
+            synthetic_stages, tmp_path, tmp_path / "scratch", 2025, "gurobi", {"OptimalityTol": 1e-9}, tmp_path, years
+        )
+        chain = go.solve_myopic_chain(
+            synthetic_stages, tmp_path, tmp_path / "scratch", 2025, "gurobi", {"OptimalityTol": 1e-9}, tmp_path, years
+        )
         assert chain["status"] == "optimal"
         fixed = {int(y): {tuple(k.split("/")): v for k, v in d.items()} for y, d in chain["new"].items()}
-        res_fixed, _ = go.solve_go(synthetic_stages, tmp_path, tmp_path / "scratch", 2025, "gurobi",
-                                   {"OptimalityTol": 1e-9}, tmp_path, years, fixed_new=fixed, tag="fixed")
+        res_fixed, _ = go.solve_go(
+            synthetic_stages,
+            tmp_path,
+            tmp_path / "scratch",
+            2025,
+            "gurobi",
+            {"OptimalityTol": 1e-9},
+            tmp_path,
+            years,
+            fixed_new=fixed,
+            tag="fixed",
+        )
         assert res_go["status"] == res_fixed["status"] == "optimal"
         assert res_go["objective_eur"] <= res_fixed["objective_eur"] * (1 + 1e-9)
         # the size statistics needed for the run-time estimate are reported
@@ -196,7 +209,13 @@ class TestSyntheticGo:
 
 
 @needs_depot_a
-@pytest.mark.xfail(reason="neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters (templates and stage values changed, decision D108, D114), re-pin after the next base run", strict=False)
+@pytest.mark.xfail(
+    reason=(
+        "neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters "
+        "(templates and stage values changed, decision D108, D114), re-pin after the next base run"
+    ),
+    strict=False,
+)
 class TestDepotAInputs:
     def test_reference_stages_regenerate_identically(self, tmp_path):
         from tandem.plan import global_optimum as go
@@ -215,15 +234,23 @@ class TestDepotAInputs:
         first = pd.read_csv(go_files[2025], dtype=str, keep_default_na=False).set_index(["block", "key"]).iloc[:, 0]
         last = pd.read_csv(go_files[2050], dtype=str, keep_default_na=False).set_index(["block", "key"]).iloc[:, 0]
         ref_last = pd.read_csv(files[2050], dtype=str, keep_default_na=False).set_index(["block", "key"]).iloc[:, 0]
-        for key in [("pv", "size_block_preexisting"), ("ess", "size_storage_preexisting"),
-                    ("grid", "size_g2s_preexisting"), ("grid", "size_s2g_preexisting")]:
+        for key in [
+            ("pv", "size_block_preexisting"),
+            ("ess", "size_storage_preexisting"),
+            ("grid", "size_g2s_preexisting"),
+            ("grid", "size_s2g_preexisting"),
+        ]:
             assert last[key] == first[key]
         assert last[("scenario", "sim_duration")] == "2"
         # everything else stays the reference stage's value
         changed = {k for k in last.index if str(last[k]).replace("\\", "/") != str(ref_last[k]).replace("\\", "/")}
-        assert changed <= {("pv", "size_block_preexisting"), ("ess", "size_storage_preexisting"),
-                           ("grid", "size_g2s_preexisting"), ("grid", "size_s2g_preexisting"),
-                           ("scenario", "sim_duration")}
+        assert changed <= {
+            ("pv", "size_block_preexisting"),
+            ("ess", "size_storage_preexisting"),
+            ("grid", "size_g2s_preexisting"),
+            ("grid", "size_s2g_preexisting"),
+            ("scenario", "sim_duration"),
+        }
         assert last[("bev", "num")] == "11" and first[("bev", "num")] == "2"
 
     def test_cli_leaves_no_vehicle_logs_behind(self, tmp_path, monkeypatch):
@@ -234,8 +261,7 @@ class TestDepotAInputs:
         monkeypatch.chdir(REPO)
         out = tmp_path / "go_cli"
         # A local test on the working tree, not a run: the D52 version gate is lifted.
-        assert go.main(["--reference", str(REFERENCE), "--out", str(out), "--prepare-only",
-                        "--allow-untagged"]) == 0
+        assert go.main(["--reference", str(REFERENCE), "--out", str(out), "--prepare-only", "--allow-untagged"]) == 0
         assert (out / "go_results.json").is_file()
         assert not list(out.glob("stages/bev_log_stage_*.csv"))
         assert not (out / "timeseries").exists()
@@ -253,8 +279,9 @@ class TestDepotAInputs:
         files = go.regenerate_reference_stages(ref, tmp_path, verify=True)
         go_files = go.write_go_stage_scenarios(files, tmp_path / "go_stages", sim_duration_days=2)
 
-        paths = scn.SimulationPaths.from_plain_paths(scenario=go_files[2025], input=tmp_path,
-                                                     output=tmp_path / "native")
+        paths = scn.SimulationPaths.from_plain_paths(
+            scenario=go_files[2025], input=tmp_path, output=tmp_path / "native"
+        )
         native = scn.Scenario.create_from_file(paths, scn.ScenarioSettings(largescalemode=True))
         simulation.PredictionHorizon(0, native, simulation.SimulationSettings(), native.logger).execute()
 
@@ -265,8 +292,11 @@ class TestDepotAInputs:
         assert res["objective_eur"] == pytest.approx(native.objective_opt, rel=1e-6)
         blocks = native.block_registry["TopLevelBlock"]
         sizes = res["stages"][0]["sizes"]
-        for key, (block, size) in {"ess/storage": ("ess", "storage"), "pv/block": ("pv", "block"),
-                                   "grid/g2s": ("grid", "g2s")}.items():
+        for key, (block, size) in {
+            "ess/storage": ("ess", "storage"),
+            "pv/block": ("pv", "block"),
+            "grid/g2s": ("grid", "g2s"),
+        }.items():
             native_value = blocks[block].sizes[size].expansion
             assert sizes[key]["expansion_cumulative"] == pytest.approx(native_value, rel=1e-4, abs=1.0), key
         assert math.isfinite(res["objective_eur"])

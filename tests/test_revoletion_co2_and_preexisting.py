@@ -11,6 +11,7 @@ block schema directly.
 These are the three tests item 3 of the model-dev/D-T1 hardening task calls out as the actual
 condition for model-dev keeping write access to src/ (see the internal project notes).
 """
+
 import pandas as pd
 import pytest
 
@@ -174,7 +175,11 @@ class TestPreexistingCarriesForward:
 
         template = tmp_path / "template.csv"
         pd.DataFrame(
-            {"block": ["scenario", "scenario", "pv"], "key": ["prj_duration", "wacc", "size_existing"], "base": [5, 0.035, 0.0]}
+            {
+                "block": ["scenario", "scenario", "pv"],
+                "key": ["prj_duration", "wacc", "size_existing"],
+                "base": [5, 0.035, 0.0],
+            }
         ).to_csv(template, index=False)
 
         config = MultiStageConfig(

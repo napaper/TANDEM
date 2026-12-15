@@ -5,6 +5,7 @@ Git Bash with cp1252, a pipe or a redirection. The entry points now switch stdou
 (tandem.console.utf8_console) and the launcher starts its child Python processes with PYTHONUTF8=1 and
 PYTHONIOENCODING=utf-8 (tandem.console.utf8_env).
 """
+
 from __future__ import annotations
 
 import io
@@ -30,8 +31,12 @@ def _cp1252_env() -> dict:
 def test_plan_entry_survives_cp1252_stdout(tmp_path):
     """The plan entry prints a symbol before it stops on a missing config. Under cp1252 that was a crash."""
     missing = tmp_path / "missing.yaml"
-    pr = subprocess.run([sys.executable, "-m", "tandem.plan.main", "-c", str(missing), "-s", str(missing)],
-                        cwd=ROOT, env=_cp1252_env(), capture_output=True)
+    pr = subprocess.run(
+        [sys.executable, "-m", "tandem.plan.main", "-c", str(missing), "-s", str(missing)],
+        cwd=ROOT,
+        env=_cp1252_env(),
+        capture_output=True,
+    )
     stderr = pr.stderr.decode("utf-8", "replace")
     assert "UnicodeEncodeError" not in stderr, stderr
     assert pr.returncode == 1
@@ -71,6 +76,10 @@ def test_launcher_passes_the_utf8_env_to_its_children():
 
 
 def test_entry_points_call_utf8_console():
-    for rel in ("src/tandem/cli.py", "scripts/run_variant.py", "src/tandem/plan/main.py",
-                "examples/quickstart_summary.py"):
+    for rel in (
+        "src/tandem/cli.py",
+        "scripts/run_variant.py",
+        "src/tandem/plan/main.py",
+        "examples/quickstart_summary.py",
+    ):
         assert "utf8_console()" in (ROOT / rel).read_text(encoding="utf-8"), rel

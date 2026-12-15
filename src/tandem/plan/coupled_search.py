@@ -93,7 +93,7 @@ def _set_key(vehicle_ids: Sequence[str]) -> str:
     electrified, not on the order they happen to be listed in, so two orderings of
     the same set must hit the same cache entry rather than being solved twice.
     """
-    return "-".join(sorted(vehicle_ids, key=lambda v: int(v[len("bev"):])))
+    return "-".join(sorted(vehicle_ids, key=lambda v: int(v[len("bev") :])))
 
 
 @dataclass
@@ -110,6 +110,7 @@ class StageEvaluation:
     co2_limit_kg: Optional[float] = None
 
     def to_dict(self) -> Dict:
+        """Return the evaluation as a plain dict for the JSON record."""
         return {
             "stage_year": self.stage_year,
             "vehicle_ids": self.vehicle_ids,
@@ -124,22 +125,28 @@ class StageEvaluation:
 
 @dataclass
 class SearchPaths:
+    """Folders of one search run below the repository root: workspace, evaluations and REVOL-E-TION output."""
+
     repo_root: Path
     run_dir: Path
 
     @property
     def workspace(self) -> Path:
+        """Shared input folder of all evaluations."""
         return self.run_dir / "workspace"
 
     @property
     def evaluations(self) -> Path:
+        """Folder of the per-evaluation records."""
         return self.run_dir / "evaluations"
 
     @property
     def revoletion(self) -> Path:
+        """Folder of the REVOL-E-TION outputs."""
         return self.run_dir / "revoletion"
 
     def ensure(self) -> None:
+        """Create the workspace, evaluations and REVOL-E-TION folders if they are missing."""
         for path in (self.workspace, self.evaluations, self.revoletion):
             path.mkdir(parents=True, exist_ok=True)
 
@@ -176,6 +183,7 @@ def prepare_workspace(paths: SearchPaths) -> None:
 
 
 def fresh_config(paths: SearchPaths) -> MultiStageConfig:
+    """Load a new MultiStageConfig from the depot config chain below the repository root."""
     return MultiStageConfig.from_yaml_chain([str(paths.repo_root / p) for p in DEPOT_CONFIGS])
 
 
@@ -189,17 +197,21 @@ def run_revoletion(scenario_path: Path, output_dir: Path, input_dir: Path) -> Tu
     """
     cmd = [
         sys.executable,
-        "-m", "revoletion",
-        "--scenario", str(scenario_path.absolute()),
-        "--output", str(output_dir.absolute()),
-        "--input", str(input_dir.absolute()),
-        "--largescalemode", "True",
-        "--debugmode", "True",
+        "-m",
+        "revoletion",
+        "--scenario",
+        str(scenario_path.absolute()),
+        "--output",
+        str(output_dir.absolute()),
+        "--input",
+        str(input_dir.absolute()),
+        "--largescalemode",
+        "True",
+        "--debugmode",
+        "True",
     ]
     started = time.time()
-    completed = subprocess.run(
-        cmd, capture_output=True, text=True, timeout=7200, env=subprocess_env()
-    )
+    completed = subprocess.run(cmd, capture_output=True, text=True, timeout=7200, env=subprocess_env())
     wall_seconds = time.time() - started
 
     if completed.returncode != 0:
@@ -330,17 +342,14 @@ def run_six_stage_chain(
     co2_base_limit_kg: Optional[float] = None
 
     for stage_index, stage_year in enumerate(STAGES_FULL):
-        vehicle_ids = stage1_vehicle_ids if stage_index == 0 else sorted(
-            all_set, key=lambda v: int(v[len("bev"):])
-        )
+        vehicle_ids = stage1_vehicle_ids if stage_index == 0 else sorted(all_set, key=lambda v: int(v[len("bev") :]))
         # Stage 1 reuses the reduced two-stage case's own cache (s1_<set>) when the
         # requested 3-vehicle set was already solved there - it is the identical
         # scenario (same year, same vehicles, same fresh config), no need to pay
         # for it twice. Stages 2-6 are genuinely new (an all-9-electrified 2030
         # scenario was never part of the STAGE_TARGETS=[3,6] enumeration).
         eval_tag = (
-            f"s1_{_set_key(vehicle_ids)}" if stage_index == 0
-            else f"chain6_{chain_tag}_s{stage_index + 1}_{stage_year}"
+            f"s1_{_set_key(vehicle_ids)}" if stage_index == 0 else f"chain6_{chain_tag}_s{stage_index + 1}_{stage_year}"
         )
         evaluation = evaluate_stage(
             paths,
@@ -464,10 +473,7 @@ def phase_stage2(paths: SearchPaths, workers: int) -> None:
 
     _run_pool(
         paths,
-        [
-            (1, s, scenario_column, reference.results, co2_limit, f"s2_{_set_key(s)}")
-            for s in sets
-        ],
+        [(1, s, scenario_column, reference.results, co2_limit, f"s2_{_set_key(s)}") for s in sets],
         workers,
         label="stage2",
     )
@@ -663,9 +669,7 @@ def configured_sim_duration_days(results: Dict, template_path: Path) -> float:
         mask = (df.iloc[:, 0] == "scenario") & (df.iloc[:, 1] == "sim_duration")
         if mask.any():
             return float(df.loc[mask].iloc[0, 2])
-    raise ValueError(
-        f"sim_duration not in the stage results and no scenario,sim_duration row in {template_path}"
-    )
+    raise ValueError(f"sim_duration not in the stage results and no scenario,sim_duration row in {template_path}")
 
 
 def _annual_km_for_search(paths: SearchPaths, sim_duration_days: float) -> Dict[str, float]:
@@ -685,9 +689,12 @@ def _annual_km_for_search(paths: SearchPaths, sim_duration_days: float) -> Dict[
     filename = config.demand_bev_log_file or template.loc[mask, column].values[0]
     workspace_copy = paths.workspace / f"{filename}.csv"
     bev_log_path = workspace_copy if workspace_copy.exists() else template_path.parent.parent / f"{filename}.csv"
-    return annual_km_from_bev_log(bev_log_path, num_vehicles=FULL_FLEET_SIZE,
-                                  sim_duration_days=sim_duration_days,
-                                  dist_unit=config.demand_bev_log_dist_unit)
+    return annual_km_from_bev_log(
+        bev_log_path,
+        num_vehicles=FULL_FLEET_SIZE,
+        sim_duration_days=sim_duration_days,
+        dist_unit=config.demand_bev_log_dist_unit,
+    )
 
 
 def diesel_priority_order(
@@ -711,6 +718,7 @@ def diesel_priority_order(
     `rate_by_year` (D15 rising arm) is threaded through so the diesel-aware order
     is ranked on the same trajectory the objective uses; None keeps the flat rate.
     """
+
     def barwert(vehicle_id: str) -> float:
         plan = {stage_index: {vehicle_id: ICET} for stage_index in range(len(STAGES))}
         report = compute_diesel_opex(
@@ -769,9 +777,7 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
     # flag off, rate_by_year stays None and every diesel figure is byte-identical to
     # the flat-rate behaviour, so the reference/greedy numbers and any cached
     # evaluation are unchanged.
-    diesel_rate_by_year = (
-        config.fleet_replacement.diesel_opex_trajectory if effective_diesel_flag else None
-    )
+    diesel_rate_by_year = config.fleet_replacement.diesel_opex_trajectory if effective_diesel_flag else None
 
     stage1 = {e.set_key: e for e in _load_all(paths, "s1_")}
     stage2 = {e.set_key: e for e in _load_all(paths, "s2_")}
@@ -783,7 +789,8 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
     wacc = config.wacc
 
     sim_duration_days = configured_sim_duration_days(
-        next(iter(stage1.values())).results, paths.repo_root / TEMPLATE_SCENARIO)
+        next(iter(stage1.values())).results, paths.repo_root / TEMPLATE_SCENARIO
+    )
     annual_km = _annual_km_for_search(paths, sim_duration_days)
 
     # Informational only, never added to npc_discounted_eur: what the 9 permanently
@@ -801,7 +808,12 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
     # compared alongside it below - always computed, both orders are prefixes of
     # their own sorted list so greedy_diesel_s1 is guaranteed a subset of _s2.
     diesel_order = diesel_priority_order(
-        priority_order, annual_km, diesel_rate, float(config.stage_duration_years), base_year, wacc,
+        priority_order,
+        annual_km,
+        diesel_rate,
+        float(config.stage_duration_years),
+        base_year,
+        wacc,
         rate_by_year=diesel_rate_by_year,
     )
     greedy_diesel_s1 = _set_key(diesel_order[: STAGE_TARGETS[0]])
@@ -838,9 +850,7 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
                 bet_unit_cost,
                 lifespans["bev"],
             )
-            residual = compute_embedded_residual(
-                assets, base_year, wacc, float(config.stage_duration_years)
-            )
+            residual = compute_embedded_residual(assets, base_year, wacc, float(config.stage_duration_years))
 
             # npv is negative for a no-revenue project, so NPC is its negation. This
             # figure ALREADY contains the residual credit that each stage applied, so
@@ -886,8 +896,7 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
         raise SystemExit("no feasible plans combined - are both enumerations complete?")
 
     all_stats = [
-        SolverStats(**{k: v for k, v in e.solver_stats.items()})
-        for e in list(stage1.values()) + list(stage2.values())
+        SolverStats(**{k: v for k, v in e.solver_stats.items()}) for e in list(stage1.values()) + list(stage2.values())
     ]
     floor_pct = worst_resolution_floor_pct(all_stats)
     separability = analyze_separability(paths)
@@ -959,8 +968,7 @@ def phase_combine(paths: SearchPaths, diesel_opex_in_objective: Optional[bool] =
             ),
             "diesel_opex_in_objective": effective_diesel_flag,
             "diesel_opex_eur_per_km": diesel_rate,
-            "diesel_maintenance_eur_per_year": config.vehicle_maintenance.diesel_eur_per_year(
-                config.fleet_replacement),
+            "diesel_maintenance_eur_per_year": config.vehicle_maintenance.diesel_eur_per_year(config.fleet_replacement),
             "diesel_maintenance_eur_per_km": config.vehicle_maintenance.diesel_rate_eur_per_km(),
             "vehicle_maintenance_mode": config.vehicle_maintenance.mode,
             "diesel_opex_trajectory_eur_per_km": diesel_rate_by_year,
@@ -1025,8 +1033,9 @@ def _chain_npv_sum(evals: List["StageEvaluation"]) -> float:
     return sum((e.results.get("npv_discounted") or 0.0) for e in evals)
 
 
-def phase_chain_all(paths: SearchPaths, workers: int, limit: Optional[int] = None,
-                    diesel_opex_in_objective: Optional[bool] = None) -> None:
+def phase_chain_all(
+    paths: SearchPaths, workers: int, limit: Optional[int] = None, diesel_opex_in_objective: Optional[bool] = None
+) -> None:
     """building block B1 (exact coupled search, decision D8): no separability assumption.
 
     Runs the FULL six-stage chain for every stage-1 set of the production stage-1 size
@@ -1041,12 +1050,11 @@ def phase_chain_all(paths: SearchPaths, workers: int, limit: Optional[int] = Non
     priority_order, scenario_column, _, _, _ = load_context(paths)
     effective_diesel_flag = (
         config.fleet_replacement.diesel_opex_in_objective
-        if diesel_opex_in_objective is None else diesel_opex_in_objective
+        if diesel_opex_in_objective is None
+        else diesel_opex_in_objective
     )
     diesel_rate = config.fleet_replacement.diesel_opex_eur_per_km
-    diesel_rate_by_year = (
-        config.fleet_replacement.diesel_opex_trajectory if effective_diesel_flag else None
-    )
+    diesel_rate_by_year = config.fleet_replacement.diesel_opex_trajectory if effective_diesel_flag else None
     base_year = min(STAGES_FULL)
     wacc = config.wacc
 
@@ -1094,11 +1102,12 @@ def phase_chain_all(paths: SearchPaths, workers: int, limit: Optional[int] = Non
         raise SystemExit("no chains completed - check the solver environment")
 
     sim_duration_days = configured_sim_duration_days(
-        next(iter(chains.values()))[1][0].results, paths.repo_root / TEMPLATE_SCENARIO)
+        next(iter(chains.values()))[1][0].results, paths.repo_root / TEMPLATE_SCENARIO
+    )
     annual_km = _annual_km_for_search(paths, sim_duration_days)
 
     def _sorted_ids(ids: Sequence[str]) -> List[str]:
-        return sorted(ids, key=lambda v: int(v[len("bev"):]))
+        return sorted(ids, key=lambda v: int(v[len("bev") :]))
 
     plans = []
     for key, (s1, evals) in chains.items():
@@ -1149,7 +1158,8 @@ def phase_chain_all(paths: SearchPaths, workers: int, limit: Optional[int] = Non
         "greedy_gap_eur": greedy["npc_discounted_eur"] - best["npc_discounted_eur"],
         "greedy_gap_pct": (
             100.0 * (greedy["npc_discounted_eur"] - best["npc_discounted_eur"]) / greedy["npc_discounted_eur"]
-            if greedy["npc_discounted_eur"] else None
+            if greedy["npc_discounted_eur"]
+            else None
         ),
         "ranking": plans,
     }
@@ -1168,21 +1178,28 @@ def phase_chain_all(paths: SearchPaths, workers: int, limit: Optional[int] = Non
 
 
 def main() -> None:
+    """Command line entry point: run one search phase (stage1, stage2, probe, combine or chain-all) for a run ID."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", required=True, choices=["stage1", "stage2", "probe", "combine", "chain-all"])
     parser.add_argument("--run-id", required=True)
     parser.add_argument("--workers", type=int, default=3)
     parser.add_argument("--sample-size", type=int, default=4)
-    parser.add_argument("--limit", type=int, default=None,
-                        help="chain-all only: cap the number of stage-1 chains (smoke test).")
+    parser.add_argument(
+        "--limit", type=int, default=None, help="chain-all only: cap the number of stage-1 chains (smoke test)."
+    )
     diesel_group = parser.add_mutually_exclusive_group()
     diesel_group.add_argument(
-        "--diesel-opex-in-objective", dest="diesel_opex_in_objective", action="store_true", default=None,
+        "--diesel-opex-in-objective",
+        dest="diesel_opex_in_objective",
+        action="store_true",
+        default=None,
         help="combine only: cost the not-yet-electrified vehicles' diesel opex into npc_discounted_eur "
-             "(D10 step 1, VORLAEUFIG without D15). Overrides configs/base.yaml for this run only.",
+        "(D10 step 1, VORLAEUFIG without D15). Overrides configs/base.yaml for this run only.",
     )
     diesel_group.add_argument(
-        "--no-diesel-opex-in-objective", dest="diesel_opex_in_objective", action="store_false",
+        "--no-diesel-opex-in-objective",
+        dest="diesel_opex_in_objective",
+        action="store_false",
         help="combine only: force the reference behavior (no diesel term), overriding configs/base.yaml.",
     )
     args = parser.parse_args()

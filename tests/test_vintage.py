@@ -37,7 +37,10 @@ class TestVintageAccountingIsWhole:
 
     def test_photovoltaics_carry_100_percent_under_vintage_pricing(self):
         vintage = total_charge_vintage_basis(
-            vintage_price=PV_PRICES[0], n_stages=6, lifespan_years=30, stage_duration_years=STAGE_DURATION,
+            vintage_price=PV_PRICES[0],
+            n_stages=6,
+            lifespan_years=30,
+            stage_duration_years=STAGE_DURATION,
             wacc=0.0,  # undiscounted (capex_prj) share, the whole-life identity holds there
         )
         # 6 stages x 5 years of a 30 year life = the whole asset.
@@ -46,7 +49,10 @@ class TestVintageAccountingIsWhole:
     def test_storage_carries_its_whole_price_per_life_under_vintage_pricing(self):
         # 15 year life over 30 years of horizon is two full lives.
         vintage = total_charge_vintage_basis(
-            vintage_price=ESS_PRICES[0], n_stages=6, lifespan_years=15, stage_duration_years=STAGE_DURATION,
+            vintage_price=ESS_PRICES[0],
+            n_stages=6,
+            lifespan_years=15,
+            stage_duration_years=STAGE_DURATION,
             wacc=0.0,
         )
         assert vintage == pytest.approx(2 * ESS_PRICES[0], rel=1e-12)

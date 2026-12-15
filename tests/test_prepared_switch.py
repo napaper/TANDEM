@@ -14,14 +14,19 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 
 def _config():
     from tandem.plan.config_loader import MultiStageConfig
-    return MultiStageConfig.from_yaml_chain([str(REPO_ROOT / "configs/base.yaml"),
-                                             str(REPO_ROOT / "configs/depots/depot_a.yaml")])
+
+    return MultiStageConfig.from_yaml_chain(
+        [str(REPO_ROOT / "configs/base.yaml"), str(REPO_ROOT / "configs/depots/depot_a.yaml")]
+    )
 
 
 # --------------------------------------------------------------------------- parameter workflow
 
+
 def _apply_parameters():
-    spec = importlib.util.spec_from_file_location("apply_parameters_prepared", REPO_ROOT / "scripts/apply_parameters.py")
+    spec = importlib.util.spec_from_file_location(
+        "apply_parameters_prepared", REPO_ROOT / "scripts/apply_parameters.py"
+    )
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -40,8 +45,13 @@ class TestPreparedRows:
         assert rows["csv:vehicles/filename"]["wert"] == "timeseries/bev_log_365d"
         assert rows["yaml:fleet_replacement.soc_mode"]["wert"] == "continuous"
         assert rows["yamlM:demand.bev_log_dist_unit"]["wert"] == "km"
-        for key in ("csv:scenario/sim_duration", "csv:scenario/starttime", "csv:vehicles/filename",
-                    "yaml:fleet_replacement.soc_mode", "yamlM:demand.bev_log_dist_unit"):
+        for key in (
+            "csv:scenario/sim_duration",
+            "csv:scenario/starttime",
+            "csv:vehicles/filename",
+            "yaml:fleet_replacement.soc_mode",
+            "yamlM:demand.bev_log_dist_unit",
+        ):
             assert rows[key]["status"].strip() == "GESETZT"
 
     def test_prepared_rows_are_not_applied_by_default(self):
@@ -58,6 +68,7 @@ class TestPreparedRows:
 
     def test_soc_mode_is_continuous_after_the_switch(self):
         import yaml
+
         base = yaml.safe_load((REPO_ROOT / "configs/base.yaml").read_text(encoding="utf-8"))
         assert base["fleet_replacement"]["soc_mode"] == "continuous"
         assert _config().fleet_replacement.soc_mode == "continuous"

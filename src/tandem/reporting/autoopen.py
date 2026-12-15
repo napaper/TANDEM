@@ -10,6 +10,7 @@ Exactly one dashboard is opened per run. Nothing here touches REVOL-E-TION's own
 plotting: `largescalemode` stays as configured and no renderer is switched to
 "browser", which is what used to produce a popup per stage.
 """
+
 import os
 import sys
 import webbrowser
@@ -19,8 +20,15 @@ from typing import Optional, Tuple
 # Set any of these and the dashboard is never opened. CI systems set the first
 # few themselves; TANDEM_NO_BROWSER is ours, for a machine that is interactive
 # but where a popup is still unwanted.
-_BATCH_ENV = ("CI", "CONTINUOUS_INTEGRATION", "GITHUB_ACTIONS", "GITLAB_CI",
-              "JENKINS_URL", "BUILD_NUMBER", "TANDEM_NO_BROWSER")
+_BATCH_ENV = (
+    "CI",
+    "CONTINUOUS_INTEGRATION",
+    "GITHUB_ACTIONS",
+    "GITLAB_CI",
+    "JENKINS_URL",
+    "BUILD_NUMBER",
+    "TANDEM_NO_BROWSER",
+)
 # A remote shell: there is a terminal, but the display is somewhere else.
 _REMOTE_ENV = ("SSH_CONNECTION", "SSH_CLIENT", "SSH_TTY")
 

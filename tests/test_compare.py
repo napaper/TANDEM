@@ -6,7 +6,9 @@ break: that the house-style tornado renders without crashing and stays leer-taug
 (no runs = "awaiting runs", never a guessed number) instead of raising or silently
 drawing a bar for a variant that was never measured.
 """
+
 import matplotlib
+
 matplotlib.use("Agg")
 
 import pandas as pd
@@ -17,14 +19,22 @@ from tandem.plan.compare import extract_summary_metrics, plot_tornado
 def _run(npv, capex, co2, fleet_electrified=6):
     results = {
         "2025": {
-            "npv": npv, "capex_prj": capex, "co2_sim_kg": co2,
-            "pv_size_total": 100_000, "ess_size_total": 200_000,
-            "grid_size_total": 300_000, "fleet_electrified": fleet_electrified,
+            "npv": npv,
+            "capex_prj": capex,
+            "co2_sim_kg": co2,
+            "pv_size_total": 100_000,
+            "ess_size_total": 200_000,
+            "grid_size_total": 300_000,
+            "fleet_electrified": fleet_electrified,
         },
         "2050": {
-            "npv": npv, "capex_prj": capex, "co2_sim_kg": co2,
-            "pv_size_total": 150_000, "ess_size_total": 250_000,
-            "grid_size_total": 350_000, "fleet_electrified": fleet_electrified,
+            "npv": npv,
+            "capex_prj": capex,
+            "co2_sim_kg": co2,
+            "pv_size_total": 150_000,
+            "ess_size_total": 250_000,
+            "grid_size_total": 350_000,
+            "fleet_electrified": fleet_electrified,
         },
     }
     return pd.DataFrame(), results

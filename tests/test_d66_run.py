@@ -1,7 +1,6 @@
 """D66 / D85 / D87: the CLI helpers of the timing DP without a solver (settings, bands, LP plan,
 projection, the depot's base chain)."""
 
-
 import pytest
 import yaml
 
@@ -36,8 +35,7 @@ def test_band_labels():
         band_rule("quantile")
 
 
-@pytest.mark.parametrize("space,bands,lp", [("A", "quantile2", 227), ("B", "quantile2", 961),
-                                            ("A", "per_truck", 2104)])
+@pytest.mark.parametrize("space,bands,lp", [("A", "quantile2", 227), ("B", "quantile2", 961), ("A", "per_truck", 2104)])
 def test_lp_plan_matches_the_formulation(space, bands, lp):
     """The LP counts of the internal project notes (Depot A), with the D87 tie-break."""
     gs = build_groups(depot_trucks("depot_a"), band_rule(bands), tie_break="annual_km_desc")
@@ -65,6 +63,22 @@ def test_depot_chain_is_the_base_run():
 
 def test_missing_scenario_stops_before_any_folder(tmp_path):
     out = tmp_path / "out"
-    assert main(["--depot", "depot_a", "--space", "A", "--bands", "quantile2", "--out", str(out),
-                 "--scenario", str(tmp_path / "none.csv"), "--dry-run"]) == 2
+    assert (
+        main(
+            [
+                "--depot",
+                "depot_a",
+                "--space",
+                "A",
+                "--bands",
+                "quantile2",
+                "--out",
+                str(out),
+                "--scenario",
+                str(tmp_path / "none.csv"),
+                "--dry-run",
+            ]
+        )
+        == 2
+    )
     assert not out.exists()

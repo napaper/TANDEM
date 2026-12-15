@@ -13,6 +13,7 @@ set's own stage-1 cost. Otherwise not passed, and the best swap names what the g
 misses. The random sample stays (sample_size 60, seed 55, reproduces v2.0), D64 stays as
 information. The stage solver is mocked here (tests/test_d55_vehicle_order._FakeEvaluator).
 """
+
 import math
 from pathlib import Path
 
@@ -26,8 +27,10 @@ REPO = Path(__file__).resolve().parents[1]
 
 # --- neighbourhood generation --------------------------------------------------------------------
 
+
 def _space(fixed, pool, k):
     from tandem.plan.order_check import CandidateSpace
+
     return CandidateSpace(fixed=list(fixed), pool=list(pool), k=k)
 
 
@@ -56,7 +59,7 @@ def test_every_neighbour_differs_by_one_swap_and_stays_in_the_space():
     for n in nb:
         s = set(n["set"])
         assert space.contains(n["set"])
-        assert set(fixed) <= s                       # fixed trucks never move
+        assert set(fixed) <= s  # fixed trucks never move
         assert set(prod) - s == {n["out"]} and s - set(prod) == {n["in"]}
         assert n["out"] in set(prod) - set(fixed) and n["in"] in set(pool) - set(prod)
 
@@ -71,18 +74,20 @@ def test_neighbourhood_rejects_a_production_set_outside_the_space():
 
 # --- verdict at the thresholds --------------------------------------------------------------------
 
+
 def test_verdict_at_the_thresholds():
     from tandem.plan.order_check import d65_verdict
 
     assert d65_verdict(9_999.99, 0.1, 0.5, 10_000.0) == "passed"
-    assert d65_verdict(10_000.0, 0.1, 0.5, 10_000.0) == "not passed"   # strict, as d8_verdict
+    assert d65_verdict(10_000.0, 0.1, 0.5, 10_000.0) == "not passed"  # strict, as d8_verdict
     assert d65_verdict(10_000.01, 0.1, 0.5, 10_000.0) == "not passed"
     assert d65_verdict(5_000.0, 0.5, 0.5, 10_000.0) == "not passed"
     assert d65_verdict(5_000.0, 0.49, 0.5, 10_000.0) == "passed"
-    assert d65_verdict(-250.0, -0.01, 0.5, 10_000.0) == "passed"       # no swap improves
+    assert d65_verdict(-250.0, -0.01, 0.5, 10_000.0) == "passed"  # no swap improves
 
 
 # --- run_check with a mocked stage solver ---------------------------------------------------------
+
 
 def _sampled(tmp_path, weight, classes, km, target, **kw):
     from tandem.plan.order_check import run_check
@@ -95,8 +100,8 @@ def _sampled(tmp_path, weight, classes, km, target, **kw):
 
 def test_report_structure_and_a_passing_production_set(tmp_path):
     n = 14
-    km = [float(n - i) for i in range(n)]               # production takes bev0..bev5 (highest km)
-    weight = {f"bev{i}": float(i) for i in range(n)}     # and that is the optimum, every swap is worse
+    km = [float(n - i) for i in range(n)]  # production takes bev0..bev5 (highest km)
+    weight = {f"bev{i}": float(i) for i in range(n)}  # and that is the optimum, every swap is worse
     ev, summary = _sampled(tmp_path, weight, [1] * n, km, 6)
     assert summary["mode"] == "sampled"
     ls = summary["local_search"]
@@ -108,7 +113,7 @@ def test_report_structure_and_a_passing_production_set(tmp_path):
     assert ls["best_swap"]["gain_eur"] == pytest.approx(-1.0)
     assert ls["d65_verdict"] == "passed"
     assert summary["production"]["d65_verdict"] == "passed"
-    assert "d64_verdict" in summary["production"]       # D64 stays as information
+    assert "d64_verdict" in summary["production"]  # D64 stays as information
     assert summary["binding_verdict"] == "d65"
 
 
@@ -116,16 +121,16 @@ def test_a_swap_above_the_threshold_fails_and_is_named(tmp_path):
     n = 14
     km = [float(n - i) for i in range(n)]
     weight = {f"bev{i}": 0.0 for i in range(n)}
-    weight["bev2"] = 12_000.0                            # a production truck that costs a lot
-    weight["bev9"] = -500.0                              # the cheapest truck outside
+    weight["bev2"] = 12_000.0  # a production truck that costs a lot
+    weight["bev9"] = -500.0  # the cheapest truck outside
     ev, summary = _sampled(tmp_path, weight, [1] * n, km, 6)
     ls = summary["local_search"]
     prod_cost = summary["production"]["cost_eur"]
     assert ls["best_swap"]["out"] == "bev2" and ls["best_swap"]["in"] == "bev9"
     assert ls["best_swap"]["gain_eur"] == pytest.approx(12_500.0)
     assert ls["best_swap"]["gain_pct"] == pytest.approx(100.0 * 12_500.0 / prod_cost)
-    assert ls["n_improving"] == 8 + 5                    # bev2 out against any of the 8 outside,
-                                                         # and any other production truck for bev9
+    assert ls["n_improving"] == 8 + 5  # bev2 out against any of the 8 outside,
+    # and any other production truck for bev9
     assert ls["d65_verdict"] == "not passed"
 
 
@@ -203,9 +208,11 @@ def test_switch_off_and_enumeration_mode_are_unaffected(tmp_path):
 
 # --- config ---------------------------------------------------------------------------------------
 
+
 def test_config_switch_and_v2_0_sample():
-    block = yaml.safe_load((REPO / "configs/checks/vehicle_order_check.yaml")
-                           .read_text(encoding="utf-8"))["vehicle_order_check"]
+    block = yaml.safe_load((REPO / "configs/checks/vehicle_order_check.yaml").read_text(encoding="utf-8"))[
+        "vehicle_order_check"
+    ]
     assert block["local_search"] is True
     assert block["sample_size"] == 60 and block["seed"] == 55  # reproduces the v2.0 sample
 
@@ -213,8 +220,9 @@ def test_config_switch_and_v2_0_sample():
 def test_settings_require_the_switch(tmp_path):
     from tandem.plan.order_check import CheckSettings
 
-    block = yaml.safe_load((REPO / "configs/checks/vehicle_order_check.yaml")
-                           .read_text(encoding="utf-8"))["vehicle_order_check"]
+    block = yaml.safe_load((REPO / "configs/checks/vehicle_order_check.yaml").read_text(encoding="utf-8"))[
+        "vehicle_order_check"
+    ]
     block.pop("local_search")
     p = tmp_path / "c.yaml"
     p.write_text(yaml.safe_dump({"vehicle_order_check": block}), encoding="utf-8")

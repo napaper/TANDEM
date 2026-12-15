@@ -50,7 +50,6 @@ def load_tracks(filepath: Path, freight_forwarder: int, month: str = None, repea
 
     # Repeat data N times with date shifts
     if repeat > 1:
-        base_start = df["start_time"].min().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
         chunks = [df.copy()]
         for i in range(1, repeat):
             shifted = df.copy()
@@ -72,12 +71,7 @@ def initialize_empty_log(starttime: pd.Timestamp, days: int, timestep: str, vehi
     """Create empty log DataFrame with proper structure."""
     endtime = starttime + pd.Timedelta(days=days)
 
-    time_index = pd.date_range(
-        start=starttime,
-        end=endtime,
-        freq=timestep,
-        inclusive="left"
-    )
+    time_index = pd.date_range(start=starttime, end=endtime, freq=timestep, inclusive="left")
 
     # Create vehicle labels (bev0, bev1, ...)
     vehicles = [f"bev{i}" for i in range(len(vehicle_ids))]
@@ -182,7 +176,7 @@ def sample_tracks_in_log(tracks: pd.DataFrame, log: pd.DataFrame, vehicle_ids: l
     # Set atdc=True when away (vehicle can use public DC fast chargers en-route)
     for i in range(len(vehicle_ids)):
         bev = f"bev{i}"
-        log.loc[:, (bev, "atac")] = log[(bev, "atbase")]   # AC at depot
+        log.loc[:, (bev, "atac")] = log[(bev, "atbase")]  # AC at depot
         log.loc[:, (bev, "atdc")] = ~log[(bev, "atbase")]  # DC when away
 
     return log
@@ -196,8 +190,7 @@ def format_for_revoletion(log: pd.DataFrame) -> pd.DataFrame:
     output = output.reset_index()
 
     # Flatten multi-index columns
-    output.columns = ["time"] + [f"{col[0]}_{col[1]}" if isinstance(col, tuple) else col
-                                  for col in output.columns[1:]]
+    output.columns = ["time"] + [f"{col[0]}_{col[1]}" if isinstance(col, tuple) else col for col in output.columns[1:]]
 
     return output
 
@@ -208,7 +201,7 @@ def save_revoletion_format(log: pd.DataFrame, output_path: Path):
     vehicles = sorted(set(col[0] for col in log.columns))
     attributes = ["atbase", "dsoc", "consumption", "atac", "atdc", "tour_dist"]
 
-    with open(output_path, 'w') as f:
+    with open(output_path, "w") as f:
         # First header row: time, then vehicle names repeated
         header1 = ["time"] + [veh for veh in vehicles for _ in attributes]
         f.write(",".join(header1) + "\n")
@@ -238,6 +231,10 @@ def save_revoletion_format(log: pd.DataFrame, output_path: Path):
 
 
 def main():
+    """Command line entry point: build the bev_log of Depot B from its tracks file and save it in REVOL-E-TION format.
+
+    Optional filters select one month and repeat it, and the output dates can be shifted to a new start.
+    """
     parser = argparse.ArgumentParser(description=f"Generate BEV log for {DEPOT_NAME}")
     parser.add_argument("--start", type=str, default=DEFAULT_START, help="Start date (YYYY-MM-DD)")
     parser.add_argument("--days", type=int, default=DEFAULT_DAYS, help="Simulation duration in days")

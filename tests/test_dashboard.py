@@ -6,10 +6,12 @@ data that was never there. So most of these tests feed deliberately broken or
 missing data and require the checks to say FAIL or n/a rather than pass.
 """
 
+import json
 from pathlib import Path
 
 import pytest
 
+from tandem.reporting import stages as stage_sections
 from tandem.reporting.checks import (
     Status,
     check_all_stages_successful,
@@ -22,6 +24,7 @@ from tandem.reporting.checks import (
     summarise,
 )
 from tandem.reporting.dashboard import build_html, load_run, stage_wall_seconds, write_dashboard
+from tandem.reporting.interactive import _collect_sens
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEPOT_A = REPO_ROOT / "runs" / "_test" / "depot_a_golden_2026-09-02"
@@ -175,11 +178,6 @@ class TestAgainstTheRealRun:
 
 # --------------------------------------------------------------------------- depot dashboard (D187)
 
-import json
-
-from tandem.reporting import stages as stage_sections
-from tandem.reporting.interactive import _collect_sens
-
 PLOTLY = (REPO_ROOT / "src" / "tandem" / "reporting" / "assets" / "plotly.min.js").read_text(encoding="utf-8")
 
 
@@ -191,12 +189,24 @@ def _text(page: str) -> str:
 def _plan_run(root, name="example_base", scenario_path="D:\\repo\\examples\\example_depot\\scenarios\\base.csv"):
     run = root / "runs" / name
     run.mkdir(parents=True)
-    stage = {"status": "successful", "pv_size_total": 1e5, "ess_size_total": 5e4, "grid_size_g2s": 6.3e5,
-             "npc": 1000.0, "npv": -1000.0, "fleet_electrified": 2, "fleet_size": 3}
+    stage = {
+        "status": "successful",
+        "pv_size_total": 1e5,
+        "ess_size_total": 5e4,
+        "grid_size_g2s": 6.3e5,
+        "npc": 1000.0,
+        "npv": -1000.0,
+        "fleet_electrified": 2,
+        "fleet_size": 3,
+    }
     (run / "multi_stage_results.json").write_text(
-        json.dumps({"stages": {"2025": stage, "2030": dict(stage, fleet_electrified=3)}}), encoding="utf-8")
-    manifest = {"run": {"name": "x"}, "inputs": {"scenario": {"path": scenario_path}},
-                "parameters": {"stages": [2025, 2030]}}
+        json.dumps({"stages": {"2025": stage, "2030": dict(stage, fleet_electrified=3)}}), encoding="utf-8"
+    )
+    manifest = {
+        "run": {"name": "x"},
+        "inputs": {"scenario": {"path": scenario_path}},
+        "parameters": {"stages": [2025, 2030]},
+    }
     (run / "manifest.yaml").write_text(json.dumps(manifest), encoding="utf-8")  # JSON is valid YAML
     return run
 
@@ -208,70 +218,161 @@ def _write(path, text):
 
 def _stage_outputs(outputs, depot="example"):
     base = outputs / depot
-    _write(base / "prepare" / "prepare_report.json", json.dumps({
-        "observed_window": {"start": "2025-03-03T00:00:00+01:00", "end_exclusive": "2025-03-10T00:00:00+01:00",
-                            "whole_weeks": 1, "source": "depot.yaml observed_window"},
-        "trucks": 2, "trips": 3, "km": 400.0,
-        "sampling": {"p5_s": 1.0, "median_s": 1.0, "p95_s": 2.0, "share_above_max_gap": 0.001, "max_gap_s": 30.0},
-        "gaps_in_trips": {"time_share_in_gaps": 0.0, "trips_with_gap": 0, "trips": 3},
-        "per_truck": {"1": {"samples": 10, "days_with_samples": 1, "calendar_weeks_with_samples": 1, "trips": 2,
-                            "km": 300.0, "km_source": {"odometer": 2, "gps": 0},
-                            "stops_by_class": {"depot": 1, "site": 1}},
-                      "2": {"samples": 5, "days_with_samples": 1, "calendar_weeks_with_samples": 1, "trips": 1,
-                            "km": 100.0, "km_source": {"odometer": 0, "gps": 1},
-                            "stops_by_class": {"depot": 1, "site": 0}}}}))
-    _write(base / "analyze" / "summary.json", json.dumps({
-        "meta": {"period_start": "2025-04-07", "period_end": "2025-04-14", "log_days": 7, "step_h": 0.25},
-        "fleet": {"trucks": 2, "daily_km_mean": 200.0, "daily_km_p90": 290.0, "annual_km_mean": 50000.0,
-                  "kwh_per_km": 1.1, "depot_dwell_h_per_active_day_mean": 15.0, "first_departure_median": "05:00"}}))
-    _write(base / "analyze" / "per_truck.csv",
-           "truck,vehicle_id,active_days,active_days_per_year,annual_km,daily_km_mean,daily_km_median,daily_km_p90,"
-           "daily_km_max,daily_kwh_mean,kwh_per_km,first_departure_median_h,last_arrival_median_h,depot_dwell_h_mean,"
-           "stops_away_per_active_day_mean,hours_at_stops_away_mean,tolled_share\n"
-           "bev0,1,1,52,60000,300,300,300,300,330,1.1,5.25,13.5,14,0,0,0.5\n"
-           "bev1,2,1,52,40000,100,100,100,100,110,1.1,6.0,12.0,16,0,0,\n")
-    _write(base / "analyze" / "per_day.csv",
-           "truck,vehicle_id,date,active,km,kwh,depot_dwell_h,first_departure_h,last_arrival_h,stops_away,"
-           "hours_at_stops_away\nbev0,1,2025-04-07,True,300,330,14,5.25,13.5,0,0\n"
-           "bev1,2,2025-04-07,True,100,110,16,6.0,12.0,0,0\nbev1,2,2025-04-08,False,0,0,24,,,0,0\n")
-    _write(base / "electrify" / "electrify_report.json", json.dumps({
-        "energy": {"gap_handling": "reject_trip", "trips": 3, "trips_model": 2, "trips_fallback": 1,
-                   "model_share_trips": 0.667, "model_share_km": 0.75, "fallback_reasons": {"gap": 1},
-                   "fallback_kwh_per_km": 1.05, "fleet_kwh_per_km": 1.1,
-                   "per_vehicle_kwh_per_km": {"1": 1.12, "2": 1.05}},
-        "period": {"sim_start": "2025-04-07", "sim_days": 7}}))
-    _write(base / "electrify" / "trip_energy.csv",
-           "trip,vehicle_id,start_time,stop_time,km,kwh,kwh_per_km,method,reason\n"
-           "0,1,a,b,150,168,1.12,model,\n1,1,a,b,150,168,1.12,model,\n2,2,a,b,100,105,1.05,fallback,gap\n")
-    _write(base / "rank" / "ranking.csv",
-           "rank,truck,vehicle_id,annual_km,annual_energy_kwh,electrification_class,in_scope,driving_days,"
-           "feasible_day_share_depot_only,feasible_day_share_with_public_dc,cost_difference_eur_per_year,"
-           "cost_difference_eur_per_km,break_even_km,plan_order\n"
-           "1,bev0,1,60000,66000,1,True,5,1,1,-5000,-0.4,47500,2\n"
-           "2,bev1,2,40000,44000,2,True,5,0,1,3000,-0.4,47500,1\n")
-    _write(base / "rank" / "rank_summary.json", json.dumps({
-        "meta": {"variant": "example_base", "year": 2025, "stage": "2025 to 2030", "wacc": 0.06},
-        "disclaimer": "Screening only. The plan stage decides which truck switches when.",
-        "approximations": {"A1_energy": "energy at the grid price", "A2_charger": "one charge point per BET",
-                           "A3_timing": "new against new at the stage start"},
-        "trucks": 2, "in_scope": 2, "class_counts": {"1": 1, "2": 1}, "trucks_bet_cheaper": ["bev0"],
-        "cost_difference_eur_per_year_total": -2000.0,
-        "fleet_mean_line": {"intercept_eur_per_year": 19000.0, "slope_eur_per_km": -0.4, "break_even_km": 47500.0},
-        "rank_order": ["bev0", "bev1"], "plan_order": ["bev1", "bev0"]}))
+    _write(
+        base / "prepare" / "prepare_report.json",
+        json.dumps(
+            {
+                "observed_window": {
+                    "start": "2025-03-03T00:00:00+01:00",
+                    "end_exclusive": "2025-03-10T00:00:00+01:00",
+                    "whole_weeks": 1,
+                    "source": "depot.yaml observed_window",
+                },
+                "trucks": 2,
+                "trips": 3,
+                "km": 400.0,
+                "sampling": {
+                    "p5_s": 1.0,
+                    "median_s": 1.0,
+                    "p95_s": 2.0,
+                    "share_above_max_gap": 0.001,
+                    "max_gap_s": 30.0,
+                },
+                "gaps_in_trips": {"time_share_in_gaps": 0.0, "trips_with_gap": 0, "trips": 3},
+                "per_truck": {
+                    "1": {
+                        "samples": 10,
+                        "days_with_samples": 1,
+                        "calendar_weeks_with_samples": 1,
+                        "trips": 2,
+                        "km": 300.0,
+                        "km_source": {"odometer": 2, "gps": 0},
+                        "stops_by_class": {"depot": 1, "site": 1},
+                    },
+                    "2": {
+                        "samples": 5,
+                        "days_with_samples": 1,
+                        "calendar_weeks_with_samples": 1,
+                        "trips": 1,
+                        "km": 100.0,
+                        "km_source": {"odometer": 0, "gps": 1},
+                        "stops_by_class": {"depot": 1, "site": 0},
+                    },
+                },
+            }
+        ),
+    )
+    _write(
+        base / "analyze" / "summary.json",
+        json.dumps(
+            {
+                "meta": {"period_start": "2025-04-07", "period_end": "2025-04-14", "log_days": 7, "step_h": 0.25},
+                "fleet": {
+                    "trucks": 2,
+                    "daily_km_mean": 200.0,
+                    "daily_km_p90": 290.0,
+                    "annual_km_mean": 50000.0,
+                    "kwh_per_km": 1.1,
+                    "depot_dwell_h_per_active_day_mean": 15.0,
+                    "first_departure_median": "05:00",
+                },
+            }
+        ),
+    )
+    _write(
+        base / "analyze" / "per_truck.csv",
+        "truck,vehicle_id,active_days,active_days_per_year,annual_km,daily_km_mean,daily_km_median,daily_km_p90,"
+        "daily_km_max,daily_kwh_mean,kwh_per_km,first_departure_median_h,last_arrival_median_h,depot_dwell_h_mean,"
+        "stops_away_per_active_day_mean,hours_at_stops_away_mean,tolled_share\n"
+        "bev0,1,1,52,60000,300,300,300,300,330,1.1,5.25,13.5,14,0,0,0.5\n"
+        "bev1,2,1,52,40000,100,100,100,100,110,1.1,6.0,12.0,16,0,0,\n",
+    )
+    _write(
+        base / "analyze" / "per_day.csv",
+        "truck,vehicle_id,date,active,km,kwh,depot_dwell_h,first_departure_h,last_arrival_h,stops_away,"
+        "hours_at_stops_away\nbev0,1,2025-04-07,True,300,330,14,5.25,13.5,0,0\n"
+        "bev1,2,2025-04-07,True,100,110,16,6.0,12.0,0,0\nbev1,2,2025-04-08,False,0,0,24,,,0,0\n",
+    )
+    _write(
+        base / "electrify" / "electrify_report.json",
+        json.dumps(
+            {
+                "energy": {
+                    "gap_handling": "reject_trip",
+                    "trips": 3,
+                    "trips_model": 2,
+                    "trips_fallback": 1,
+                    "model_share_trips": 0.667,
+                    "model_share_km": 0.75,
+                    "fallback_reasons": {"gap": 1},
+                    "fallback_kwh_per_km": 1.05,
+                    "fleet_kwh_per_km": 1.1,
+                    "per_vehicle_kwh_per_km": {"1": 1.12, "2": 1.05},
+                },
+                "period": {"sim_start": "2025-04-07", "sim_days": 7},
+            }
+        ),
+    )
+    _write(
+        base / "electrify" / "trip_energy.csv",
+        "trip,vehicle_id,start_time,stop_time,km,kwh,kwh_per_km,method,reason\n"
+        "0,1,a,b,150,168,1.12,model,\n1,1,a,b,150,168,1.12,model,\n2,2,a,b,100,105,1.05,fallback,gap\n",
+    )
+    _write(
+        base / "rank" / "ranking.csv",
+        "rank,truck,vehicle_id,annual_km,annual_energy_kwh,electrification_class,in_scope,driving_days,"
+        "feasible_day_share_depot_only,feasible_day_share_with_public_dc,cost_difference_eur_per_year,"
+        "cost_difference_eur_per_km,break_even_km,plan_order\n"
+        "1,bev0,1,60000,66000,1,True,5,1,1,-5000,-0.4,47500,2\n"
+        "2,bev1,2,40000,44000,2,True,5,0,1,3000,-0.4,47500,1\n",
+    )
+    _write(
+        base / "rank" / "rank_summary.json",
+        json.dumps(
+            {
+                "meta": {"variant": "example_base", "year": 2025, "stage": "2025 to 2030", "wacc": 0.06},
+                "disclaimer": "Screening only. The plan stage decides which truck switches when.",
+                "approximations": {
+                    "A1_energy": "energy at the grid price",
+                    "A2_charger": "one charge point per BET",
+                    "A3_timing": "new against new at the stage start",
+                },
+                "trucks": 2,
+                "in_scope": 2,
+                "class_counts": {"1": 1, "2": 1},
+                "trucks_bet_cheaper": ["bev0"],
+                "cost_difference_eur_per_year_total": -2000.0,
+                "fleet_mean_line": {
+                    "intercept_eur_per_year": 19000.0,
+                    "slope_eur_per_km": -0.4,
+                    "break_even_km": 47500.0,
+                },
+                "rank_order": ["bev0", "bev1"],
+                "plan_order": ["bev1", "bev0"],
+            }
+        ),
+    )
 
 
 class TestDepotOfARun:
     def test_example_template_on_windows_path(self):
-        assert stage_sections.depot_from_scenario_path(
-            "D:\\x\\tandem\\examples\\example_depot\\scenarios\\base.csv") == "example"
+        assert (
+            stage_sections.depot_from_scenario_path("D:\\x\\tandem\\examples\\example_depot\\scenarios\\base.csv")
+            == "example"
+        )
 
     def test_private_depot_on_vm_path(self):
-        assert stage_sections.depot_from_scenario_path(
-            "/home/vm/tandem/data/processed/inputs/depot_q/scenarios/base_180d.csv") == "depot_q"
+        assert (
+            stage_sections.depot_from_scenario_path(
+                "/home/vm/tandem/data/processed/inputs/depot_q/scenarios/base_180d.csv"
+            )
+            == "depot_q"
+        )
 
     def test_manifest_wins_over_the_folder_name(self, tmp_path):
-        run = _plan_run(tmp_path, name="example_renamed",
-                        scenario_path="/srv/data/processed/inputs/depot_q/scenarios/base.csv")
+        run = _plan_run(
+            tmp_path, name="example_renamed", scenario_path="/srv/data/processed/inputs/depot_q/scenarios/base.csv"
+        )
         manifest, _ = load_run(run)
         assert stage_sections.depot_for_run(run, manifest) == "depot_q"
 

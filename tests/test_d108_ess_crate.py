@@ -5,6 +5,7 @@ ess,crate_dis of every stage scenario through scenario_paths (ScenarioBuilder._a
 Before 2026-11-10 both rows came unchanged from the template (0.5) in every stage.
 Evidence: docs/parameters_matrix.csv (5).
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -22,23 +23,34 @@ COL = "synthetic"
 EXPECTED = {2025: 0.5, 2030: 1.0, 2035: 1.0, 2040: 1.0, 2045: 1.0, 2050: 1.0}
 
 TEMPLATE_ROWS = [
-    ("scenario", "prj_duration", "25"), ("scenario", "wacc", "0.05"),
-    ("scenario", "invest_max", ""), ("scenario", "co2_max", "None"),
-    ("pv", "capex_spec", "0.9"), ("pv", "size_block_preexisting", "0"),
-    ("ess", "capex_spec", "0.432"), ("ess", "size_storage_preexisting", "0"),
-    ("ess", "crate_chg", "0.5"), ("ess", "crate_dis", "0.5"),
-    ("grid", "capex_spec", "0"), ("grid", "co2_spec_g2s", "0.35"),
-    ("grid", "opex_spec_peak", "0.18279"), ("grid", "peak_period", "year"),
+    ("scenario", "prj_duration", "25"),
+    ("scenario", "wacc", "0.05"),
+    ("scenario", "invest_max", ""),
+    ("scenario", "co2_max", "None"),
+    ("pv", "capex_spec", "0.9"),
+    ("pv", "size_block_preexisting", "0"),
+    ("ess", "capex_spec", "0.432"),
+    ("ess", "size_storage_preexisting", "0"),
+    ("ess", "crate_chg", "0.5"),
+    ("ess", "crate_dis", "0.5"),
+    ("grid", "capex_spec", "0"),
+    ("grid", "co2_spec_g2s", "0.35"),
+    ("grid", "opex_spec_peak", "0.18279"),
+    ("grid", "peak_period", "year"),
     ("public", "opex_spec_g2s", "0.000134"),
     ("dem", "consumption_yrl", "1000000"),
     ("vehicles", "filename", "timeseries/bev_log"),
-    ("bev", "num", "2"), ("bev", "size_storage_preexisting", "572000"),
-    ("bev", "ls", "8"), ("bev", "capex_spec", "0.3043"),
+    ("bev", "num", "2"),
+    ("bev", "size_storage_preexisting", "572000"),
+    ("bev", "ls", "8"),
+    ("bev", "capex_spec", "0.3043"),
     ("bev", "capex_fix_glider", "138661"),
     ("bev", "opex_spec_ext_dc", "0.0005"),  # D125: scenario_paths writes this row, strict on a missing row
-    ("bev", "pwr_chg_max", "50000"), ("bev", "capex_fix_charger", "25549"),
+    ("bev", "pwr_chg_max", "50000"),
+    ("bev", "capex_fix_charger", "25549"),
     ("bev", "mntex_fix_glider", "511"),
-    ("bev", "opex_spec_dist", "0.13"), ("pv", "size_block_max", "None"),
+    ("bev", "opex_spec_dist", "0.13"),
+    ("pv", "size_block_max", "None"),
     ("pv_feedin", "opex_spec_s2g", "-0.00006"),
 ]
 
@@ -69,6 +81,7 @@ def test_both_c_rates_follow_the_path(tmp_path, year):
 
 def test_years_between_2025_and_2030_are_linear():
     from tandem.plan.config_loader import interpolate_path, parse_scenario_paths
+
     paths = parse_scenario_paths(yaml.safe_load(BASE.read_text(encoding="utf-8"))["scenario_paths"])
     for row in (("ess", "crate_chg"), ("ess", "crate_dis")):
         assert interpolate_path(paths[row], 2026, "t") == pytest.approx(0.6)

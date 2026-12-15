@@ -9,6 +9,7 @@ These exercise the real module logic (not tautological synthetic-dataframe check
 - age-based replacement triggers at max age
 - the forced (C3) pathway reaches 100% electrified by the final stage
 """
+
 from pathlib import Path
 
 import pandas as pd
@@ -304,9 +305,7 @@ class TestForcedElectrificationPathway:
     def test_reaches_100_percent_by_final_stage(self):
         num_stages = 6
         fleet_size = 18
-        targets = [
-            forced_electrification_target(i, num_stages, fleet_size) for i in range(num_stages)
-        ]
+        targets = [forced_electrification_target(i, num_stages, fleet_size) for i in range(num_stages)]
         assert targets == [3, 6, 9, 12, 15, 18]
         assert targets[-1] == fleet_size
 
@@ -336,9 +335,7 @@ class TestForcedElectrificationPathway:
         ]
         fleet = FleetState(scores, icet_max_age_stages=100, bet_max_age_stages=100)
         for stage_index in range(6):
-            fleet.advance_stage(
-                stage_index, forced_electrification_target(stage_index, 6, fleet.electrifiable_count)
-            )
+            fleet.advance_stage(stage_index, forced_electrification_target(stage_index, 6, fleet.electrifiable_count))
         assert fleet.electrified_count() == 9
         assert fleet.history[0] and sum(v == BET for v in fleet.history[0].values()) == 2
 

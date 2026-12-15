@@ -11,6 +11,7 @@ Synthetic tracks and logs only, no real data. Four contracts:
    function as of 2026-10-01 (frozen copy below), and the new options behave as
    documented on hand-checkable cases.
 """
+
 import dataclasses
 import importlib.util
 import math
@@ -49,6 +50,7 @@ DAY = "2025-01-06"
 # ---------------------------------------------------------------------------
 # helpers
 # ---------------------------------------------------------------------------
+
 
 def _infra(**overrides):
     cfg = {
@@ -110,6 +112,7 @@ def _steps(log, vehicle, attr):
 # 1. config block
 # ---------------------------------------------------------------------------
 
+
 class TestConfigValidation:
     def test_valid_block_parses(self):
         infra = _infra()
@@ -124,45 +127,54 @@ class TestConfigValidation:
         assert not infra.uses_external
         assert infra.channel_power_w("ac") == 0.0 and infra.channel_power_w("dc") == 0.0
 
-    @pytest.mark.parametrize("bad", [
-        {"locations": {"motorway": {"channel": "mcs", "power_kw": 1000, "price_eur_per_kwh": 0.5}}},
-        {"locations": {"motorway": {"channel": "dc", "power_kw": 0, "price_eur_per_kwh": 0.5}}},
-        {"locations": {"motorway": {"channel": "dc", "power_kw": -5, "price_eur_per_kwh": 0.5}}},
-        {"locations": {"harbour": {"channel": "dc", "power_kw": 50, "price_eur_per_kwh": 0.5}}},
-        {"locations": {"motorway": {"channel": "none", "power_kw": 50}}},
-        {"depot_power_kw": 0},
-        {"depot_power_kw": -150},
-        {"depot_power_kw": TODO_PARAM},
-        {"name": "has space"},
-        {"name": ""},
-        {"c_rate_max": 0},
-        {"c_rate_max": "two"},
-        {"min_stop_h": -1},
-        {"unexpected_key": 1},
-    ])
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            {"locations": {"motorway": {"channel": "mcs", "power_kw": 1000, "price_eur_per_kwh": 0.5}}},
+            {"locations": {"motorway": {"channel": "dc", "power_kw": 0, "price_eur_per_kwh": 0.5}}},
+            {"locations": {"motorway": {"channel": "dc", "power_kw": -5, "price_eur_per_kwh": 0.5}}},
+            {"locations": {"harbour": {"channel": "dc", "power_kw": 50, "price_eur_per_kwh": 0.5}}},
+            {"locations": {"motorway": {"channel": "none", "power_kw": 50}}},
+            {"depot_power_kw": 0},
+            {"depot_power_kw": -150},
+            {"depot_power_kw": TODO_PARAM},
+            {"name": "has space"},
+            {"name": ""},
+            {"c_rate_max": 0},
+            {"c_rate_max": "two"},
+            {"min_stop_h": -1},
+            {"unexpected_key": 1},
+        ],
+    )
     def test_invalid_blocks_raise(self, bad):
         with pytest.raises(ValueError):
             _infra(**bad)
 
     def test_one_channel_carries_one_power(self):
         with pytest.raises(ValueError, match="one channel carries one power"):
-            _infra(locations={
-                "motorway": {"channel": "dc", "power_kw": 1000, "price_eur_per_kwh": 0.5},
-                "site": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": 0.5},
-            })
+            _infra(
+                locations={
+                    "motorway": {"channel": "dc", "power_kw": 1000, "price_eur_per_kwh": 0.5},
+                    "site": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": 0.5},
+                }
+            )
 
     def test_one_channel_carries_one_price(self):
         with pytest.raises(ValueError, match="one channel carries one price"):
-            _infra(locations={
-                "motorway": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": 0.5},
-                "site": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": TODO_PARAM},
-            })
+            _infra(
+                locations={
+                    "motorway": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": 0.5},
+                    "site": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": TODO_PARAM},
+                }
+            )
 
     def test_same_power_and_price_on_one_channel_is_fine(self):
-        infra = _infra(locations={
-            "motorway": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": 0.5},
-            "site": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": 0.5},
-        })
+        infra = _infra(
+            locations={
+                "motorway": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": 0.5},
+                "site": {"channel": "dc", "power_kw": 150, "price_eur_per_kwh": 0.5},
+            }
+        )
         assert infra.external_channels == ["dc"]
 
     def test_external_channel_without_price_key_raises(self):
@@ -170,8 +182,7 @@ class TestConfigValidation:
             _infra(locations={"motorway": {"channel": "dc", "power_kw": 1000}})
 
     def test_todo_price_stays_todo_and_blocks_a_run(self):
-        infra = _infra(locations={
-            "motorway": {"channel": "dc", "power_kw": 1000, "price_eur_per_kwh": TODO_PARAM}})
+        infra = _infra(locations={"motorway": {"channel": "dc", "power_kw": 1000, "price_eur_per_kwh": TODO_PARAM}})
         assert infra.channel_price("dc") == TODO_PARAM  # never a number
         with pytest.raises(ValueError, match="price_eur_per_kwh for channel 'dc'"):
             infra.check_runnable()
@@ -204,14 +215,19 @@ class TestConfigValidation:
 
     def test_legacy_config_chain_has_no_infrastructure(self):
         cfg = MultiStageConfig.from_yaml_chain(
-            [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml")])
+            [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml")]
+        )
         assert cfg.charging_infrastructure is None
         assert cfg.fleet_replacement.soc_mode == "continuous"  # D20, applied 2026-10-02
 
     def test_config_chain_with_infrastructure(self):
         cfg = MultiStageConfig.from_yaml_chain(
-            [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml"),
-             str(FIXTURE_DIR / "depot_1mw.yaml")])
+            [
+                str(REPO / "configs/base.yaml"),
+                str(REPO / "configs/depots/depot_a.yaml"),
+                str(FIXTURE_DIR / "depot_1mw.yaml"),
+            ]
+        )
         assert cfg.charging_infrastructure.name == "depot1mw"
 
     def test_invalid_soc_mode_rejected(self, tmp_path):
@@ -227,20 +243,25 @@ def test_run_md_names_the_infrastructure(tmp_path):
     spec.loader.exec_module(run_variant)
     legacy = [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml")]
     assert run_variant.charging_infrastructure_name(legacy) is None
-    assert run_variant.charging_infrastructure_name(
-        legacy + [str(FIXTURE_DIR / "depot150_sites_mcs.yaml")]) == "depot150_sites_mcs"
+    assert (
+        run_variant.charging_infrastructure_name(legacy + [str(FIXTURE_DIR / "depot150_sites_mcs.yaml")])
+        == "depot150_sites_mcs"
+    )
 
 
 # ---------------------------------------------------------------------------
 # 2. bev_log builder
 # ---------------------------------------------------------------------------
 
+
 class TestBevLogBuilder:
     def test_depot_dwell_is_atbase_and_driving_is_not(self):
-        tracks = _tracks([
-            _track("A", "06:00", "08:00", home_base=False),  # ends away
-            _track("A", "09:00", "10:00", home_base=True),   # ends at the depot
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:00", "08:00", home_base=False),  # ends away
+                _track("A", "09:00", "10:00", home_base=True),  # ends at the depot
+            ]
+        )
         log = build_bev_log(tracks, _index())
         atb = _steps(log, "bev0", "atbase")
         # before the first track: assumed at the depot
@@ -262,20 +283,24 @@ class TestBevLogBuilder:
         assert set(range(_step("08:00"), 96)) <= _steps(log, "bev0", "atbase")
 
     def test_stop_location_classes(self):
-        tracks = _tracks([
-            _track("A", "01:00", "02:00", home_base=True, rest_area=True),
-            _track("A", "03:00", "04:00", rest_area=True),
-            _track("A", "05:00", "06:00", service_area_fuel="True"),
-            _track("A", "07:00", "08:00", industrial_area=1),
-            _track("A", "09:00", "10:00"),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "01:00", "02:00", home_base=True, rest_area=True),
+                _track("A", "03:00", "04:00", rest_area=True),
+                _track("A", "05:00", "06:00", service_area_fuel="True"),
+                _track("A", "07:00", "08:00", industrial_area=1),
+                _track("A", "09:00", "10:00"),
+            ]
+        )
         assert stop_location_classes(tracks).tolist() == ["depot", "motorway", "motorway", "site", "other"]
 
     def _motorway_stop(self, infra, next_start="09:00"):
-        tracks = _tracks([
-            _track("A", "06:00", "08:00", rest_area=True),
-            _track("A", next_start, "10:00", home_base=True),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:00", "08:00", rest_area=True),
+                _track("A", next_start, "10:00", home_base=True),
+            ]
+        )
         return build_bev_log(tracks, _index(), infrastructure=infra)
 
     def test_motorway_stop_is_atdc_on_a_dc_channel(self):
@@ -291,8 +316,9 @@ class TestBevLogBuilder:
         assert not _steps(log, "bev0", "atdc")
 
     def test_motorway_stop_without_channel_is_not_charging(self):
-        log = self._motorway_stop(_infra(locations={"site": {"channel": "ac", "power_kw": 150,
-                                                             "price_eur_per_kwh": 0.4}}))
+        log = self._motorway_stop(
+            _infra(locations={"site": {"channel": "ac", "power_kw": 150, "price_eur_per_kwh": 0.4}})
+        )
         assert not _steps(log, "bev0", "atdc") and not _steps(log, "bev0", "atac")
 
     def test_stop_shorter_than_min_stop_is_ignored(self):
@@ -310,10 +336,12 @@ class TestBevLogBuilder:
             assert not _steps(log, "bev0", attr) & driving
 
     def test_site_stop_on_its_channel(self):
-        tracks = _tracks([
-            _track("A", "06:00", "08:00", industrial_area=True),
-            _track("A", "09:30", "10:00", home_base=True),
-        ])
+        tracks = _tracks(
+            [
+                _track("A", "06:00", "08:00", industrial_area=True),
+                _track("A", "09:30", "10:00", home_base=True),
+            ]
+        )
         log = build_bev_log(tracks, _index(), infrastructure=_infra())
         assert _steps(log, "bev0", "atac") == set(range(_step("08:00"), _step("09:30")))
         assert not _steps(log, "bev0", "atdc")
@@ -353,8 +381,9 @@ class TestBevLogBuilder:
         assert (cons * 0.25).sum() / 1000.0 == pytest.approx(40.0)
 
     def test_energy_fallback_uses_distance_times_mean_spec(self):
-        tracks = _tracks([_track("A", "06:00", "07:00", kwh=np.nan, km=50.0),
-                          _track("B", "06:00", "07:00", kwh=10.0, km=10.0)])
+        tracks = _tracks(
+            [_track("A", "06:00", "07:00", kwh=np.nan, km=50.0), _track("B", "06:00", "07:00", kwh=10.0, km=10.0)]
+        )
         tracks["avg_energy_consumption_kwh/km_cleaned"] = [1.0, 2.0]
         assert track_energy_kwh(tracks).tolist() == [75.0, 10.0]
         tracks.loc[0, "distance_km"] = np.nan
@@ -362,8 +391,7 @@ class TestBevLogBuilder:
             track_energy_kwh(tracks)
 
     def test_written_log_has_the_reference_header_and_feeds_c2(self, tmp_path):
-        tracks = _tracks([_track("A", "06:00", "08:00", home_base=True),
-                          _track("B", "07:00", "09:00", home_base=True)])
+        tracks = _tracks([_track("A", "06:00", "08:00", home_base=True), _track("B", "07:00", "09:00", home_base=True)])
         # with_shares=False: the pre-D39 reference format (D39 shares: tests/test_availability_shares.py)
         path = write_bev_log(build_bev_log(tracks, _index(2), with_shares=False), tmp_path / "bev_log.csv")
         first, second = path.read_text(encoding="utf-8").splitlines()[:2]
@@ -375,10 +403,10 @@ class TestBevLogBuilder:
 
     def test_cli_refuses_to_write_into_data_processed(self, tmp_path):
         from tandem.prepare.bev_log_builder import main
+
         target = tmp_path / "data" / "processed" / "x.csv"
         with pytest.raises(SystemExit, match="D20"):
-            main(["--tracks", str(tmp_path / "none.csv"), "--out", str(target),
-                  "--start", DAY, "--end", "2025-01-07"])
+            main(["--tracks", str(tmp_path / "none.csv"), "--out", str(target), "--start", DAY, "--end", "2025-01-07"])
 
 
 # ---------------------------------------------------------------------------
@@ -386,20 +414,32 @@ class TestBevLogBuilder:
 # ---------------------------------------------------------------------------
 
 TEMPLATE_ROWS = [
-    ("scenario", "prj_duration", "25"), ("scenario", "wacc", "0.05"),
-    ("scenario", "invest_max", "1000000"), ("scenario", "co2_max", "None"),
-    ("pv", "capex_spec", "1.0"), ("pv", "size_block_preexisting", "0"),
-    ("ess", "capex_spec", "0.5"), ("ess", "size_storage_preexisting", "0"), ("ess", "crate_chg", "0.5"), ("ess", "crate_dis", "0.5"),  # D108 (5) scenario_paths
-    ("grid", "capex_spec", "0"), ("grid", "co2_spec_g2s", "0.35"),
+    ("scenario", "prj_duration", "25"),
+    ("scenario", "wacc", "0.05"),
+    ("scenario", "invest_max", "1000000"),
+    ("scenario", "co2_max", "None"),
+    ("pv", "capex_spec", "1.0"),
+    ("pv", "size_block_preexisting", "0"),
+    ("ess", "capex_spec", "0.5"),
+    ("ess", "size_storage_preexisting", "0"),
+    ("ess", "crate_chg", "0.5"),
+    ("ess", "crate_dis", "0.5"),  # D108 (5) scenario_paths
+    ("grid", "capex_spec", "0"),
+    ("grid", "co2_spec_g2s", "0.35"),
     # Tariff rows the D44 A3 (b) price path writes, as in both real templates (test values).
-    ("grid", "opex_spec_peak", "0.18"), ("grid", "peak_period", "year"),
+    ("grid", "opex_spec_peak", "0.18"),
+    ("grid", "peak_period", "year"),
     ("public", "opex_spec_g2s", "0.0001"),
     ("dem", "consumption_yrl", "1000000"),
     ("vehicles", "filename", "timeseries/bev_log"),
-    ("bev", "num", "2"), ("bev", "size_storage_preexisting", "500000"),
-    ("bev", "ls", "10"), ("bev", "capex_spec", "0.15"),
-    ("bev", "pwr_chg_max", "50000"), ("bev", "pwr_ext_ac_max", "43000"),
-    ("bev", "pwr_ext_dc_max", "150000"), ("bev", "opex_spec_ext_ac", "0.00049"),
+    ("bev", "num", "2"),
+    ("bev", "size_storage_preexisting", "500000"),
+    ("bev", "ls", "10"),
+    ("bev", "capex_spec", "0.15"),
+    ("bev", "pwr_chg_max", "50000"),
+    ("bev", "pwr_ext_ac_max", "43000"),
+    ("bev", "pwr_ext_dc_max", "150000"),
+    ("bev", "opex_spec_ext_ac", "0.00049"),
     ("bev", "opex_spec_ext_dc", "0.00069"),
     # Charge point row the D44 A6 cost path scales (test value).
     ("bev", "capex_fix_charger", "20000"),
@@ -437,12 +477,16 @@ def _builder(tmp_path, infra_yaml=None):
 def _bev_rows(path):
     df = pd.read_csv(path, dtype=object)
     rows = df[df["block"] == "bev"].set_index("key")["synthetic"]
-    return {k: rows[k] for k in ("pwr_chg_max", "pwr_ext_ac_max", "pwr_ext_dc_max",
-                                 "opex_spec_ext_ac", "opex_spec_ext_dc")}
+    return {
+        k: rows[k] for k in ("pwr_chg_max", "pwr_ext_ac_max", "pwr_ext_dc_max", "opex_spec_ext_ac", "opex_spec_ext_dc")
+    }
 
 
 MCS_BLOCK = {
-    "name": "mcs", "depot_power_kw": 150, "c_rate_max": 2.0, "min_stop_h": 0.25,
+    "name": "mcs",
+    "depot_power_kw": 150,
+    "c_rate_max": 2.0,
+    "min_stop_h": 0.25,
     "locations": {"motorway": {"channel": "dc", "power_kw": 1000, "price_eur_per_kwh": 0.6}},
 }
 
@@ -454,9 +498,13 @@ class TestScenarioWiring:
         assert builder._apply_charging_infrastructure(df, "synthetic") is df
         pd.testing.assert_frame_equal(df, builder.template)
         out = builder.create_stage_scenario(2025, tmp_path / "s.csv", scenario_column="synthetic")
-        assert _bev_rows(out) == {"pwr_chg_max": "50000", "pwr_ext_ac_max": "43000",
-                                  "pwr_ext_dc_max": "150000", "opex_spec_ext_ac": "0.00049",
-                                  "opex_spec_ext_dc": "0.00069"}
+        assert _bev_rows(out) == {
+            "pwr_chg_max": "50000",
+            "pwr_ext_ac_max": "43000",
+            "pwr_ext_dc_max": "150000",
+            "opex_spec_ext_ac": "0.00049",
+            "opex_spec_ext_dc": "0.00069",
+        }
 
     def test_infrastructure_writes_powers_and_used_channel_price(self, tmp_path):
         builder, _ = _builder(tmp_path, MCS_BLOCK)
@@ -475,8 +523,9 @@ class TestScenarioWiring:
         assert float(eff.loc[mask, "synthetic"].values[0]) == 1_000_000.0
 
     def test_todo_price_fails_when_the_run_is_built(self, tmp_path):
-        block = dict(MCS_BLOCK, locations={"motorway": {"channel": "dc", "power_kw": 1000,
-                                                        "price_eur_per_kwh": TODO_PARAM}})
+        block = dict(
+            MCS_BLOCK, locations={"motorway": {"channel": "dc", "power_kw": 1000, "price_eur_per_kwh": TODO_PARAM}}
+        )
         with pytest.raises(ValueError, match="TODO"):
             _builder(tmp_path, block)
 
@@ -485,12 +534,18 @@ class TestScenarioWiring:
         # optimizer view, so the legacy path is pinned here explicitly. The optimizer view
         # with an infrastructure block is covered in tests/test_c2_optimizer_view.py.
         builder, cfg = _builder(tmp_path, {"name": "d1mw", "depot_power_kw": 1000})
-        legacy = dataclasses.replace(cfg.fleet_replacement, c2_view="legacy", c2_backup="none",
-                                     electrification_scope="depot")
-        state = build_fleet_state(builder.template, builder.template_path, "synthetic",
-                                  legacy, cfg.stage_duration_years,
-                                  charging_infrastructure=cfg.charging_infrastructure,
-                                  vehicle_start_age=cfg.vehicle_start_age)  # D25, base.yaml: distribution
+        legacy = dataclasses.replace(
+            cfg.fleet_replacement, c2_view="legacy", c2_backup="none", electrification_scope="depot"
+        )
+        state = build_fleet_state(
+            builder.template,
+            builder.template_path,
+            "synthetic",
+            legacy,
+            cfg.stage_duration_years,
+            charging_infrastructure=cfg.charging_infrastructure,
+            vehicle_start_age=cfg.vehicle_start_age,
+        )  # D25, base.yaml: distribution
         assert state.fleet_size == 2
 
 
@@ -498,10 +553,13 @@ class TestScenarioWiring:
 # 4. C2
 # ---------------------------------------------------------------------------
 
-def _legacy_compute_electrification_scores(bev_log_path, num_vehicles, usable_battery_capacity_wh,
-                                           depot_charge_power_w, max_infeasible_day_frac):
+
+def _legacy_compute_electrification_scores(
+    bev_log_path, num_vehicles, usable_battery_capacity_wh, depot_charge_power_w, max_infeasible_day_frac
+):
     """Frozen copy of fleet_state.compute_electrification_scores as of commit d9a262a."""
     from tandem.plan.fleet_state import _infer_timestep_hours
+
     df = pd.read_csv(bev_log_path, header=[0, 1], index_col=0)
     df.index = pd.to_datetime(df.index, utc=True)
     dt_hours = _infer_timestep_hours(df.index)
@@ -520,14 +578,25 @@ def _legacy_compute_electrification_scores(bev_log_path, num_vehicles, usable_ba
         excluded = infeasible_day_frac > max_infeasible_day_frac
         if feasible.any():
             range_margin = float(
-                ((usable_battery_capacity_wh - daily_energy_wh[feasible]) / usable_battery_capacity_wh).mean())
+                ((usable_battery_capacity_wh - daily_energy_wh[feasible]) / usable_battery_capacity_wh).mean()
+            )
             charge_margin = float(
-                ((daily_chargeable_wh[feasible] - daily_energy_wh[feasible]) / daily_chargeable_wh[feasible]).mean())
+                ((daily_chargeable_wh[feasible] - daily_energy_wh[feasible]) / daily_chargeable_wh[feasible]).mean()
+            )
         else:
             range_margin = float("-inf")
             charge_margin = float("-inf")
-        scores.append(VehicleScore(vehicle_id, float(range_feasible.mean()), float(charge_feasible.mean()),
-                                   infeasible_day_frac, excluded, range_margin, charge_margin))
+        scores.append(
+            VehicleScore(
+                vehicle_id,
+                float(range_feasible.mean()),
+                float(charge_feasible.mean()),
+                infeasible_day_frac,
+                excluded,
+                range_margin,
+                charge_margin,
+            )
+        )
     return scores
 
 
@@ -576,8 +645,9 @@ class TestC2DefaultIsBitIdentical:
 
     def test_explicit_calendar_mode_with_nominal_battery_is_still_identical(self, tmp_path):
         path = _random_log(tmp_path / "log.csv", 7)
-        new = compute_electrification_scores(path, 4, 475_000.0, 150_000.0, 0.05,
-                                             soc_mode="calendar", battery_capacity_wh=500_000.0)
+        new = compute_electrification_scores(
+            path, 4, 475_000.0, 150_000.0, 0.05, soc_mode="calendar", battery_capacity_wh=500_000.0
+        )
         old = _legacy_compute_electrification_scores(path, 4, 475_000.0, 150_000.0, 0.05)
         assert _bits(new) == _bits(old)
 
@@ -608,37 +678,42 @@ class TestC2ExternalCharging:
 
     def test_depot_only_fails(self, tmp_path):
         # 2 h x 50 kW = 100 kWh < 300 kWh
-        s, = compute_electrification_scores(self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05)
+        (s,) = compute_electrification_scores(self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05)
         assert s.excluded and s.charge_feasible_day_frac == 0.0
 
     def test_dc_stop_adds_its_channel_power(self, tmp_path):
         # 100 kWh depot + 1 h x min(1000 kW, 2C x 500 kWh) = 1100 kWh >= 300 kWh
-        s, = compute_electrification_scores(self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05,
-                                            ext_dc_power_w=1_000_000.0, c_rate_max=2.0)
+        (s,) = compute_electrification_scores(
+            self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05, ext_dc_power_w=1_000_000.0, c_rate_max=2.0
+        )
         assert not s.excluded
         assert s.charge_margin == pytest.approx((1_100_000.0 - 300_000.0) / 1_100_000.0)
 
     def test_c_rate_caps_the_external_power(self, tmp_path):
         # cap 0.2C x 500 kWh = 100 kW: 100 + 100 = 200 kWh < 300 kWh
-        s, = compute_electrification_scores(self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05,
-                                            ext_dc_power_w=1_000_000.0, c_rate_max=0.2)
+        (s,) = compute_electrification_scores(
+            self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05, ext_dc_power_w=1_000_000.0, c_rate_max=0.2
+        )
         assert s.excluded
 
     def test_ac_power_does_not_count_on_dc_steps(self, tmp_path):
-        s, = compute_electrification_scores(self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05,
-                                            ext_ac_power_w=1_000_000.0, c_rate_max=2.0)
+        (s,) = compute_electrification_scores(
+            self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05, ext_ac_power_w=1_000_000.0, c_rate_max=2.0
+        )
         assert s.excluded
 
     def test_legacy_log_with_atdc_while_driving_is_rejected(self, tmp_path):
         path = _random_log(tmp_path / "log.csv", 3)  # atdc = not atbase, driving included
         with pytest.raises(ValueError, match="legacy log"):
-            compute_electrification_scores(path, 4, 500_000.0, 150_000.0, 0.05,
-                                           ext_dc_power_w=1_000_000.0, c_rate_max=2.0)
+            compute_electrification_scores(
+                path, 4, 500_000.0, 150_000.0, 0.05, ext_dc_power_w=1_000_000.0, c_rate_max=2.0
+            )
 
     def test_external_power_requires_a_c_rate(self, tmp_path):
         with pytest.raises(ValueError, match="c_rate_max"):
-            compute_electrification_scores(self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05,
-                                           ext_dc_power_w=1_000_000.0)
+            compute_electrification_scores(
+                self._log(tmp_path), 1, 500_000.0, 50_000.0, 0.05, ext_dc_power_w=1_000_000.0
+            )
 
 
 class TestC2ContinuousSoc:
@@ -660,16 +735,16 @@ class TestC2ContinuousSoc:
         # charges only. Driving days 0 and 1, one failed -> 0.5.
         c1, a1 = c0.copy(), a0.copy()
         c1[20:24] = 25_000.0
-        return _hourly_log(tmp_path / "log.csv", [{"consumption": c0, "atbase": a0},
-                                                  {"consumption": c1, "atbase": a1}])
+        return _hourly_log(tmp_path / "log.csv", [{"consumption": c0, "atbase": a0}, {"consumption": c1, "atbase": a1}])
 
     def test_hand_checked_case(self, tmp_path):
         path = self._log(tmp_path)
         cal = compute_electrification_scores(path, 2, 90_000.0, 20_000.0, 0.05)
         assert cal[0].infeasible_day_frac == pytest.approx(1 / 3)  # day 0, calendar view
 
-        s0, s1 = compute_electrification_scores(path, 2, 90_000.0, 20_000.0, 0.05,
-                                                soc_mode="continuous", battery_capacity_wh=100_000.0)
+        s0, s1 = compute_electrification_scores(
+            path, 2, 90_000.0, 20_000.0, 0.05, soc_mode="continuous", battery_capacity_wh=100_000.0
+        )
         assert s0.infeasible_day_frac == 0.0 and not s0.excluded
         assert s0.range_margin == s0.charge_margin == pytest.approx((20_000.0 - 10_000.0) / 90_000.0)
         assert s1.infeasible_day_frac == 0.5 and s1.excluded
@@ -677,8 +752,7 @@ class TestC2ContinuousSoc:
 
     def test_without_a_reserve_the_full_battery_is_usable(self, tmp_path):
         # usable = nominal = 90 kWh: bev1 drains 100 kWh on day 0 from 90 -> -10 < 0, fails.
-        _, s1 = compute_electrification_scores(self._log(tmp_path), 2, 90_000.0, 20_000.0, 0.05,
-                                               soc_mode="continuous")
+        _, s1 = compute_electrification_scores(self._log(tmp_path), 2, 90_000.0, 20_000.0, 0.05, soc_mode="continuous")
         assert s1.infeasible_day_frac == 0.5
 
     def test_unknown_mode_rejected(self, tmp_path):
@@ -687,7 +761,7 @@ class TestC2ContinuousSoc:
 
     def test_vehicle_that_never_drives(self, tmp_path):
         path = _hourly_log(tmp_path / "log.csv", [{"atbase": np.ones(48, bool)}])
-        s, = compute_electrification_scores(path, 1, 90_000.0, 20_000.0, 0.05, soc_mode="continuous")
+        (s,) = compute_electrification_scores(path, 1, 90_000.0, 20_000.0, 0.05, soc_mode="continuous")
         assert s.infeasible_day_frac == 0.0 and s.priority_margin == 1.0 and not math.isnan(s.range_margin)
 
     def test_fleet_replacement_carries_soc_mode(self):

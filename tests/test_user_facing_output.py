@@ -10,6 +10,7 @@ Pre-release review 2026-11-30:
 3. (I12) --list shows the runnable example variants first, the paper variants under their own heading.
 4. scripts/backfill_manifest.py reads RUN.md in both the English and the older German layout.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -38,8 +39,9 @@ def _load(path: Path, name: str):
 def rv(tmp_path, monkeypatch):
     mod = _load(ROOT / "scripts" / "run_variant.py", "run_variant_output_test")
     monkeypatch.setattr(mod, "RUNS", tmp_path)
-    monkeypatch.setattr(mod, "resolve_run_provenance",
-                        lambda *_, **__: mf.RunProvenance(git_sha="abcdef0123456789", model_version=None))
+    monkeypatch.setattr(
+        mod, "resolve_run_provenance", lambda *_, **__: mf.RunProvenance(git_sha="abcdef0123456789", model_version=None)
+    )
     return mod
 
 
@@ -51,7 +53,7 @@ def test_list_shows_the_examples_first_under_their_own_heading(rv):
     assert paper_heading in lines
     cut = lines.index(paper_heading)
     names_before = {ln.split()[0] for ln in lines[1:cut] if ln.startswith("  ")}
-    names_after = [ln.split()[0] for ln in lines[cut + 1:] if ln.startswith("  ")]
+    names_after = [ln.split()[0] for ln in lines[cut + 1 :] if ln.startswith("  ")]
     assert names_before == {"example_base", "example_diesel_only"}
     assert sorted(names_after + sorted(names_before)) == sorted(rv.VARIANTS)  # every name, once, unchanged
 
@@ -59,9 +61,18 @@ def test_list_shows_the_examples_first_under_their_own_heading(rv):
 def test_run_md_is_english_and_lists_what_the_model_leaves_out(rv):
     folder, _, _ = rv.prepare("example_base")
     text = (folder / "RUN.md").read_text(encoding="utf-8")
-    for needle in ("- **Variant:** `example_base`", "- **Status:** planned", "- **Model version:**",
-                   "- **Git commit:**", "## Configs as run", "## Inputs", "## Not in the model",
-                   "insurance", "battery degradation", "recorded stops"):
+    for needle in (
+        "- **Variant:** `example_base`",
+        "- **Status:** planned",
+        "- **Model version:**",
+        "- **Git commit:**",
+        "## Configs as run",
+        "## Inputs",
+        "## Not in the model",
+        "insurance",
+        "battery degradation",
+        "recorded stops",
+    ):
         assert needle in text, needle
     for german in ("Variante", "Geparkte", "Eingangsdaten", "Datum", "geplant", "TODO(param)"):
         assert german not in text, german
@@ -91,8 +102,16 @@ def test_launcher_lets_the_optimizer_write_into_the_prepared_folder(rv, tmp_path
 
 def _main(args, tmp_path):
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
-    return subprocess.run([sys.executable, "-m", "tandem.plan.main", *args], cwd=ROOT, capture_output=True,
-                          text=True, encoding="utf-8", errors="replace", timeout=300, env=env)
+    return subprocess.run(
+        [sys.executable, "-m", "tandem.plan.main", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=300,
+        env=env,
+    )
 
 
 def _example_args():

@@ -3,6 +3,7 @@
 The public repository holds only the anonymised depot keys depot_a, depot_b and uk_depot_c (Depot A, B and C),
 so these helpers only format labels and write text files. They keep the interface of the internal module.
 """
+
 from __future__ import annotations
 
 from pathlib import Path

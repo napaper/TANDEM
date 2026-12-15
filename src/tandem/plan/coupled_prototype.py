@@ -19,6 +19,7 @@ Explicitly out of scope here (see decision D8):
 - residual value at the horizon (Invariant 3 - still missing everywhere, not
   specific to this prototype)
 """
+
 import subprocess
 import sys
 from dataclasses import dataclass, field
@@ -55,8 +56,7 @@ def validate_schedule(candidate: CandidateSchedule, feasible_ids: Set[str]) -> N
         outside_mask = current - feasible_ids
         if outside_mask:
             raise ValueError(
-                f"{candidate.name} stage {stage_idx}: vehicle(s) outside the C2-feasible "
-                f"set: {sorted(outside_mask)}"
+                f"{candidate.name} stage {stage_idx}: vehicle(s) outside the C2-feasible set: {sorted(outside_mask)}"
             )
         lost = previous - current
         if lost:
@@ -77,11 +77,16 @@ def _run_revoletion(scenario_path: Path, revoletion_output_dir: Path, input_dir:
     shadow of D-H3 that used to affect this call cannot form."""
     cmd = [
         sys.executable,
-        '-m', 'revoletion',
-        '--scenario', str(scenario_path.absolute()),
-        '--output', str(revoletion_output_dir.absolute()),
-        '--input', str(input_dir.absolute()),
-        '--largescalemode', 'True',
+        "-m",
+        "revoletion",
+        "--scenario",
+        str(scenario_path.absolute()),
+        "--output",
+        str(revoletion_output_dir.absolute()),
+        "--input",
+        str(input_dir.absolute()),
+        "--largescalemode",
+        "True",
     ]
     result = subprocess.run(cmd, cwd=str(Path.cwd()), capture_output=True, text=True, timeout=7200)
     if result.returncode != 0:
@@ -123,6 +128,7 @@ def run_candidate(
     revoletion_dir.mkdir(parents=True, exist_ok=True)
     if not timeseries_dir.exists():
         import shutil
+
         shutil.copytree(template_scenario_path.parent.parent / "timeseries", timeseries_dir)
 
     config.stage_scenarios_dir = stages_dir
@@ -154,7 +160,7 @@ def run_candidate(
         # each candidate's stage-2 CO2 limit is calibrated from ITS OWN stage-1 result,
         # not a stale config default - otherwise the comparison would not be fair.
         if config.emissions_auto_baseline and stage_idx == 0:
-            co2_actual = result.get('co2_sim_kg') or 0
+            co2_actual = result.get("co2_sim_kg") or 0
             if co2_actual > 0:
                 config.emissions_base_limit_kg = co2_actual
 
@@ -164,7 +170,7 @@ def run_candidate(
 def total_discounted_npv(stage_results: Dict[int, dict]) -> Optional[float]:
     """Sum of discounted stage NPVs - the TCO comparison metric from the internal decision log
     D8 (less negative = lower total cost, since there is no revenue in this project)."""
-    values = [r['npv_discounted'] for r in stage_results.values() if r.get('npv_discounted') is not None]
+    values = [r["npv_discounted"] for r in stage_results.values() if r.get("npv_discounted") is not None]
     return sum(values) if values else None
 
 

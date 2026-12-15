@@ -8,6 +8,7 @@
 3. Depot B derived runs build on the D69 base run (50 kW screening, D69 a, D71 note 5, D77 b).
 4. D76 vintage correction with the D71 park: charger vintages per point class and stage.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -37,20 +38,29 @@ def _run_variant():
 
 # --- 1. one guard ---------------------------------------------------------------------------
 
+
 def test_guard_lists_the_keys_of_both_branches_at_once(tmp_path):
     todo = tmp_path / "todo.yaml"
-    todo.write_text(yaml.safe_dump({
-        "vehicle_maintenance": {"diesel_eur_per_km": TODO_PARAM},
-        "diesel_tailpipe_co2": {"kg_per_km": TODO_PARAM},
-        "pv_feedin_tariff": {"eur_per_kwh": {2040: TODO_PARAM}},
-        "pv_roof": {"size_block_max_kwp": TODO_PARAM},
-        "charging_park": {"min_window_h": TODO_PARAM},
-    }))
+    todo.write_text(
+        yaml.safe_dump(
+            {
+                "vehicle_maintenance": {"diesel_eur_per_km": TODO_PARAM},
+                "diesel_tailpipe_co2": {"kg_per_km": TODO_PARAM},
+                "pv_feedin_tariff": {"eur_per_kwh": {2040: TODO_PARAM}},
+                "pv_roof": {"size_block_max_kwp": TODO_PARAM},
+                "charging_park": {"min_window_h": TODO_PARAM},
+            }
+        )
+    )
     cfg = MultiStageConfig.from_yaml_chain([str(BASE), str(DEPOTS["depot_a"]), str(todo)])
     missing = cfg.unsourced_parameters()
-    assert missing == ["vehicle_maintenance.diesel_eur_per_km", "diesel_tailpipe_co2.kg_per_km",
-                       "pv_feedin_tariff.eur_per_kwh.2040", "pv_roof.size_block_max_kwp",
-                       "charging_park.min_window_h"]
+    assert missing == [
+        "vehicle_maintenance.diesel_eur_per_km",
+        "diesel_tailpipe_co2.kg_per_km",
+        "pv_feedin_tariff.eur_per_kwh.2040",
+        "pv_roof.size_block_max_kwp",
+        "charging_park.min_window_h",
+    ]
     with pytest.raises(ValueError) as exc:
         cfg.check_runnable()
     for key in missing:
@@ -59,8 +69,10 @@ def test_guard_lists_the_keys_of_both_branches_at_once(tmp_path):
 
 # --- 2. production chains with Anna's values -------------------------------------------------
 
-@pytest.mark.parametrize("variant", ["depot_a_base", "depot_b_charger_50kw", "depot_b_base",
-                                     "depot_a_diesel_only", "depot_b_diesel_only"])
+
+@pytest.mark.parametrize(
+    "variant", ["depot_a_base", "depot_b_charger_50kw", "depot_b_base", "depot_a_diesel_only", "depot_b_diesel_only"]
+)
 def test_production_chains_have_no_todo_left(variant):
     spec = _run_variant().VARIANTS[variant]
     cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in spec["configs"]])
@@ -68,8 +80,7 @@ def test_production_chains_have_no_todo_left(variant):
     cfg.check_runnable()
 
 
-@pytest.mark.parametrize("depot, litres, kg, roof", [("depot_a", 25.1, 0.670, 340.0),
-                                                     ("depot_b", 26.0, 0.694, 233)])
+@pytest.mark.parametrize("depot, litres, kg, roof", [("depot_a", 25.1, 0.670, 340.0), ("depot_b", 26.0, 0.694, 233)])
 def test_depot_values(depot, litres, kg, roof):
     cfg = MultiStageConfig.from_yaml_chain([str(BASE), str(DEPOTS[depot])])
     assert cfg.vehicle_maintenance.mode == "per_km"
@@ -94,13 +105,18 @@ def test_base_fuel_path_is_still_the_28_3_litre_basis():
 
 # --- 3. Depot B base run (D69 a) -------------------------------------------------------------
 
+
 def test_depot_b_derived_runs_build_on_the_50kw_base_run():
     rv = _run_variant()
     assert rv.BASE_RUN == {"depot_a": "depot_a_base", "depot_b": "depot_b_charger_50kw"}
     base = rv.VARIANTS["depot_b_charger_50kw"]["configs"]
     assert base[-1] == "configs/charging_levels/depot_50kw.yaml"
-    for name in ("depot_b_costs_frozen_2025", "depot_b_public_dc_motorway_only", "depot_b_diesel_only",
-                 "depot_b_check_vehicle_order_sampled"):
+    for name in (
+        "depot_b_costs_frozen_2025",
+        "depot_b_public_dc_motorway_only",
+        "depot_b_diesel_only",
+        "depot_b_check_vehicle_order_sampled",
+    ):
         assert "configs/charging_levels/depot_50kw.yaml" in rv.VARIANTS[name]["configs"], name
     assert "configs/charging_levels/depot_50kw.yaml" not in rv.VARIANTS["depot_b_base"]["configs"]
     assert rv.VARIANTS["depot_b_charger_350kw"]["configs"][-1] == "configs/charging_levels/depot_350kw.yaml"
@@ -108,18 +124,27 @@ def test_depot_b_derived_runs_build_on_the_50kw_base_run():
 
 # --- 4. vintage correction with the park ----------------------------------------------------
 
+
 def test_park_vintages_per_class_and_stage():
-    parks = {2025: {"points": {"50": 2}}, 2030: None, 2035: {"points": {"50": 5, "150": 1}},
-             2040: {"points": {"50": 5, "150": 1}}}
+    parks = {
+        2025: {"points": {"50": 2}},
+        2030: None,
+        2035: {"points": {"50": 5, "150": 1}},
+        2040: {"points": {"50": 5, "150": 1}},
+    }
     factor = {2025: 1.0, 2030: 0.9, 2035: 0.9, 2040: 0.9}
     price = {50: 100.0, 150: 300.0}
     vintages = build_park_vintages(parks, 10.0, lambda y, kw: price[int(kw)] * factor[y])
     got = [(v.component, v.install_year, v.quantity, v.price_at_install, v.retire_year) for v in vintages]
-    assert got == [("charger_50kw", 2025, 2.0, 100.0, 2035.0), ("charger_50kw", 2035, 3.0, 90.0, 2045.0),
-                   ("charger_150kw", 2035, 1.0, 270.0, 2045.0)]
+    assert got == [
+        ("charger_50kw", 2025, 2.0, 100.0, 2035.0),
+        ("charger_50kw", 2035, 3.0, 90.0, 2045.0),
+        ("charger_150kw", 2035, 1.0, 270.0, 2045.0),
+    ]
     prices = {y: {park_component(kw): price[kw] * factor[y] for kw in price} for y in factor}
-    corr = compute_vintage_correction(vintages, list(factor), prices, base_year=2025, wacc=0.0,
-                                      stage_duration_years=5.0)
+    corr = compute_vintage_correction(
+        vintages, list(factor), prices, base_year=2025, wacc=0.0, stage_duration_years=5.0
+    )
     # Only the two 2025 points differ from the replacement basis, in 2030 (2035 they retire).
     assert corr.by_stage[2025] == 0.0
     assert corr.by_stage[2030] > 0.0

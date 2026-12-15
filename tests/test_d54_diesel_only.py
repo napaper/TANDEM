@@ -18,6 +18,7 @@ Checks:
    configs/scenarios/diesel_only.yaml, which changes exactly one value.
 5. Manifest kpis carry the totals incl. diesel, ICET capital and the TCO.
 """
+
 from __future__ import annotations
 
 import ast
@@ -39,14 +40,15 @@ DEPOTS = {
 }
 
 
-
 def _base_run(depot):
     """Base run of a depot (D69 a: Depot B is depot_b_charger_50kw), from scripts/run_variant.BASE_RUN."""
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("run_variant_base", REPO / "scripts" / "run_variant.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod.BASE_RUN[depot]
+
 
 def _variants():
     spec = importlib.util.spec_from_file_location("run_variant_d54", REPO / "scripts/run_variant.py")
@@ -56,13 +58,23 @@ def _variants():
 
 
 def _scores(n, cls=None):
-    return [VehicleScore(vehicle_id=f"bev{i}", range_feasible_day_frac=1.0, charge_feasible_day_frac=1.0,
-                         infeasible_day_frac=0.0, excluded=False, range_margin=1000.0 - i,
-                         charge_margin=1000.0 - i, electrification_class=cls)
-            for i in range(n)]
+    return [
+        VehicleScore(
+            vehicle_id=f"bev{i}",
+            range_feasible_day_frac=1.0,
+            charge_feasible_day_frac=1.0,
+            infeasible_day_frac=0.0,
+            excluded=False,
+            range_margin=1000.0 - i,
+            charge_margin=1000.0 - i,
+            electrification_class=cls,
+        )
+        for i in range(n)
+    ]
 
 
 # --- 1. the switch -----------------------------------------------------------------------------
+
 
 class TestScopeNone:
     def test_no_truck_is_in_scope_and_the_ramp_is_zero(self):
@@ -95,10 +107,16 @@ class TestScopeNone:
         assert report["class_1"] == {"available": 2, "electrified": 0}
 
     def test_config_accepts_none(self):
-        chain = ["configs/base.yaml", DEPOTS["depot_a"][0], "configs/sensitivity/co2_pathway_none.yaml",
-                 "configs/sensitivity/diesel_opex_ets2.yaml", DIESEL_ONLY]
-        cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in chain]
-                                           + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")])
+        chain = [
+            "configs/base.yaml",
+            DEPOTS["depot_a"][0],
+            "configs/sensitivity/co2_pathway_none.yaml",
+            "configs/sensitivity/diesel_opex_ets2.yaml",
+            DIESEL_ONLY,
+        ]
+        cfg = MultiStageConfig.from_yaml_chain(
+            [str(REPO / c) for c in chain] + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")]
+        )
         assert cfg.fleet_replacement.electrification_scope == "none"
         assert cfg.fleet_replacement.diesel_opex_in_objective is True
 
@@ -109,12 +127,14 @@ class TestScopeNone:
 
 # --- 2. a stage with zero BET ------------------------------------------------------------------
 
+
 def _builder(tmp_path):
     from tandem.plan.scenario_builder import ScenarioBuilder
 
     chain = ["configs/base.yaml", DEPOTS["depot_a"][0], "configs/sensitivity/co2_pathway_none.yaml"]
-    cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in chain]
-                                           + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")])
+    cfg = MultiStageConfig.from_yaml_chain(
+        [str(REPO / c) for c in chain] + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")]
+    )
     cfg.stage_scenarios_dir = tmp_path / "stages"
     cfg.stage_scenarios_dir.mkdir(parents=True)
     return ScenarioBuilder(REPO / DEPOTS["depot_a"][1], cfg)
@@ -148,6 +168,7 @@ class TestZeroBetStage:
 
 # --- 3. ICET capital, the same formula REVOL-E-TION applies to a BET glider ----------------------
 
+
 class TestIcetCapital:
     # Run 2026-10-19_depot_a_base_v1.0, stage 2025, summary row bev0: one BET at
     # glider 84,685 + battery 572 kWh x 0.165 EUR/Wh + charge point 25,549 = 204,614 EUR, ls 8,
@@ -161,7 +182,8 @@ class TestIcetCapital:
 
         assert icet_capex_for_stage(1, self.BET_FIX, 8, 5) == pytest.approx(self.BEV0_CAPEX_PRJ, rel=1e-12)
         assert icet_capex_for_stage_present_value(1, self.BET_FIX, 8, 5, 0.063725) == pytest.approx(
-            self.BEV0_CAPEX_DIS, rel=1e-12)
+            self.BEV0_CAPEX_DIS, rel=1e-12
+        )
 
     def test_matches_revoletion_capex_evaluator(self):
         """Against REVOL-E-TION's own cash-flow factors and discount factors, other lifespans too."""
@@ -177,7 +199,8 @@ class TestIcetCapital:
             dis = discount(1.0, np.arange(1, prj + 2), wacc, OccursAt.BEGIN)
             expected = 133_000.0 * 4 * float(np.dot(factors, dis))
             assert icet_capex_for_stage_present_value(4, 133_000.0, ls, prj, wacc) == pytest.approx(
-                expected, rel=1e-12), (ls, prj, wacc)
+                expected, rel=1e-12
+            ), (ls, prj, wacc)
 
     def test_zero_trucks_cost_nothing(self):
         from tandem.plan.diesel_opex import icet_capex_for_stage, icet_capex_for_stage_present_value
@@ -192,13 +215,14 @@ class TestIcetCapital:
         km = {"bev0": 50_000.0, "bev1": 80_000.0, "bev2": 30_000.0}
         fuel, maint = diesel_opex_split_present_value(plan, km, 0.4, 5, 0.0637, 18_350.0)
         assert fuel + maint == pytest.approx(
-            diesel_opex_for_stage_present_value(plan, km, 0.4, 5, 0.0637, 18_350.0), rel=1e-12)
+            diesel_opex_for_stage_present_value(plan, km, 0.4, 5, 0.0637, 18_350.0), rel=1e-12
+        )
 
     def test_base_config_carries_the_icet_costs(self):
         cfg = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml")])
         assert cfg.icet_costs is not None
         assert cfg.icet_costs.capex_eur_per_vehicle == 158_840  # D108 (2), ICCT 2023 x CPI
-        assert cfg.icet_costs.capex_for(2030) == 162_838         # D108 (2), Hoppe et al. 2026
+        assert cfg.icet_costs.capex_for(2030) == 162_838  # D108 (2), Hoppe et al. 2026
         assert cfg.icet_costs.ls_years == 8
 
 
@@ -214,33 +238,50 @@ def test_sequential_path_reports_icet_capital_and_tco(tmp_path, depot):
     from tandem.plan.residual import discount_factor
     from tandem.plan.sequential_optimizer import SequentialStageOptimizer
 
-    chain = ["configs/base.yaml", DEPOTS[depot][0], "configs/sensitivity/co2_pathway_none.yaml",
-             "configs/sensitivity/diesel_opex_ets2.yaml"]
-    cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in chain]
-                                           + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")])
+    chain = [
+        "configs/base.yaml",
+        DEPOTS[depot][0],
+        "configs/sensitivity/co2_pathway_none.yaml",
+        "configs/sensitivity/diesel_opex_ets2.yaml",
+    ]
+    cfg = MultiStageConfig.from_yaml_chain(
+        [str(REPO / c) for c in chain] + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")]
+    )
     opt = SequentialStageOptimizer(cfg, REPO / DEPOTS[depot][1], tmp_path / "run")
     opt.fleet_state.advance_stage(0, 1)
     out = opt._diesel_opex_for_stage(0, 2025, {"npv_discounted": -1.0e6})
     n_icet = opt.fleet_state.fleet_size - 1
     ic = cfg.icet_costs
-    assert out["icet_capex_eur"] == pytest.approx(icet_capex_for_stage(n_icet, ic.capex_eur_per_vehicle,
-                                                                        ic.ls_years, 5))
+    assert out["icet_capex_eur"] == pytest.approx(
+        icet_capex_for_stage(n_icet, ic.capex_eur_per_vehicle, ic.ls_years, 5)
+    )
     assert out["icet_capex_discounted_eur"] == pytest.approx(
-        icet_capex_for_stage_present_value(n_icet, ic.capex_eur_per_vehicle, ic.ls_years, 5, cfg.wacc))
+        icet_capex_for_stage_present_value(n_icet, ic.capex_eur_per_vehicle, ic.ls_years, 5, cfg.wacc)
+    )
     assert out["diesel_fuel_discounted_eur"] + out["diesel_maintenance_discounted_eur"] == pytest.approx(
-        out["diesel_opex_discounted_eur"])
+        out["diesel_opex_discounted_eur"]
+    )
     # D25: with toll on the TCO also carries the toll of both drivetrains
-    assert out["toll_discounted_eur"] == pytest.approx(out["toll_diesel_discounted_eur"] + out["toll_bet_discounted_eur"])
-    assert out["toll_bet_discounted_eur"] == 0.0          # BET exempt in 2025
+    assert out["toll_discounted_eur"] == pytest.approx(
+        out["toll_diesel_discounted_eur"] + out["toll_bet_discounted_eur"]
+    )
+    assert out["toll_bet_discounted_eur"] == 0.0  # BET exempt in 2025
     assert out["npv_discounted_tco"] == pytest.approx(
-        -1.0e6 - out["diesel_opex_discounted_eur"] - out["icet_capex_discounted_eur"] - out["toll_discounted_eur"]
-        + out.get("ghg_quota_revenue_discounted_eur", 0.0))  # D124: quota revenue of the BET is on in the base case
+        -1.0e6
+        - out["diesel_opex_discounted_eur"]
+        - out["icet_capex_discounted_eur"]
+        - out["toll_discounted_eur"]
+        + out.get("ghg_quota_revenue_discounted_eur", 0.0)
+    )  # D124: quota revenue of the BET is on in the base case
     assert out["fleet_annual_km"] == pytest.approx(sum(opt._annual_km.values()))
     later = opt._diesel_opex_for_stage(0, 2030, {"npv_discounted": -1.0})
     # D108 (2): the diesel truck price follows icet_costs.capex_eur_by_year
     assert later["icet_capex_discounted_eur"] == pytest.approx(
-        out["icet_capex_discounted_eur"] * discount_factor(2030, 2025, cfg.wacc)
-        * ic.capex_for(2030) / ic.capex_for(2025))
+        out["icet_capex_discounted_eur"]
+        * discount_factor(2030, 2025, cfg.wacc)
+        * ic.capex_for(2030)
+        / ic.capex_for(2025)
+    )
 
 
 @pytest.mark.skipif(not _log_present("depot_a"), reason="365-day log not present")
@@ -248,8 +289,9 @@ def test_diesel_only_optimizer_has_no_truck_in_scope(tmp_path):
     from tandem.plan.sequential_optimizer import SequentialStageOptimizer
 
     chain = _variants()["depot_a_diesel_only"]["configs"]
-    cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in chain]
-                                           + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")])
+    cfg = MultiStageConfig.from_yaml_chain(
+        [str(REPO / c) for c in chain] + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")]
+    )
     opt = SequentialStageOptimizer(cfg, REPO / DEPOTS["depot_a"][1], tmp_path / "run")
     assert opt.fleet_state.electrifiable_count == 0
     for idx, year in enumerate(cfg.stages):
@@ -279,8 +321,9 @@ def test_revoletion_solves_a_stage_without_fleet(tmp_path, monkeypatch):
 
     monkeypatch.chdir(REPO)
     chain = _variants()["depot_a_diesel_only"]["configs"]
-    cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in chain]
-                                           + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")])
+    cfg = MultiStageConfig.from_yaml_chain(
+        [str(REPO / c) for c in chain] + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")]
+    )
     run = tmp_path / "run"
     opt = SequentialStageOptimizer(cfg, REPO / DEPOTS["depot_a"][1], run)
     src = (REPO / DEPOTS["depot_a"][1]).parent.parent / "timeseries"
@@ -304,6 +347,7 @@ def test_revoletion_solves_a_stage_without_fleet(tmp_path, monkeypatch):
 
 # --- 4. the variants ---------------------------------------------------------------------------
 
+
 def _merged(chain):
     out = {}
     for rel in chain:
@@ -322,7 +366,8 @@ def test_diesel_only_variant_is_the_base_chain_plus_one_file(depot):
 
 def test_diesel_only_file_changes_exactly_the_scope():
     assert yaml.safe_load((REPO / DIESEL_ONLY).read_text(encoding="utf-8")) == {
-        "fleet_replacement": {"electrification_scope": "none"}}
+        "fleet_replacement": {"electrification_scope": "none"}
+    }
     base = _merged(_variants()["depot_a_base"]["configs"])
     cf = _merged(_variants()["depot_a_diesel_only"]["configs"])
     assert base["fleet_replacement"]["electrification_scope"] == "public"
@@ -332,18 +377,27 @@ def test_diesel_only_file_changes_exactly_the_scope():
 
 # --- 5. manifest kpis --------------------------------------------------------------------------
 
+
 def _stage(year, npv_dis, diesel, icet, tco, incl):
-    return {"stage_year": year, "status": "successful", "npv": npv_dis, "npv_discounted": npv_dis,
-            "diesel_opex_discounted_eur": diesel, "icet_capex_discounted_eur": icet,
-            "npv_discounted_incl_diesel": incl, "npv_discounted_tco": tco, "diesel_icet_count": 3,
-            "fleet_size": 3, "fleet_electrified": 0}
+    return {
+        "stage_year": year,
+        "status": "successful",
+        "npv": npv_dis,
+        "npv_discounted": npv_dis,
+        "diesel_opex_discounted_eur": diesel,
+        "icet_capex_discounted_eur": icet,
+        "npv_discounted_incl_diesel": incl,
+        "npv_discounted_tco": tco,
+        "diesel_icet_count": 3,
+        "fleet_size": 3,
+        "fleet_electrified": 0,
+    }
 
 
 def test_manifest_kpis_carry_the_totals_incl_diesel_and_tco():
     from tandem.plan.manifest import kpis_from_stage_results
 
-    stages = {"2025": _stage(2025, -10.0, 5.0, 2.0, -17.0, -15.0),
-              "2030": _stage(2030, -4.0, 3.0, 1.0, -8.0, -7.0)}
+    stages = {"2025": _stage(2025, -10.0, 5.0, 2.0, -17.0, -15.0), "2030": _stage(2030, -4.0, 3.0, 1.0, -8.0, -7.0)}
     kpis = kpis_from_stage_results(stages)
     assert kpis["npv_total_discounted_incl_diesel_eur"] == pytest.approx(-22.0)
     assert kpis["diesel_opex_total_discounted_eur"] == pytest.approx(8.0)
@@ -367,7 +421,11 @@ def test_schema_documents_the_new_kpis():
 
     schema = json.loads((REPO / "docs/manifest.schema.json").read_text(encoding="utf-8"))
     props = schema["properties"]["kpis"]["properties"]
-    for name in ("npv_total_discounted_incl_diesel_eur", "diesel_opex_total_discounted_eur",
-                 "icet_capex_total_discounted_eur", "npv_total_discounted_tco_eur"):
+    for name in (
+        "npv_total_discounted_incl_diesel_eur",
+        "diesel_opex_total_discounted_eur",
+        "icet_capex_total_discounted_eur",
+        "npv_total_discounted_tco_eur",
+    ):
         assert props[name]["type"] == "number"
         assert props[name]["description"]

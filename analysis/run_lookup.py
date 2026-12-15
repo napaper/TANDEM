@@ -41,6 +41,7 @@ CLI (diagnostics): python analysis/run_lookup.py --series v4.0 [--variant depot_
 
 Reads only runs/. Creates no run.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -74,6 +75,12 @@ class SeriesMismatch(RunLookupError):
 
 @dataclass(frozen=True)
 class RunRef:
+    """Resolved run folder of one variant in one series, with its manifest and register flags.
+
+    ``in_index`` tells whether the run ID appears in a table row of the internal run register, ``from_archive`` whether
+    the folder was found under runs/_archive/ instead of runs/<variant>/.
+    """
+
     variant: str
     series: str
     folder: Path
@@ -123,6 +130,7 @@ def series_dir_name(spec: str) -> str:
 
 
 def series_of(run_id: str) -> str:
+    """Return the series tag contained in a run ID, raise ValueError if ``run_id`` is not a run ID."""
     m = RUN_ID_RE.match(run_id)
     if not m:
         raise ValueError(f"not a run ID: {run_id!r}")
@@ -184,7 +192,7 @@ def _candidates(runs_dir: Path, variant: str):
 
 def resolve_run(variant: str, series: str, runs_dir=None) -> RunRef:
     """Folder of ``variant`` in ``series``, manifest run ID verified. Raises RunLookupError/SeriesMismatch."""
-    series = effective_series(variant, series)      # also validates the spec
+    series = effective_series(variant, series)  # also validates the spec
     rd = _runs_dir(runs_dir)
     want = re.compile(r"^\d{4}-\d{2}-\d{2}_" + re.escape(variant) + "_" + re.escape(series) + r"$")
     seen = []
@@ -194,14 +202,21 @@ def resolve_run(variant: str, series: str, runs_dir=None) -> RunRef:
         rid = _run_id_fast(folder)
         if rid and want.match(rid):
             return RunRef(variant, series, folder, rid, _manifest(folder), _in_index(rd, rid), arch)
-        seen.append(f"{folder.relative_to(rd) if folder.is_relative_to(rd) else folder}: "
-                    f"{'no manifest.yaml' if rid is None else 'run_id ' + rid}")
+        seen.append(
+            f"{folder.relative_to(rd) if folder.is_relative_to(rd) else folder}: "
+            f"{'no manifest.yaml' if rid is None else 'run_id ' + rid}"
+        )
     if seen:
         raise SeriesMismatch(f"variant {variant!r} is not available in series {series}; found {'; '.join(seen)}")
     raise RunLookupError(f"variant {variant!r}: no folder in {rd} or {rd / '_archive'}")
 
 
 def resolve_by_run_id(run_id: str, runs_dir=None) -> RunRef:
+    """Resolve the folder of a full run ID and check that the folder carries exactly that run ID.
+
+    Raises ValueError for a malformed run ID and SeriesMismatch if the folder holds the same variant and
+    series with a different date.
+    """
     m = RUN_ID_RE.match(run_id)
     if not m:
         raise ValueError(f"not a run ID: {run_id!r}")
@@ -234,14 +249,22 @@ def _local_variants_tag(series: str, rd: Path, include_archive: bool) -> dict:
     roots = [(rd, False)]
     arch = rd / "_archive"
     if include_archive and arch.is_dir():
-        roots += [(d, True) for d in sorted((x for x in arch.iterdir() if x.is_dir()), key=lambda x: x.name, reverse=True)]
+        roots += [
+            (d, True) for d in sorted((x for x in arch.iterdir() if x.is_dir()), key=lambda x: x.name, reverse=True)
+        ]
     for root, is_arch in roots:
         for mf in sorted(root.glob("*/manifest.yaml")):
             rid = _run_id_fast(mf.parent) or ""
             mm = RUN_ID_RE.match(rid)
-            if mm and mm.group("series") == series and mm.group("variant") == mf.parent.name                     and mf.parent.name not in out:
-                out[mf.parent.name] = RunRef(mf.parent.name, series, mf.parent, rid, _manifest(mf.parent),
-                                             _in_index(rd, rid), is_arch)
+            if (
+                mm
+                and mm.group("series") == series
+                and mm.group("variant") == mf.parent.name
+                and mf.parent.name not in out
+            ):
+                out[mf.parent.name] = RunRef(
+                    mf.parent.name, series, mf.parent, rid, _manifest(mf.parent), _in_index(rd, rid), is_arch
+                )
     return out
 
 
@@ -250,26 +273,38 @@ def local_variants(series: str, runs_dir=None, include_archive: bool = False) ->
     the archives (newest first). Under a spec each depot contributes the runs of its own series."""
     rd = _runs_dir(runs_dir)
     base, over = parse_series(series)
-    out = {v: r for v, r in _local_variants_tag(base, rd, include_archive).items()
-           if not any(_is_depot_variant(v, p) for p in over)}
+    out = {
+        v: r
+        for v, r in _local_variants_tag(base, rd, include_archive).items()
+        if not any(_is_depot_variant(v, p) for p in over)
+    }
     for prefix, tag in over.items():
-        out.update({v: r for v, r in _local_variants_tag(tag, rd, include_archive).items()
-                    if _is_depot_variant(v, prefix)})
+        out.update(
+            {v: r for v, r in _local_variants_tag(tag, rd, include_archive).items() if _is_depot_variant(v, prefix)}
+        )
     return out
 
 
 def add_argument_series(ap: argparse.ArgumentParser, default: str = DEFAULT_SERIES) -> None:
     """Common --series option of the analysis scripts."""
-    ap.add_argument("--series", default=default,
-                    help=f"series tag the run folders must belong to (default {default}). The manifest run ID "
-                         "of every folder is checked. 'any' switches the check off.")
+    ap.add_argument(
+        "--series",
+        default=default,
+        help=f"series tag the run folders must belong to (default {default}). The manifest run ID "
+        "of every folder is checked. 'any' switches the check off.",
+    )
 
 
 def series_or_none(value: str) -> str | None:
+    """Map the --series value 'any' to None (series check off), return any other value unchanged."""
     return None if value == "any" else value
 
 
 def main(argv=None) -> int:
+    """Command line entry: print the run resolved for --variant, or all local runs of --series.
+
+    Returns the exit code: 0 on success, 1 if the lookup fails or no run of the series is found.
+    """
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--series", default=DEFAULT_SERIES)
     ap.add_argument("--variant")
@@ -282,11 +317,17 @@ def main(argv=None) -> int:
         except RunLookupError as exc:
             print(f"run_lookup: {exc}", file=sys.stderr)
             return 1
-        print(f"{r.run_id}\t{r.folder}\tindex={'yes' if r.in_index else 'NO'}\tarchive={'yes' if r.from_archive else 'no'}")
+        print(
+            f"{r.run_id}\t{r.folder}\tindex={'yes' if r.in_index else 'NO'}\t"
+            f"archive={'yes' if r.from_archive else 'no'}"
+        )
         return 0
     runs = local_variants(a.series, a.runs_dir, a.archive)
     for v, r in sorted(runs.items()):
-        print(f"{r.run_id}\t{r.folder}\tindex={'yes' if r.in_index else 'NO'}\tarchive={'yes' if r.from_archive else 'no'}")
+        print(
+            f"{r.run_id}\t{r.folder}\tindex={'yes' if r.in_index else 'NO'}\t"
+            f"archive={'yes' if r.from_archive else 'no'}"
+        )
     print(f"{len(runs)} runs of series {a.series}", file=sys.stderr)
     return 0 if runs else 1
 

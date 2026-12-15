@@ -59,13 +59,29 @@ import yaml
 from tandem.electrify import longitudinal as lon
 
 ROOT = Path(__file__).resolve().parents[3]
-LEG_ENERGY_COLUMNS = ["leg_id", "truck", "source", "status", "n_points", "pieces", "pieces_ok", "pieces_short",
-                      "pieces_standstill", "pieces_filter", "km_track", "km_ok", "energy_kwh_ok", "kwh_per_km",
-                      "sum_piece_kwh_per_km"]
+LEG_ENERGY_COLUMNS = [
+    "leg_id",
+    "truck",
+    "source",
+    "status",
+    "n_points",
+    "pieces",
+    "pieces_ok",
+    "pieces_short",
+    "pieces_standstill",
+    "pieces_filter",
+    "km_track",
+    "km_ok",
+    "energy_kwh_ok",
+    "kwh_per_km",
+    "sum_piece_kwh_per_km",
+]
 
 
 @dataclass(frozen=True)
 class GpsPreparation:
+    """Settings of the GPS preparation before the longitudinal model (box, jump speed, smoothing windows)."""
+
     lat_min: float
     lat_max: float
     lon_min: float
@@ -77,6 +93,11 @@ class GpsPreparation:
 
 
 def gps_preparation_from_dict(raw: dict) -> GpsPreparation:
+    """Build GpsPreparation from the config mapping, every key required.
+
+    Raises ValueError for a missing or TODO value, an even or non-positive altitude window, or a speed
+    baseline below 1 s.
+    """
     out = {}
     for key in GpsPreparation.__dataclass_fields__:
         if key not in raw or raw[key] is None or (isinstance(raw[key], str) and raw[key].startswith("TODO")):
@@ -91,6 +112,7 @@ def gps_preparation_from_dict(raw: dict) -> GpsPreparation:
 
 # --------------------------------------------------------------------------- cache access
 
+
 def cache_file(cache_dir: Path, leg_id: int) -> Path:
     """File of the cached ``/legs/<id>/data?include=2`` body, same key as CachedTelematics._file."""
     key = json.dumps([f"/legs/{int(leg_id)}/data", {"include": "2"}], sort_keys=True)
@@ -104,8 +126,7 @@ def parse_raw_points(body: str) -> pd.DataFrame:
         parts = line.split(",")
         if len(parts) >= 5 and parts[1] == "2":
             try:
-                rows.append((int(parts[0]), float(parts[3]), float(parts[2]),
-                             float(parts[4]) if parts[4] else np.nan))
+                rows.append((int(parts[0]), float(parts[3]), float(parts[2]), float(parts[4]) if parts[4] else np.nan))
             except ValueError:
                 continue
     df = pd.DataFrame(rows, columns=["t_ms", "lat", "lon", "alt_m"])
@@ -113,6 +134,7 @@ def parse_raw_points(body: str) -> pd.DataFrame:
 
 
 def read_cached_points(cache_dir: Path, leg_id: int) -> Optional[pd.DataFrame]:
+    """Read the cached raw points of one leg, or None when the leg has no cache file."""
     f = cache_file(cache_dir, leg_id)
     if not f.exists():
         return None
@@ -120,6 +142,7 @@ def read_cached_points(cache_dir: Path, leg_id: int) -> Optional[pd.DataFrame]:
 
 
 # --------------------------------------------------------------------------- preparation
+
 
 def _haversine_m(lat1, lon1, lat2, lon2):
     lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
@@ -151,8 +174,11 @@ def _running_median(x: np.ndarray, window: int) -> np.ndarray:
 
 def prepare_pieces(points: pd.DataFrame, prep: GpsPreparation, max_gap_s: float) -> List[dict]:
     """1 Hz pieces {speed_m_s, altitude_m, km} of one leg (steps 1 to 5 of the module doc)."""
-    p = points[points["lat"].between(prep.lat_min, prep.lat_max) & points["lon"].between(prep.lon_min, prep.lon_max)
-               & points["alt_m"].notna()]
+    p = points[
+        points["lat"].between(prep.lat_min, prep.lat_max)
+        & points["lon"].between(prep.lon_min, prep.lon_max)
+        & points["alt_m"].notna()
+    ]
     if len(p) < 2:
         return []
     t = p["t_ms"].to_numpy(dtype=np.int64) / 1000.0
@@ -167,7 +193,7 @@ def prepare_pieces(points: pd.DataFrame, prep: GpsPreparation, max_gap_s: float)
             continue
         tp = retime_between_gaps(t[a:b], prep.retime_min_gap_s)
         dt = np.diff(tp)
-        step = step_all[a:b - 1]
+        step = step_all[a : b - 1]
         with np.errstate(divide="ignore", invalid="ignore"):
             fast = np.where(dt > 0, step / dt, np.inf) > prep.max_step_speed_m_s
         cum = np.concatenate([[0.0], np.cumsum(np.where(fast, 0.0, step))])
@@ -180,9 +206,20 @@ def prepare_pieces(points: pd.DataFrame, prep: GpsPreparation, max_gap_s: float)
 
 def leg_energy(points: Optional[pd.DataFrame], model: lon.ModelParams, prep: GpsPreparation) -> dict:
     """Energy of one leg from its points, row of LEG_ENERGY_COLUMNS without the identifiers."""
-    row = {"status": "no_track", "n_points": 0, "pieces": 0, "pieces_ok": 0, "pieces_short": 0,
-           "pieces_standstill": 0, "pieces_filter": 0, "km_track": 0.0, "km_ok": 0.0, "energy_kwh_ok": 0.0,
-           "kwh_per_km": np.nan, "sum_piece_kwh_per_km": 0.0}
+    row = {
+        "status": "no_track",
+        "n_points": 0,
+        "pieces": 0,
+        "pieces_ok": 0,
+        "pieces_short": 0,
+        "pieces_standstill": 0,
+        "pieces_filter": 0,
+        "km_track": 0.0,
+        "km_ok": 0.0,
+        "energy_kwh_ok": 0.0,
+        "kwh_per_km": np.nan,
+        "sum_piece_kwh_per_km": 0.0,
+    }
     if points is None:
         return row
     row["n_points"] = int(len(points))
@@ -213,6 +250,7 @@ def leg_energy(points: Optional[pd.DataFrame], model: lon.ModelParams, prep: Gps
 
 # --------------------------------------------------------------------------- use in the chain
 
+
 def fleet_fallback_kwh_per_km(leg_table: pd.DataFrame) -> float:
     """Mean kWh per km over all simulated pieces, the fill value of chapter 3
     (energy_sim_functions.py:310 averages the per-track values without distance weights)."""
@@ -223,11 +261,13 @@ def fleet_fallback_kwh_per_km(leg_table: pd.DataFrame) -> float:
 
 
 def leg_kwh_per_km_map(leg_table: pd.DataFrame) -> dict:
+    """Map leg_id to kWh per km for the legs whose status is ok."""
     ok = leg_table[leg_table["status"] == "ok"]
     return dict(zip(ok["leg_id"], ok["kwh_per_km"].astype(float)))
 
 
 # --------------------------------------------------------------------------- CLI
+
 
 def _path(value) -> Optional[Path]:
     if value in (None, ""):
@@ -237,6 +277,7 @@ def _path(value) -> Optional[Path]:
 
 
 def load_settings(cfg: dict):
+    """Return the longitudinal config block, the vehicle model and the GPS preparation of the config."""
     lcfg = cfg["energy"]["longitudinal"]
     model = lon.load_model_config(_path(lcfg["model_config"]))
     prep = gps_preparation_from_dict(lcfg["gps_preparation"])
@@ -244,6 +285,10 @@ def load_settings(cfg: dict):
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Command line entry point: compute the energy of every cached leg and write the leg table as CSV.
+
+    Refuses to write outside data/processed. Prints counts only. Returns 0.
+    """
     ap = argparse.ArgumentParser(description="Depot C energy per leg from cached telematics GPS tracks (no network).")
     ap.add_argument("--config", type=Path, default=ROOT / "configs" / "preprocessing" / "uk_depot_c.yaml")
     ap.add_argument("--out", type=Path, default=None, help="override energy.longitudinal.leg_energy")
@@ -264,7 +309,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         try:
             points = read_cached_points(cache_dir, leg.leg_id)
         except (OSError, EOFError, UnicodeDecodeError):
-            unreadable += 1    # a file the running GPS pull is still writing, picked up on the next run
+            unreadable += 1  # a file the running GPS pull is still writing, picked up on the next run
             continue
         row = leg_energy(points, model, prep)
         rows.append({"leg_id": leg.leg_id, "truck": leg.truck, "source": leg.source, **row})
@@ -272,13 +317,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     table.to_csv(out, index=False)
     ok = table[table["status"] == "ok"]
-    print(f"legs in window {len(legs)}, with cached track {len(table)}, modelled {len(ok)}, "
-          f"no model piece {int((table['status'] == 'no_model_piece').sum())}, unreadable (being written) "
-          f"{unreadable}")
+    print(
+        f"legs in window {len(legs)}, with cached track {len(table)}, modelled {len(ok)}, "
+        f"no model piece {int((table['status'] == 'no_model_piece').sum())}, unreadable (being written) "
+        f"{unreadable}"
+    )
     if len(ok):
-        print(f"km modelled {ok['km_ok'].sum():.0f} of {table['km_track'].sum():.0f} track km, "
-              f"fleet kWh/km {ok['energy_kwh_ok'].sum() / ok['km_ok'].sum():.4f}, "
-              f"piece mean (fallback) {fleet_fallback_kwh_per_km(table):.4f}")
+        print(
+            f"km modelled {ok['km_ok'].sum():.0f} of {table['km_track'].sum():.0f} track km, "
+            f"fleet kWh/km {ok['energy_kwh_ok'].sum() / ok['km_ok'].sum():.4f}, "
+            f"piece mean (fallback) {fleet_fallback_kwh_per_km(table):.4f}"
+        )
     print(f"wrote {out}")
     return 0
 

@@ -10,6 +10,7 @@ The script compares a depot's base run with its diesel-only counterfactual. It m
    or runs without the D54 fields (provenance rule 1),
 4. write a CSV and a short Markdown summary that names both run IDs.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -42,25 +43,70 @@ def _df(year):
 # Per stage, REVOL-E-TION items at the start of the stage (positive cost), the diesel items and
 # the ICET capital already at the base year, as the optimizer writes them.
 BASE = {
-    2025: dict(bet_capex=300.0, depot_capex=200.0, energy=100.0, bet_opex=20.0, mntex=10.0,
-               fuel=500.0, dmaint=100.0, icet=400.0, n_bet=1, n_icet=2),
-    2030: dict(bet_capex=900.0, depot_capex=50.0, energy=150.0, bet_opex=60.0, mntex=20.0,
-               fuel=0.0, dmaint=0.0, icet=0.0, n_bet=3, n_icet=0),
+    2025: dict(
+        bet_capex=300.0,
+        depot_capex=200.0,
+        energy=100.0,
+        bet_opex=20.0,
+        mntex=10.0,
+        fuel=500.0,
+        dmaint=100.0,
+        icet=400.0,
+        n_bet=1,
+        n_icet=2,
+    ),
+    2030: dict(
+        bet_capex=900.0,
+        depot_capex=50.0,
+        energy=150.0,
+        bet_opex=60.0,
+        mntex=20.0,
+        fuel=0.0,
+        dmaint=0.0,
+        icet=0.0,
+        n_bet=3,
+        n_icet=0,
+    ),
 }
 DIESEL = {
-    2025: dict(bet_capex=0.0, depot_capex=150.0, energy=80.0, bet_opex=0.0, mntex=8.0,
-               fuel=750.0, dmaint=150.0, icet=600.0, n_bet=0, n_icet=3),
-    2030: dict(bet_capex=0.0, depot_capex=10.0, energy=70.0, bet_opex=0.0, mntex=8.0,
-               fuel=700.0, dmaint=130.0, icet=500.0, n_bet=0, n_icet=3),
+    2025: dict(
+        bet_capex=0.0,
+        depot_capex=150.0,
+        energy=80.0,
+        bet_opex=0.0,
+        mntex=8.0,
+        fuel=750.0,
+        dmaint=150.0,
+        icet=600.0,
+        n_bet=0,
+        n_icet=3,
+    ),
+    2030: dict(
+        bet_capex=0.0,
+        depot_capex=10.0,
+        energy=70.0,
+        bet_opex=0.0,
+        mntex=8.0,
+        fuel=700.0,
+        dmaint=130.0,
+        icet=500.0,
+        n_bet=0,
+        n_icet=3,
+    ),
 }
 
 
 def _summary(path, v, with_vehicles):
-    rows = [("scenario", "npv", -(v["bet_capex"] + v["depot_capex"] + v["energy"] + v["bet_opex"] + v["mntex"])),
-            ("scenario", "mntex_dis", v["mntex"]),
-            ("pv", "capex_dis", v["depot_capex"] * 0.5), ("grid", "capex_dis", v["depot_capex"] * 0.3),
-            ("ess", "capex_dis", v["depot_capex"] * 0.2), ("dem", "capex_dis", 0.0), ("core", "capex_dis", 0.0),
-            ("grid", "opex_dis", v["energy"])]
+    rows = [
+        ("scenario", "npv", -(v["bet_capex"] + v["depot_capex"] + v["energy"] + v["bet_opex"] + v["mntex"])),
+        ("scenario", "mntex_dis", v["mntex"]),
+        ("pv", "capex_dis", v["depot_capex"] * 0.5),
+        ("grid", "capex_dis", v["depot_capex"] * 0.3),
+        ("ess", "capex_dis", v["depot_capex"] * 0.2),
+        ("dem", "capex_dis", 0.0),
+        ("core", "capex_dis", 0.0),
+        ("grid", "opex_dis", v["energy"]),
+    ]
     if with_vehicles:
         rows += [("vehicles", "capex_dis", v["bet_capex"]), ("vehicles", "opex_dis", v["bet_opex"])]
     pd.DataFrame(rows, columns=["block", "key", "stage"]).to_csv(path, index=False)
@@ -75,29 +121,50 @@ def _make_run(root, name, depot, data, chain, version="v1.1", sha="a" * 40, fiel
         _summary(rev / f"{rev.name}_summary.csv", v, with_vehicles=v["n_bet"] > 0)
         npv = -(v["bet_capex"] + v["depot_capex"] + v["energy"] + v["bet_opex"] + v["mntex"])
         npv_dis = npv * _df(year)
-        stage = {"stage_year": year, "status": "successful", "npv": npv, "npv_discounted": npv_dis,
-                 "discount_factor": _df(year), "fleet_size": 3, "fleet_electrified": v["n_bet"],
-                 "diesel_icet_count": v["n_icet"], "result_dir": f"/vm/runs/x/revoletion/{rev.name}"}
+        stage = {
+            "stage_year": year,
+            "status": "successful",
+            "npv": npv,
+            "npv_discounted": npv_dis,
+            "discount_factor": _df(year),
+            "fleet_size": 3,
+            "fleet_electrified": v["n_bet"],
+            "diesel_icet_count": v["n_icet"],
+            "result_dir": f"/vm/runs/x/revoletion/{rev.name}",
+        }
         diesel = v["fuel"] + v["dmaint"]
-        stage.update({"diesel_opex_discounted_eur": diesel,
-                      "npv_discounted_incl_diesel": npv_dis - diesel})
+        stage.update({"diesel_opex_discounted_eur": diesel, "npv_discounted_incl_diesel": npv_dis - diesel})
         if fields:
-            stage.update({"diesel_fuel_discounted_eur": v["fuel"],
-                          "diesel_maintenance_discounted_eur": v["dmaint"],
-                          "icet_capex_discounted_eur": v["icet"],
-                          "npv_discounted_tco": npv_dis - diesel - v["icet"],
-                          "fleet_annual_km": 300_000.0})
+            stage.update(
+                {
+                    "diesel_fuel_discounted_eur": v["fuel"],
+                    "diesel_maintenance_discounted_eur": v["dmaint"],
+                    "icet_capex_discounted_eur": v["icet"],
+                    "npv_discounted_tco": npv_dis - diesel - v["icet"],
+                    "fleet_annual_km": 300_000.0,
+                }
+            )
         stages[str(year)] = stage
     (folder / "multi_stage_results.json").write_text(json.dumps(stages), encoding="utf-8")
-    manifest = {"run_id": f"2026-10-20_{name}_{version}", "model_version": version, "git_sha": sha,
-                "depot": depot, "status": "done", "config_path": ", ".join(f"/vm/tandem/{c}" for c in chain),
-                "parameters": {"wacc": WACC, "stage_duration_years": 5}}
+    manifest = {
+        "run_id": f"2026-10-20_{name}_{version}",
+        "model_version": version,
+        "git_sha": sha,
+        "depot": depot,
+        "status": "done",
+        "config_path": ", ".join(f"/vm/tandem/{c}" for c in chain),
+        "parameters": {"wacc": WACC, "stage_duration_years": 5},
+    }
     (folder / "manifest.yaml").write_text(yaml.safe_dump(manifest), encoding="utf-8")
     return folder
 
 
-BASE_CHAIN = ["configs/base.yaml", "configs/depots/depot_a.yaml", "configs/sensitivity/co2_pathway_none.yaml",
-              "configs/sensitivity/diesel_opex_ets2.yaml"]
+BASE_CHAIN = [
+    "configs/base.yaml",
+    "configs/depots/depot_a.yaml",
+    "configs/sensitivity/co2_pathway_none.yaml",
+    "configs/sensitivity/diesel_opex_ets2.yaml",
+]
 CF_CHAIN = BASE_CHAIN + ["configs/scenarios/diesel_only.yaml"]
 
 
@@ -125,8 +192,12 @@ def test_totals_difference_and_percent(runs):
     assert result.saving_eur == pytest.approx(saving)
     assert result.saving_pct == pytest.approx(100.0 * saving / _tco(DIESEL))
     # The D41 figure without ICET capital is reported next to it.
-    incl = sum(v["fuel"] + v["dmaint"] + (v["bet_capex"] + v["depot_capex"] + v["energy"] + v["bet_opex"]
-                                         + v["mntex"]) * _df(y) for y, v in BASE.items())
+    incl = sum(
+        v["fuel"]
+        + v["dmaint"]
+        + (v["bet_capex"] + v["depot_capex"] + v["energy"] + v["bet_opex"] + v["mntex"]) * _df(y)
+        for y, v in BASE.items()
+    )
     assert result.base.incl_diesel_total == pytest.approx(incl)
 
 
@@ -138,8 +209,16 @@ def test_per_stage_breakdown_adds_up(runs):
     assert row["depot_capex_eur"] == pytest.approx(50.0 * _df(2030))
     assert row["energy_opex_eur"] == pytest.approx(150.0 * _df(2030))
     assert row["maintenance_fixed_eur"] == pytest.approx(20.0 * _df(2030))
-    items = ["bet_capex_eur", "icet_capex_eur", "depot_capex_eur", "energy_opex_eur", "bet_operating_eur",
-             "maintenance_fixed_eur", "diesel_fuel_eur", "diesel_maintenance_eur"]
+    items = [
+        "bet_capex_eur",
+        "icet_capex_eur",
+        "depot_capex_eur",
+        "energy_opex_eur",
+        "bet_operating_eur",
+        "maintenance_fixed_eur",
+        "diesel_fuel_eur",
+        "diesel_maintenance_eur",
+    ]
     for _, r in table.iterrows():
         assert sum(r[i] for i in items) == pytest.approx(r["tco_eur"])
     # Toll is not modelled in either run and is reported as such, never as zero cost.
@@ -205,8 +284,13 @@ def test_refuses_another_depot(tmp_path):
 def test_refuses_a_counterfactual_that_is_not_base_plus_diesel_only(tmp_path):
     mod = _module()
     base = _make_run(tmp_path, "depot_a_base", "depot_a", BASE, BASE_CHAIN)
-    cf = _make_run(tmp_path, "depot_a_diesel_only", "depot_a", DIESEL,
-                   BASE_CHAIN + ["configs/sensitivity/wacc_high.yaml", "configs/scenarios/diesel_only.yaml"])
+    cf = _make_run(
+        tmp_path,
+        "depot_a_diesel_only",
+        "depot_a",
+        DIESEL,
+        BASE_CHAIN + ["configs/sensitivity/wacc_high.yaml", "configs/scenarios/diesel_only.yaml"],
+    )
     with pytest.raises(mod.ProvenanceError):
         mod.compare(base, cf)
 
@@ -229,13 +313,15 @@ def test_refuses_runs_without_the_d54_fields(tmp_path):
 
 # --- D25: toll in both runs ------------------------------------------------------------------------
 
+
 def _add_toll(folder, toll_by_year):
     path = folder / "multi_stage_results.json"
     stages = json.loads(path.read_text(encoding="utf-8"))
     for year, (diesel, bet) in toll_by_year.items():
         s = stages[str(year)]
-        s.update({"toll_diesel_discounted_eur": diesel, "toll_bet_discounted_eur": bet,
-                  "toll_discounted_eur": diesel + bet})
+        s.update(
+            {"toll_diesel_discounted_eur": diesel, "toll_bet_discounted_eur": bet, "toll_discounted_eur": diesel + bet}
+        )
         s["npv_discounted_tco"] -= diesel + bet
     path.write_text(json.dumps(stages), encoding="utf-8")
 

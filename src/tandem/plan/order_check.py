@@ -76,9 +76,9 @@ SUMMARY_FILE = "order_check_summary.json"
 
 def _num(vid: str) -> int:
     try:
-        return int(vid[len("bev"):])
+        return int(vid[len("bev") :])
     except ValueError:
-        return 10 ** 9
+        return 10**9
 
 
 def _sorted_ids(ids) -> List[str]:
@@ -91,6 +91,7 @@ def set_key(ids) -> str:
 
 
 # --- settings ----------------------------------------------------------------------------------
+
 
 @dataclass
 class CheckSettings:
@@ -108,14 +109,20 @@ class CheckSettings:
 
     @classmethod
     def from_chain(cls, config_paths: Sequence[Path]) -> "CheckSettings":
+        """Merge the YAML config chain (last file wins) and read the ``vehicle_order_check`` block.
+
+        Raises ValueError if the block is absent, a key is missing or an unknown key is present.
+        """
         from .config_loader import deep_merge
+
         merged: Dict = {}
         for p in config_paths:
             merged = deep_merge(merged, yaml.safe_load(Path(p).read_text(encoding="utf-8")) or {})
         block = merged.get(CHECK_BLOCK)
         if not block:
-            raise ValueError(f"no '{CHECK_BLOCK}' block in the config chain, append "
-                             "configs/checks/vehicle_order_check.yaml")
+            raise ValueError(
+                f"no '{CHECK_BLOCK}' block in the config chain, append configs/checks/vehicle_order_check.yaml"
+            )
         missing = [f for f in cls.__dataclass_fields__ if f not in block]
         if missing:
             raise ValueError(f"{CHECK_BLOCK}: missing keys {missing}")
@@ -127,6 +134,7 @@ class CheckSettings:
 
 # --- the space ---------------------------------------------------------------------------------
 
+
 @dataclass
 class CandidateSpace:
     """Stage-1 sets the rules allow: `fixed` plus any `k` trucks of `pool`."""
@@ -137,16 +145,20 @@ class CandidateSpace:
 
     @property
     def size(self) -> int:
+        """Number of candidate sets, the binomial coefficient of the pool size over k."""
         return math.comb(len(self.pool), self.k)
 
     def contains(self, ids: Sequence[str]) -> bool:
+        """True if ``ids`` holds all fixed trucks plus exactly k further trucks, all from the pool."""
         s = set(ids)
         return set(self.fixed) <= s and len(s - set(self.fixed)) == self.k and (s - set(self.fixed)) <= set(self.pool)
 
     def make(self, chosen: Sequence[str]) -> List[str]:
+        """Return the candidate set made of the fixed trucks plus ``chosen``, sorted by truck ID."""
         return _sorted_ids(list(self.fixed) + list(chosen))
 
     def enumerate(self) -> List[List[str]]:
+        """Return every candidate set of the space."""
         return [self.make(c) for c in combinations(self.pool, self.k)]
 
     def sample(self, n: int, seed: int, exclude: Sequence[Sequence[str]] = ()) -> List[List[str]]:
@@ -168,8 +180,11 @@ class CandidateSpace:
 def _forced_this_stage(state: FleetState, stage_index: int) -> List[str]:
     """In-scope ICET trucks that age out at advance_stage(stage_index), by the rule of
     advance_stage itself (FleetState.icet_ages_out, D80 a)."""
-    return [vid for vid, st in state.states.items()
-            if st.powertrain != BET and state.icet_ages_out(vid, stage_index) and state.in_scope(vid)]
+    return [
+        vid
+        for vid, st in state.states.items()
+        if st.powertrain != BET and state.icet_ages_out(vid, stage_index) and state.in_scope(vid)
+    ]
 
 
 def candidate_space(state: FleetState, stage_index: int, target: int, respect_class_order: bool) -> CandidateSpace:
@@ -215,6 +230,7 @@ def production_set(state: FleetState, stage_index: int, target: int) -> List[str
 
 # --- evaluation of the solved sets -------------------------------------------------------------
 
+
 def rank_and_gap(costs: Dict[str, float], key: str) -> Tuple[int, float, float]:
     """Rank of `key` (1 = cheapest, ties share the rank), gap to the cheapest in EUR and in
     percent of the candidate's own cost (the D8 convention, decision D8)."""
@@ -227,8 +243,7 @@ def rank_and_gap(costs: Dict[str, float], key: str) -> Tuple[int, float, float]:
 
 def d8_verdict(gap_pct: float, gap_eur: float, threshold_pct: float, threshold_eur: float) -> str:
     """The D8 staffel applied as in D8: keep the rule only if the gap is below both thresholds."""
-    return ("below both thresholds" if gap_pct < threshold_pct and gap_eur < threshold_eur
-            else "above a threshold")
+    return "below both thresholds" if gap_pct < threshold_pct and gap_eur < threshold_eur else "above a threshold"
 
 
 def d64_bound(predicted_gap_eur: float, loo_mae_eur: float) -> float:
@@ -250,8 +265,13 @@ def d65_verdict(gain_eur: float, gain_pct: float, threshold_pct: float, threshol
     return "passed" if gain_eur < threshold_eur and gain_pct < threshold_pct else "not passed"
 
 
-def local_search_report(production: Sequence[str], neighbours: Sequence[Dict], costs: Dict[str, float],
-                        threshold_pct: float, threshold_eur: float) -> Dict:
+def local_search_report(
+    production: Sequence[str],
+    neighbours: Sequence[Dict],
+    costs: Dict[str, float],
+    threshold_pct: float,
+    threshold_eur: float,
+) -> Dict:
     """Evaluate the solved one-swap neighbourhood against the production set. `costs` holds the
     successful stage-1 costs by set_key. Gain = production cost minus swap cost (positive is an
     improvement), in percent of the production set's own cost (D8 convention). Verdict
@@ -260,29 +280,51 @@ def local_search_report(production: Sequence[str], neighbours: Sequence[Dict], c
     prod_cost = costs.get(set_key(production))
     solved = [n for n in neighbours if set_key(n["set"]) in costs]
     failed = [set_key(n["set"]) for n in neighbours if set_key(n["set"]) not in costs]
-    report: Dict = {"neighbourhood_size": len(neighbours), "solved": len(solved), "failed": len(failed),
-                    "failed_sets": failed, "best_swap": None, "n_improving": None,
-                    "d65_verdict": "not evaluable"}
+    report: Dict = {
+        "neighbourhood_size": len(neighbours),
+        "solved": len(solved),
+        "failed": len(failed),
+        "failed_sets": failed,
+        "best_swap": None,
+        "n_improving": None,
+        "d65_verdict": "not evaluable",
+    }
     if prod_cost is None or not solved:
         return report
     swaps = []
     for n in solved:
         cost = costs[set_key(n["set"])]
         gain = prod_cost - cost
-        swaps.append({"out": n["out"], "in": n["in"], "set": n["set"], "cost_eur": cost, "gain_eur": gain,
-                      "gain_pct": 100.0 * gain / prod_cost if prod_cost else 0.0})
+        swaps.append(
+            {
+                "out": n["out"],
+                "in": n["in"],
+                "set": n["set"],
+                "cost_eur": cost,
+                "gain_eur": gain,
+                "gain_pct": 100.0 * gain / prod_cost if prod_cost else 0.0,
+            }
+        )
     best = max(swaps, key=lambda w: (w["gain_eur"], -_num(w["out"]), -_num(w["in"])))
     verdict = d65_verdict(best["gain_eur"], best["gain_pct"], threshold_pct, threshold_eur)
     if failed and verdict == "passed":
         verdict = "incomplete"
-    report.update(best_swap=best, n_improving=sum(1 for w in swaps if w["gain_eur"] > 0), d65_verdict=verdict,
-                  production_cost_eur=prod_cost,
-                  improving_swaps=sorted((w for w in swaps if w["gain_eur"] > 0), key=lambda w: -w["gain_eur"]))
+    report.update(
+        best_swap=best,
+        n_improving=sum(1 for w in swaps if w["gain_eur"] > 0),
+        d65_verdict=verdict,
+        production_cost_eur=prod_cost,
+        improving_swaps=sorted((w for w in swaps if w["gain_eur"] > 0), key=lambda w: -w["gain_eur"]),
+    )
     return report
 
 
 @dataclass
 class SurrogateFit:
+    """Linear surrogate of stage-1 cost per vehicle set: intercept and coefficient per truck in EUR,
+    in-sample R^2, mean absolute leave-one-out error in EUR and the number of solved sets.
+    """
+
     intercept: float
     coefficients: Dict[str, float]
     r2: float
@@ -309,8 +351,13 @@ def fit_linear_surrogate(costs_by_set: Dict[Tuple[str, ...], float], pool: Seque
         mask = np.arange(len(sets)) != i
         b_i, *_ = np.linalg.lstsq(X[mask], y[mask], rcond=None)
         errors.append(abs(float(X[i] @ b_i) - y[i]))
-    return SurrogateFit(intercept=float(beta[0]), coefficients=dict(zip(pool, map(float, beta[1:]))),
-                        r2=r2, loo_mae=float(np.mean(errors)) if errors else float("nan"), n=len(sets))
+    return SurrogateFit(
+        intercept=float(beta[0]),
+        coefficients=dict(zip(pool, map(float, beta[1:]))),
+        r2=r2,
+        loo_mae=float(np.mean(errors)) if errors else float("nan"),
+        n=len(sets),
+    )
 
 
 def surrogate_best(fit: SurrogateFit, pool: Sequence[str], k: int) -> List[str]:
@@ -320,6 +367,7 @@ def surrogate_best(fit: SurrogateFit, pool: Sequence[str], k: int) -> List[str]:
 
 
 # --- solving (needs the solver, run by run-orchestrator) ---------------------------------------
+
 
 class StageOneEvaluator:
     """Solves stage 1 for one vehicle set through SequentialStageOptimizer's own methods.
@@ -340,24 +388,35 @@ class StageOneEvaluator:
         self.evaluations.mkdir(parents=True, exist_ok=True)
         config = MultiStageConfig.from_yaml_chain([str(p) for p in self.config_paths])
         if not config.fleet_replacement.diesel_opex_in_objective:
-            raise ValueError("M2 is defined with diesel in the plan costs (D8-R2, D55): the chain needs "
-                             "fleet_replacement.diesel_opex_in_objective true")
+            raise ValueError(
+                "M2 is defined with diesel in the plan costs (D8-R2, D55): the chain needs "
+                "fleet_replacement.diesel_opex_in_objective true"
+            )
         self.base = SequentialStageOptimizer(config, self.scenario, self.output, run_name="order_check")
         self.year = config.stages[0]
 
     @property
     def fleet_state(self) -> FleetState:
+        """Fleet state of the base optimizer."""
         return self.base.fleet_state
 
     def target(self) -> int:
+        """Number of trucks that stage 1 must electrify under the forced electrification rule."""
         from .fleet_state import forced_electrification_target
+
         return forced_electrification_target(0, len(self.base.config.stages), self.fleet_state.electrifiable_count)
 
     def copy_timeseries(self) -> None:
+        """Copy the timeseries/ folder next to the scenario template into the shared output folder."""
         source = self.scenario.parent.parent / "timeseries"
         shutil.copytree(source, self.output / "timeseries", dirs_exist_ok=True)
 
     def evaluate(self, ids: Sequence[str]) -> Dict:
+        """Solve stage 1 with the trucks ``ids`` electrified and return set, status, cost in EUR and the result.
+
+        The cost is the negated discounted TCO of the stage. The result is cached as evaluations/<set>.json and read
+        from there on a repeated call. The stage BEV logs are deleted after the solve.
+        """
         key = set_key(ids)
         cache = self.evaluations / f"{key}.json"
         if cache.exists():
@@ -389,6 +448,10 @@ class StageOneEvaluator:
         return out
 
     def evaluate_many(self, sets: Sequence[Sequence[str]], workers: int) -> Dict[str, Dict]:
+        """Evaluate several sets in parallel threads and return the results keyed by set key.
+
+        Duplicate sets are solved once. A failed solve is printed and left out of the result.
+        """
         out: Dict[str, Dict] = {}
         todo = []
         for s in sets:
@@ -422,11 +485,14 @@ class StageOneEvaluator:
         folder.mkdir(parents=True, exist_ok=True)
         shutil.copytree(self.output / "timeseries", folder / "timeseries", dirs_exist_ok=True)
         config = MultiStageConfig.from_yaml_chain([str(p) for p in self.config_paths])
-        opt = SequentialStageOptimizer(config, self.scenario, folder, run_name=f"order_check_{label}",
-                                       stage1_electrified_override=list(ids))
+        opt = SequentialStageOptimizer(
+            config, self.scenario, folder, run_name=f"order_check_{label}", stage1_electrified_override=list(ids)
+        )
         opt.optimize()
-        per_stage = {int(y): r.get("npv_discounted_tco", r.get("npv_discounted_incl_diesel"))
-                     for y, r in opt.stage_results.items()}
+        per_stage = {
+            int(y): r.get("npv_discounted_tco", r.get("npv_discounted_incl_diesel"))
+            for y, r in opt.stage_results.items()
+        }
         out = {
             "set": _sorted_ids(ids),
             "status": [r.get("status") for r in opt.stage_results.values()],
@@ -452,6 +518,12 @@ def plan_check(state: FleetState, target: int, settings: CheckSettings) -> Dict:
 
 
 def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Optional[str]) -> Dict:
+    """Run the stage-1 vehicle order check and return its summary dict.
+
+    Solves all candidate sets (enumeration) or a sample plus the surrogate best set (sampled), optionally the
+    one-swap neighbours of the production set and the full chains. Ranks the production set against the best
+    solved set and writes order_check_summary.json into the evaluator output folder.
+    """
     state = evaluator.fleet_state
     target = evaluator.target()
     plan = plan_check(state, target, settings)
@@ -459,10 +531,14 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
     prod, margin = plan["production"], plan["c2_margin"]
     for label, s in (("production", prod), ("c2_margin", margin)):
         if not space.contains(s):
-            raise AssertionError(f"the {label} set {s} is not in the candidate space, the space does "
-                                 "not describe the production rules")
-    print(f"order check: target {target}, space {space.size} sets ({plan['mode']}), "
-          f"production {prod}, c2_margin {margin}", flush=True)
+            raise AssertionError(
+                f"the {label} set {s} is not in the candidate space, the space does not describe the production rules"
+            )
+    print(
+        f"order check: target {target}, space {space.size} sets ({plan['mode']}), "
+        f"production {prod}, c2_margin {margin}",
+        flush=True,
+    )
     evaluator.copy_timeseries()
 
     if plan["mode"] == "enumeration":
@@ -474,8 +550,9 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
         sets = [prod, margin] + space.sample(settings.sample_size, settings.seed, exclude=[prod, margin])
         solved = evaluator.evaluate_many(sets, settings.workers)
         costs_by_tuple = {tuple(v["set"]): v["cost_eur"] for v in solved.values() if v["cost_eur"] is not None}
-        fit = fit_linear_surrogate({tuple(sorted(set(s) - set(space.fixed))): c
-                                    for s, c in costs_by_tuple.items()}, space.pool)
+        fit = fit_linear_surrogate(
+            {tuple(sorted(set(s) - set(space.fixed))): c for s, c in costs_by_tuple.items()}, space.pool
+        )
         surrogate_set = space.make(surrogate_best(fit, space.pool, space.k))
         solved.update(evaluator.evaluate_many([surrogate_set], 1))
 
@@ -489,8 +566,9 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
         solved.update(evaluator.evaluate_many([s for s in nb_sets if set_key(s) not in solved], settings.workers))
         sets = list(sets) + nb_sets
 
-    costs = {k: v["cost_eur"] for k, v in solved.items()
-             if v["cost_eur"] is not None and v.get("status") == "successful"}
+    costs = {
+        k: v["cost_eur"] for k, v in solved.items() if v["cost_eur"] is not None and v.get("status") == "successful"
+    }
     failed = sorted(set(solved) - set(costs)) + sorted({set_key(s) for s in sets} - set(solved))
     best_key = min(costs, key=costs.get)
 
@@ -499,18 +577,29 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
         if key not in costs:
             return {"set": _sorted_ids(ids), "solved": False}
         rank, gap, pct = rank_and_gap(costs, key)
-        return {"set": _sorted_ids(ids), "solved": True, "cost_eur": costs[key], "rank": rank,
-                "of": len(costs), "gap_eur": gap, "gap_pct": pct,
-                "d8_verdict": d8_verdict(pct, gap, settings.gap_threshold_pct, settings.gap_threshold_eur)}
+        return {
+            "set": _sorted_ids(ids),
+            "solved": True,
+            "cost_eur": costs[key],
+            "rank": rank,
+            "of": len(costs),
+            "gap_eur": gap,
+            "gap_pct": pct,
+            "d8_verdict": d8_verdict(pct, gap, settings.gap_threshold_pct, settings.gap_threshold_eur),
+        }
 
     production_report = report(prod)
     surrogate_report = None
     if fit is not None:
-        predicted_gap = (sum(fit.coefficients[v] for v in set(prod) - set(space.fixed))
-                         - sum(fit.coefficients[v] for v in set(surrogate_set) - set(space.fixed)))
+        predicted_gap = sum(fit.coefficients[v] for v in set(prod) - set(space.fixed)) - sum(
+            fit.coefficients[v] for v in set(surrogate_set) - set(space.fixed)
+        )
         bound = d64_bound(predicted_gap, fit.loo_mae)
         surrogate_report = {
-            "r2": fit.r2, "loo_mae_eur": fit.loo_mae, "n": fit.n, "best_set": surrogate_set,
+            "r2": fit.r2,
+            "loo_mae_eur": fit.loo_mae,
+            "n": fit.n,
+            "best_set": surrogate_set,
             "best_set_report": report(surrogate_set),
             "predicted_gap_production_eur": predicted_gap,
             "d64_bound_eur": bound,
@@ -520,13 +609,15 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
             bound_pct = 100.0 * bound / own if own else 0.0
             production_report["d64_bound_eur"] = bound
             production_report["d64_bound_pct"] = bound_pct
-            production_report["d64_verdict"] = d64_verdict(bound, bound_pct, settings.gap_threshold_pct,
-                                                           settings.gap_threshold_eur)
+            production_report["d64_verdict"] = d64_verdict(
+                bound, bound_pct, settings.gap_threshold_pct, settings.gap_threshold_eur
+            )
 
     local_search = None
     if neighbours is not None:
-        local_search = local_search_report(prod, neighbours, costs, settings.gap_threshold_pct,
-                                           settings.gap_threshold_eur)
+        local_search = local_search_report(
+            prod, neighbours, costs, settings.gap_threshold_pct, settings.gap_threshold_eur
+        )
         if production_report.get("solved"):
             production_report["d65_verdict"] = local_search["d65_verdict"]
 
@@ -543,18 +634,21 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
         "target": target,
         "space": {"fixed": space.fixed, "pool": space.pool, "k": space.k, "size": space.size},
         "mode": plan["mode"],
-        "cost_definition": ("-npv_discounted_tco of stage 1 (D57): REVOL-E-TION stage NPV minus diesel fuel "
-                            "and maintenance (D41 b) minus ICET capital (D54) minus diesel and BET toll with "
-                            "toll on (D25, tandem.plan.toll, the per-truck function of the D55 order), "
-                            "discounted to the base year. "
-                            "The whole fleet, class 3 and excluded trucks included."),
-        "rank_definition": ("enumeration: rank among all sets of the space. sampled: rank among the solved "
-                            "sets only (sample, surrogate optimum and, with local_search, the one-swap "
-                            "neighbourhood of the production set), and the gap is to the cheapest solved "
-                            "set, a lower bound of the gap to the true optimum. The surrogate is fitted on "
-                            "the sample only."),
-        "binding_verdict": ("d8" if plan["mode"] == "enumeration"
-                            else "d65" if local_search is not None else "d64"),
+        "cost_definition": (
+            "-npv_discounted_tco of stage 1 (D57): REVOL-E-TION stage NPV minus diesel fuel "
+            "and maintenance (D41 b) minus ICET capital (D54) minus diesel and BET toll with "
+            "toll on (D25, tandem.plan.toll, the per-truck function of the D55 order), "
+            "discounted to the base year. "
+            "The whole fleet, class 3 and excluded trucks included."
+        ),
+        "rank_definition": (
+            "enumeration: rank among all sets of the space. sampled: rank among the solved "
+            "sets only (sample, surrogate optimum and, with local_search, the one-swap "
+            "neighbourhood of the production set), and the gap is to the cheapest solved "
+            "set, a lower bound of the gap to the true optimum. The surrogate is fitted on "
+            "the sample only."
+        ),
+        "binding_verdict": ("d8" if plan["mode"] == "enumeration" else "d65" if local_search is not None else "d64"),
         "solved": len(costs),
         "failed": failed,
         "production": production_report,
@@ -562,8 +656,9 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
         "best_solved": report(solved[best_key]["set"]),
         "surrogate": surrogate_report,
         "local_search": local_search,
-        "ranking": sorted(({"set": solved[k]["set"], "cost_eur": c} for k, c in costs.items()),
-                          key=lambda r: r["cost_eur"]),
+        "ranking": sorted(
+            ({"set": solved[k]["set"], "cost_eur": c} for k, c in costs.items()), key=lambda r: r["cost_eur"]
+        ),
     }
 
     if settings.full_chains:
@@ -585,54 +680,81 @@ def run_check(evaluator: StageOneEvaluator, settings: CheckSettings, run_id: Opt
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command line entry of the order check, with --dry-run only the space and the sets of both rules.
+
+    Returns 0 if no set failed and the production set was solved, else 1.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("-c", "--config", nargs="+", required=True, help="config chain, last wins")
     ap.add_argument("-s", "--scenario", required=True, help="scenario template CSV")
     ap.add_argument("--output", required=True, help="output folder (runs/<variant>)")
     ap.add_argument("--run-id", default=None)
-    ap.add_argument("--dry-run", action="store_true",
-                    help="build the fleet state and print space, mode and the sets of both rules, no solve")
+    ap.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="build the fleet state and print space, mode and the sets of both rules, no solve",
+    )
     a = ap.parse_args(argv)
     paths = [Path(p).resolve() for p in a.config]
     settings = CheckSettings.from_chain(paths)
     output = Path(a.output).resolve()
     if a.dry_run:
         import tempfile
+
         with tempfile.TemporaryDirectory() as tmp:
             evaluator = StageOneEvaluator(paths, Path(a.scenario).resolve(), Path(tmp))
             target = evaluator.target()
             plan = plan_check(evaluator.fleet_state, target, settings)
             space = plan["space"]
-            print(json.dumps({
-                "fleet_size": evaluator.fleet_state.fleet_size,
-                "electrifiable_count": evaluator.fleet_state.electrifiable_count,
-                "target_stage1": target, "mode": plan["mode"],
-                "space": {"fixed": space.fixed, "pool": space.pool, "k": space.k, "size": space.size},
-                "production": plan["production"], "c2_margin": plan["c2_margin"],
-                "planned_solves": (space.size if plan["mode"] == "enumeration"
-                                   else min(space.size, settings.sample_size + 3)
-                                   + (space.k * (len(space.pool) - space.k) if settings.local_search else 0)),
-                "local_search_neighbours": (space.k * (len(space.pool) - space.k)
-                                            if plan["mode"] == "sampled" and settings.local_search else 0),
-                "full_chains": settings.full_chains,
-            }, indent=2))
+            print(
+                json.dumps(
+                    {
+                        "fleet_size": evaluator.fleet_state.fleet_size,
+                        "electrifiable_count": evaluator.fleet_state.electrifiable_count,
+                        "target_stage1": target,
+                        "mode": plan["mode"],
+                        "space": {"fixed": space.fixed, "pool": space.pool, "k": space.k, "size": space.size},
+                        "production": plan["production"],
+                        "c2_margin": plan["c2_margin"],
+                        "planned_solves": (
+                            space.size
+                            if plan["mode"] == "enumeration"
+                            else min(space.size, settings.sample_size + 3)
+                            + (space.k * (len(space.pool) - space.k) if settings.local_search else 0)
+                        ),
+                        "local_search_neighbours": (
+                            space.k * (len(space.pool) - space.k)
+                            if plan["mode"] == "sampled" and settings.local_search
+                            else 0
+                        ),
+                        "full_chains": settings.full_chains,
+                    },
+                    indent=2,
+                )
+            )
         return 0
     output.mkdir(parents=True, exist_ok=True)
     evaluator = StageOneEvaluator(paths, Path(a.scenario).resolve(), output)
     summary = run_check(evaluator, settings, a.run_id)
     p = summary["production"]
     if p.get("solved"):
-        print(f"\nproduction {p['set']}: rank {p['rank']} of {p['of']}, gap {p['gap_eur']:,.2f} EUR "
-              f"({p['gap_pct']:.4f} %), {p['d8_verdict']}")
+        print(
+            f"\nproduction {p['set']}: rank {p['rank']} of {p['of']}, gap {p['gap_eur']:,.2f} EUR "
+            f"({p['gap_pct']:.4f} %), {p['d8_verdict']}"
+        )
         if "d64_verdict" in p:
-            print(f"D64 bound (predicted gap + 2 x LOO-MAE) {p['d64_bound_eur']:,.2f} EUR "
-                  f"({p['d64_bound_pct']:.4f} %), {p['d64_verdict']}")
+            print(
+                f"D64 bound (predicted gap + 2 x LOO-MAE) {p['d64_bound_eur']:,.2f} EUR "
+                f"({p['d64_bound_pct']:.4f} %), {p['d64_verdict']}"
+            )
         ls = summary.get("local_search")
         if ls and ls.get("best_swap"):
             b = ls["best_swap"]
-            print(f"D65 local search: {ls['solved']} of {ls['neighbourhood_size']} swaps solved, best swap "
-                  f"{b['out']} -> {b['in']} gain {b['gain_eur']:,.2f} EUR ({b['gain_pct']:.4f} %), "
-                  f"{ls['n_improving']} improving, {ls['d65_verdict']} (binding)")
+            print(
+                f"D65 local search: {ls['solved']} of {ls['neighbourhood_size']} swaps solved, best swap "
+                f"{b['out']} -> {b['in']} gain {b['gain_eur']:,.2f} EUR ({b['gain_pct']:.4f} %), "
+                f"{ls['n_improving']} improving, {ls['d65_verdict']} (binding)"
+            )
     print(f"written {output / SUMMARY_FILE}")
     return 0 if not summary["failed"] and p.get("solved") else 1
 

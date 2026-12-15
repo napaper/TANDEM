@@ -71,6 +71,7 @@ cost line and its break-even km, and the disclaimer that the plan decides.
 ``cost_difference.svg`` / ``.png``: cost difference against annual km per truck, by class, with the zero line and
 the fleet mean cost line.
 """
+
 from __future__ import annotations
 
 import contextlib
@@ -85,20 +86,39 @@ from typing import Dict, List, Optional
 import numpy as np
 import pandas as pd
 
-DISCLAIMER = ("Screening only. The rank orders trucks by closed-form vehicle costs and the D37 classes. The plan "
-              "stage (tandem plan: stage LPs of the depot energy system plus the switching-year program) decides "
-              "which truck switches when.")
+DISCLAIMER = (
+    "Screening only. The rank orders trucks by closed-form vehicle costs and the D37 classes. The plan "
+    "stage (tandem plan: stage LPs of the depot energy system plus the switching-year program) decides "
+    "which truck switches when."
+)
 
-RANKING_COLUMNS = ("rank", "truck", "vehicle_id", "annual_km", "annual_energy_kwh", "electrification_class", "in_scope",
-                   "driving_days", "feasible_day_share_depot_only", "feasible_day_share_with_public_dc",
-                   "cost_difference_eur_per_year", "cost_difference_eur_per_km", "break_even_km", "plan_order",
-                   "tolled_share", "bet_capital_eur_per_year", "bet_operation_eur_per_year", "diesel_cost_eur_per_year",
-                   "toll_saving_eur_per_year", "ghg_quota_eur_per_year")
+RANKING_COLUMNS = (
+    "rank",
+    "truck",
+    "vehicle_id",
+    "annual_km",
+    "annual_energy_kwh",
+    "electrification_class",
+    "in_scope",
+    "driving_days",
+    "feasible_day_share_depot_only",
+    "feasible_day_share_with_public_dc",
+    "cost_difference_eur_per_year",
+    "cost_difference_eur_per_km",
+    "break_even_km",
+    "plan_order",
+    "tolled_share",
+    "bet_capital_eur_per_year",
+    "bet_operation_eur_per_year",
+    "diesel_cost_eur_per_year",
+    "toll_saving_eur_per_year",
+    "ghg_quota_eur_per_year",
+)
 
 APPROXIMATIONS = {
     "A1_energy": "BET energy priced at the depot grid energy price of the stage (public,opex_spec_g2s), grid draw = "
-                 "vehicle consumption / (depot charging x cell efficiency). No PV, storage, demand charge, grid "
-                 "extension or public charging price. Lower bound for trucks that need public DC.",
+    "vehicle consumption / (depot charging x cell efficiency). No PV, storage, demand charge, grid "
+    "extension or public charging price. Lower bound for trucks that need public DC.",
     "A2_charger": "One charge point per BET at bev,capex_fix_charger of the stage, not the plan's charging park.",
     "A3_timing": "New BET against new diesel truck at the stage start. Start ages and switching years not considered.",
 }
@@ -125,6 +145,7 @@ class StagePrices:
 
     @property
     def bet_price_eur(self) -> float:
+        """Purchase price of one BET in EUR: battery, glider and one charge point."""
         return self.battery_eur_per_wh * self.battery_wh + self.glider_eur + self.charger_eur
 
 
@@ -144,6 +165,10 @@ def stage_scenario(builder, column: str, year: int) -> pd.DataFrame:
 
 
 def stage_prices(df: pd.DataFrame, column: str, year: int, stage_years: float, wacc: float) -> StagePrices:
+    """Read the BET-side prices of the stage scenario `df` into StagePrices.
+
+    Raises when bev,ccr is not 1 or bev,ls is not a whole number of years.
+    """
     num = lambda b, k: float(_row(df, column, b, k))  # noqa: E731
     if num("bev", "ccr") != 1.0:
         raise NotImplementedError("bev,ccr != 1: the closed-form capital term mirrors REVOL-E-TION for ccr 1 only")
@@ -151,12 +176,20 @@ def stage_prices(df: pd.DataFrame, column: str, year: int, stage_years: float, w
     if ls != int(ls):
         raise ValueError(f"bev,ls must be whole years, got {ls}")
     return StagePrices(
-        year=year, stage_years=int(round(stage_years)), wacc=wacc, country=_row(df, column, "scenario", "country"),
-        battery_wh=num("bev", "size_storage_preexisting"), battery_eur_per_wh=num("bev", "capex_spec"),
-        glider_eur=num("bev", "capex_fix_glider"), charger_eur=num("bev", "capex_fix_charger"),
-        bet_ls_years=int(ls), mntex_fix_eur_per_year=num("bev", "mntex_fix_glider"),
-        mntex_spec_eur_per_wh_year=num("bev", "mntex_spec"), opex_dist_eur_per_km=num("bev", "opex_spec_dist"),
-        grid_energy_eur_per_wh=num("public", "opex_spec_g2s"), public_dc_eur_per_wh=num("bev", "opex_spec_ext_dc"),
+        year=year,
+        stage_years=int(round(stage_years)),
+        wacc=wacc,
+        country=_row(df, column, "scenario", "country"),
+        battery_wh=num("bev", "size_storage_preexisting"),
+        battery_eur_per_wh=num("bev", "capex_spec"),
+        glider_eur=num("bev", "capex_fix_glider"),
+        charger_eur=num("bev", "capex_fix_charger"),
+        bet_ls_years=int(ls),
+        mntex_fix_eur_per_year=num("bev", "mntex_fix_glider"),
+        mntex_spec_eur_per_wh_year=num("bev", "mntex_spec"),
+        opex_dist_eur_per_km=num("bev", "opex_spec_dist"),
+        grid_energy_eur_per_wh=num("public", "opex_spec_g2s"),
+        public_dc_eur_per_wh=num("bev", "opex_spec_ext_dc"),
     )
 
 
@@ -175,6 +208,7 @@ def annual_energy_kwh(log_path: Path, truck_ids: List[str], sim_duration_days: f
 
 # ------------------------------------------------------------------------------------------------ cost arithmetic
 
+
 @dataclass
 class CostModel:
     """The closed-form terms of one stage, a function of the annual km and energy of a truck."""
@@ -185,20 +219,24 @@ class CostModel:
     diesel_maintenance_eur_per_km: float
     icet_capex_eur: Optional[float]
     icet_ls_years: Optional[int]
-    toll_rates: Optional[tuple]        # (diesel EUR/km, BET EUR/km, diesel levy EUR/a, BET levy EUR/a)
+    toll_rates: Optional[tuple]  # (diesel EUR/km, BET EUR/km, diesel levy EUR/a, BET levy EUR/a)
     ghg_quota_eur_per_bet_year: float
-    grid_wh_per_vehicle_wh: float      # A1: grid draw per Wh of vehicle consumption
+    grid_wh_per_vehicle_wh: float  # A1: grid draw per Wh of vehicle consumption
 
     @property
     def annuity(self) -> float:
+        """Present value factor of 1 EUR per year over the stage, payments at year end."""
         from tandem.plan.diesel_opex import acc_discount_factor
 
         return acc_discount_factor(self.prices.stage_years, self.prices.wacc, occurs_at_begin=False)
 
     def terms(self, km: float, energy_kwh: float, tolled_share: float) -> Dict[str, float]:
         """Equivalent annual terms (EUR/a) for one truck. Each from the plan's own functions where it has one."""
-        from tandem.plan.diesel_opex import (acc_discount_factor, diesel_terms_by_vehicle,
-                                             icet_capex_for_stage_present_value)
+        from tandem.plan.diesel_opex import (
+            acc_discount_factor,
+            diesel_terms_by_vehicle,
+            icet_capex_for_stage_present_value,
+        )
         from tandem.plan.fleet_state import ICET
         from tandem.plan.ghg_quota import ghg_quota_savings_by_vehicle
         from tandem.plan.toll import toll_savings_by_vehicle
@@ -206,14 +244,31 @@ class CostModel:
         p = self.prices
         years, wacc = p.stage_years, p.wacc
         diesel = diesel_terms_by_vehicle(
-            {"t": ICET}, {"t": km}, self.diesel_rate_eur_per_km, years, wacc, 1.0,
-            self.diesel_maintenance_eur_per_year, self.icet_capex_eur, self.icet_ls_years,
-            maintenance_eur_per_km=self.diesel_maintenance_eur_per_km)["t"]
+            {"t": ICET},
+            {"t": km},
+            self.diesel_rate_eur_per_km,
+            years,
+            wacc,
+            1.0,
+            self.diesel_maintenance_eur_per_year,
+            self.icet_capex_eur,
+            self.icet_ls_years,
+            maintenance_eur_per_km=self.diesel_maintenance_eur_per_km,
+        )["t"]
         diesel_pv = diesel["diesel_opex_discounted_eur"] + (diesel["icet_capex_discounted_eur"] or 0.0)
         toll_pv = 0.0
         if self.toll_rates is not None:
-            toll_pv = toll_savings_by_vehicle({"t": km}, {"t": tolled_share}, self.toll_rates[0], self.toll_rates[1],
-                                              years, wacc, 1.0, self.toll_rates[2], self.toll_rates[3])["t"]
+            toll_pv = toll_savings_by_vehicle(
+                {"t": km},
+                {"t": tolled_share},
+                self.toll_rates[0],
+                self.toll_rates[1],
+                years,
+                wacc,
+                1.0,
+                self.toll_rates[2],
+                self.toll_rates[3],
+            )["t"]
         quota_pv = 0.0
         if self.ghg_quota_eur_per_bet_year:
             quota_pv = ghg_quota_savings_by_vehicle(["t"], self.ghg_quota_eur_per_bet_year, years, wacc, 1.0)["t"]
@@ -221,8 +276,9 @@ class CostModel:
         begin = acc_discount_factor(years, wacc, occurs_at_begin=True)
         end = acc_discount_factor(years, wacc, occurs_at_begin=False)
         energy_wh = energy_kwh * 1e3 * self.grid_wh_per_vehicle_wh
-        operation_pv = ((p.mntex_fix_eur_per_year + p.mntex_spec_eur_per_wh_year * p.battery_wh) * begin
-                        + (p.opex_dist_eur_per_km * km + energy_wh * p.grid_energy_eur_per_wh) * end)
+        operation_pv = (p.mntex_fix_eur_per_year + p.mntex_spec_eur_per_wh_year * p.battery_wh) * begin + (
+            p.opex_dist_eur_per_km * km + energy_wh * p.grid_energy_eur_per_wh
+        ) * end
         a = self.annuity
         out = {
             "bet_capital_eur_per_year": capital_pv / a,
@@ -231,10 +287,14 @@ class CostModel:
             "toll_saving_eur_per_year": toll_pv / a,
             "ghg_quota_eur_per_year": quota_pv / a,
         }
-        out["cost_difference_eur_per_year"] = (out["bet_capital_eur_per_year"] + out["bet_operation_eur_per_year"]
-                                               - out["diesel_cost_eur_per_year"] - out["toll_saving_eur_per_year"]
-                                               - out["ghg_quota_eur_per_year"])
-        out["plan_saving_pv_eur"] = diesel_pv + toll_pv + quota_pv   # what the plan's D55 order ranks by
+        out["cost_difference_eur_per_year"] = (
+            out["bet_capital_eur_per_year"]
+            + out["bet_operation_eur_per_year"]
+            - out["diesel_cost_eur_per_year"]
+            - out["toll_saving_eur_per_year"]
+            - out["ghg_quota_eur_per_year"]
+        )
+        out["plan_saving_pv_eur"] = diesel_pv + toll_pv + quota_pv  # what the plan's D55 order ranks by
         return out
 
     def line(self, km: float, energy_kwh: float, tolled_share: float):
@@ -270,13 +330,17 @@ def build_cost_model(cfg, prices: StagePrices, physics) -> CostModel:
     quota = getattr(cfg, "ghg_quota", None)
     quota_rate = quota.rate(year) if (quota is not None and quota.enabled and quota.applies_to(prices.country)) else 0.0
     return CostModel(
-        prices=prices, diesel_rate_eur_per_km=float(rate),
+        prices=prices,
+        diesel_rate_eur_per_km=float(rate),
         diesel_maintenance_eur_per_year=float(vm.diesel_eur_per_year(fr)),
         diesel_maintenance_eur_per_km=float(vm.diesel_rate_eur_per_km()),
         icet_capex_eur=ic.capex_for(year) if ic is not None else None,
         icet_ls_years=ic.ls_years if ic is not None else None,
-        toll_rates=((toll.diesel_rate(year), toll.bet_rate(year), toll.diesel_levy(year), toll.bet_levy(year))
-                    if toll is not None else None),
+        toll_rates=(
+            (toll.diesel_rate(year), toll.bet_rate(year), toll.diesel_levy(year), toll.bet_levy(year))
+            if toll is not None
+            else None
+        ),
         ghg_quota_eur_per_bet_year=float(quota_rate),
         grid_wh_per_vehicle_wh=physics.cell_per_consumption / physics.depot_to_cell,
     )
@@ -284,9 +348,17 @@ def build_cost_model(cfg, prices: StagePrices, physics) -> CostModel:
 
 # ------------------------------------------------------------------------------------------------------- ranking
 
-def rank_table(scores, annual_km: Dict[str, float], energy: Dict[str, float], shares: Optional[Dict[str, float]],
-               model: CostModel, scope: str, priority: str,
-               local_ids: Optional[Dict[str, object]] = None) -> pd.DataFrame:
+
+def rank_table(
+    scores,
+    annual_km: Dict[str, float],
+    energy: Dict[str, float],
+    shares: Optional[Dict[str, float]],
+    model: CostModel,
+    scope: str,
+    priority: str,
+    local_ids: Optional[Dict[str, object]] = None,
+) -> pd.DataFrame:
     """ranking.csv as a frame (columns in the module docstring). ``shares`` None: tolled shares unknown (no file),
     the costs use a share of zero and the tolled_share column stays empty."""
     from tandem.plan.fleet_state import FleetState
@@ -295,9 +367,16 @@ def rank_table(scores, annual_km: Dict[str, float], energy: Dict[str, float], sh
     shares = shares or {}
     fleet = FleetState(scores, 1, 1, scope=scope, priority=priority)
     if priority == "diesel_savings":
-        fleet.set_diesel_savings({0: {s.vehicle_id: model.terms(annual_km[s.vehicle_id], energy[s.vehicle_id],
-                                                                 shares.get(s.vehicle_id, 0.0))["plan_saving_pv_eur"]
-                                      for s in scores}})
+        fleet.set_diesel_savings(
+            {
+                0: {
+                    s.vehicle_id: model.terms(
+                        annual_km[s.vehicle_id], energy[s.vehicle_id], shares.get(s.vehicle_id, 0.0)
+                    )["plan_saving_pv_eur"]
+                    for s in scores
+                }
+            }
+        )
     order = {vid: i + 1 for i, vid in enumerate(fleet.stage_order(0))}
 
     rows = []
@@ -307,27 +386,48 @@ def rank_table(scores, annual_km: Dict[str, float], energy: Dict[str, float], sh
         terms = model.terms(km, kwh, share)
         _, slope, be = model.line(km, kwh, share)
         n = s.driving_days or 0
-        rows.append({
-            "truck": vid, "vehicle_id": (local_ids or {}).get(vid), "annual_km": km, "annual_energy_kwh": kwh,
-            "electrification_class": s.electrification_class, "in_scope": fleet.in_scope(vid), "driving_days": n,
-            "feasible_day_share_depot_only": (1.0 - s.depot_failed_days / n) if n else 1.0,
-            "feasible_day_share_with_public_dc": max(0.0, 1.0 - s.backup_failed_days / n) if n else 1.0,
-            "cost_difference_eur_per_year": terms["cost_difference_eur_per_year"],
-            "cost_difference_eur_per_km": slope, "break_even_km": be, "plan_order": order.get(vid),
-            "tolled_share": share if model.toll_rates is not None and shares_known else None,
-            **{k: terms[k] for k in ("bet_capital_eur_per_year", "bet_operation_eur_per_year",
-                                     "diesel_cost_eur_per_year", "toll_saving_eur_per_year", "ghg_quota_eur_per_year")},
-        })
+        rows.append(
+            {
+                "truck": vid,
+                "vehicle_id": (local_ids or {}).get(vid),
+                "annual_km": km,
+                "annual_energy_kwh": kwh,
+                "electrification_class": s.electrification_class,
+                "in_scope": fleet.in_scope(vid),
+                "driving_days": n,
+                "feasible_day_share_depot_only": (1.0 - s.depot_failed_days / n) if n else 1.0,
+                "feasible_day_share_with_public_dc": max(0.0, 1.0 - s.backup_failed_days / n) if n else 1.0,
+                "cost_difference_eur_per_year": terms["cost_difference_eur_per_year"],
+                "cost_difference_eur_per_km": slope,
+                "break_even_km": be,
+                "plan_order": order.get(vid),
+                "tolled_share": share if model.toll_rates is not None and shares_known else None,
+                **{
+                    k: terms[k]
+                    for k in (
+                        "bet_capital_eur_per_year",
+                        "bet_operation_eur_per_year",
+                        "diesel_cost_eur_per_year",
+                        "toll_saving_eur_per_year",
+                        "ghg_quota_eur_per_year",
+                    )
+                },
+            }
+        )
     df = pd.DataFrame(rows)
     num = df["truck"].str[3:].astype(int)
-    df = df.assign(_out=~df["in_scope"], _num=num).sort_values(
-        ["_out", "cost_difference_eur_per_year", "_num"]).drop(columns=["_out", "_num"])
+    df = (
+        df.assign(_out=~df["in_scope"], _num=num)
+        .sort_values(["_out", "cost_difference_eur_per_year", "_num"])
+        .drop(columns=["_out", "_num"])
+    )
     df.insert(0, "rank", range(1, len(df) + 1))
     df["plan_order"] = df["plan_order"].astype("Int64")
     return df.reset_index(drop=True)[list(RANKING_COLUMNS)]
 
 
 def summary(df: pd.DataFrame, model: CostModel, meta: Dict) -> Dict:
+    """Summary dict of the ranking: inputs, rates, class counts, totals and the cost line at the fleet mean."""
     mean_km = float(df["annual_km"].mean())
     mean_kwh = float(df["annual_energy_kwh"].mean())
     mean_share = float(df["tolled_share"].astype(float).mean()) if df["tolled_share"].notna().any() else 0.0
@@ -338,12 +438,23 @@ def summary(df: pd.DataFrame, model: CostModel, meta: Dict) -> Dict:
         "disclaimer": DISCLAIMER,
         "approximations": APPROXIMATIONS,
         "stage_prices": asdict(model.prices) | {"bet_price_eur": model.prices.bet_price_eur},
-        "diesel_rates": {"fuel_eur_per_km": model.diesel_rate_eur_per_km,
-                         "maintenance_eur_per_year": model.diesel_maintenance_eur_per_year,
-                         "maintenance_eur_per_km": model.diesel_maintenance_eur_per_km,
-                         "icet_capex_eur": model.icet_capex_eur, "icet_ls_years": model.icet_ls_years},
-        "toll_rates": (dict(zip(("diesel_eur_per_km", "bet_eur_per_km", "diesel_levy_eur_per_year",
-                                 "bet_levy_eur_per_year"), model.toll_rates)) if model.toll_rates else None),
+        "diesel_rates": {
+            "fuel_eur_per_km": model.diesel_rate_eur_per_km,
+            "maintenance_eur_per_year": model.diesel_maintenance_eur_per_year,
+            "maintenance_eur_per_km": model.diesel_maintenance_eur_per_km,
+            "icet_capex_eur": model.icet_capex_eur,
+            "icet_ls_years": model.icet_ls_years,
+        },
+        "toll_rates": (
+            dict(
+                zip(
+                    ("diesel_eur_per_km", "bet_eur_per_km", "diesel_levy_eur_per_year", "bet_levy_eur_per_year"),
+                    model.toll_rates,
+                )
+            )
+            if model.toll_rates
+            else None
+        ),
         "ghg_quota_eur_per_bet_year": model.ghg_quota_eur_per_bet_year,
         "grid_wh_per_vehicle_wh": model.grid_wh_per_vehicle_wh,
         "annuity_factor": model.annuity,
@@ -352,38 +463,76 @@ def summary(df: pd.DataFrame, model: CostModel, meta: Dict) -> Dict:
         "in_scope": int(df["in_scope"].sum()),
         "trucks_bet_cheaper": df.loc[df["cost_difference_eur_per_year"] < 0, "truck"].tolist(),
         "cost_difference_eur_per_year_total": float(df["cost_difference_eur_per_year"].sum()),
-        "fleet_mean_line": {"annual_km": mean_km, "annual_energy_kwh": mean_kwh, "tolled_share": mean_share,
-                            "intercept_eur_per_year": a0, "slope_eur_per_km": slope, "break_even_km": be},
+        "fleet_mean_line": {
+            "annual_km": mean_km,
+            "annual_energy_kwh": mean_kwh,
+            "tolled_share": mean_share,
+            "intercept_eur_per_year": a0,
+            "slope_eur_per_km": slope,
+            "break_even_km": be,
+        },
         "rank_order": df["truck"].tolist(),
         "plan_order": df.dropna(subset=["plan_order"]).sort_values("plan_order")["truck"].tolist(),
     }
 
 
 def figure(df: pd.DataFrame, summ: Dict, out_dir: Path) -> List[Path]:
+    """Plot the annual cost difference per truck against its annual km, by class, and save the figure.
+
+    Returns the paths of the written files.
+    """
     from tandem import figstyle as fs
 
     plt = fs.pyplot()
     fig, ax = fs.figure()
-    style = {1: dict(color=fs.BLUE, marker="o"), 2: dict(color=fs.ORANGE, marker="s"),
-             3: dict(color="white", marker="^")}
+    style = {
+        1: dict(color=fs.BLUE, marker="o"),
+        2: dict(color=fs.ORANGE, marker="s"),
+        3: dict(color="white", marker="^"),
+    }
     for cls, sub in df.groupby("electrification_class"):
         st = style.get(int(cls), dict(color="white", marker="D"))
-        ax.scatter(sub["annual_km"] / 1e3, sub["cost_difference_eur_per_year"] / 1e3, s=28, c=st["color"],
-                   marker=st["marker"], edgecolors=fs.INK, linewidths=fs.LW_AXIS, zorder=3, label=f"Class {int(cls)}")
+        ax.scatter(
+            sub["annual_km"] / 1e3,
+            sub["cost_difference_eur_per_year"] / 1e3,
+            s=28,
+            c=st["color"],
+            marker=st["marker"],
+            edgecolors=fs.INK,
+            linewidths=fs.LW_AXIS,
+            zorder=3,
+            label=f"Class {int(cls)}",
+        )
     # labels alternate above and below in the order of the cost difference, so near-twin trucks stay readable
     for i, (_, r) in enumerate(df.sort_values("cost_difference_eur_per_year").iterrows()):
-        ax.annotate(r["truck"], (r["annual_km"] / 1e3, r["cost_difference_eur_per_year"] / 1e3),
-                    xytext=(5, 4 if i % 2 else -11), textcoords="offset points", color=fs.INK)
+        ax.annotate(
+            r["truck"],
+            (r["annual_km"] / 1e3, r["cost_difference_eur_per_year"] / 1e3),
+            xytext=(5, 4 if i % 2 else -11),
+            textcoords="offset points",
+            color=fs.INK,
+        )
     line = summ["fleet_mean_line"]
     be = line["break_even_km"]
     xmax = max(float(df["annual_km"].max()) * 1.15, be * 1.1 if math.isfinite(be) else 0.0)
     xs = np.linspace(0, xmax, 50)
-    ax.plot(xs / 1e3, (line["intercept_eur_per_year"] + line["slope_eur_per_km"] * xs) / 1e3, color=fs.INK,
-            linestyle="--", linewidth=fs.LW_THIN, label="Fleet mean cost line")
+    ax.plot(
+        xs / 1e3,
+        (line["intercept_eur_per_year"] + line["slope_eur_per_km"] * xs) / 1e3,
+        color=fs.INK,
+        linestyle="--",
+        linewidth=fs.LW_THIN,
+        label="Fleet mean cost line",
+    )
     ax.axhline(0, color=fs.INK, linewidth=fs.LW_THIN)
     if math.isfinite(line["break_even_km"]) and line["break_even_km"] > 0:
-        ax.axvline(line["break_even_km"] / 1e3, color=fs.INK, linestyle=":", linewidth=fs.LW_THIN,
-                   label=f"Break-even {line['break_even_km'] / 1e3:,.0f}k km")
+        ax.axvline(
+            line["break_even_km"] / 1e3,
+            color=fs.INK,
+            linestyle=":",
+            linewidth=fs.LW_THIN,
+            label=f"Break-even {line['break_even_km'] / 1e3:,.0f}k km",
+        )
     ax.set_xlim(0, xmax / 1e3)
     ax.set_xlabel("Annual distance (1,000 km)")
     ax.set_ylabel("Cost difference BET minus diesel\n(1,000 EUR per year)")
@@ -395,8 +544,10 @@ def figure(df: pd.DataFrame, summ: Dict, out_dir: Path) -> List[Path]:
 
 # --------------------------------------------------------------------------------------------------------- driver
 
-def run_depot(depot, chain, log_path: Path, year: Optional[int], out_dir: Path, repo_root: Path,
-              figures: bool = True, warn=print) -> Dict:
+
+def run_depot(
+    depot, chain, log_path: Path, year: Optional[int], out_dir: Path, repo_root: Path, figures: bool = True, warn=print
+) -> Dict:
     """Stage 4 for one depot: classes, costs, ranking, outputs. Returns the summary. A missing tolled share file
     gives a warning, no toll saving and an empty tolled_share column."""
     from tandem.plan.diesel_opex import annual_km_from_bev_log
@@ -419,8 +570,13 @@ def run_depot(depot, chain, log_path: Path, year: Optional[int], out_dir: Path, 
     fr = cfg.fleet_replacement
 
     scores = compute_electrification_scores_optimizer_view(
-        log_path, num, physics, fr.max_infeasible_day_frac, backup="strict",
-        availability=cfg.demand_bev_log_availability)
+        log_path,
+        num,
+        physics,
+        fr.max_infeasible_day_frac,
+        backup="strict",
+        availability=cfg.demand_bev_log_availability,
+    )
     ids = [s.vehicle_id for s in scores]
     km = annual_km_from_bev_log(log_path, num, sim_days, dist_unit=cfg.demand_bev_log_dist_unit)
     energy = annual_energy_kwh(log_path, ids, sim_days)
@@ -450,15 +606,26 @@ def run_depot(depot, chain, log_path: Path, year: Optional[int], out_dir: Path, 
         except ValueError:
             return Path(p).name
 
-    meta = {"depot": depot.name, "variant": chain.name, "configs": [rel(p) for p in chain.configs],
-            "scenario_template": rel(chain.scenario), "bev_log": rel(log_path), "year": year,
-            "stage": f"{year} to {year + int(cfg.stage_duration_years)}", "wacc": cfg.wacc,
-            "sim_duration_days": sim_days, "electrification_scope": scope, "priority": priority,
-            "max_infeasible_day_frac": fr.max_infeasible_day_frac,
-            "availability": cfg.demand_bev_log_availability,
-            "classes_from": "tandem.plan.fleet_state.compute_electrification_scores_optimizer_view (backup strict)",
-            "depot_power_w": physics.depot_power_w, "public_dc_power_w": physics.ext_dc_power_w,
-            "battery_wh": physics.capacity_wh, "soc_window": [physics.soc_lo, physics.soc_hi]}
+    meta = {
+        "depot": depot.name,
+        "variant": chain.name,
+        "configs": [rel(p) for p in chain.configs],
+        "scenario_template": rel(chain.scenario),
+        "bev_log": rel(log_path),
+        "year": year,
+        "stage": f"{year} to {year + int(cfg.stage_duration_years)}",
+        "wacc": cfg.wacc,
+        "sim_duration_days": sim_days,
+        "electrification_scope": scope,
+        "priority": priority,
+        "max_infeasible_day_frac": fr.max_infeasible_day_frac,
+        "availability": cfg.demand_bev_log_availability,
+        "classes_from": "tandem.plan.fleet_state.compute_electrification_scores_optimizer_view (backup strict)",
+        "depot_power_w": physics.depot_power_w,
+        "public_dc_power_w": physics.ext_dc_power_w,
+        "battery_wh": physics.capacity_wh,
+        "soc_window": [physics.soc_lo, physics.soc_hi],
+    }
     summ = summary(df, model, meta)
 
     from tandem.figstyle import json_clean

@@ -21,9 +21,17 @@ from tests.test_d66_path_fleet import _reference_path, _scores, _state
 from tandem.plan.fleet_state import BET, ICET, FleetState
 from tandem.plan.timing.groups import BandRule, build_groups
 from tandem.plan.timing.path_fleet import PathFleetState
-from tandem.plan.timing.stage_eval import (CachedStageEvaluator, StageRequest, group_batch_evaluator,
-                                           inheritance_digest, inheritance_from_result, linked_result_keys,
-                                           lp_key, set_stage_snapshot, trucks_from_optimizer)
+from tandem.plan.timing.stage_eval import (
+    CachedStageEvaluator,
+    StageRequest,
+    group_batch_evaluator,
+    inheritance_digest,
+    inheritance_from_result,
+    linked_result_keys,
+    lp_key,
+    set_stage_snapshot,
+    trucks_from_optimizer,
+)
 
 INVESTABLE = [SimpleNamespace(name="pv"), SimpleNamespace(name="ess"), SimpleNamespace(name="grid")]
 CONFIG = SimpleNamespace(investable_blocks=INVESTABLE)
@@ -31,11 +39,20 @@ CONFIG = SimpleNamespace(investable_blocks=INVESTABLE)
 
 def _result(**over):
     """A synthetic parsed stage result with linked sizes and many fields the next stage never reads."""
-    r = {"status": "successful", "npv_discounted": -1.0e6, "npv_discounted_tco": -2.0e6,
-         "pv_size_total": 120_000.0, "ess_size_total": 0.0, "grid_size_total": None,
-         "grid_size_g2s": 300_000.0, "grid_size_s2g": 300_000.0, "pv_size_invest": 5.0,
-         "charging_park": {"points": {"50.0": 4, "150.0": 1}, "capex_eur": 123.0, "dedicated": ["bev1"]},
-         "co2_sim_kg": 1.0, "vehicles": [{"id": "bev0"}]}
+    r = {
+        "status": "successful",
+        "npv_discounted": -1.0e6,
+        "npv_discounted_tco": -2.0e6,
+        "pv_size_total": 120_000.0,
+        "ess_size_total": 0.0,
+        "grid_size_total": None,
+        "grid_size_g2s": 300_000.0,
+        "grid_size_s2g": 300_000.0,
+        "pv_size_invest": 5.0,
+        "charging_park": {"points": {"50.0": 4, "150.0": 1}, "capex_eur": 123.0, "dedicated": ["bev1"]},
+        "co2_sim_kg": 1.0,
+        "vehicles": [{"id": "bev0"}],
+    }
     r.update(over)
     return r
 
@@ -44,17 +61,28 @@ def _result(**over):
 
 
 def test_linked_keys_follow_the_investable_blocks():
-    assert linked_result_keys(CONFIG) == ("pv_size_total", "ess_size_total", "grid_size_total",
-                                          "grid_size_g2s", "grid_size_s2g")
+    assert linked_result_keys(CONFIG) == (
+        "pv_size_total",
+        "ess_size_total",
+        "grid_size_total",
+        "grid_size_g2s",
+        "grid_size_s2g",
+    )
 
 
 def test_inheritance_is_what_the_next_stage_reads():
     inh = inheritance_from_result(_result(), CONFIG)
-    assert inh == {"pv_size_total": 120_000.0, "ess_size_total": 0.0, "grid_size_total": None,
-                   "grid_size_g2s": 300_000.0, "grid_size_s2g": 300_000.0,
-                   "charging_park": {"points": {"150.0": 1, "50.0": 4}}}
+    assert inh == {
+        "pv_size_total": 120_000.0,
+        "ess_size_total": 0.0,
+        "grid_size_total": None,
+        "grid_size_g2s": 300_000.0,
+        "grid_size_s2g": 300_000.0,
+        "charging_park": {"points": {"150.0": 1, "50.0": 4}},
+    }
     assert inheritance_from_result(_result(charging_park=None), CONFIG)["charging_park"] is None
     import numpy as np
+
     assert inheritance_from_result(_result(pv_size_total=np.float64(120_000.0)), CONFIG) == inh
 
 
@@ -63,8 +91,12 @@ def test_cache_key_covers_the_inheritance():
     bets = ("bev1", "bev2")
     k = lp_key(2030, bets, inh, "chain")
     assert k == lp_key(2030, ("bev2", "bev1"), dict(reversed(list(inh.items()))), "chain")
-    for field, value in (("pv_size_total", 120_001.0), ("ess_size_total", 1.0), ("grid_size_g2s", 1.0),
-                         ("grid_size_s2g", 1.0)):
+    for field, value in (
+        ("pv_size_total", 120_001.0),
+        ("ess_size_total", 1.0),
+        ("grid_size_g2s", 1.0),
+        ("grid_size_s2g", 1.0),
+    ):
         assert lp_key(2030, bets, {**inh, field: value}, "chain") != k, field
     assert lp_key(2030, bets, {**inh, "charging_park": {"points": {"50.0": 5, "150.0": 1}}}, "chain") != k
     assert lp_key(2030, bets, {**inh, "charging_park": None}, "chain") != k
@@ -92,17 +124,23 @@ def test_reduced_inheritance_builds_the_same_stage_scenario(tmp_path):
 
     template = tmp_path / "depot" / "scenarios" / "base.csv"
     template.parent.mkdir(parents=True, exist_ok=True)
-    rows = TEMPLATE_ROWS + [("grid", "size_g2s_preexisting", "250000"), ("grid", "size_s2g_preexisting", "250000"),
-                           ("grid", "invest_g2s", "True"), ("grid", "size_g2s_max", "None"),
-                           ("grid", "invest_s2g", "equal"), ("grid", "size_s2g_max", "None")]
+    rows = TEMPLATE_ROWS + [
+        ("grid", "size_g2s_preexisting", "250000"),
+        ("grid", "size_s2g_preexisting", "250000"),
+        ("grid", "invest_g2s", "True"),
+        ("grid", "size_g2s_max", "None"),
+        ("grid", "invest_s2g", "equal"),
+        ("grid", "size_s2g_max", "None"),
+    ]
     pd.DataFrame(rows, columns=["block", "key", COL]).to_csv(template, index=False)
     cfg = _config(tmp_path)
     full = _result(charging_park=None)
     out = {}
     for label, prev in (("full", full), ("reduced", inheritance_from_result(full, cfg))):
         builder = ScenarioBuilder(template, cfg)
-        path = builder.create_stage_scenario(2030, tmp_path / f"{label}.csv", previous_stage_results=prev,
-                                             scenario_column=COL)
+        path = builder.create_stage_scenario(
+            2030, tmp_path / f"{label}.csv", previous_stage_results=prev, scenario_column=COL
+        )
         out[label] = pd.read_csv(path, dtype=object, keep_default_na=False)
     pd.testing.assert_frame_equal(out["full"], out["reduced"])
     row = out["reduced"][(out["reduced"]["block"] == "pv") & (out["reduced"]["key"] == "size_block_preexisting")]
@@ -132,9 +170,12 @@ class FakeSolver:
 
 def _reqs():
     inh = inheritance_from_result(_result(), CONFIG)
-    return [StageRequest(0, 2025, ("bev1",), None), StageRequest(0, 2025, ("bev1", "bev2"), None),
-            StageRequest(1, 2030, ("bev1", "bev2"), inh),
-            StageRequest(1, 2030, ("bev1", "bev2"), {**inh, "pv_size_total": 7.0})]
+    return [
+        StageRequest(0, 2025, ("bev1",), None),
+        StageRequest(0, 2025, ("bev1", "bev2"), None),
+        StageRequest(1, 2030, ("bev1", "bev2"), inh),
+        StageRequest(1, 2030, ("bev1", "bev2"), {**inh, "pv_size_total": 7.0}),
+    ]
 
 
 def test_evaluator_caches_by_key_and_on_disk(tmp_path):
@@ -187,8 +228,7 @@ def test_group_batch_evaluator_maps_counts_to_the_oldest_trucks(tmp_path):
 
 def test_failed_stage_is_infinite_cost_for_the_dp(tmp_path):
     gs = build_groups(_toy(), BandRule.single(), tie_break="annual_km_desc")
-    ev = CachedStageEvaluator(FakeSolver(fail_on=("bev3",)), tmp_path / "cache", chain="c", config=CONFIG,
-                              workers=1)
+    ev = CachedStageEvaluator(FakeSolver(fail_on=("bev3",)), tmp_path / "cache", chain="c", config=CONFIG, workers=1)
     out = group_batch_evaluator(gs, [2025, 2030, 2035], ev)([(0, (1, 0), None)])
     assert out[0][0] == math.inf
 
@@ -200,9 +240,13 @@ def _production_state(depot="depot_a"):
     trucks = depot_trucks(depot)
     data = load_fixture()["depots"][depot]
     cfg = base_config()
-    return FleetState(_scores(trucks), max_age_stages(float(cfg["fleet_replacement"]["icet_max_age_years"])),
-                      max_age_stages(float(data["bev_ls_years"])), scope=cfg["fleet_replacement"]["electrification_scope"],
-                      first_replacement_stage={t.vehicle_id: t.due_stage for t in trucks}), trucks
+    return FleetState(
+        _scores(trucks),
+        max_age_stages(float(cfg["fleet_replacement"]["icet_max_age_years"])),
+        max_age_stages(float(data["bev_ls_years"])),
+        scope=cfg["fleet_replacement"]["electrification_scope"],
+        first_replacement_stage={t.vehicle_id: t.due_stage for t in trucks},
+    ), trucks
 
 
 def test_snapshot_sets_exactly_the_state_trucks():
@@ -245,8 +289,11 @@ def test_trucks_from_optimizer_reads_the_production_state():
     prod, trucks = _production_state()
     km = {t.vehicle_id: t.annual_km for t in trucks}
     from tandem.plan.config_loader import VehicleStartAgeConfig
-    opt = SimpleNamespace(fleet_state=prod, _vehicle_km=km,
-                          config=SimpleNamespace(vehicle_start_age=VehicleStartAgeConfig.from_dict(
-                              base_config()["vehicle_start_age"])))
+
+    opt = SimpleNamespace(
+        fleet_state=prod,
+        _vehicle_km=km,
+        config=SimpleNamespace(vehicle_start_age=VehicleStartAgeConfig.from_dict(base_config()["vehicle_start_age"])),
+    )
     got = trucks_from_optimizer(opt)
     assert got == trucks

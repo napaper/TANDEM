@@ -161,8 +161,13 @@ def stage_costs(stage: Dict) -> Dict[str, Optional[float]]:
     toll = _num(stage.get("toll_discounted_eur")) or 0.0
     quota = _num(stage.get("ghg_quota_revenue_discounted_eur")) or 0.0
     tco = _num(stage.get("npv_discounted_tco"))
-    return {"system": None if lp is None else -lp, "diesel": d_opex + d_cap, "toll": toll, "quota": -quota,
-            "tco": None if tco is None else -tco}
+    return {
+        "system": None if lp is None else -lp,
+        "diesel": d_opex + d_cap,
+        "toll": toll,
+        "quota": -quota,
+        "tco": None if tco is None else -tco,
+    }
 
 
 def find_diesel_twin(run_dir: Path, manifest: Dict) -> Optional[Path]:
@@ -188,8 +193,15 @@ def truck_rows(stages: Dict[str, Dict], years: List[int], outputs_dir: Optional[
     """One row per truck: class, annual km, kWh/km, screening cost difference, switching year."""
     last = stages[str(years[-1])]
     ranking = {r.get("truck"): r for r in _read_csv(outputs_dir / "rank" / "ranking.csv")} if outputs_dir else {}
-    energy = (_read_json(outputs_dir / "electrify" / "electrify_report.json").get("energy", {})
-              .get("per_vehicle_kwh_per_km", {})) if outputs_dir else {}
+    energy = (
+        (
+            _read_json(outputs_dir / "electrify" / "electrify_report.json")
+            .get("energy", {})
+            .get("per_vehicle_kwh_per_km", {})
+        )
+        if outputs_dir
+        else {}
+    )
     rows = []
     for v in last.get("vehicles", []) or []:
         tid = v.get("id")
@@ -201,9 +213,18 @@ def truck_rows(stages: Dict[str, Dict], years: List[int], outputs_dir: Optional[
                 break
         r = ranking.get(tid, {})
         vid = r.get("vehicle_id") or ""
-        rows.append({"id": tid, "vehicle": vid, "class": v.get("class"), "in_scope": v.get("in_scope"),
-                     "km": _num(v.get("annual_km")), "kwh_km": _num(energy.get(str(vid))) if vid else None,
-                     "dcost": _num(r.get("cost_difference_eur_per_year")), "switch": switch})
+        rows.append(
+            {
+                "id": tid,
+                "vehicle": vid,
+                "class": v.get("class"),
+                "in_scope": v.get("in_scope"),
+                "km": _num(v.get("annual_km")),
+                "kwh_km": _num(energy.get(str(vid))) if vid else None,
+                "dcost": _num(r.get("cost_difference_eur_per_year")),
+                "switch": switch,
+            }
+        )
     rows.sort(key=lambda r: (r["switch"] is None, r["switch"] or 0, r["class"] or 9, str(r["id"])))
     return rows
 
@@ -218,6 +239,7 @@ def _nice_max(value: float) -> float:
     if value <= 0:
         return 1.0
     import math
+
     exp = 10 ** math.floor(math.log10(value))
     for m in (1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10):
         if m * exp >= value:
@@ -227,6 +249,7 @@ def _nice_max(value: float) -> float:
 
 def _nice_step(span: float, target: int = 4) -> float:
     import math
+
     raw = span / max(target, 1)
     exp = 10 ** math.floor(math.log10(raw)) if raw > 0 else 1.0
     for m in (1, 2, 2.5, 5, 10):
@@ -238,6 +261,7 @@ def _nice_step(span: float, target: int = 4) -> float:
 def _axis(vmin: float, vmax: float, target: int = 4) -> Tuple[float, float, List[float]]:
     """Rounded axis limits and ticks on steps of 1, 2, 2.5 or 5 times a power of ten."""
     import math
+
     step = _nice_step((vmax - min(vmin, 0.0)) or 1.0, target)
     hi = math.ceil(vmax / step) * step
     lo = min(vmin, 0.0) * 1.25 if vmin > -step else math.floor(vmin / step) * step
@@ -277,8 +301,10 @@ def svg_cumulative(years: List[int], bet: List[Optional[float]], diesel: Optiona
 
     def path(vals, color, dash=""):
         pts = " ".join(f"{x(i):.1f},{y(v / 1e6):.1f}" for i, v in enumerate(vals))
-        return (f"<polyline points='{pts}' fill='none' stroke='{color}' stroke-width='2.5' "
-                f"stroke-linejoin='round' stroke-linecap='round' {dash}/>")
+        return (
+            f"<polyline points='{pts}' fill='none' stroke='{color}' stroke-width='2.5' "
+            f"stroke-linejoin='round' stroke-linecap='round' {dash}/>"
+        )
 
     if cum_d:
         top = [f"{x(i):.1f},{y(v / 1e6):.1f}" for i, v in enumerate(cum_d)]
@@ -290,13 +316,19 @@ def svg_cumulative(years: List[int], bet: List[Optional[float]], diesel: Optiona
         tip = f"after stage {yr}\nElectrification path {cum_b[i] / 1e6:,.2f} M EUR"
         if cum_d:
             tip += f"\nDiesel fleet {cum_d[i] / 1e6:,.2f} M EUR"
-        out.append(f"<rect x='{x(i) - 22:.1f}' y='{T}' width='44' height='{H - B - T}' fill='transparent' "
-                   f"data-tip='{_e(tip)}'/>")
-        out.append(f"<circle cx='{x(i):.1f}' cy='{y(cum_b[i] / 1e6):.1f}' r='4' fill='var(--bet)' "
-                   f"stroke='var(--card)' stroke-width='2' pointer-events='none'/>")
+        out.append(
+            f"<rect x='{x(i) - 22:.1f}' y='{T}' width='44' height='{H - B - T}' fill='transparent' "
+            f"data-tip='{_e(tip)}'/>"
+        )
+        out.append(
+            f"<circle cx='{x(i):.1f}' cy='{y(cum_b[i] / 1e6):.1f}' r='4' fill='var(--bet)' "
+            f"stroke='var(--card)' stroke-width='2' pointer-events='none'/>"
+        )
         if cum_d:
-            out.append(f"<circle cx='{x(i):.1f}' cy='{y(cum_d[i] / 1e6):.1f}' r='4' fill='var(--diesel)' "
-                       f"stroke='var(--card)' stroke-width='2' pointer-events='none'/>")
+            out.append(
+                f"<circle cx='{x(i):.1f}' cy='{y(cum_d[i] / 1e6):.1f}' r='4' fill='var(--diesel)' "
+                f"stroke='var(--card)' stroke-width='2' pointer-events='none'/>"
+            )
     xe = x(len(years) - 1) + 12
     yb = y(cum_b[-1] / 1e6)
     if cum_d:
@@ -333,10 +365,14 @@ def svg_fleet(years: List[int], fleets: List[List[str]]) -> str:
                 r, c = divmod(k, cols)
                 yy = (rows - 1 - r) * cell * 1.25
                 color = "var(--bet)" if p == "bet" else "var(--diesel)"
-                out.append(f"<rect x='{x0 + c * cell * 1.25:.1f}' y='{yy:.1f}' width='{cell:.1f}' height='{cell:.1f}' "
-                           f"rx='3' fill='{color}' opacity='{1 if p == 'bet' else 0.55}'/>")
-            out.append(f"<rect x='{10 + i * col_w:.1f}' y='0' width='{col_w:.1f}' height='{H - 22:.0f}' "
-                       f"fill='transparent' data-tip='{_e(f'{yr}: {bet} of {len(fl)} battery electric')}'/>")
+                out.append(
+                    f"<rect x='{x0 + c * cell * 1.25:.1f}' y='{yy:.1f}' width='{cell:.1f}' height='{cell:.1f}' "
+                    f"rx='3' fill='{color}' opacity='{1 if p == 'bet' else 0.55}'/>"
+                )
+            out.append(
+                f"<rect x='{10 + i * col_w:.1f}' y='0' width='{col_w:.1f}' height='{H - 22:.0f}' "
+                f"fill='transparent' data-tip='{_e(f'{yr}: {bet} of {len(fl)} battery electric')}'/>"
+            )
             out.append(f"<text x='{10 + (i + 0.5) * col_w:.1f}' y='{H - 6:.0f}' text-anchor='middle'>{yr}</text>")
         out.append("</svg>")
         return "".join(out)
@@ -348,10 +384,14 @@ def svg_fleet(years: List[int], fleets: List[List[str]]) -> str:
         bet = sum(1 for p in fl if p == "bet")
         x0 = 50 + i * col_w + col_w * 0.2
         w = col_w * 0.6
-        out.append(f"<rect x='{x0:.1f}' y='{y(len(fl)):.1f}' width='{w:.1f}' height='{y(bet) - y(len(fl)) - 2:.1f}' "
-                   f"rx='4' fill='var(--diesel)' opacity='0.55'/>")
-        out.append(f"<rect x='{x0:.1f}' y='{y(bet):.1f}' width='{w:.1f}' height='{y(0) - y(bet):.1f}' rx='4' "
-                   f"fill='var(--bet)' data-tip='{_e(f'{yr}: {bet} of {len(fl)} battery electric')}'/>")
+        out.append(
+            f"<rect x='{x0:.1f}' y='{y(len(fl)):.1f}' width='{w:.1f}' height='{y(bet) - y(len(fl)) - 2:.1f}' "
+            f"rx='4' fill='var(--diesel)' opacity='0.55'/>"
+        )
+        out.append(
+            f"<rect x='{x0:.1f}' y='{y(bet):.1f}' width='{w:.1f}' height='{y(0) - y(bet):.1f}' rx='4' "
+            f"fill='var(--bet)' data-tip='{_e(f'{yr}: {bet} of {len(fl)} battery electric')}'/>"
+        )
         out.append(f"<text x='{x0 + w / 2:.1f}' y='{H - 6}' text-anchor='middle'>{yr}</text>")
     out.append(f"<text x='0' y='{y(n) + 10:.0f}' class='lab'>{n}</text></svg>")
     return "".join(out)
@@ -374,10 +414,13 @@ def svg_mini_bars(years: List[int], values: List[Optional[float]], unit: str, di
         w = bw * 0.64
         tip = f"{yr}: {_f(v, digits)} {unit}" + (f"\nadded {_f(v - prev, digits)} {unit}" if added and i > 0 else "")
         if h > 0:
-            out.append(f"<path d='M{x0:.1f},{y(0):.1f} v{-max(h - 3, 0):.1f} q0,-3 3,-3 h{w - 6:.1f} q3,0 3,3 "
-                       f"v{max(h - 3, 0):.1f} z' fill='var(--bet)' opacity='{1 if (added or i == 0) else 0.45}'/>")
-        out.append(f"<rect x='{i * bw:.1f}' y='0' width='{bw:.1f}' height='{H - B}' fill='transparent' "
-                   f"data-tip='{_e(tip)}'/>")
+            out.append(
+                f"<path d='M{x0:.1f},{y(0):.1f} v{-max(h - 3, 0):.1f} q0,-3 3,-3 h{w - 6:.1f} q3,0 3,3 "
+                f"v{max(h - 3, 0):.1f} z' fill='var(--bet)' opacity='{1 if (added or i == 0) else 0.45}'/>"
+            )
+        out.append(
+            f"<rect x='{i * bw:.1f}' y='0' width='{bw:.1f}' height='{H - B}' fill='transparent' data-tip='{_e(tip)}'/>"
+        )
         if i in (0, len(years) - 1):
             out.append(f"<text x='{x0 + w / 2:.1f}' y='{H - 4}' text-anchor='middle'>{yr}</text>")
         prev = v
@@ -399,8 +442,11 @@ def svg_cost_stack(years: List[int], costs: List[Dict[str, Optional[float]]]) ->
         out.append(f"<line x1='{L}' x2='{W}' y1='{y(tv):.1f}' y2='{y(tv):.1f}' stroke='var(--grid)'/>")
         out.append(f"<text x='{L - 8}' y='{y(tv) + 4:.1f}' text-anchor='end'>{_tick(tv)}</text>")
     out.append(f"<line x1='{L}' x2='{W}' y1='{y(0):.1f}' y2='{y(0):.1f}' stroke='var(--ink2)' stroke-width='1'/>")
-    parts = [("system", "var(--bet)", "Energy system and battery electric trucks"),
-             ("diesel", "var(--diesel)", "Diesel trucks"), ("toll", "var(--toll)", "Toll")]
+    parts = [
+        ("system", "var(--bet)", "Energy system and battery electric trucks"),
+        ("diesel", "var(--diesel)", "Diesel trucks"),
+        ("toll", "var(--toll)", "Toll"),
+    ]
     for i, (yr, c) in enumerate(zip(years, costs)):
         x0 = L + i * bw + bw * 0.3
         w = bw * 0.4
@@ -410,35 +456,56 @@ def svg_cost_stack(years: List[int], costs: List[Dict[str, Optional[float]]]) ->
             v = (c[key] or 0.0) / 1e6
             if v > 0:
                 h = y(base) - y(base + v)
-                out.append(f"<rect x='{x0:.1f}' y='{y(base + v) + 1:.1f}' width='{w:.1f}' "
-                           f"height='{max(h - 2, 0.5):.1f}' "
-                           f"rx='3' fill='{color}'/>")
+                out.append(
+                    f"<rect x='{x0:.1f}' y='{y(base + v) + 1:.1f}' width='{w:.1f}' "
+                    f"height='{max(h - 2, 0.5):.1f}' "
+                    f"rx='3' fill='{color}'/>"
+                )
             tip.append(f"{label} {v:,.2f}")
             base += v
         q = c["quota"] / 1e6
         if q < 0:
-            out.append(f"<rect x='{x0:.1f}' y='{y(0) + 1:.1f}' width='{w:.1f}' "
-                       f"height='{max(y(q) - y(0) - 1, 0.5):.1f}' "
-                       f"rx='3' fill='var(--quota)'/>")
+            out.append(
+                f"<rect x='{x0:.1f}' y='{y(0) + 1:.1f}' width='{w:.1f}' "
+                f"height='{max(y(q) - y(0) - 1, 0.5):.1f}' "
+                f"rx='3' fill='var(--quota)'/>"
+            )
         tip.append(f"GHG quota revenue {q:,.2f}")
         tip.append(f"Stage total {(c['tco'] or 0) / 1e6:,.2f} M EUR")
-        out.append(f"<rect x='{L + i * bw:.1f}' y='{T}' width='{bw:.1f}' height='{H - B - T}' fill='transparent' "
-                   f"data-tip='{_e(chr(10).join(tip))}'/>")
-        out.append(f"<text x='{x0 + w / 2:.1f}' y='{y(base) - 6:.1f}' text-anchor='middle' class='lab'>"
-                   f"{(c['tco'] or 0) / 1e6:,.2f}</text>")
+        out.append(
+            f"<rect x='{L + i * bw:.1f}' y='{T}' width='{bw:.1f}' height='{H - B - T}' fill='transparent' "
+            f"data-tip='{_e(chr(10).join(tip))}'/>"
+        )
+        out.append(
+            f"<text x='{x0 + w / 2:.1f}' y='{y(base) - 6:.1f}' text-anchor='middle' class='lab'>"
+            f"{(c['tco'] or 0) / 1e6:,.2f}</text>"
+        )
         out.append(f"<text x='{x0 + w / 2:.1f}' y='{H - 8}' text-anchor='middle'>{yr}</text>")
     out.append("<text x='0' y='12'>M EUR</text></svg>")
     return "".join(out)
 
 
 def _legend(items: Sequence[Tuple[str, str]]) -> str:
-    return "<div class='legend'>" + "".join(f"<span><i style='background:{c}'></i>{_e(t)}</span>" for c, t in items) \
+    return (
+        "<div class='legend'>"
+        + "".join(f"<span><i style='background:{c}'></i>{_e(t)}</span>" for c, t in items)
         + "</div>"
+    )
 
 
 # --------------------------------------------------------------------------- page
-def build_overview(run_dir: Path, depot: Optional[str] = None, label: Optional[str] = None,
-                   outputs_root: Optional[Path] = None, report_name: str = "report.html") -> str:
+def build_overview(
+    run_dir: Path,
+    depot: Optional[str] = None,
+    label: Optional[str] = None,
+    outputs_root: Optional[Path] = None,
+    report_name: str = "report.html",
+) -> str:
+    """Return the HTML of the run overview page of `run_dir`, with the stage outputs of the depot.
+
+    The depot is derived from the run when not given. Stage outputs are read below `outputs_root/<depot>`,
+    by default outputs/ of the repository.
+    """
     from tandem.depots import ROOT
 
     from . import stages as stage_sections
@@ -457,27 +524,41 @@ def build_overview(run_dir: Path, depot: Optional[str] = None, label: Optional[s
     runtime = _num(manifest.get("runtime_s"))
     years = sorted(int(y) for y in stages) if stages else []
 
-    head = (f"<p class='over'>TANDEM run overview</p><h1>{_e(shown)}</h1>"
-            f"<p class='meta'>Variant <b>{_e(variant)}</b>, run <code>{_e(run_id)}</code>, solver {_e(solver)}"
-            + (f", {runtime / 60:.1f} min" if runtime else "") + "</p>")
-    note = ("<div class='note'><b>Synthetic example.</b> The trucks, the site and the building load are invented "
+    head = (
+        f"<p class='over'>TANDEM run overview</p><h1>{_e(shown)}</h1>"
+        f"<p class='meta'>Variant <b>{_e(variant)}</b>, run <code>{_e(run_id)}</code>, solver {_e(solver)}"
+        + (f", {runtime / 60:.1f} min" if runtime else "")
+        + "</p>"
+    )
+    note = (
+        (
+            "<div class='note'><b>Synthetic example.</b> The trucks, the site and the building load are invented "
             "and the simulated period is four weeks. The page shows how TANDEM works, its numbers are no results."
-            "</div>") if illustrative or depot == "example" else ""
+            "</div>"
+        )
+        if illustrative or depot == "example"
+        else ""
+    )
     if not years:
-        return _page(shown, head + note + "<div class='card'><h2>No stage results in this run</h2>"
-                     f"<p class='q'>See <a href='{_e(report_name)}'>the technical report</a>.</p></div>")
+        return _page(
+            shown,
+            head + note + "<div class='card'><h2>No stage results in this run</h2>"
+            f"<p class='q'>See <a href='{_e(report_name)}'>the technical report</a>.</p></div>",
+        )
 
     configured = (manifest.get("parameters", {}) or {}).get("stages")
     totals = summarise(run_all_checks(stages, configured))
     solved = sum(1 for y in years if stages[str(y)].get("status") == "successful")
     pill_ok = "<span class='ok'>&#10003;</span>"
     pill_no = "<span class='no'>&#10007;</span>"
-    pills = ("<div class='pills'>"
-             f"<span class='pill'>{pill_ok if solved == len(years) else pill_no}<b>{solved} of {len(years)}</b> "
-             "stages solved</span>"
-             f"<span class='pill'>{pill_ok if totals.get('fail', 0) == 0 else pill_no}<b>{totals.get('pass', 0)}</b> "
-             f"checks passed, <b>{totals.get('fail', 0)}</b> failed, {totals.get('skip', 0)} not evaluable</span>"
-             f"<span class='pill'>{years[0]} to {years[-1] + 4}, six five-year stages</span></div>")
+    pills = (
+        "<div class='pills'>"
+        f"<span class='pill'>{pill_ok if solved == len(years) else pill_no}<b>{solved} of {len(years)}</b> "
+        "stages solved</span>"
+        f"<span class='pill'>{pill_ok if totals.get('fail', 0) == 0 else pill_no}<b>{totals.get('pass', 0)}</b> "
+        f"checks passed, <b>{totals.get('fail', 0)}</b> failed, {totals.get('skip', 0)} not evaluable</span>"
+        f"<span class='pill'>{years[0]} to {years[-1] + 4}, six five-year stages</span></div>"
+    )
 
     costs = [stage_costs(stages[str(y)]) for y in years]
     tco = sum((c["tco"] or 0.0) for c in costs)
@@ -500,30 +581,36 @@ def build_overview(run_dir: Path, depot: Optional[str] = None, label: Optional[s
     if twin_tco:
         gap = tco - twin_tco
         gap_txt = f"{_signed_meur(gap)}<small>M EUR</small>"
-        gap_sub = (f"{100 * gap / twin_tco:+.1f} % of the diesel fleet's cost, ".replace("-", MINUS)
-                   + ("electrification is cheaper" if gap < 0 else "electrification is dearer"))
+        gap_sub = f"{100 * gap / twin_tco:+.1f} % of the diesel fleet's cost, ".replace("-", MINUS) + (
+            "electrification is cheaper" if gap < 0 else "electrification is dearer"
+        )
     kp = manifest.get("kpis") or {}
     co2_b = _num(kp.get("co2_ttw_grid_project_t"))
     co2_d = _num((twin_manifest.get("kpis") or {}).get("co2_ttw_grid_project_t")) if twin_manifest else None
     if co2_b is not None and co2_d is not None:
         co2_txt = f"{(co2_d - co2_b) / 1e3:,.1f}<small>kt CO2</small>"
-        co2_sub = (f"avoided over the horizon, {100 * (co2_d - co2_b) / co2_d:.0f} % of the diesel fleet's "
-                   "tailpipe and grid CO2")
+        co2_sub = (
+            f"avoided over the horizon, {100 * (co2_d - co2_b) / co2_d:.0f} % of the diesel fleet's "
+            "tailpipe and grid CO2"
+        )
     else:
         co2_txt = f"{_f(co2_b / 1e3 if co2_b else None, 1)}<small>kt CO2</small>"
         co2_sub = "tailpipe and grid over the horizon, no diesel twin to compare"
-    kpis = ("<div class='kpis'>"
-            "<div class='kpi'><p class='l'>Total cost of ownership</p>"
-            f"<div class='v'>{_meur(tco)}<small>M EUR</small></div>"
-            f"<div class='s'>discounted to {years[0]}, electrification path</div></div>"
-            f"<div class='kpi'><p class='l'>Against the diesel fleet</p><div class='v'>{gap_txt}</div>"
-            f"<div class='s'>{gap_sub}</div></div>"
-            f"<div class='kpi'><p class='l'>Battery electric in {years[-1]}</p><div class='v'>{_f(n_bet_end)}"
-            f"<small>of {_f(n_fleet)} trucks</small></div><div class='s'>"
-            + (f"first switch in the {first_switch} stage" if first_switch else "no truck switches") + "</div></div>"
-            f"<div class='kpi'><p class='l'>CO2 avoided</p><div class='v'>{co2_txt}</div>"
-            f"<div class='s'>{co2_sub}</div></div>"
-            "</div>")
+    kpis = (
+        "<div class='kpis'>"
+        "<div class='kpi'><p class='l'>Total cost of ownership</p>"
+        f"<div class='v'>{_meur(tco)}<small>M EUR</small></div>"
+        f"<div class='s'>discounted to {years[0]}, electrification path</div></div>"
+        f"<div class='kpi'><p class='l'>Against the diesel fleet</p><div class='v'>{gap_txt}</div>"
+        f"<div class='s'>{gap_sub}</div></div>"
+        f"<div class='kpi'><p class='l'>Battery electric in {years[-1]}</p><div class='v'>{_f(n_bet_end)}"
+        f"<small>of {_f(n_fleet)} trucks</small></div><div class='s'>"
+        + (f"first switch in the {first_switch} stage" if first_switch else "no truck switches")
+        + "</div></div>"
+        f"<div class='kpi'><p class='l'>CO2 avoided</p><div class='v'>{co2_txt}</div>"
+        f"<div class='s'>{co2_sub}</div></div>"
+        "</div>"
+    )
 
     added, prev_n = [], 0
     for y, fl in zip(years, fleets):
@@ -531,17 +618,28 @@ def build_overview(run_dir: Path, depot: Optional[str] = None, label: Optional[s
         if n_b > prev_n:
             added.append(f"<tr><td>{y}</td><td>+{n_b - prev_n}</td><td>{n_b} of {len(fl)}</td></tr>")
         prev_n = n_b
-    switch_txt = ("<table style='margin-top:14px'><thead><tr><th>Stage</th><th>Switch</th><th>Battery electric</th>"
-                  f"</tr></thead><tbody>{''.join(added)}</tbody></table>") if added else ""
+    switch_txt = (
+        (
+            "<table style='margin-top:14px'><thead><tr><th>Stage</th><th>Switch</th><th>Battery electric</th>"
+            f"</tr></thead><tbody>{''.join(added)}</tbody></table>"
+        )
+        if added
+        else ""
+    )
     legend_path = [("var(--bet)", "Electrification path")] + ([("var(--diesel)", "Diesel fleet")] if twin_costs else [])
-    path_card = ("<div class='card'><div class='grid2'><div><h2>Cost over time</h2>"
-                 "<p class='q'>Cumulative discounted cost after each stage. The shaded gap is the saving.</p>"
-                 + svg_cumulative(years, [c["tco"] for c in costs], twin_costs) + _legend(legend_path)
-                 + "</div><div><h2>Who switches when</h2><p class='q'>"
-                 + f"{_f(n_fleet)} trucks. Each square is one truck, blue once it runs "
-                 "battery electric.</p>" + svg_fleet(years, fleets)
-                 + _legend([("var(--bet)", "battery electric"), ("var(--diesel)", "diesel")]) + switch_txt
-                 + "</div></div></div>")
+    path_card = (
+        "<div class='card'><div class='grid2'><div><h2>Cost over time</h2>"
+        "<p class='q'>Cumulative discounted cost after each stage. The shaded gap is the saving.</p>"
+        + svg_cumulative(years, [c["tco"] for c in costs], twin_costs)
+        + _legend(legend_path)
+        + "</div><div><h2>Who switches when</h2><p class='q'>"
+        + f"{_f(n_fleet)} trucks. Each square is one truck, blue once it runs "
+        "battery electric.</p>"
+        + svg_fleet(years, fleets)
+        + _legend([("var(--bet)", "battery electric"), ("var(--diesel)", "diesel")])
+        + switch_txt
+        + "</div></div></div>"
+    )
 
     sizes = [
         ("Photovoltaics", "kWp installed", [_num(stages[str(y)].get("pv_size_total")) for y in years], 1e3, 0),
@@ -551,18 +649,30 @@ def build_overview(run_dir: Path, depot: Optional[str] = None, label: Optional[s
     ]
     minis = "".join(
         f"<div class='mini'><h3>{_e(t)}</h3><p class='u'>{_e(u)}</p>"
-        + svg_mini_bars(years, [None if v is None else v / s for v in vals], u.split()[0], d) + "</div>"
-        for t, u, vals, s, d in sizes)
-    depot_card = ("<div class='card'><h2>What the depot builds</h2><p class='q'>Installed size at the end of each "
-                  "stage. Capacity carries over and never shrinks, darker bars mark stages that add to it.</p>"
-                  f"<div class='grid4'>{minis}</div></div>")
+        + svg_mini_bars(years, [None if v is None else v / s for v in vals], u.split()[0], d)
+        + "</div>"
+        for t, u, vals, s, d in sizes
+    )
+    depot_card = (
+        "<div class='card'><h2>What the depot builds</h2><p class='q'>Installed size at the end of each "
+        "stage. Capacity carries over and never shrinks, darker bars mark stages that add to it.</p>"
+        f"<div class='grid4'>{minis}</div></div>"
+    )
 
-    cost_card = ("<div class='card'><h2>Where the money goes</h2><p class='q'>Discounted cost per stage of the "
-                 "electrification path. Quota revenue counts below zero, the label is the stage total in M EUR.</p>"
-                 + svg_cost_stack(years, costs)
-                 + _legend([("var(--bet)", "Energy system and battery electric trucks"),
-                            ("var(--diesel)", "Diesel trucks"), ("var(--toll)", "Toll"),
-                            ("var(--quota)", "GHG quota revenue")]) + "</div>")
+    cost_card = (
+        "<div class='card'><h2>Where the money goes</h2><p class='q'>Discounted cost per stage of the "
+        "electrification path. Quota revenue counts below zero, the label is the stage total in M EUR.</p>"
+        + svg_cost_stack(years, costs)
+        + _legend(
+            [
+                ("var(--bet)", "Energy system and battery electric trucks"),
+                ("var(--diesel)", "Diesel trucks"),
+                ("var(--toll)", "Toll"),
+                ("var(--quota)", "GHG quota revenue"),
+            ]
+        )
+        + "</div>"
+    )
 
     rows = truck_rows(stages, years, outputs_dir)
     dmax = max((abs(r["dcost"]) for r in rows if r["dcost"] is not None), default=0.0) or 1.0
@@ -575,41 +685,51 @@ def build_overview(run_dir: Path, depot: Optional[str] = None, label: Optional[s
             bar = f"<span class='bar' style='width:{w:.0f}px;background:{color};margin-left:8px'></span>"
         cls = r["class"] if r["in_scope"] is not False else f"{r['class']} (out)"
         vid = f" <span style=color:var(--ink2)>({_e(r['vehicle'])})</span>" if r["vehicle"] else ""
-        body.append(f"<tr><td>{_e(r['id'])}{vid}</td>"
-                    f"<td><span class='cls'>{_e(cls)}</span></td><td>{_f(r['km'])}</td>"
-                    f"<td>{_f(r['kwh_km'], 2)}</td><td>{_fs(r['dcost'])}{bar}</td>"
-                    f"<td><b>{r['switch'] or 'stays diesel'}</b></td></tr>")
-    truck_card = ("<div class='card'><h2>The trucks</h2><p class='q'>Class 1 charges at the depot alone, class 2 needs "
-                  "public charging on the way, class 3 stays diesel. The cost difference is the screening of "
-                  "<code>tandem rank</code> (battery electric minus diesel per year, negative is cheaper), the "
-                  "switching stage comes from this run.</p><table><thead><tr><th>Truck</th><th>Class</th>"
-                  "<th>km per year</th><th>kWh per km</th><th>Cost difference, EUR per year</th>"
-                  f"<th>Switches in</th></tr></thead><tbody>{''.join(body)}</tbody></table></div>")
+        body.append(
+            f"<tr><td>{_e(r['id'])}{vid}</td>"
+            f"<td><span class='cls'>{_e(cls)}</span></td><td>{_f(r['km'])}</td>"
+            f"<td>{_f(r['kwh_km'], 2)}</td><td>{_fs(r['dcost'])}{bar}</td>"
+            f"<td><b>{r['switch'] or 'stays diesel'}</b></td></tr>"
+        )
+    truck_card = (
+        "<div class='card'><h2>The trucks</h2><p class='q'>Class 1 charges at the depot alone, class 2 needs "
+        "public charging on the way, class 3 stays diesel. The cost difference is the screening of "
+        "<code>tandem rank</code> (battery electric minus diesel per year, negative is cheaper), the "
+        "switching stage comes from this run.</p><table><thead><tr><th>Truck</th><th>Class</th>"
+        "<th>km per year</th><th>kWh per km</th><th>Cost difference, EUR per year</th>"
+        f"<th>Switches in</th></tr></thead><tbody>{''.join(body)}</tbody></table></div>"
+    )
 
-    more = (f"<details><summary>Data, checks and method</summary><ul>"
-            f"<li><a href='{_e(report_name)}'>Technical report</a>: stages 1 to 4 of this depot in detail, all "
-            f"plausibility checks, methodology and the REVOL-E-TION output.</li>"
-            "<li><code>manifest.yaml</code>: run ID, commit, solver, input hashes and KPIs. <code>RUN.md</code>: "
-            "configs as run and every assumption that is not fully sourced.</li>"
-            "<li><code>multi_stage_results.json</code> and <code>stages/</code>: all numbers of this page, "
-            "per stage.</li>"
-            "<li>Costs are real EUR, discounted to the first stage. The diesel fleet is the run "
-            f"<code>{_e(twin_dir.name if twin_dir else variant.replace('_base', '_diesel_only'))}</code> under the "
-            "same assumptions.</li></ul></details>")
+    more = (
+        f"<details><summary>Data, checks and method</summary><ul>"
+        f"<li><a href='{_e(report_name)}'>Technical report</a>: stages 1 to 4 of this depot in detail, all "
+        f"plausibility checks, methodology and the REVOL-E-TION output.</li>"
+        "<li><code>manifest.yaml</code>: run ID, commit, solver, input hashes and KPIs. <code>RUN.md</code>: "
+        "configs as run and every assumption that is not fully sourced.</li>"
+        "<li><code>multi_stage_results.json</code> and <code>stages/</code>: all numbers of this page, "
+        "per stage.</li>"
+        "<li>Costs are real EUR, discounted to the first stage. The diesel fleet is the run "
+        f"<code>{_e(twin_dir.name if twin_dir else variant.replace('_base', '_diesel_only'))}</code> under the "
+        "same assumptions.</li></ul></details>"
+    )
     foot = "<p class='foot'>TANDEM, Trucks AND Energy systems, Multi-stage. Built from the run's own files.</p>"
     return _page(shown, head + pills + note + kpis + path_card + cost_card + depot_card + truck_card + more + foot)
 
 
 def _page(title: str, body: str) -> str:
-    return ("<!doctype html><html lang='en'><head><meta charset='utf-8'>"
-            "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-            f"<title>{_e(title)}, TANDEM run overview</title><style>{CSS}</style></head>"
-            f"<body><div class='ov'><div class='wrap'>{body}</div></div><div id='tip'></div>"
-            f"<script>{JS}</script></body></html>")
+    return (
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'>"
+        "<meta name='viewport' content='width=device-width,initial-scale=1'>"
+        f"<title>{_e(title)}, TANDEM run overview</title><style>{CSS}</style></head>"
+        f"<body><div class='ov'><div class='wrap'>{body}</div></div><div id='tip'></div>"
+        f"<script>{JS}</script></body></html>"
+    )
 
 
-def write_overview(run_dir: Path, depot: Optional[str] = None, label: Optional[str] = None,
-                   outputs_root: Optional[Path] = None) -> Path:
+def write_overview(
+    run_dir: Path, depot: Optional[str] = None, label: Optional[str] = None, outputs_root: Optional[Path] = None
+) -> Path:
+    """Write the overview page as dashboard.html into the run folder and return its path."""
     run_dir = Path(run_dir)
     out = run_dir / "dashboard.html"
     out.write_text(build_overview(run_dir, depot=depot, label=label, outputs_root=outputs_root), encoding="utf-8")

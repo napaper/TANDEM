@@ -58,6 +58,8 @@ RESULT_FILE = "local_search.json"
 
 @dataclass(frozen=True)
 class Move:
+    """One local search move: trucks of one group shift their switching stage from from_stage to to_stage."""
+
     group: Tuple[int, int]
     """Key of the group (class, band)."""
     from_stage: int
@@ -67,12 +69,18 @@ class Move:
     """Only part of the cohort moves (len(trucks) trucks), the label then carries the count."""
 
     def label(self) -> str:
+        """Short label of the move, with the truck count for a partial move."""
         part = f"_k{len(self.trucks)}" if self.partial else ""
         return f"g{self.group[0]}_{self.group[1]}_s{self.from_stage}to{self.to_stage}{part}"
 
     def to_dict(self) -> Dict:
-        return {"group": list(self.group), "from_stage": self.from_stage, "to_stage": self.to_stage,
-                "trucks": list(self.trucks)}
+        """Return the move as a JSON-ready mapping."""
+        return {
+            "group": list(self.group),
+            "from_stage": self.from_stage,
+            "to_stage": self.to_stage,
+            "trucks": list(self.trucks),
+        }
 
 
 def cohorts(groups, stages_of: Mapping[str, int]) -> List[Tuple[Tuple[int, int], int, Tuple[str, ...]]]:
@@ -89,10 +97,12 @@ def cohorts(groups, stages_of: Mapping[str, int]) -> List[Tuple[Tuple[int, int],
 
 
 def count_path(groups, stages_of: Mapping[str, int], num_stages: int) -> List[Tuple[int, ...]]:
+    """Return, for each stage k, the group counts of the trucks whose stage is at most k."""
     return [groups.counts_for_vehicles([v for v, s in stages_of.items() if s <= k]) for k in range(num_stages)]
 
 
 def apply_moves(stages_of: Mapping[str, int], moves: Sequence[Move]) -> Dict[str, int]:
+    """Return a copy of stages_of with the stage of every moved truck set to its move's to_stage."""
     out = dict(stages_of)
     for m in moves:
         for v in m.trucks:
@@ -115,8 +125,9 @@ DEFAULT_STEP_SIZES = (1, 2, 5)
 policy locally optimal, so 1, 2 and 5 trucks of a cohort move as well."""
 
 
-def single_moves(groups, stages_of: Mapping[str, int], num_stages: int,
-                 step_sizes: Optional[Sequence[int]] = None) -> List[Move]:
+def single_moves(
+    groups, stages_of: Mapping[str, int], num_stages: int, step_sizes: Optional[Sequence[int]] = None
+) -> List[Move]:
     """Whole-cohort moves, and with step_sizes also moves of k trucks of a cohort for every k smaller than the
     cohort: the k oldest move earlier, the k youngest later (cohort order is the group's oldest-first order)."""
     sizes = sorted({int(k) for k in (step_sizes or ())})
@@ -135,9 +146,14 @@ def single_moves(groups, stages_of: Mapping[str, int], num_stages: int,
     return out
 
 
-def neighbours(space, groups, stages_of: Mapping[str, int], pairs_budget: int, seed: int,
-               step_sizes: Optional[Sequence[int]] = None
-               ) -> Tuple[List[Tuple[Tuple[Move, ...], Dict[str, int]]], Dict]:
+def neighbours(
+    space,
+    groups,
+    stages_of: Mapping[str, int],
+    pairs_budget: int,
+    seed: int,
+    step_sizes: Optional[Sequence[int]] = None,
+) -> Tuple[List[Tuple[Tuple[Move, ...], Dict[str, int]]], Dict]:
     """Admissible neighbours of the policy: every single move, then pairwise moves on two different cohorts, all
     of them when there are at most `pairs_budget`, else a seeded sample of that size. Duplicates (two move sets
     that give the same assignment) and the policy itself are dropped. Returns the neighbours and the counts."""
@@ -156,8 +172,9 @@ def neighbours(space, groups, stages_of: Mapping[str, int], pairs_budget: int, s
         seen.add(key)
         out.append(((m,), cand))
         n_single += 1
-    pairs = [(a, b) for a, b in itertools.combinations(singles, 2)
-             if (a.group, a.from_stage) != (b.group, b.from_stage)]
+    pairs = [
+        (a, b) for a, b in itertools.combinations(singles, 2) if (a.group, a.from_stage) != (b.group, b.from_stage)
+    ]
     valid_pairs = []
     for a, b in pairs:
         cand = apply_moves(base, [a, b])
@@ -168,16 +185,25 @@ def neighbours(space, groups, stages_of: Mapping[str, int], pairs_budget: int, s
         valid_pairs.append(((a, b), cand))
     if pairs_budget < 0:
         raise ValueError("pairs_budget must be >= 0")
-    chosen = valid_pairs if len(valid_pairs) <= pairs_budget else \
-        [valid_pairs[i] for i in sorted(random.Random(seed).sample(range(len(valid_pairs)), pairs_budget))]
+    chosen = (
+        valid_pairs
+        if len(valid_pairs) <= pairs_budget
+        else [valid_pairs[i] for i in sorted(random.Random(seed).sample(range(len(valid_pairs)), pairs_budget))]
+    )
     out.extend(chosen)
-    return out, {"single_moves_admissible": n_single, "single_moves_total": len(singles),
-                 "pairwise_admissible": len(valid_pairs), "pairwise_selected": len(chosen),
-                 "pairs_budget": pairs_budget, "seed": seed,
-                 "step_sizes": sorted({int(k) for k in (step_sizes or ())})}
+    return out, {
+        "single_moves_admissible": n_single,
+        "single_moves_total": len(singles),
+        "pairwise_admissible": len(valid_pairs),
+        "pairwise_selected": len(chosen),
+        "pairs_budget": pairs_budget,
+        "seed": seed,
+        "step_sizes": sorted({int(k) for k in (step_sizes or ())}),
+    }
 
 
 def neighbour_id(moves: Sequence[Move]) -> str:
+    """Join the labels of the moves into one neighbour ID."""
     return "__".join(m.label() for m in moves)
 
 
@@ -186,15 +212,20 @@ def summarize(selected_cost: float, evaluated: Sequence[Mapping]) -> Dict:
     chain that did not complete) are counted, never the best."""
     done = [e for e in evaluated if e.get("cost_eur") is not None]
     best = min(done, key=lambda e: (e["cost_eur"], e["id"])) if done else None
-    return {"selected_cost_eur": selected_cost, "evaluated": len(evaluated), "completed": len(done),
-            "failed": len(evaluated) - len(done),
-            "best_neighbour": best["id"] if best else None,
-            "best_neighbour_cost_eur": best["cost_eur"] if best else None,
-            "best_minus_selected_eur": (best["cost_eur"] - selected_cost) if best else None,
-            "best_minus_selected_pct": (100.0 * (best["cost_eur"] - selected_cost) / abs(selected_cost)
-                                        if best and selected_cost else None),
-            "selected_is_local_optimum": (best["cost_eur"] >= selected_cost) if best else None,
-            "cheaper_neighbours": sum(1 for e in done if e["cost_eur"] < selected_cost)}
+    return {
+        "selected_cost_eur": selected_cost,
+        "evaluated": len(evaluated),
+        "completed": len(done),
+        "failed": len(evaluated) - len(done),
+        "best_neighbour": best["id"] if best else None,
+        "best_neighbour_cost_eur": best["cost_eur"] if best else None,
+        "best_minus_selected_eur": (best["cost_eur"] - selected_cost) if best else None,
+        "best_minus_selected_pct": (
+            100.0 * (best["cost_eur"] - selected_cost) / abs(selected_cost) if best and selected_cost else None
+        ),
+        "selected_is_local_optimum": (best["cost_eur"] >= selected_cost) if best else None,
+        "cheaper_neighbours": sum(1 for e in done if e["cost_eur"] < selected_cost),
+    }
 
 
 # --- interpolation error distribution ------------------------------------------------------------
@@ -205,8 +236,17 @@ def _stats(values: Sequence[float]) -> Dict:
         return {"n": 0}
     a = np.asarray(values, dtype=float)
     q = np.quantile(a, [0.1, 0.25, 0.5, 0.75, 0.9])
-    return {"n": int(a.size), "mean": float(a.mean()), "min": float(a.min()), "p10": float(q[0]),
-            "p25": float(q[1]), "median": float(q[2]), "p75": float(q[3]), "p90": float(q[4]), "max": float(a.max())}
+    return {
+        "n": int(a.size),
+        "mean": float(a.mean()),
+        "min": float(a.min()),
+        "p10": float(q[0]),
+        "p25": float(q[1]),
+        "median": float(q[2]),
+        "p75": float(q[3]),
+        "p90": float(q[4]),
+        "max": float(a.max()),
+    }
 
 
 def interpolation_error_distribution(result: Mapping) -> Dict:
@@ -214,6 +254,7 @@ def interpolation_error_distribution(result: Mapping) -> Dict:
     D_k against the interpolated D_k) pooled, with the distribution of the signed and absolute errors in EUR and
     percent, per stage and over all stages, the points themselves included. The same for the coarse-grid
     errors (coarse_grid_error, per node count). Reads only what the run already wrote, no LP."""
+
     def pool(per_stage: Mapping) -> Dict:
         rows = []
         for year, block in sorted((per_stage or {}).items(), key=lambda kv: int(kv[0])):
@@ -222,19 +263,30 @@ def interpolation_error_distribution(result: Mapping) -> Dict:
         by_stage = {}
         for y in sorted({r["stage"] for r in rows}):
             sel = [r for r in rows if r["stage"] == y]
-            by_stage[str(y)] = {"abs_pct": _stats([r["error_pct"] for r in sel]),
-                                "error_eur": _stats([r["error_eur"] for r in sel])}
+            by_stage[str(y)] = {
+                "abs_pct": _stats([r["error_pct"] for r in sel]),
+                "error_eur": _stats([r["error_eur"] for r in sel]),
+            }
         finite = [r for r in rows if math.isfinite(r["error_pct"])]
-        return {"points": rows, "abs_pct": _stats([r["error_pct"] for r in finite]),
-                "abs_eur": _stats([abs(r["error_eur"]) for r in rows]),
-                "error_eur": _stats([r["error_eur"] for r in rows]),
-                "above_a_threshold": sum(1 for r in rows if r.get("verdict") != "below both thresholds"),
-                "by_stage": by_stage}
+        return {
+            "points": rows,
+            "abs_pct": _stats([r["error_pct"] for r in finite]),
+            "abs_eur": _stats([abs(r["error_eur"]) for r in rows]),
+            "error_eur": _stats([r["error_eur"] for r in rows]),
+            "above_a_threshold": sum(1 for r in rows if r.get("verdict") != "below both thresholds"),
+            "by_stage": by_stage,
+        }
 
-    coarse = {str(m): pool(per) for m, per in sorted((result.get("coarse_grid_error") or {}).items(),
-                                                       key=lambda kv: int(kv[0]))}
-    return {"run_id": result.get("run_id"), "grid_nodes": result.get("grid_nodes"),
-            "validation": pool(result.get("interpolation_error") or {}), "coarse_grid": coarse}
+    coarse = {
+        str(m): pool(per)
+        for m, per in sorted((result.get("coarse_grid_error") or {}).items(), key=lambda kv: int(kv[0]))
+    }
+    return {
+        "run_id": result.get("run_id"),
+        "grid_nodes": result.get("grid_nodes"),
+        "validation": pool(result.get("interpolation_error") or {}),
+        "coarse_grid": coarse,
+    }
 
 
 # --- CLI ------------------------------------------------------------------------------------------
@@ -247,10 +299,18 @@ def _eval_chain(job):
     nid, configs, scenario, folder, stages_of, space, check_c3, threads = job
     if threads is not None:
         from .stage_eval import THREADS_ENV
+
         os.environ[THREADS_ENV] = str(threads)
     try:
-        rec = run_chain([Path(c) for c in configs], Path(scenario), Path(folder), label=nid,
-                        electrification_stage=stages_of, space=space, check_c3_target=check_c3)
+        rec = run_chain(
+            [Path(c) for c in configs],
+            Path(scenario),
+            Path(folder),
+            label=nid,
+            electrification_stage=stages_of,
+            space=space,
+            check_c3_target=check_c3,
+        )
     except Exception as exc:  # a failed neighbour is a result, the search goes on
         return nid, None, None, f"{type(exc).__name__}: {exc}"[:500]
     if not rec.get("complete") or rec.get("tco_eur") is None:
@@ -260,6 +320,7 @@ def _eval_chain(job):
 
 
 def load_policy_run(folder: Path) -> Dict:
+    """Read the result JSON of a finished hybrid run folder, raise FileNotFoundError if absent."""
     from .provenance import RESULT_FILE as ADP_RESULT
 
     path = Path(folder) / ADP_RESULT
@@ -281,27 +342,40 @@ def errors_out_folder(policy_run: Path, out: Optional[Path]) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    ap = argparse.ArgumentParser(prog="python -m tandem.plan.timing.local_search",
-                                 description="Local search around a selected hybrid ADP policy (D162 M5)")
+    """Build the command line parser of the local search."""
+    ap = argparse.ArgumentParser(
+        prog="python -m tandem.plan.timing.local_search",
+        description="Local search around a selected hybrid ADP policy (D162 M5)",
+    )
     ap.add_argument("--policy-run", type=Path, required=True, help="folder of the finished hybrid run")
     ap.add_argument("--workers", type=int, default=1, help="chains in parallel")
     ap.add_argument("--threads-per-lp", type=int, default=None)
     ap.add_argument("--pairs-budget", type=int, default=0, help="pairwise moves at most (0 = single moves only)")
     ap.add_argument("--seed", type=int, default=0, help="seed of the pairwise sample")
-    ap.add_argument("--step-sizes", default=",".join(str(k) for k in DEFAULT_STEP_SIZES),
-                    help="trucks per partial move, comma separated, besides whole cohorts ('' = whole cohorts only)")
+    ap.add_argument(
+        "--step-sizes",
+        default=",".join(str(k) for k in DEFAULT_STEP_SIZES),
+        help="trucks per partial move, comma separated, besides whole cohorts ('' = whole cohorts only)",
+    )
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--scenario", type=Path, default=None, help="scenario template, default the policy run's")
     ap.add_argument("--vm", default="(local)")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--allow-untagged", action="store_true")
     ap.add_argument("--dry-run", action="store_true", help="list the neighbours, no solver")
-    ap.add_argument("--errors-only", action="store_true",
-                    help="write the interpolation error distribution of the policy run, no solver, no gate")
+    ap.add_argument(
+        "--errors-only",
+        action="store_true",
+        help="write the interpolation error distribution of the policy run, no solver, no gate",
+    )
     return ap
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command line entry point: run the local search around a hybrid policy run and return the exit code.
+
+    With --errors-only, write the interpolation error distribution of the policy run and stop.
+    """
     args = build_parser().parse_args(argv)
     argv_list = list(sys.argv[1:] if argv is None else argv)
     policy = load_policy_run(args.policy_run)
@@ -320,8 +394,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     hybrid = policy["hybrid"]
     if hybrid["resolution"] != "stage":
-        raise ValueError("local search moves cohorts by whole stages, it needs a policy run on the stage grid "
-                         f"(resolution 'stage'), got {hybrid['resolution']!r}")
+        raise ValueError(
+            "local search moves cohorts by whole stages, it needs a policy run on the stage grid "
+            f"(resolution 'stage'), got {hybrid['resolution']!r}"
+        )
     configs = [REPO / c for c in policy["configs"]]
     scenario = (args.scenario or Path(policy["scenario"])).resolve()
     if not scenario.is_file():
@@ -343,20 +419,47 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     config = solver.config
     trucks = trucks_from_optimizer(solver.base)
     _, groups, space, _, _, _ = build_model(
-        trucks, band_rule(policy["bands"]), policy["settings"], hybrid, years, int(config.stage_duration_years),
-        float(config.fleet_replacement.icet_max_age_years), space_label, c3_in_b, float(config.wacc))
+        trucks,
+        band_rule(policy["bands"]),
+        policy["settings"],
+        hybrid,
+        years,
+        int(config.stage_duration_years),
+        float(config.fleet_replacement.icet_max_age_years),
+        space_label,
+        c3_in_b,
+        float(config.wacc),
+    )
     stages_of = {v: years.index(int(y)) for v, y in policy["policy_stage_by_truck"].items()}
     step_sizes = [int(k) for k in str(args.step_sizes).split(",") if k.strip()]
     cands, counts = neighbours(space, groups, stages_of, args.pairs_budget, args.seed, step_sizes)
-    head = {"run_id": run_id, "run_name": name, "policy_run": str(args.policy_run),
-            "policy_run_id": policy.get("run_id"), "depot": policy["depot"], "space": space_label,
-            "c3_floor_in_b": c3_in_b, "bands": policy["bands"], "years": years, "hybrid": hybrid,
-            "configs": policy["configs"], "scenario": str(scenario), "workers": args.workers,
-            "threads_per_lp": threads, "neighbour_counts": counts,
-            "code_version": prov.git_sha if prov else None, "model_version": prov.model_version if prov else None,
-            "chains_to_evaluate": 1 + len(cands)}
-    (out / "plan.json").write_text(json.dumps({**head, "neighbours": [
-        {"id": neighbour_id(m), "moves": [x.to_dict() for x in m]} for m, _ in cands]}, indent=2), encoding="utf-8")
+    head = {
+        "run_id": run_id,
+        "run_name": name,
+        "policy_run": str(args.policy_run),
+        "policy_run_id": policy.get("run_id"),
+        "depot": policy["depot"],
+        "space": space_label,
+        "c3_floor_in_b": c3_in_b,
+        "bands": policy["bands"],
+        "years": years,
+        "hybrid": hybrid,
+        "configs": policy["configs"],
+        "scenario": str(scenario),
+        "workers": args.workers,
+        "threads_per_lp": threads,
+        "neighbour_counts": counts,
+        "code_version": prov.git_sha if prov else None,
+        "model_version": prov.model_version if prov else None,
+        "chains_to_evaluate": 1 + len(cands),
+    }
+    (out / "plan.json").write_text(
+        json.dumps(
+            {**head, "neighbours": [{"id": neighbour_id(m), "moves": [x.to_dict() for x in m]} for m, _ in cands]},
+            indent=2,
+        ),
+        encoding="utf-8",
+    )
     print(json.dumps(head, indent=2, default=str))
     if args.dry_run:
         return 0
@@ -368,10 +471,31 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     pv.write_run_md(out, run_id, prov, "running", args.vm, head, configs, scenario, REPO, rv, command)
     started = time.time()
     check_c3 = space_label == "A" or c3_in_b
-    jobs = [("selected", [str(c) for c in configs], str(scenario), str(out / "chains" / "selected"), stages_of,
-             space_label, check_c3, threads)]
-    jobs += [(neighbour_id(m), [str(c) for c in configs], str(scenario), str(out / "chains" / neighbour_id(m)), cand,
-              space_label, check_c3, threads) for m, cand in cands]
+    jobs = [
+        (
+            "selected",
+            [str(c) for c in configs],
+            str(scenario),
+            str(out / "chains" / "selected"),
+            stages_of,
+            space_label,
+            check_c3,
+            threads,
+        )
+    ]
+    jobs += [
+        (
+            neighbour_id(m),
+            [str(c) for c in configs],
+            str(scenario),
+            str(out / "chains" / neighbour_id(m)),
+            cand,
+            space_label,
+            check_c3,
+            threads,
+        )
+        for m, cand in cands
+    ]
     try:
         if args.workers > 1:
             with ProcessPoolExecutor(max_workers=args.workers) as pool:
@@ -387,27 +511,56 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         unlink_timeseries(out / "work")
     sel = rows[0]
     moves_of = {neighbour_id(m): m for m, _ in cands}
-    evaluated = [{"id": nid, "moves": [x.to_dict() for x in moves_of[nid]], "cost_eur": cost,
-                  "cost_vintage_eur": vint, "error": err} for nid, cost, vint, err in rows[1:]]
+    evaluated = [
+        {
+            "id": nid,
+            "moves": [x.to_dict() for x in moves_of[nid]],
+            "cost_eur": cost,
+            "cost_vintage_eur": vint,
+            "error": err,
+        }
+        for nid, cost, vint, err in rows[1:]
+    ]
     reported = policy.get("policy_chain", {}).get("tco_eur")
     result = dict(head)
-    result.update({
-        "selected": {"cost_eur": sel[1], "cost_vintage_eur": sel[2], "error": sel[3],
-                     "reported_cost_eur": -float(reported) if reported is not None else None,
-                     "policy_stage_by_truck": policy["policy_stage_by_truck"]},
-        "policy_chain": {"complete": sel[1] is not None, "tco_eur": -sel[1] if sel[1] is not None else None,
-                         "tco_vintage_eur": -sel[2] if sel[2] is not None else None},
-        "summary": summarize(sel[1], evaluated) if sel[1] is not None else None,
-        "neighbours": evaluated,
-        "interpolation_error_distribution": errors,
-        "wall_hours": (time.time() - started) / 3600.0,
-    })
+    result.update(
+        {
+            "selected": {
+                "cost_eur": sel[1],
+                "cost_vintage_eur": sel[2],
+                "error": sel[3],
+                "reported_cost_eur": -float(reported) if reported is not None else None,
+                "policy_stage_by_truck": policy["policy_stage_by_truck"],
+            },
+            "policy_chain": {
+                "complete": sel[1] is not None,
+                "tco_eur": -sel[1] if sel[1] is not None else None,
+                "tco_vintage_eur": -sel[2] if sel[2] is not None else None,
+            },
+            "summary": summarize(sel[1], evaluated) if sel[1] is not None else None,
+            "neighbours": evaluated,
+            "interpolation_error_distribution": errors,
+            "wall_hours": (time.time() - started) / 3600.0,
+        }
+    )
     (out / RESULT_FILE).write_text(json.dumps(result, indent=2, default=str), encoding="utf-8")
     ok = sel[1] is not None
     reason = None if ok else f"selected policy chain failed: {sel[3]}"
     manifest.write(pv.STATUS_DONE if ok else pv.STATUS_FAILED, reason, result)
-    pv.write_run_md(out, run_id, prov, "done" if ok else f"FAILED ({reason})", args.vm, head, configs, scenario,
-                    REPO, rv, command, result)
+    pv.write_run_md(
+        out,
+        run_id,
+        prov,
+        "done" if ok else f"FAILED ({reason})",
+        args.vm,
+        head,
+        configs,
+        scenario,
+        REPO,
+        rv,
+        command,
+        result,
+    )
     print(json.dumps(result["summary"], indent=2))
     return 0 if ok else 1
 

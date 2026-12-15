@@ -8,6 +8,7 @@ LP, so the LP grid cap is the limit minus that part, a set whose tailpipe alone 
 infeasible before any solve. Public charging is decided inside the LP, which does not see it, so it is
 checked after the solve and a stage over the limit stops the run. All in kg over the simulated period.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -27,8 +28,12 @@ from tandem.plan.config_loader import MultiStageConfig
 from tandem.plan.fleet_state import BET, ICET
 
 REPO = Path(__file__).resolve().parents[1]
-BASE_CHAIN = ["configs/base.yaml", "configs/depots/depot_a.yaml", "configs/sensitivity/co2_pathway_none.yaml",
-              "configs/sensitivity/diesel_opex_ets2.yaml"]
+BASE_CHAIN = [
+    "configs/base.yaml",
+    "configs/depots/depot_a.yaml",
+    "configs/sensitivity/co2_pathway_none.yaml",
+    "configs/sensitivity/diesel_opex_ets2.yaml",
+]
 D123 = "configs/sensitivity/d123_co2_budget_ttw_sbti15.yaml"
 
 
@@ -37,6 +42,7 @@ def _chain(*files):
 
 
 # --- config ----------------------------------------------------------------------------------------
+
 
 def test_default_scope_is_depot_grid():
     assert _chain().emissions_scope == "depot_grid"
@@ -50,7 +56,7 @@ def test_d123_file_wins_over_co2_pathway_none_when_listed_after_it():
     assert cfg.emissions_pathway_type == "sbti_aca"
     assert cfg.emissions_annual_reduction_rate == 0.042
     assert cfg.emissions_auto_baseline is True
-    assert cfg.calculate_co2_limit(2025) >= 999999999          # stage 1 unconstrained (auto_baseline)
+    assert cfg.calculate_co2_limit(2025) >= 999999999  # stage 1 unconstrained (auto_baseline)
     cfg.emissions_base_limit_kg = 100_000.0
     assert cfg.calculate_co2_limit(2030) == pytest.approx(100_000.0 * (1 - 0.042 * 5))
 
@@ -74,6 +80,7 @@ def test_ttw_grid_needs_the_tailpipe_block(tmp_path):
 
 def test_variants_exist_for_both_de_depots():
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("run_variant", REPO / "scripts/run_variant.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -83,6 +90,7 @@ def test_variants_exist_for_both_de_depots():
 
 
 # --- arithmetic ------------------------------------------------------------------------------------
+
 
 def test_tailpipe_sim_is_icet_km_times_factor_over_the_simulated_period():
     plan = {"bev0": BET, "bev1": ICET, "bev2": ICET}
@@ -96,16 +104,24 @@ def test_tailpipe_sim_is_icet_km_times_factor_over_the_simulated_period():
 def test_tailpipe_sim_matches_the_reported_project_term_over_the_extrapolation_factor():
     """The pre-LP tailpipe (sim period) and the reported co2_diesel_tailpipe_prj_kg agree."""
     from tandem.plan.co2_accounting import stage_co2_terms
+
     km = {"bev1": 30_000.0, "bev2": 60_000.0}
-    vehicles = [{"id": "bev1", "powertrain": "icet", "annual_km": km["bev1"]},
-                {"id": "bev2", "powertrain": "icet", "annual_km": km["bev2"]}]
+    vehicles = [
+        {"id": "bev1", "powertrain": "icet", "annual_km": km["bev1"]},
+        {"id": "bev2", "powertrain": "icet", "annual_km": km["bev2"]},
+    ]
     sim_days, years = 180.0, 5
     factor = years * 365 / sim_days
-    stage = {"status": "successful", "co2_prj_kg": 1000.0 * factor, "co2_spec_g2s_kg_per_kwh": 0.3,
-             "co2_extrapolation_factor": factor}
+    stage = {
+        "status": "successful",
+        "co2_prj_kg": 1000.0 * factor,
+        "co2_spec_g2s_kg_per_kwh": 0.3,
+        "co2_extrapolation_factor": factor,
+    }
     terms = stage_co2_terms(stage, vehicles, years, 0.67)
     assert terms["co2_diesel_tailpipe_prj_kg"] / factor == pytest.approx(
-        tailpipe_sim_kg({v: ICET for v in km}, km, 0.67, sim_days))
+        tailpipe_sim_kg({v: ICET for v in km}, km, 0.67, sim_days)
+    )
     assert ttw_grid_sim_kg(dict(stage, **terms)) == pytest.approx(terms["co2_ttw_grid_prj_kg"] / factor)
 
 
@@ -118,8 +134,10 @@ def test_lp_cap_is_limit_minus_non_lp_part_and_raises_when_negative():
 
 # --- scenario builder ------------------------------------------------------------------------------
 
+
 def _builder(scope, limit):
     from tandem.plan.scenario_builder import ScenarioBuilder
+
     b = ScenarioBuilder.__new__(ScenarioBuilder)
     b.config = SimpleNamespace(emissions_scope=scope, calculate_co2_limit=lambda year: limit)
     return b
@@ -142,8 +160,12 @@ def test_ttw_grid_writes_limit_minus_tailpipe_and_records_it():
     b = _builder("ttw_grid", 5000.0)
     df = b._update_co2_limits(_df(), 2030, "col", co2_non_lp_sim_kg=1200.0)
     assert float(df.loc[0, "col"]) == 3800.0
-    assert b.last_co2_budget == {"co2_budget_scope": "ttw_grid", "co2_budget_limit_sim_kg": 5000.0,
-                                 "co2_budget_non_lp_sim_kg": 1200.0, "co2_budget_lp_cap_sim_kg": 3800.0}
+    assert b.last_co2_budget == {
+        "co2_budget_scope": "ttw_grid",
+        "co2_budget_limit_sim_kg": 5000.0,
+        "co2_budget_non_lp_sim_kg": 1200.0,
+        "co2_budget_lp_cap_sim_kg": 3800.0,
+    }
 
 
 def test_ttw_grid_without_limit_writes_nothing():
@@ -165,11 +187,17 @@ def test_ttw_grid_set_over_the_limit_is_infeasible_before_the_solve():
 
 # --- optimizer -------------------------------------------------------------------------------------
 
+
 def _stub_optimizer(scope, plan, km, kg_per_km=0.67, sim_days=180.0):
     from tandem.plan.sequential_optimizer import SequentialStageOptimizer
+
     opt = SequentialStageOptimizer.__new__(SequentialStageOptimizer)
-    opt.config = SimpleNamespace(emissions_scope=scope, stages=[2025, 2030], stage_duration_years=5,
-                                 diesel_tailpipe_co2=SimpleNamespace(kg_per_km_value=lambda: kg_per_km))
+    opt.config = SimpleNamespace(
+        emissions_scope=scope,
+        stages=[2025, 2030],
+        stage_duration_years=5,
+        diesel_tailpipe_co2=SimpleNamespace(kg_per_km_value=lambda: kg_per_km),
+    )
     opt.fleet_state = SimpleNamespace(history={0: dict(plan), 1: dict(plan)})
     opt._vehicle_km = dict(km)
     opt._sim_duration_days = sim_days
@@ -185,9 +213,13 @@ def test_optimizer_non_lp_part_only_on_ttw_grid():
 
 def test_post_solve_check_flags_public_charging_over_the_limit():
     from tandem.plan.co2_accounting import check_ttw_grid_budget
+
     factor = 5 * 365 / 180
-    stage = {"co2_ttw_grid_prj_kg": 1100.0 * factor, "co2_extrapolation_factor": factor,
-             "co2_public_charging_prj_kg": 150.0 * factor}
+    stage = {
+        "co2_ttw_grid_prj_kg": 1100.0 * factor,
+        "co2_extrapolation_factor": factor,
+        "co2_public_charging_prj_kg": 150.0 * factor,
+    }
     out = check_ttw_grid_budget(stage, 1000.0, 2030)
     assert out["co2_budget_ttw_grid_sim_kg"] == pytest.approx(1100.0)
     assert out["co2_budget_exceeded"] is True

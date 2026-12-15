@@ -2,6 +2,7 @@
 
 The network is never called: request_with_capture, refetch_as_csv and verify are replaced.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -61,9 +62,9 @@ def test_named_depot_keeps_its_output_path(offline, capsys):
     assert "pvgis_example_2023.csv" in printed and "dry run, would write" in printed
 
 
-@pytest.mark.parametrize("argv", [["--lat", "51", "--lon", "10", "--year", "2023"],
-                                  ["--depot", "example", "--lat", "51"],
-                                  []])
+@pytest.mark.parametrize(
+    "argv", [["--lat", "51", "--lon", "10", "--year", "2023"], ["--depot", "example", "--lat", "51"], []]
+)
 def test_incomplete_or_mixed_arguments_are_refused(offline, argv):
     mod, _ = offline
     with pytest.raises(SystemExit) as exc:

@@ -16,6 +16,7 @@ Checks:
 (c) The staggered ramp of Depot A and Depot B with the full fleet in scope, pure fleet logic,
     no LP.
 """
+
 from __future__ import annotations
 
 import copy
@@ -43,9 +44,11 @@ from tandem.plan.fleet_state import (
 
 REPO = Path(__file__).resolve().parents[1]
 BASE = REPO / "configs/base.yaml"
-DEPOT_CONFIGS = {"depot_a": REPO / "configs/depots/depot_a.yaml",
-                 "depot_b": REPO / "configs/depots/depot_b_180d.yaml",
-                 "uk_depot_c": REPO / "configs/depots/uk_depot_c.yaml"}  # D108 (6): also Tab. 16
+DEPOT_CONFIGS = {
+    "depot_a": REPO / "configs/depots/depot_a.yaml",
+    "depot_b": REPO / "configs/depots/depot_b_180d.yaml",
+    "uk_depot_c": REPO / "configs/depots/uk_depot_c.yaml",
+}  # D108 (6): also Tab. 16
 # n, replaced in 2030 (stage index 1), replaced in 2035 (stage index 2). D80 (a) continuous rule:
 # every KBA bin from 3.5 a up reaches 7.7 a by 2030, the bins 0.5 to 2.5 a only in 2035.
 # D108 (6): Tab. 16, docs/parameters_matrix.csv (6). Depot C (21) 11 and 10.
@@ -63,10 +66,19 @@ def _first_stages(ids, max_age=7.7):
 
 def _scores(n, cls=1, margins=None):
     margins = margins or [1.0] * n  # equal margins: the stable sort keeps the vehicle-number order
-    return [VehicleScore(vehicle_id=f"bev{i}", range_feasible_day_frac=1.0, charge_feasible_day_frac=1.0,
-                         infeasible_day_frac=0.0, excluded=False, range_margin=margins[i],
-                         charge_margin=margins[i], electrification_class=cls)
-            for i in range(n)]
+    return [
+        VehicleScore(
+            vehicle_id=f"bev{i}",
+            range_feasible_day_frac=1.0,
+            charge_feasible_day_frac=1.0,
+            infeasible_day_frac=0.0,
+            excluded=False,
+            range_margin=margins[i],
+            charge_margin=margins[i],
+            electrification_class=cls,
+        )
+        for i in range(n)
+    ]
 
 
 def _ramp(state: FleetState, n_stages: int = 6):
@@ -78,6 +90,7 @@ def _ramp(state: FleetState, n_stages: int = 6):
 
 
 # --- (a) the assignment -------------------------------------------------------------------------
+
 
 class TestAssignment:
     def test_base_yaml_block_parses(self):
@@ -139,7 +152,7 @@ class TestAssignment:
     def test_truncation_drops_older_registration_years(self):
         raw = yaml.safe_load(BASE.read_text(encoding="utf-8"))["vehicle_start_age"]
         raw = copy.deepcopy(raw)
-        raw["stock_by_registration_year"][2013] = 10 ** 6  # age 8.5 a, above 7.7 a
+        raw["stock_by_registration_year"][2013] = 10**6  # age 8.5 a, above 7.7 a
         ages = assign_start_ages([f"bev{i}" for i in range(83)], VehicleStartAgeConfig.from_dict(raw))
         assert max(ages.values()) == 7.5
 
@@ -148,19 +161,25 @@ class TestAssignment:
         # with a fresh counter, so the renewals per stage are visible directly.
         n, n_old, n_young = NOTES_SPLIT["depot_a"]
         ids = [f"bev{i}" for i in range(n)]
-        state = FleetState(_scores(n), icet_max_age_stages=2, bet_max_age_stages=2, scope="none",
-                           first_replacement_stage=_first_stages(ids))
+        state = FleetState(
+            _scores(n),
+            icet_max_age_stages=2,
+            bet_max_age_stages=2,
+            scope="none",
+            first_replacement_stage=_first_stages(ids),
+        )
         renewed = []
         for k in range(5):
             before = {v: s.age_stages for v, s in state.states.items()}
             state.advance_stage(k, 0)
             # A renewal resets the counter, anything else ages it by exactly one stage.
-            renewed.append(sorted((v for v, s in state.states.items() if s.age_stages != before[v] + 1),
-                                  key=lambda v: int(v[3:])))
-        assert renewed[0] == []                    # 2025: nobody at 7.7 a yet
-        assert renewed[1] == ids[n_young:]         # 2030: the 10 with 3.5 a or more in 2025
-        assert renewed[2] == ids[:n_young]         # 2035: the 8 with 0.5 to 2.5 a
-        assert renewed[3] == ids[n_young:]         # 2040: the renewed ICET of 2030, 2 stages old
+            renewed.append(
+                sorted((v for v, s in state.states.items() if s.age_stages != before[v] + 1), key=lambda v: int(v[3:]))
+            )
+        assert renewed[0] == []  # 2025: nobody at 7.7 a yet
+        assert renewed[1] == ids[n_young:]  # 2030: the 10 with 3.5 a or more in 2025
+        assert renewed[2] == ids[:n_young]  # 2035: the 8 with 0.5 to 2.5 a
+        assert renewed[3] == ids[n_young:]  # 2040: the renewed ICET of 2030, 2 stages old
         assert renewed[4] == ids[:n_young]
 
     def test_icet_ages_out_matches_advance_stage(self):
@@ -180,12 +199,15 @@ class TestAssignment:
         with pytest.raises(ValueError, match="without gaps"):
             state.advance_stage(1, 0)
 
-    @pytest.mark.parametrize("bad", [
-        {"assignment": "uniform"},
-        {"stock_by_registration_year": {}},
-        {"truncate_at_years": 0.4},
-        {"source": ""},
-    ])
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            {"assignment": "uniform"},
+            {"stock_by_registration_year": {}},
+            {"truncate_at_years": 0.4},
+            {"source": ""},
+        ],
+    )
     def test_invalid_blocks_raise(self, bad):
         raw = copy.deepcopy(yaml.safe_load(BASE.read_text(encoding="utf-8"))["vehicle_start_age"])
         raw.update(bad)
@@ -200,6 +222,7 @@ class TestAssignment:
 
 
 # --- (b) the old case, bit for bit ------------------------------------------------------------
+
 
 class TestOldCaseBitIdentical:
     def test_dataclass_default_is_zero(self):
@@ -254,6 +277,7 @@ class TestOldCaseBitIdentical:
 
 # --- the production switch ---------------------------------------------------------------------
 
+
 class TestProductionSwitch:
     @pytest.mark.parametrize("depot", sorted(DEPOT_CONFIGS))
     def test_base_chain_uses_distribution_with_depot_source(self, depot):
@@ -282,27 +306,32 @@ class TestProductionSwitch:
         spec = importlib.util.spec_from_file_location("run_variant_d25", REPO / "scripts/run_variant.py")
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
-        mode, source = mod.vehicle_start_age_summary(
-            ["configs/base.yaml", "configs/depots/depot_a.yaml"])
+        mode, source = mod.vehicle_start_age_summary(["configs/base.yaml", "configs/depots/depot_a.yaml"])
         assert (mode, source) == ("distribution", "kba_fz15_2022_tab16")  # D108 (6)
         mode, source = mod.vehicle_start_age_summary(
-            ["configs/base.yaml", "configs/depots/depot_a.yaml", "configs/sensitivity/start_age_zero.yaml"])
+            ["configs/base.yaml", "configs/depots/depot_a.yaml", "configs/sensitivity/start_age_zero.yaml"]
+        )
         assert mode == "zero"
 
 
 # --- (c) the staggered ramp, pure fleet logic -----------------------------------------------------
 
+
 class TestStaggeredRamp:
-    @pytest.mark.parametrize("depot,expected,legacy", [
-        ("depot_a", [3, 13, 18, 18, 18, 18], [3, 18, 18, 18, 18, 18]),
-        # D108 (6), Tab. 16: 44 instead of 47 trucks age out in 2030 (14 + 44 = 58, Tab. 13 gave 61)
-        ("depot_b", [14, 58, 83, 83, 83, 83], [14, 83, 83, 83, 83, 83]),
-    ])
+    @pytest.mark.parametrize(
+        "depot,expected,legacy",
+        [
+            ("depot_a", [3, 13, 18, 18, 18, 18], [3, 18, 18, 18, 18, 18]),
+            # D108 (6), Tab. 16: 44 instead of 47 trucks age out in 2030 (14 + 44 = 58, Tab. 13 gave 61)
+            ("depot_b", [14, 58, 83, 83, 83, 83], [14, 83, 83, 83, 83, 83]),
+        ],
+    )
     def test_full_scope_ramp(self, depot, expected, legacy):
         n, n_old, n_young = NOTES_SPLIT[depot]
         ids = [f"bev{i}" for i in range(n)]
-        state = FleetState(_scores(n), icet_max_age_stages=2, bet_max_age_stages=2,
-                           first_replacement_stage=_first_stages(ids))
+        state = FleetState(
+            _scores(n), icet_max_age_stages=2, bet_max_age_stages=2, first_replacement_stage=_first_stages(ids)
+        )
         ramp = _ramp(state)
         assert ramp == expected
         assert _ramp(FleetState(_scores(n), 2, 2)) == legacy

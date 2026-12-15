@@ -11,6 +11,7 @@ most 1e-6 (D56), written into the stage JSON as `energy_balance`.
 3. The optimizer loop: a two-stage chain with a stub solver stops on a capacity drop and on an
    open balance, and records the balance of a clean chain.
 """
+
 from __future__ import annotations
 
 import copy
@@ -28,11 +29,18 @@ REPO = Path(__file__).resolve().parents[1]
 
 
 def _stage(pv=100_000.0, ess=50_000.0, g2s=630_000.0, s2g=630_000.0, bet=2, park=None):
-    return {"pv_size_total": pv, "ess_size_total": ess, "grid_size_g2s": g2s, "grid_size_s2g": s2g,
-            "fleet_electrified": bet, "charging_park": park}
+    return {
+        "pv_size_total": pv,
+        "ess_size_total": ess,
+        "grid_size_g2s": g2s,
+        "grid_size_s2g": s2g,
+        "fleet_electrified": bet,
+        "charging_park": park,
+    }
 
 
 # --- 1. V2 ---------------------------------------------------------------------------------------
+
 
 def test_growth_and_equality_pass():
     ic.check_capacity_monotonic(2025, _stage(), 2030, _stage(pv=120_000.0, bet=5))
@@ -43,11 +51,17 @@ def test_solver_noise_within_one_watt_passes():
     ic.check_capacity_monotonic(2025, _stage(), 2030, _stage(pv=100_000.0 - 0.5, ess=50_000.0 - 1e-6))
 
 
-@pytest.mark.parametrize("field, value", [("pv", 99_998.0), ("ess", 49_000.0), ("g2s", 600_000.0),
-                                          ("s2g", 0.0), ("bet", 1)])
+@pytest.mark.parametrize(
+    "field, value", [("pv", 99_998.0), ("ess", 49_000.0), ("g2s", 600_000.0), ("s2g", 0.0), ("bet", 1)]
+)
 def test_every_drop_stops_the_run(field, value):
-    key = {"pv": "pv_size_total", "ess": "ess_size_total", "g2s": "grid_size_g2s", "s2g": "grid_size_s2g",
-           "bet": "fleet_electrified"}[field]
+    key = {
+        "pv": "pv_size_total",
+        "ess": "ess_size_total",
+        "g2s": "grid_size_g2s",
+        "s2g": "grid_size_s2g",
+        "bet": "fleet_electrified",
+    }[field]
     with pytest.raises(ic.CapacityMonotonicityError) as exc:
         ic.check_capacity_monotonic(2030, _stage(), 2035, _stage(**{field: value}))
     assert key in str(exc.value) and "2030" in str(exc.value) and "2035" in str(exc.value)
@@ -106,6 +120,7 @@ def test_manipulated_real_chain_is_caught():
 
 # --- 2. V6 ---------------------------------------------------------------------------------------
 
+
 def _frame(hours=4, imbalance=0.0, core=None):
     idx = pd.date_range("2025-01-06", periods=hours, freq="1h", tz="Europe/Berlin")
     pv = np.array([0.0, 50.0, 80.0, 10.0])[:hours]
@@ -117,11 +132,22 @@ def _frame(hours=4, imbalance=0.0, core=None):
     grid_out = dem + ess_in + fleet_in + export - pv - ess_out
     grid_out = np.clip(grid_out, 0, None)
     grid_out[0] += imbalance
-    cols = {("pv", "out"): pv, ("pv", "curt"): pv * 0, ("dem", "in"): dem, ("ess", "in"): ess_in,
-            ("ess", "out"): ess_out, ("ess", "soc"): pv * 0 + 0.5, ("vehicles", "in"): fleet_in,
-            ("vehicles", "out"): fleet_in * 0, ("grid", "in"): export, ("grid", "out"): grid_out,
-            ("public", "out"): grid_out, ("pv_feedin", "in"): export, ("bev0", "in"): fleet_in,
-            ("bev0", "ext_dc"): fleet_in * 3}
+    cols = {
+        ("pv", "out"): pv,
+        ("pv", "curt"): pv * 0,
+        ("dem", "in"): dem,
+        ("ess", "in"): ess_in,
+        ("ess", "out"): ess_out,
+        ("ess", "soc"): pv * 0 + 0.5,
+        ("vehicles", "in"): fleet_in,
+        ("vehicles", "out"): fleet_in * 0,
+        ("grid", "in"): export,
+        ("grid", "out"): grid_out,
+        ("public", "out"): grid_out,
+        ("pv_feedin", "in"): export,
+        ("bev0", "in"): fleet_in,
+        ("bev0", "ext_dc"): fleet_in * 3,
+    }
     for k, v in (core or {}).items():
         cols[("core", k)] = np.asarray(v, dtype=float)
     df = pd.DataFrame(cols, index=idx)
@@ -163,8 +189,9 @@ def test_step_length_scales_to_wh():
 
 
 def test_deficit_is_supply_and_reported():
-    df = _frame(imbalance=-2.0, core={"acdc": [0] * 4, "dcac": [0] * 4, "deficit_ac": [2, 0, 0, 0],
-                                      "deficit_dc": [0] * 4})
+    df = _frame(
+        imbalance=-2.0, core={"acdc": [0] * 4, "dcac": [0] * 4, "deficit_ac": [2, 0, 0, 0], "deficit_dc": [0] * 4}
+    )
     b = ic.stage_energy_balance(df, BLOCKS)
     assert b["deficit_wh"] == 2.0 and b["residual_abs_wh"] == 0.0
 
@@ -203,9 +230,11 @@ def test_real_v31_stage_series_close(name):
 
 # --- 3. the optimizer loop -------------------------------------------------------------------------
 
+
 def _scenario_csv(path: Path) -> Path:
-    pd.DataFrame([("scenario", "blocks", str({b: "X" for b in BLOCKS}))],
-                 columns=["block", "key", "s"]).to_csv(path, index=False)
+    pd.DataFrame([("scenario", "blocks", str({b: "X" for b in BLOCKS}))], columns=["block", "key", "s"]).to_csv(
+        path, index=False
+    )
     return path
 
 
@@ -223,8 +252,9 @@ def _stub_optimizer(tmp_path, stages, frames, save_timeseries=False):
 
     opt = SequentialStageOptimizer.__new__(SequentialStageOptimizer)
     years = sorted(stages)
-    opt.config = SimpleNamespace(stages=years, save_timeseries=save_timeseries, emissions_auto_baseline=False,
-                                 calculate_fleet_size=lambda y: 18)
+    opt.config = SimpleNamespace(
+        stages=years, save_timeseries=save_timeseries, emissions_auto_baseline=False, calculate_fleet_size=lambda y: 18
+    )
     opt.output_dir = tmp_path
     opt.resume = False
     opt.stage_results = {}
@@ -242,8 +272,12 @@ def _stub_optimizer(tmp_path, stages, frames, save_timeseries=False):
 
     opt._run_revoletion = run
     opt.results_parser = SimpleNamespace(
-        parse_stage_results=lambda result_dir, stage_year: {"status": "successful", "capex_prj_fleet": 0.0,
-                                                            **stages[stage_year]})
+        parse_stage_results=lambda result_dir, stage_year: {
+            "status": "successful",
+            "capex_prj_fleet": 0.0,
+            **stages[stage_year],
+        }
+    )
     opt._vehicle_fields_for_stage = lambda i, y, r: {}
     opt._co2_terms_for_stage = lambda r: {}
     opt._print_stage_summary = lambda y, r: None

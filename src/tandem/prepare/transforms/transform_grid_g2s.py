@@ -44,14 +44,14 @@ PROCESSED_DIR = Path(__file__).parent / "processed"
 def load_smard_csv(filepath: Path) -> pd.DataFrame:
     """Load SMARD CSV export with German formatting."""
     # Read as strings first to handle German number format
-    df = pd.read_csv(filepath, sep=';', encoding='utf-8', dtype=str)
+    df = pd.read_csv(filepath, sep=";", encoding="utf-8", dtype=str)
 
     # Keep only timestamp and DE/LU price columns
-    time_col = 'Datum von'
+    time_col = "Datum von"
     price_col = None
 
     for col in df.columns:
-        if 'Deutschland' in col and '€/MWh' in col and 'Anrainer' not in col:
+        if "Deutschland" in col and "€/MWh" in col and "Anrainer" not in col:
             price_col = col
             break
 
@@ -59,23 +59,21 @@ def load_smard_csv(filepath: Path) -> pd.DataFrame:
         raise ValueError(f"Could not find DE/LU price column in {filepath}")
 
     df = df[[time_col, price_col]].copy()
-    df.columns = ['time_raw', 'price_mwh']
+    df.columns = ["time_raw", "price_mwh"]
 
     # Parse German datetime format
-    df['time'] = pd.to_datetime(df['time_raw'], format='%d.%m.%Y %H:%M')
+    df["time"] = pd.to_datetime(df["time_raw"], format="%d.%m.%Y %H:%M")
 
     # Convert German number format: replace comma with dot, handle '-' as NaN
-    df['price_mwh'] = df['price_mwh'].str.replace(',', '.', regex=False)
-    df['price_mwh'] = pd.to_numeric(df['price_mwh'], errors='coerce')
-    df = df.dropna(subset=['price_mwh'])
+    df["price_mwh"] = df["price_mwh"].str.replace(",", ".", regex=False)
+    df["price_mwh"] = pd.to_numeric(df["price_mwh"], errors="coerce")
+    df = df.dropna(subset=["price_mwh"])
 
-    return df[['time', 'price_mwh']]
+    return df[["time", "price_mwh"]]
 
 
 def transform_to_revoletion(
-    df: pd.DataFrame,
-    scale_factor: float = 1.0,
-    retail_markup: float = RETAIL_MARKUP_EUR_PER_WH
+    df: pd.DataFrame, scale_factor: float = 1.0, retail_markup: float = RETAIL_MARKUP_EUR_PER_WH
 ) -> pd.DataFrame:
     """
     Convert SMARD prices to REVOL-E-TION format.
@@ -91,25 +89,21 @@ def transform_to_revoletion(
     result = pd.DataFrame()
 
     # Format timestamp with timezone (CET/CEST)
-    result['time'] = df['time'].dt.strftime('%Y-%m-%d %H:%M:%S+01:00')
+    result["time"] = df["time"].dt.strftime("%Y-%m-%d %H:%M:%S+01:00")
 
     # Convert €/MWh → €/Wh and add retail markup
-    wholesale_eur_per_wh = df['price_mwh'] / 1_000_000
+    wholesale_eur_per_wh = df["price_mwh"] / 1_000_000
 
     # Apply scaling factor (for future scenarios)
     wholesale_scaled = wholesale_eur_per_wh * scale_factor
 
     # Add retail markup (network fees, taxes, etc.)
-    result['cost'] = wholesale_scaled + retail_markup
+    result["cost"] = wholesale_scaled + retail_markup
 
     return result
 
 
-def process_file(
-    input_path: Path,
-    output_path: Path,
-    scale_factor: float = 1.0
-) -> None:
+def process_file(input_path: Path, output_path: Path, scale_factor: float = 1.0) -> None:
     """Process a single SMARD file."""
     print(f"Loading: {input_path.name}")
     df = load_smard_csv(input_path)
@@ -127,15 +121,19 @@ def process_file(
 
 
 def main():
+    """Command-line entry: transform SMARD price files into grid_opex_g2s CSV files.
+
+    Processes one given input file, or every CSV in RAW_DIR with the year taken from the file name.
+    """
     parser = argparse.ArgumentParser(description="Transform SMARD data to REVOL-E-TION format")
-    parser.add_argument('--year', type=int, help="Process specific year only")
-    parser.add_argument('--scale', type=float, default=1.0, help="Price scaling factor")
-    parser.add_argument('--input', type=Path, help="Specific input file")
+    parser.add_argument("--year", type=int, help="Process specific year only")
+    parser.add_argument("--scale", type=float, default=1.0, help="Price scaling factor")
+    parser.add_argument("--input", type=Path, help="Specific input file")
     args = parser.parse_args()
 
     if args.input:
         input_path = args.input
-        year = args.year or input_path.stem.split('_')[-1][:4]
+        year = args.year or input_path.stem.split("_")[-1][:4]
         output_path = PROCESSED_DIR / f"grid_opex_g2s_{year}.csv"
         process_file(input_path, output_path, scale_factor=args.scale)
     else:
@@ -145,8 +143,8 @@ def main():
             return
 
         for input_path in sorted(raw_files):
-            year = args.year or '2025'
-            for part in input_path.stem.split('_'):
+            year = args.year or "2025"
+            for part in input_path.stem.split("_"):
                 if part.isdigit() and len(part) == 4:
                     year = part
                     break

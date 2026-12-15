@@ -14,27 +14,39 @@ DEPOTS = ("depot_a", "depot_b")
 
 def _scores(trucks):
     # Only the D37 class is read (scope 'public'). The C2 margins play no role for a given path.
-    return [VehicleScore(vehicle_id=t.vehicle_id, range_feasible_day_frac=float("nan"),
-                         charge_feasible_day_frac=float("nan"), infeasible_day_frac=float("nan"),
-                         excluded=not t.in_scope, range_margin=float("nan"), charge_margin=float("nan"),
-                         electrification_class=t.electrification_class)
-            for t in trucks]
+    return [
+        VehicleScore(
+            vehicle_id=t.vehicle_id,
+            range_feasible_day_frac=float("nan"),
+            charge_feasible_day_frac=float("nan"),
+            infeasible_day_frac=float("nan"),
+            excluded=not t.in_scope,
+            range_margin=float("nan"),
+            charge_margin=float("nan"),
+            electrification_class=t.electrification_class,
+        )
+        for t in trucks
+    ]
 
 
 def _state(depot, path, space):
     trucks = depot_trucks(depot)
     data = load_fixture()["depots"][depot]
     cfg = base_config()
-    return PathFleetState(
-        scores=_scores(trucks),
-        icet_max_age_stages=max_age_stages(float(cfg["fleet_replacement"]["icet_max_age_years"])),
-        bet_max_age_stages=max_age_stages(float(data["bev_ls_years"])),
-        scope=cfg["fleet_replacement"]["electrification_scope"],
-        first_replacement_stage={t.vehicle_id: t.due_stage for t in trucks},
-        electrification_stage=path,
-        space=space,
-        num_stages=num_stages(),
-    ), trucks, data
+    return (
+        PathFleetState(
+            scores=_scores(trucks),
+            icet_max_age_stages=max_age_stages(float(cfg["fleet_replacement"]["icet_max_age_years"])),
+            bet_max_age_stages=max_age_stages(float(data["bev_ls_years"])),
+            scope=cfg["fleet_replacement"]["electrification_scope"],
+            first_replacement_stage={t.vehicle_id: t.due_stage for t in trucks},
+            electrification_stage=path,
+            space=space,
+            num_stages=num_stages(),
+        ),
+        trucks,
+        data,
+    )
 
 
 def _reference_path(depot):
@@ -55,8 +67,9 @@ def test_reference_path_reproduces_v3_1_history(depot, space):
     for t, year in enumerate(data["years"]):
         target = forced_electrification_target(t, n, fs.electrifiable_count)
         snap = fs.advance_stage(t, target)
-        expected = {tr.vehicle_id: (BET if tr.vehicle_id in set(data["bet_by_stage"][str(year)]) else ICET)
-                    for tr in trucks}
+        expected = {
+            tr.vehicle_id: (BET if tr.vehicle_id in set(data["bet_by_stage"][str(year)]) else ICET) for tr in trucks
+        }
         assert snap == expected, year
         assert len(fs.bet_purchases[t]) == data["bet_purchases_by_stage"][str(year)], year
     assert fs.history == {t: fs.history[t] for t in range(n)}
@@ -80,8 +93,9 @@ def test_b_renews_a_due_diesel_and_ends_all_bet():
         fs.advance_stage(t, None)
     assert fs.history[1]["bev10"] == ICET and fs.history[4]["bev10"] == ICET
     assert fs.history[5]["bev10"] == BET
-    assert fs.diesel_renewals[1] == ["bev10", "bev12", "bev15", "bev17", "bev9", "bev11", "bev5"][:0] + \
-        sorted(fs.diesel_renewals[1], key=lambda v: int(v[3:]))
+    assert fs.diesel_renewals[1] == ["bev10", "bev12", "bev15", "bev17", "bev9", "bev11", "bev5"][:0] + sorted(
+        fs.diesel_renewals[1], key=lambda v: int(v[3:])
+    )
     assert "bev10" in fs.diesel_renewals[1]
     # the renewed diesel is due again icet_max_age_stages later
     assert "bev10" in fs.diesel_renewals[1 + fs.icet_max_age_stages]

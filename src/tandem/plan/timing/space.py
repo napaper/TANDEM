@@ -35,6 +35,11 @@ memory guard, not a model value."""
 
 
 class DecisionSpace:
+    """Admissible states and actions of the timing decision for one group set, space A or B.
+
+    Per stage, each group count lies between a lower and an upper bound, and the total BET count meets the stage floor.
+    """
+
     def __init__(self, groups: GroupSet, num_stages: int, space: str, c3_floor_in_b: bool):
         if space not in SPACES:
             raise ValueError(f"space must be one of {SPACES}, got {space!r}")
@@ -72,9 +77,11 @@ class DecisionSpace:
         return sum(self._lower[t])
 
     def lower(self, t: int) -> Tuple[int, ...]:
+        """Lower bound of the count per group in stage t."""
         return self._lower[t]
 
     def upper(self) -> Tuple[int, ...]:
+        """Upper bound of the count per group, the group sizes."""
         return self._upper
 
     def due_vehicles(self, t: int) -> Tuple[str, ...]:
@@ -82,11 +89,13 @@ class DecisionSpace:
         they are BET from t on, in B they may be renewed as diesel."""
         out = [v for g in self.groups.groups for v, d in zip(g.members, g.due_stages) if d == t]
         from .groups import vehicle_number
+
         return tuple(sorted(out, key=vehicle_number))
 
     # --- states and actions -------------------------------------------------------------------
 
     def is_state(self, t: int, n: Sequence[int]) -> bool:
+        """True if `n` is an admissible state of stage t: within the group bounds and at or above the floor."""
         n = tuple(n)
         if len(n) != len(self._upper):
             return False
@@ -95,6 +104,7 @@ class DecisionSpace:
         return sum(n) >= self.floor(t)
 
     def iter_states(self, t: int) -> Iterator[Tuple[int, ...]]:
+        """Every admissible state of stage t, in lexicographic order."""
         ranges = [range(lo, hi + 1) for lo, hi in zip(self._lower[t], self._upper)]
         floor = self.floor(t)
         for n in itertools.product(*ranges):
@@ -115,6 +125,7 @@ class DecisionSpace:
                 yield n
 
     def contains_path(self, path: Sequence[Sequence[int]]) -> bool:
+        """True if `path` has one admissible state per stage and never decreases in any group."""
         if len(path) != self.num_stages:
             return False
         prev = None

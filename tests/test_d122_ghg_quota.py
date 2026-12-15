@@ -9,6 +9,7 @@ discounted like the BET toll (end of each year inside the stage, then to the bas
 revenue, added to npv_discounted_tco (costs are negative there). Off by default, every existing chain
 unchanged. The rate is TODO(param), a run with the quota on refuses to start until it is sourced.
 """
+
 from __future__ import annotations
 
 import json
@@ -31,10 +32,19 @@ from tandem.plan.residual import discount_factor
 REPO = Path(__file__).resolve().parents[1]
 WACC = 0.063725
 STAGES = [2025, 2030, 2035, 2040, 2045, 2050]
-BASE_CHAIN = ["configs/base.yaml", "configs/depots/depot_a.yaml", "configs/sensitivity/co2_pathway_none.yaml",
-              "configs/sensitivity/diesel_opex_ets2.yaml"]
-UK_CHAIN = ["configs/base.yaml", "configs/countries/uk.yaml", "configs/depots/uk_depot_c.yaml",
-            "configs/sensitivity/co2_pathway_none.yaml", "configs/sensitivity/diesel_opex_ets2.yaml"]
+BASE_CHAIN = [
+    "configs/base.yaml",
+    "configs/depots/depot_a.yaml",
+    "configs/sensitivity/co2_pathway_none.yaml",
+    "configs/sensitivity/diesel_opex_ets2.yaml",
+]
+UK_CHAIN = [
+    "configs/base.yaml",
+    "configs/countries/uk.yaml",
+    "configs/depots/uk_depot_c.yaml",
+    "configs/sensitivity/co2_pathway_none.yaml",
+    "configs/sensitivity/diesel_opex_ets2.yaml",
+]
 # Test fixture rates, NOT model values (the model values are in configs/base.yaml since D124,
 # docs/parameters_matrix.csv).
 RATES = {2025: 1000.0, 2030: 2000.0, 2035: 3000.0, 2040: 4000.0, 2045: 5000.0, 2050: 6000.0}
@@ -106,7 +116,7 @@ def test_enabled_with_a_missing_stage_year_refuses_the_run():
 
 def test_bad_values_are_rejected():
     with pytest.raises(ValueError):
-        GhgQuotaConfig.from_dict({"country_scope": "de"})                         # no switch
+        GhgQuotaConfig.from_dict({"country_scope": "de"})  # no switch
     with pytest.raises(ValueError):
         GhgQuotaConfig.from_dict({"enabled": "yes"})
     with pytest.raises(ValueError):
@@ -127,13 +137,13 @@ def test_uk_chain_keeps_the_quota_off(tmp_path):
     cfg = _chain(UK_CHAIN)
     assert cfg.ghg_quota is None or not cfg.ghg_quota.enabled
     # even switched on later in the chain, a GB depot is outside the scope 'de'
-    on = _chain(UK_CHAIN, {"ghg_quota": {"enabled": True, "revenue_eur_per_bet_year": dict(RATES)}},
-                tmp_path=tmp_path)
+    on = _chain(UK_CHAIN, {"ghg_quota": {"enabled": True, "revenue_eur_per_bet_year": dict(RATES)}}, tmp_path=tmp_path)
     assert on.ghg_quota.enabled and on.ghg_quota.country_scope == "de"
     assert not on.ghg_quota.applies_to("GB")
 
 
 # --- arithmetic ------------------------------------------------------------------------------------
+
 
 def test_revenue_is_bet_count_times_rate_times_years_discounted_like_the_bet_toll():
     plan = {"bev0": BET, "bev1": ICET, "bev2": BET}
@@ -147,6 +157,7 @@ def test_revenue_is_bet_count_times_rate_times_years_discounted_like_the_bet_tol
     assert per["bev1"]["ghg_quota_revenue_discounted_eur"] == 0.0
     # same discounting as the BET toll: km x share x rate replaced by a fixed amount per year
     from tandem.plan.toll import toll_terms_by_vehicle
+
     toll = toll_terms_by_vehicle({"bev0": BET}, {"bev0": 1.0}, {"bev0": 1.0}, 0.0, 2000.0, 5, WACC, to_base)
     assert per["bev0"]["ghg_quota_revenue_discounted_eur"] == pytest.approx(toll["bev0"]["toll_bet_discounted_eur"])
 
@@ -161,6 +172,7 @@ def test_saving_per_truck_is_its_revenue_as_bet():
 
 # --- optimizer stage terms -------------------------------------------------------------------------
 
+
 def _stub_optimizer(plan, km, quota=None, active=None):
     """SequentialStageOptimizer without solver or template, enough for the diesel and quota terms."""
     from tandem.plan.config_loader import IcetCostConfig, VehicleMaintenanceConfig
@@ -168,13 +180,20 @@ def _stub_optimizer(plan, km, quota=None, active=None):
 
     opt = SequentialStageOptimizer.__new__(SequentialStageOptimizer)
     opt.config = SimpleNamespace(
-        stages=list(STAGES), stage_duration_years=5, wacc=WACC,
-        fleet_replacement=SimpleNamespace(diesel_opex_trajectory={2025: 0.3397, 2030: 0.3769},
-                                          diesel_opex_eur_per_km=0.3397, diesel_maintenance_eur_per_year=18350),
+        stages=list(STAGES),
+        stage_duration_years=5,
+        wacc=WACC,
+        fleet_replacement=SimpleNamespace(
+            diesel_opex_trajectory={2025: 0.3397, 2030: 0.3769},
+            diesel_opex_eur_per_km=0.3397,
+            diesel_maintenance_eur_per_year=18350,
+        ),
         vehicle_maintenance=VehicleMaintenanceConfig.from_dict(
-            {"mode": "per_km", "diesel_eur_per_km": 0.219, "bet_eur_per_km": 0.157}),
+            {"mode": "per_km", "diesel_eur_per_km": 0.219, "bet_eur_per_km": 0.157}
+        ),
         icet_costs=IcetCostConfig(capex_eur_per_vehicle=133_000.0, ls_years=8),
-        toll=TollConfig.from_dict({"enabled": False}))
+        toll=TollConfig.from_dict({"enabled": False}),
+    )
     if quota is not None:
         opt.config.ghg_quota = quota
     opt.fleet_state = SimpleNamespace(history={0: dict(plan), 1: dict(plan)})
@@ -193,13 +212,15 @@ def test_off_gives_identical_stage_terms():
     plan = {"bev0": BET, "bev1": ICET, "bev2": ICET}
     stage = {"npv_discounted": -1_000_000.0}
     bare = _stub_optimizer(plan, KM)._diesel_opex_for_stage(1, 2030, dict(stage))
-    off = _stub_optimizer(plan, KM, quota=GhgQuotaConfig.from_dict({"enabled": False}),
-                          active=False)._diesel_opex_for_stage(1, 2030, dict(stage))
+    off = _stub_optimizer(
+        plan, KM, quota=GhgQuotaConfig.from_dict({"enabled": False}), active=False
+    )._diesel_opex_for_stage(1, 2030, dict(stage))
     assert bare == off
     assert not any(k.startswith("ghg_quota") for k in off)
     s_bare = _stub_optimizer(plan, KM)._diesel_savings_by_stage(KM)
-    s_off = _stub_optimizer(plan, KM, quota=GhgQuotaConfig.from_dict({"enabled": False}),
-                            active=False)._diesel_savings_by_stage(KM)
+    s_off = _stub_optimizer(
+        plan, KM, quota=GhgQuotaConfig.from_dict({"enabled": False}), active=False
+    )._diesel_savings_by_stage(KM)
     assert s_bare == s_off
 
 
@@ -216,13 +237,14 @@ def test_on_adds_the_revenue_to_the_tco(year, idx):
     assert on["ghg_quota_revenue_eur"] == pytest.approx(2 * RATES[year] * 5)
     assert on["ghg_quota_bet_count"] == 2
     assert on["npv_discounted_tco"] == pytest.approx(off["npv_discounted_tco"] + expected)
-    assert on["npv_discounted_incl_diesel"] == off["npv_discounted_incl_diesel"]          # D41 meaning kept
+    assert on["npv_discounted_incl_diesel"] == off["npv_discounted_incl_diesel"]  # D41 meaning kept
 
 
 def test_diesel_only_plan_earns_nothing():
     plan = {v: ICET for v in KM}
     on = _stub_optimizer(plan, KM, quota=_quota(), active=True)._diesel_opex_for_stage(
-        1, 2030, {"npv_discounted": -1.0})
+        1, 2030, {"npv_discounted": -1.0}
+    )
     assert on["ghg_quota_revenue_discounted_eur"] == 0.0 and on["ghg_quota_bet_count"] == 0
 
 
@@ -249,6 +271,7 @@ def test_d55_savings_carry_the_revenue_uniformly_so_the_order_is_unchanged():
 
 def test_resolve_reads_the_depot_country_from_the_effective_template():
     from tandem.plan.sequential_optimizer import SequentialStageOptimizer
+
     opt = SequentialStageOptimizer.__new__(SequentialStageOptimizer)
     opt.config = SimpleNamespace(ghg_quota=_quota())
     assert opt._resolve_ghg_quota(country="DE") is True
@@ -261,13 +284,26 @@ def test_resolve_reads_the_depot_country_from_the_effective_template():
 
 # --- manifest --------------------------------------------------------------------------------------
 
+
 def test_manifest_reports_the_revenue_total_per_stage_and_per_vehicle():
     from tandem.plan.manifest import kpis_from_stage_results, normalised_from_stage_results
 
-    stages = {2025: {"stage_year": 2025, "fleet_size": 10, "npv_discounted": -10.0,
-                     "ghg_quota_revenue_discounted_eur": 3.0, "ghg_quota_revenue_eur": 4.0},
-              2030: {"stage_year": 2030, "fleet_size": 10, "npv_discounted": -10.0,
-                     "ghg_quota_revenue_discounted_eur": 7.0, "ghg_quota_revenue_eur": 9.0}}
+    stages = {
+        2025: {
+            "stage_year": 2025,
+            "fleet_size": 10,
+            "npv_discounted": -10.0,
+            "ghg_quota_revenue_discounted_eur": 3.0,
+            "ghg_quota_revenue_eur": 4.0,
+        },
+        2030: {
+            "stage_year": 2030,
+            "fleet_size": 10,
+            "npv_discounted": -10.0,
+            "ghg_quota_revenue_discounted_eur": 7.0,
+            "ghg_quota_revenue_eur": 9.0,
+        },
+    }
     k = kpis_from_stage_results(stages)
     assert k["ghg_quota_revenue_total_discounted_eur"] == 10.0
     assert k["per_stage"]["2030"]["ghg_quota_revenue_discounted_eur"] == 7.0
@@ -277,4 +313,5 @@ def test_manifest_reports_the_revenue_total_per_stage_and_per_vehicle():
     schema = json.loads((REPO / "docs/manifest.schema.json").read_text(encoding="utf-8"))
     assert schema["properties"]["kpis"]["properties"]["ghg_quota_revenue_total_discounted_eur"]["description"]
     assert "ghg_quota_revenue_total_discounted_eur" not in kpis_from_stage_results(
-        {2025: {"stage_year": 2025, "npv_discounted": -1.0}})
+        {2025: {"stage_year": 2025, "npv_discounted": -1.0}}
+    )

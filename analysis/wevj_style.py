@@ -16,6 +16,7 @@ the panel, level with the panel heading (Nature convention).
 
 Every figure script imports this module, calls apply() once, builds the figure with grid() and ends with save().
 """
+
 from __future__ import annotations
 
 import os
@@ -26,9 +27,9 @@ import matplotlib.pyplot as plt
 from matplotlib import font_manager as fm
 
 MM = 1 / 25.4
-FULL_MM = 138.61       # measured \linewidth of the manuscript (394.355 pt)
-NARROW_MM = 97.0       # 0.7 \linewidth, second width of the manuscript
-WIDE_MM = 184.70       # measured \linewidth inside adjustwidth{-\extralength}{0cm} (525.522 pt), third width (D130)
+FULL_MM = 138.61  # measured \linewidth of the manuscript (394.355 pt)
+NARROW_MM = 97.0  # 0.7 \linewidth, second width of the manuscript
+WIDE_MM = 184.70  # measured \linewidth inside adjustwidth{-\extralength}{0cm} (525.522 pt), third width (D130)
 FULL_WIDTH_MM = FULL_MM
 SINGLE_WIDTH_MM = NARROW_MM
 
@@ -41,21 +42,21 @@ TUM_LIGHT = "#98C6EA"
 TUM_ORANGE = "#E37222"
 TUM_ORANGE_LIGHT = "#F4B890"
 TUM_GREEN = "#A2AD00"
-DE = TUM_BLUE           # Germany
-UK = TUM_ORANGE         # United Kingdom
+DE = TUM_BLUE  # Germany
+UK = TUM_ORANGE  # United Kingdom
 INK = "#000000"
-DIESEL = "#E6E6E6"      # light fill for the diesel state of a truck (fill, not a line or a label)
+DIESEL = "#E6E6E6"  # light fill for the diesel state of a truck (fill, not a line or a label)
 NATION = {"DE": DE, "UK": UK}
 
 # One type size for all text. Weights and widths are shared as well.
 FONT_PT = 9
-SMALL_PT = FONT_PT      # kept for old imports, there is no smaller size any more
+SMALL_PT = FONT_PT  # kept for old imports, there is no smaller size any more
 PANEL_PT = FONT_PT
-LW_DATA = 1.2           # data lines and bar outlines of references
-LW_THIN = 0.6           # dashed references, whiskers, zero lines
-LW_AXIS = 0.5           # spines and ticks
-MS = 3.0                # marker size
-TITLE_PAD_PT = 3.0      # distance of headings and panel letters above the axes
+LW_DATA = 1.2  # data lines and bar outlines of references
+LW_THIN = 0.6  # dashed references, whiskers, zero lines
+LW_AXIS = 0.5  # spines and ticks
+MS = 3.0  # marker size
+TITLE_PAD_PT = 3.0  # distance of headings and panel letters above the axes
 # Light gridlines on the value axis (Anna 2026-12-01), behind every data mark. WEVJ_GRID=0 renders without them.
 GRID = os.environ.get("WEVJ_GRID", "1") == "1"
 GRID_COLOR = "#DADADA"
@@ -71,6 +72,7 @@ def _otf_to_ttf(src: Path, dst: Path) -> None:
     from fontTools.pens.cu2quPen import Cu2QuPen
     from fontTools.pens.ttGlyphPen import TTGlyphPen
     from fontTools.ttLib import TTFont, newTable
+
     f = TTFont(str(src))
     gs, order = f.getGlyphSet(), f.getGlyphOrder()
     glyphs = {}
@@ -86,9 +88,11 @@ def _otf_to_ttf(src: Path, dst: Path) -> None:
         del f["VORG"]
     m = f["maxp"] = newTable("maxp")
     m.tableVersion = 0x00010000
-    for a in ("maxZones maxTwilightPoints maxStorage maxFunctionDefs maxInstructionDefs maxStackElements "
-              "maxSizeOfInstructions maxComponentElements maxPoints maxContours maxCompositePoints "
-              "maxCompositeContours maxComponentDepth").split():
+    for a in (
+        "maxZones maxTwilightPoints maxStorage maxFunctionDefs maxInstructionDefs maxStackElements "
+        "maxSizeOfInstructions maxComponentElements maxPoints maxContours maxCompositePoints "
+        "maxCompositeContours maxComponentDepth"
+    ).split():
         setattr(m, a, 0)
     m.numGlyphs, m.maxZones = len(order), 1
     f["head"].glyphDataFormat = 0
@@ -118,31 +122,77 @@ def _register_font() -> str:
 
 
 def apply() -> None:
+    """Register the article font and set the matplotlib rcParams of the shared figure style.
+
+    Adds light horizontal grid lines when GRID is set.
+    """
     fam = _register_font()
-    mpl.rcParams.update({
-        "font.family": fam, "font.size": FONT_PT,
-        "mathtext.fontset": "custom", "mathtext.rm": fam, "mathtext.it": f"{fam}:italic",
-        "mathtext.bf": f"{fam}:bold", "mathtext.sf": fam, "mathtext.default": "regular",
-        "axes.labelsize": FONT_PT, "axes.titlesize": FONT_PT, "xtick.labelsize": FONT_PT,
-        "ytick.labelsize": FONT_PT, "legend.fontsize": FONT_PT, "legend.title_fontsize": FONT_PT,
-        "axes.spines.top": False, "axes.spines.right": False, "axes.grid": False,
-        "axes.linewidth": LW_AXIS, "axes.edgecolor": INK, "axes.labelcolor": INK, "text.color": INK,
-        "axes.labelpad": 2.0, "axes.titlepad": TITLE_PAD_PT,
-        "xtick.color": INK, "ytick.color": INK, "xtick.major.pad": 2.0, "ytick.major.pad": 2.0,
-        "xtick.major.width": LW_AXIS, "ytick.major.width": LW_AXIS, "xtick.major.size": 2.5,
-        "ytick.major.size": 2.5, "xtick.minor.width": LW_AXIS, "xtick.minor.size": 1.5,
-        "xtick.direction": "out", "ytick.direction": "out",
-        "lines.linewidth": LW_DATA, "lines.markersize": MS, "lines.solid_capstyle": "butt",
-        "legend.frameon": False, "legend.handlelength": 1.8, "legend.handletextpad": 0.5,
-        "legend.columnspacing": 1.2, "legend.borderaxespad": 0.0, "legend.borderpad": 0.0,
-        "legend.labelspacing": 0.25,
-        "patch.linewidth": LW_AXIS,
-        "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
-        "savefig.dpi": 600, "figure.dpi": 150,
-    })
+    mpl.rcParams.update(
+        {
+            "font.family": fam,
+            "font.size": FONT_PT,
+            "mathtext.fontset": "custom",
+            "mathtext.rm": fam,
+            "mathtext.it": f"{fam}:italic",
+            "mathtext.bf": f"{fam}:bold",
+            "mathtext.sf": fam,
+            "mathtext.default": "regular",
+            "axes.labelsize": FONT_PT,
+            "axes.titlesize": FONT_PT,
+            "xtick.labelsize": FONT_PT,
+            "ytick.labelsize": FONT_PT,
+            "legend.fontsize": FONT_PT,
+            "legend.title_fontsize": FONT_PT,
+            "axes.spines.top": False,
+            "axes.spines.right": False,
+            "axes.grid": False,
+            "axes.linewidth": LW_AXIS,
+            "axes.edgecolor": INK,
+            "axes.labelcolor": INK,
+            "text.color": INK,
+            "axes.labelpad": 2.0,
+            "axes.titlepad": TITLE_PAD_PT,
+            "xtick.color": INK,
+            "ytick.color": INK,
+            "xtick.major.pad": 2.0,
+            "ytick.major.pad": 2.0,
+            "xtick.major.width": LW_AXIS,
+            "ytick.major.width": LW_AXIS,
+            "xtick.major.size": 2.5,
+            "ytick.major.size": 2.5,
+            "xtick.minor.width": LW_AXIS,
+            "xtick.minor.size": 1.5,
+            "xtick.direction": "out",
+            "ytick.direction": "out",
+            "lines.linewidth": LW_DATA,
+            "lines.markersize": MS,
+            "lines.solid_capstyle": "butt",
+            "legend.frameon": False,
+            "legend.handlelength": 1.8,
+            "legend.handletextpad": 0.5,
+            "legend.columnspacing": 1.2,
+            "legend.borderaxespad": 0.0,
+            "legend.borderpad": 0.0,
+            "legend.labelspacing": 0.25,
+            "patch.linewidth": LW_AXIS,
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
+            "svg.fonttype": "none",
+            "savefig.dpi": 600,
+            "figure.dpi": 150,
+        }
+    )
     if GRID:
-        mpl.rcParams.update({"axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True,
-                             "grid.color": GRID_COLOR, "grid.linewidth": LW_GRID, "grid.linestyle": "-"})
+        mpl.rcParams.update(
+            {
+                "axes.grid": True,
+                "axes.grid.axis": "y",
+                "axes.axisbelow": True,
+                "grid.color": GRID_COLOR,
+                "grid.linewidth": LW_GRID,
+                "grid.linestyle": "-",
+            }
+        )
 
 
 def value_grid(ax, axis: str = "x") -> None:
@@ -175,7 +225,7 @@ def _grid_to_spines(fig) -> None:
             ax.grid(False, axis=axis)
             ax._wevj_grid = True
             kw = dict(color=GRID_COLOR, linewidth=LW_GRID, zorder=0.5)
-            if axis == "y":   # from the y axis on the left to the end of the trimmed x axis
+            if axis == "y":  # from the y axis on the left to the end of the trimmed x axis
                 ax.hlines(ticks, min(xl), hi, **kw)
             else:
                 ax.vlines(ticks, min(yl), hi, **kw)
@@ -187,41 +237,83 @@ def _grid_halos(fig) -> None:
     """White ground under the free text inside the axes, drawn just above the gridlines and below every data mark,
     so gridlines stop at a label without masking data (a white copy of the text with a white box, no frame)."""
     from matplotlib.text import Annotation
+
     for ax in fig.axes:
-        if not (getattr(ax, "_wevj_grid", False) or ax.xaxis._major_tick_kw.get("gridOn")
-                or ax.yaxis._major_tick_kw.get("gridOn")):
+        if not (
+            getattr(ax, "_wevj_grid", False)
+            or ax.xaxis._major_tick_kw.get("gridOn")
+            or ax.yaxis._major_tick_kw.get("gridOn")
+        ):
             continue
         for t in list(ax.texts):
-            if isinstance(t, Annotation) or t.get_bbox_patch() is not None or not t.get_text().strip()                     or not t.get_visible():
+            if (
+                isinstance(t, Annotation)
+                or t.get_bbox_patch() is not None
+                or not t.get_text().strip()
+                or not t.get_visible()
+            ):
                 continue
-            h = ax.text(*t.get_position(), t.get_text(), transform=t.get_transform(), ha=t.get_ha(),
-                        va=t.get_va(), fontsize=t.get_fontsize(), fontweight=t.get_fontweight(),
-                        fontstyle=t.get_fontstyle(), linespacing=t._linespacing, rotation=t.get_rotation(),
-                        color="white", zorder=0.6, clip_on=False,
-                        bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none"))
+            h = ax.text(
+                *t.get_position(),
+                t.get_text(),
+                transform=t.get_transform(),
+                ha=t.get_ha(),
+                va=t.get_va(),
+                fontsize=t.get_fontsize(),
+                fontweight=t.get_fontweight(),
+                fontstyle=t.get_fontstyle(),
+                linespacing=t._linespacing,
+                rotation=t.get_rotation(),
+                color="white",
+                zorder=0.6,
+                clip_on=False,
+                bbox=dict(boxstyle="square,pad=0.1", fc="white", ec="none"),
+            )
             if t._multialignment:
                 h.set_multialignment(t._multialignment)
 
 
-def grid(width_mm: float, height_mm: float, nrows: int, ncols: int, *, left: float, right: float = 2.0,
-         top: float = 4.0, bottom: float = 10.0, wspace: float = 4.0, hspace: float = 4.0, **kw):
+def grid(
+    width_mm: float,
+    height_mm: float,
+    nrows: int,
+    ncols: int,
+    *,
+    left: float,
+    right: float = 2.0,
+    top: float = 4.0,
+    bottom: float = 10.0,
+    wspace: float = 4.0,
+    hspace: float = 4.0,
+    **kw,
+):
     """Figure of fixed size with margins and gaps in mm (left of the first column, right of the last one, above the
     first row, below the last row, between columns, between rows). Returns (fig, axes) like plt.subplots.
     Margins are measured from the axes box, tick labels and axis labels have to fit inside them."""
     fig = plt.figure(figsize=(width_mm * MM, height_mm * MM))
     aw = (width_mm - left - right - wspace * (ncols - 1)) / ncols
     ah = (height_mm - top - bottom - hspace * (nrows - 1)) / nrows
-    gs = fig.add_gridspec(nrows, ncols, left=left / width_mm, right=1 - right / width_mm,
-                          top=1 - top / height_mm, bottom=bottom / height_mm,
-                          wspace=wspace / aw, hspace=hspace / ah,
-                          width_ratios=kw.pop("width_ratios", None), height_ratios=kw.pop("height_ratios", None))
+    gs = fig.add_gridspec(
+        nrows,
+        ncols,
+        left=left / width_mm,
+        right=1 - right / width_mm,
+        top=1 - top / height_mm,
+        bottom=bottom / height_mm,
+        wspace=wspace / aw,
+        hspace=hspace / ah,
+        width_ratios=kw.pop("width_ratios", None),
+        height_ratios=kw.pop("height_ratios", None),
+    )
     sharex, sharey = kw.pop("sharex", False), kw.pop("sharey", False)
     axes = [[None] * ncols for _ in range(nrows)]
     for r in range(nrows):
         for c in range(ncols):
-            axes[r][c] = fig.add_subplot(gs[r, c], sharex=axes[0][c] if sharex and r else None,
-                                         sharey=axes[r][0] if sharey and c else None)
+            axes[r][c] = fig.add_subplot(
+                gs[r, c], sharex=axes[0][c] if sharex and r else None, sharey=axes[r][0] if sharey and c else None
+            )
     import numpy as np
+
     out = np.array(axes, dtype=object)
     if sharex:
         for r in range(nrows - 1):
@@ -238,8 +330,11 @@ def trim_y(ax, top: float, integer: bool = False, nbins: int = 4) -> None:
     """Y ticks and the left spine from the bottom up to the first tick at or above top, so the axis covers every data
     mark below top (Anna 2026-11-18). The headroom above carries annotations only. Pass the true data maximum as top."""
     from matplotlib.ticker import MaxNLocator
+
     lo = ax.get_ylim()[0]
-    cand = sorted(t for t in MaxNLocator(nbins=nbins, integer=integer, steps=[1, 2, 2.5, 5, 10]).tick_values(lo, top) if t >= lo)
+    cand = sorted(
+        t for t in MaxNLocator(nbins=nbins, integer=integer, steps=[1, 2, 2.5, 5, 10]).tick_values(lo, top) if t >= lo
+    )
     ticks = [t for t in cand if t <= top * 1.001]
     above = [t for t in cand if t > top * 1.001]
     if above:

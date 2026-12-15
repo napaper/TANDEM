@@ -12,9 +12,10 @@ import pytest
 
 from tandem.plan.solver_stats import SolverStats, parse_solver_log, worst_resolution_floor_pct
 
-REAL_LP_LOG = """
-2026-09-03 09:14:02  INFO      depot_a_180d   Horizon 1 of 1 - Optimization problem built; starting optimization with gurobi
-Set parameter Username
+REAL_LP_LOG = (
+    "\n2026-09-03 09:14:02  INFO      depot_a_180d   Horizon 1 of 1 - Optimization problem built; "
+    "starting optimization with gurobi\n"
+    """Set parameter Username
 Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (win64 - Windows 11)
 
 Non-default parameters:
@@ -51,6 +52,7 @@ Extra simplex iterations after uncrush: 3
 Solved in 52982 iterations and 5.76 seconds (3.89 work units)
 Optimal objective  2.918782048e+05
 """
+)
 
 SYNTHETIC_MIP_LOG = """
 Optimize a model with 1000 rows, 800 columns and 4000 nonzeros (Min)

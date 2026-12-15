@@ -10,6 +10,7 @@
    REVOL-E-TION's own default (Gurobi), so the paper runs are unchanged. The example uses HiGHS.
 5. (slow) One stage of the example solves with HiGHS.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -50,6 +51,7 @@ def _run_variant():
 
 # --- 1. Generator -------------------------------------------------------------------------------
 
+
 @pytest.fixture(scope="module")
 def generated(tmp_path_factory):
     """One run of the generator (raw telematics, stage 1, stage 3, about 25 s), shared by the tests below."""
@@ -61,8 +63,9 @@ def generated(tmp_path_factory):
 def test_generator_is_deterministic_and_matches_the_tracked_files(generated):
     # the tracked files come from an earlier run, so equality also shows that the generator is deterministic
     for name in _generator().generated_names():
-        assert (generated / name).read_bytes() == (EXAMPLE / name).read_bytes(), \
+        assert (generated / name).read_bytes() == (EXAMPLE / name).read_bytes(), (
             f"{name} drifted from the generator, rerun it"
+        )
 
 
 def test_the_fleet_has_three_duty_classes_and_works_on_weekdays_only(generated):
@@ -79,13 +82,14 @@ def test_the_example_starts_from_raw_telematics(generated):
     """D186: trips.csv is the output of stage 1 and stage 3 on raw/telematics.csv.xz, the energy comes from the
     longitudinal model, not from a fixed kWh/km."""
     from tandem.prepare import telematics as tm
+
     raw = tm.read_raw(generated / "raw" / "telematics.csv.xz")
     assert sorted(raw["vehicle_id"].unique(), key=int) == [str(i) for i in range(1, 7)]
     assert raw["t_s"].groupby(raw["vehicle_id"]).diff().median() == 1.0
     trips = pd.read_csv(generated / "trips.csv")
     assert trips["energy_consumption_kwh_cleaned"].notna().all()
     rate = trips["energy_consumption_kwh_cleaned"] / trips["distance_km"]
-    assert rate.nunique() > len(trips) // 2          # per-trip model values, not one constant
+    assert rate.nunique() > len(trips) // 2  # per-trip model values, not one constant
     assert 0.9 < trips["energy_consumption_kwh_cleaned"].sum() / trips["distance_km"].sum() < 1.4
     assert trips["home_base"].sum() > 0 and trips["rest_area"].sum() > 0 and trips["industrial_area"].sum() > 0
 
@@ -106,6 +110,7 @@ def test_the_example_folder_stays_small():
 
 # --- 2. Config resolves -------------------------------------------------------------------------
 
+
 @pytest.mark.parametrize("variant", EXAMPLE_VARIANTS)
 def test_example_variant_is_runnable(variant):
     spec = _run_variant().VARIANTS[variant]
@@ -115,6 +120,7 @@ def test_example_variant_is_runnable(variant):
 
 def test_the_example_chain_selects_highs_and_the_depot_values():
     from tandem.plan.config_loader import MultiStageConfig
+
     spec = _run_variant().VARIANTS["example_base"]
     cfg = MultiStageConfig.from_yaml_chain([str(ROOT / c) for c in spec["configs"]])
     assert cfg.revoletion_solver == "highs"
@@ -124,11 +130,13 @@ def test_the_example_chain_selects_highs_and_the_depot_values():
 def test_diesel_only_is_the_base_chain_plus_the_d54_file():
     variants = _run_variant().VARIANTS
     assert variants["example_diesel_only"]["configs"] == (
-        variants["example_base"]["configs"] + ["configs/scenarios/diesel_only.yaml"])
+        variants["example_base"]["configs"] + ["configs/scenarios/diesel_only.yaml"]
+    )
     assert variants["example_diesel_only"]["scenario"] == variants["example_base"]["scenario"]
 
 
 # --- 3. Illustrative, never citable -------------------------------------------------------------
+
 
 def test_only_the_example_variants_are_illustrative():
     variants = _run_variant().VARIANTS
@@ -145,7 +153,8 @@ def test_illustrative_run_id_never_matches_the_schema(version):
     assert not re.fullmatch(SCHEMA["properties"]["run_id"]["pattern"], run_id)
     # a paper variant keeps the D52 ID
     assert rv.run_id_for("depot_a_base", prov, "2026-11-17") == mf.build_run_id(
-        "depot_a_base", version, "2026-11-17", git_sha=prov.git_sha)
+        "depot_a_base", version, "2026-11-17", git_sha=prov.git_sha
+    )
 
 
 def test_illustrative_variant_prepares_without_a_tag(tmp_path, monkeypatch):
@@ -169,8 +178,10 @@ def test_illustrative_variant_prepares_without_a_tag(tmp_path, monkeypatch):
 
 # --- 4. Solver option ---------------------------------------------------------------------------
 
+
 def _chain(tmp_path, override=None):
     from tandem.plan.config_loader import MultiStageConfig
+
     paths = [str(ROOT / "configs/base.yaml"), str(ROOT / "configs/depots/depot_a.yaml")]
     if override is not None:
         extra = tmp_path / "override.yaml"
@@ -199,8 +210,7 @@ def _stub(tmp_path, monkeypatch, solver):
     from tandem.plan.results_parser import ResultsParser
 
     opt = object.__new__(so.SequentialStageOptimizer)
-    opt.config = SimpleNamespace(revoletion_debugmode=False, revoletion_keep_lp_dump=False,
-                                 revoletion_solver=solver)
+    opt.config = SimpleNamespace(revoletion_debugmode=False, revoletion_keep_lp_dump=False, revoletion_solver=solver)
     opt.output_dir = tmp_path / "run"
     opt.revoletion_output_dir = opt.output_dir / "revoletion"
     opt.revoletion_output_dir.mkdir(parents=True)
@@ -233,6 +243,7 @@ def test_chosen_solver_is_passed_to_revoletion(tmp_path, monkeypatch):
 
 # --- 5. One stage solves with HiGHS (slow) ------------------------------------------------------
 
+
 def _highs_available() -> bool:
     try:
         import highspy  # noqa: F401
@@ -248,12 +259,25 @@ def test_first_stage_of_the_example_solves_with_highs(tmp_path):
     one_stage = tmp_path / "one_stage.yaml"
     one_stage.write_text(yaml.safe_dump({"stages": {"years": [2025], "duration_years": 5}}), encoding="utf-8")
     out = tmp_path / "run"
-    cmd = [sys.executable, "-m", "tandem.plan.main", "-c", *[str(ROOT / c) for c in spec["configs"]],
-           str(one_stage), "-s", str(ROOT / spec["scenario"]), "--output", str(out), "--name", "example_test"]
+    cmd = [
+        sys.executable,
+        "-m",
+        "tandem.plan.main",
+        "-c",
+        *[str(ROOT / c) for c in spec["configs"]],
+        str(one_stage),
+        "-s",
+        str(ROOT / spec["scenario"]),
+        "--output",
+        str(out),
+        "--name",
+        "example_test",
+    ]
     # main prints emoji, a piped stdout on Windows is cp1252 without these (the quickstart scripts set them too)
     env = {**os.environ, "PYTHONUTF8": "1", "PYTHONIOENCODING": "utf-8"}
-    result = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                            timeout=1800, env=env)
+    result = subprocess.run(
+        cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=1800, env=env
+    )
     assert result.returncode == 0, result.stdout[-3000:] + result.stderr[-3000:]
     stages = yaml.safe_load((out / "manifest.yaml").read_text(encoding="utf-8"))
     assert stages["status"] == "done"

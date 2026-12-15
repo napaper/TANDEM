@@ -31,6 +31,7 @@ Usage:
 per-vehicle records (analysis/results_by_class.py). The vehicle costs are split by class, the depot
 part (PV, storage, grid, energy, depot maintenance) stays one unallocated line (D59 open).
 """
+
 from __future__ import annotations
 
 import argparse
@@ -53,12 +54,27 @@ DEPOT_BLOCKS = ("pv", "ess", "grid", "core", "dem")
 FLEET_BLOCK = "vehicles"
 # Fields every stage of both runs must carry (written by SequentialStageOptimizer since D54).
 REQUIRED_STAGE_FIELDS = (
-    "npv_discounted", "discount_factor", "fleet_size", "fleet_electrified", "diesel_opex_discounted_eur",
-    "diesel_fuel_discounted_eur", "diesel_maintenance_discounted_eur", "icet_capex_discounted_eur",
-    "npv_discounted_incl_diesel", "npv_discounted_tco",
+    "npv_discounted",
+    "discount_factor",
+    "fleet_size",
+    "fleet_electrified",
+    "diesel_opex_discounted_eur",
+    "diesel_fuel_discounted_eur",
+    "diesel_maintenance_discounted_eur",
+    "icet_capex_discounted_eur",
+    "npv_discounted_incl_diesel",
+    "npv_discounted_tco",
 )
-ITEMS = ("bet_capex_eur", "icet_capex_eur", "depot_capex_eur", "energy_opex_eur", "bet_operating_eur",
-         "maintenance_fixed_eur", "diesel_fuel_eur", "diesel_maintenance_eur")
+ITEMS = (
+    "bet_capex_eur",
+    "icet_capex_eur",
+    "depot_capex_eur",
+    "energy_opex_eur",
+    "bet_operating_eur",
+    "maintenance_fixed_eur",
+    "diesel_fuel_eur",
+    "diesel_maintenance_eur",
+)
 REL_TOL = 1e-6
 
 
@@ -68,17 +84,25 @@ class ProvenanceError(ValueError):
 
 @dataclass
 class Run:
+    """One run folder with its manifest and its per-stage results keyed by stage year."""
+
     folder: Path
     manifest: Dict
     stages: Dict[int, Dict]
 
     @property
     def run_id(self) -> str:
+        """Run ID from the manifest, as a string."""
         return str(self.manifest.get("run_id"))
 
 
 @dataclass
 class RunTotals:
+    """Horizon totals of one run, discounted to the base year, in EUR real, positive = cost.
+
+    The per-kilometer fields are None when the run lacks annual kilometers, WACC or stage duration.
+    """
+
     run_id: str
     label: str
     tco_total: float
@@ -95,6 +119,8 @@ class RunTotals:
 
 @dataclass
 class Comparison:
+    """Result of comparing a base run with its diesel-only counterfactual for one depot."""
+
     depot: str
     model_version: str
     git_sha: str
@@ -108,7 +134,12 @@ class Comparison:
 
 # --- reading ------------------------------------------------------------------------------------
 
+
 def load_run(folder: Path) -> Run:
+    """Read manifest.yaml and multi_stage_results.json of a run folder into a Run.
+
+    Raises ProvenanceError when either file is missing.
+    """
     folder = Path(folder)
     manifest_path = folder / "manifest.yaml"
     results_path = folder / "multi_stage_results.json"
@@ -134,6 +165,12 @@ def _chain(manifest: Dict) -> List[str]:
 
 
 def check_provenance(base: Run, cf: Run) -> None:
+    """Check that the base run and the counterfactual may be compared, raise ProvenanceError if not.
+
+    Both runs must be finished and tagged with the same model version, commit and depot, the counterfactual chain must
+    be the base chain plus the diesel-only config, every stage must have succeeded and carry the required fields, the
+    counterfactual must electrify no truck and the base run at least one.
+    """
     for run in (base, cf):
         m = run.manifest
         if not m.get("model_version"):
@@ -144,16 +181,19 @@ def check_provenance(base: Run, cf: Run) -> None:
         if m.get("status") != "done":
             raise ProvenanceError(f"{run.folder}: manifest status {m.get('status')!r}, not 'done'")
     if base.manifest["model_version"] != cf.manifest["model_version"]:
-        raise ProvenanceError(f"model_version differs: {base.manifest['model_version']} against "
-                              f"{cf.manifest['model_version']}")
+        raise ProvenanceError(
+            f"model_version differs: {base.manifest['model_version']} against {cf.manifest['model_version']}"
+        )
     if base.manifest["git_sha"] != cf.manifest["git_sha"]:
         raise ProvenanceError(f"git_sha differs: {base.manifest['git_sha']} against {cf.manifest['git_sha']}")
     if base.manifest.get("depot") != cf.manifest.get("depot") or not base.manifest.get("depot"):
         raise ProvenanceError(f"depot differs: {base.manifest.get('depot')} against {cf.manifest.get('depot')}")
     base_chain, cf_chain = _chain(base.manifest), _chain(cf.manifest)
     if not base_chain or cf_chain != base_chain + [DIESEL_ONLY_FILE]:
-        raise ProvenanceError(f"the counterfactual chain must be the base chain plus {DIESEL_ONLY_FILE}, "
-                              f"got base {base_chain} and counterfactual {cf_chain}")
+        raise ProvenanceError(
+            f"the counterfactual chain must be the base chain plus {DIESEL_ONLY_FILE}, "
+            f"got base {base_chain} and counterfactual {cf_chain}"
+        )
     if sorted(base.stages) != sorted(cf.stages):
         raise ProvenanceError(f"stages differ: {sorted(base.stages)} against {sorted(cf.stages)}")
     for run in (base, cf):
@@ -162,8 +202,9 @@ def check_provenance(base: Run, cf: Run) -> None:
                 raise ProvenanceError(f"{run.folder}: stage {year} status {s.get('status')!r}")
             missing = [f for f in REQUIRED_STAGE_FIELDS if s.get(f) is None]
             if missing:
-                raise ProvenanceError(f"{run.folder}: stage {year} lacks {missing}, the run predates D54 "
-                                      "or ran without the diesel term")
+                raise ProvenanceError(
+                    f"{run.folder}: stage {year} lacks {missing}, the run predates D54 or ran without the diesel term"
+                )
     if any(s["fleet_electrified"] != 0 for s in cf.stages.values()):
         raise ProvenanceError(f"{cf.folder}: the counterfactual electrified trucks, it is not diesel only")
     if all(s["fleet_electrified"] == 0 for s in base.stages.values()):
@@ -196,7 +237,13 @@ def _summary_values(path: Path) -> Dict[Tuple[str, str], float]:
 
 # --- per stage ----------------------------------------------------------------------------------
 
+
 def stage_breakdown(run: Run, year: int, label: str) -> Dict:
+    """Split the discounted TCO of one stage of a run into cost items, one dict per stage.
+
+    Reads the stage's REVOL-E-TION summary CSV and the stage results. Raises ValueError when the items do not add up to
+    -npv_discounted or the total does not match -npv_discounted_tco.
+    """
     s = run.stages[year]
     df = float(s["discount_factor"])
     v = _summary_values(_summary_path(run, year))
@@ -232,18 +279,27 @@ def stage_breakdown(run: Run, year: int, label: str) -> Dict:
     row["toll_diesel_eur"] = float(s["toll_diesel_discounted_eur"]) if has_toll else math.nan
     row["toll_bet_eur"] = float(s["toll_bet_discounted_eur"]) if has_toll else math.nan
     row["toll_eur"] = float(s["toll_discounted_eur"]) if has_toll else math.nan
-    revoletion = row["bet_capex_eur"] + row["depot_capex_eur"] + row["energy_opex_eur"] \
-        + row["bet_operating_eur"] + row["maintenance_fixed_eur"]
+    revoletion = (
+        row["bet_capex_eur"]
+        + row["depot_capex_eur"]
+        + row["energy_opex_eur"]
+        + row["bet_operating_eur"]
+        + row["maintenance_fixed_eur"]
+    )
     expected = -float(s["npv_discounted"])
     if abs(revoletion - expected) > REL_TOL * max(1.0, abs(expected)):
-        raise ValueError(f"{run.folder}: stage {year} cost items {revoletion:.2f} do not add up to "
-                         f"-npv_discounted {expected:.2f}, a cost type is not mapped")
+        raise ValueError(
+            f"{run.folder}: stage {year} cost items {revoletion:.2f} do not add up to "
+            f"-npv_discounted {expected:.2f}, a cost type is not mapped"
+        )
     # GHG quota (D122 b, from v4.0): revenue is booked by the model against the TCO, so a negative cost here
     row["ghg_quota_eur"] = -float(s.get("ghg_quota_revenue_discounted_eur") or 0.0)
     row["tco_eur"] = sum(row[i] for i in ITEMS) + (row["toll_eur"] if has_toll else 0.0) + row["ghg_quota_eur"]
     if abs(row["tco_eur"] + float(s["npv_discounted_tco"])) > REL_TOL * max(1.0, abs(row["tco_eur"])):
-        raise ValueError(f"{run.folder}: stage {year} TCO {row['tco_eur']:.2f} differs from "
-                         f"-npv_discounted_tco {-float(s['npv_discounted_tco']):.2f}")
+        raise ValueError(
+            f"{run.folder}: stage {year} TCO {row['tco_eur']:.2f} differs from "
+            f"-npv_discounted_tco {-float(s['npv_discounted_tco']):.2f}"
+        )
     row["fleet_annual_km"] = s.get("fleet_annual_km")
     return row
 
@@ -253,6 +309,7 @@ def _acc_end(years: int, wacc: float) -> float:
     acc_discount with OccursAt.END, the timing of fuel cost and therefore of the km driven.
     Delegates to the one annuity, tandem.plan.diesel_opex.acc_discount_factor (review 2026-10-27)."""
     from tandem.plan.diesel_opex import acc_discount_factor
+
     return acc_discount_factor(years, wacc, occurs_at_begin=False)
 
 
@@ -265,30 +322,44 @@ def _totals(run: Run, rows: pd.DataFrame, label: str) -> RunTotals:
     size = sizes.pop() if len(sizes) == 1 else None
     km_dis = km_tot = per_km = None
     if rows["fleet_annual_km"].notna().all() and wacc is not None and years:
-        km_dis = float(sum(r.fleet_annual_km * _acc_end(int(years), float(wacc)) * run.stages[r.stage_year]
-                           ["discount_factor"] for r in rows.itertuples()))
+        km_dis = float(
+            sum(
+                r.fleet_annual_km * _acc_end(int(years), float(wacc)) * run.stages[r.stage_year]["discount_factor"]
+                for r in rows.itertuples()
+            )
+        )
         km_tot = float(rows["fleet_annual_km"].sum() * years)
         per_km = tco / km_dis if km_dis else None
     return RunTotals(
-        run_id=run.run_id, label=label, tco_total=tco,
+        run_id=run.run_id,
+        label=label,
+        tco_total=tco,
         incl_diesel_total=-sum(float(s["npv_discounted_incl_diesel"]) for s in run.stages.values()),
         revoletion_total=-sum(float(s["npv_discounted"]) for s in run.stages.values()),
         diesel_total=sum(float(s["diesel_opex_discounted_eur"]) for s in run.stages.values()),
         icet_total=sum(float(s["icet_capex_discounted_eur"]) for s in run.stages.values()),
-        fleet_size=size, tco_per_truck=tco / size if size else math.nan,
-        km_discounted=km_dis, km_total=km_tot, tco_per_km=per_km,
+        fleet_size=size,
+        tco_per_truck=tco / size if size else math.nan,
+        km_discounted=km_dis,
+        km_total=km_tot,
+        tco_per_km=per_km,
     )
 
 
 def compare(base_folder: Path, cf_folder: Path) -> Comparison:
+    """Compare a base run folder with its diesel-only counterfactual folder.
+
+    Returns a Comparison with the per-stage table of both runs, the horizon totals, the saving in EUR and percent of the
+    diesel cost, and the first stage in which the cumulative cost of the base run is not above that of the diesel run.
+    """
     base, cf = load_run(base_folder), load_run(cf_folder)
     check_provenance(base, cf)
     years = sorted(base.stages)
-    rows = [stage_breakdown(base, y, "base") for y in years] + \
-           [stage_breakdown(cf, y, "diesel_only") for y in years]
+    rows = [stage_breakdown(base, y, "base") for y in years] + [stage_breakdown(cf, y, "diesel_only") for y in years]
     table = pd.DataFrame(rows)
-    with_toll = {label: bool(table.loc[table["run"] == label, "toll_eur"].notna().all())
-                 for label in ("base", "diesel_only")}
+    with_toll = {
+        label: bool(table.loc[table["run"] == label, "toll_eur"].notna().all()) for label in ("base", "diesel_only")
+    }
     if with_toll["base"] != with_toll["diesel_only"]:
         raise ProvenanceError(f"toll on in one run only {with_toll}, the TCO would not be booked alike (D25)")
     b = _totals(base, table[table["run"] == "base"], "base")
@@ -298,16 +369,25 @@ def compare(base_folder: Path, cf_folder: Path) -> Comparison:
     cum_c = table[table["run"] == "diesel_only"].set_index("stage_year")["tco_eur"].cumsum()
     table["tco_cumulative_eur"] = list(cum_b.values) + list(cum_c.values)
     break_even = next((y for y in years if cum_b[y] <= cum_c[y]), None)
-    return Comparison(depot=base.manifest["depot"], model_version=base.manifest["model_version"],
-                      git_sha=base.manifest["git_sha"], base=b, counterfactual=c, table=table,
-                      saving_eur=saving, saving_pct=100.0 * saving / c.tco_total if c.tco_total else math.nan,
-                      break_even_stage=break_even)
+    return Comparison(
+        depot=base.manifest["depot"],
+        model_version=base.manifest["model_version"],
+        git_sha=base.manifest["git_sha"],
+        base=b,
+        counterfactual=c,
+        table=table,
+        saving_eur=saving,
+        saving_pct=100.0 * saving / c.tco_total if c.tco_total else math.nan,
+        break_even_stage=break_even,
+    )
 
 
 # --- per class (D58) -----------------------------------------------------------------------------
 
+
 def _results_by_class():
     import importlib.util
+
     spec = importlib.util.spec_from_file_location("results_by_class", Path(__file__).with_name("results_by_class.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -334,10 +414,12 @@ def compare_by_class(base_folder: Path, cf_folder: Path) -> pd.DataFrame:
 
 
 def write_by_class(comp: Comparison, by_class: pd.DataFrame, out_dir: Path) -> Path:
+    """Write the per-class comparison table as CSV with a comment header into out_dir and return its path."""
     path = Path(out_dir) / f"tco_comparison_{comp.depot}_by_class.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     header = [
-        f"# TCO comparison D54 per D37 class (D58), depot {comp.depot}, model {comp.model_version}, commit {comp.git_sha}",
+        f"# TCO comparison D54 per D37 class (D58), depot {comp.depot}, model {comp.model_version}, commit "
+        f"{comp.git_sha}",
         f"# runs: base {comp.base.run_id}, counterfactual {comp.counterfactual.run_id}",
         "# unit: EUR real, discounted to the base year, summed over the horizon, positive = cost. "
         "depot_not_allocated = PV, storage, grid, energy and depot maintenance, not split by class (D59).",
@@ -349,6 +431,7 @@ def write_by_class(comp: Comparison, by_class: pd.DataFrame, out_dir: Path) -> P
 
 
 # --- output -------------------------------------------------------------------------------------
+
 
 def _eur(x: Optional[float]) -> str:
     if x is None or (isinstance(x, float) and math.isnan(x)):
@@ -363,6 +446,10 @@ def _num(x: Optional[float], digits: int = 3) -> str:
 
 
 def write_outputs(comp: Comparison, out_dir: Path) -> Tuple[Path, Path]:
+    """Write the per-stage table as CSV and the readable summary as Markdown into out_dir.
+
+    Returns the paths of the CSV and the Markdown file.
+    """
     out_dir = Path(out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     csv_path = out_dir / f"tco_comparison_{comp.depot}.csv"
@@ -382,10 +469,13 @@ def write_outputs(comp: Comparison, out_dir: Path) -> Tuple[Path, Path]:
     toll_on = bool(comp.table["toll_eur"].notna().all())
     toll_b = float(comp.table.loc[comp.table["run"] == "base", "toll_eur"].sum()) if toll_on else None
     toll_c = float(comp.table.loc[comp.table["run"] == "diesel_only", "toll_eur"].sum()) if toll_on else None
-    be = (f"From stage {comp.break_even_stage} on, the cumulative cost of the electrification path lies below "
-          "that of the diesel fleet (resolution of the stages, five years)." if comp.break_even_stage is not None
-          else "Within the horizon, the cumulative cost of the electrification path lies below that of the "
-          "diesel fleet in no stage.")
+    be = (
+        f"From stage {comp.break_even_stage} on, the cumulative cost of the electrification path lies below "
+        "that of the diesel fleet (resolution of the stages, five years)."
+        if comp.break_even_stage is not None
+        else "Within the horizon, the cumulative cost of the electrification path lies below that of the "
+        "diesel fleet in no stage."
+    )
     verb = "saves" if comp.saving_eur >= 0 else "costs an additional"
     lines = [
         f"# TCO comparison {comp.depot}: electrification path against a diesel-only fleet (D54)",
@@ -407,11 +497,13 @@ def write_outputs(comp: Comparison, out_dir: Path) -> Tuple[Path, Path]:
         "| Item | Electrification path | Diesel fleet |",
         "|---|---|---|",
         f"| Total TCO | {_eur(b.tco_total)} | {_eur(c.tco_total)} |",
-        f"| of which REVOL-E-TION (depot, BET, energy, maintenance) | {_eur(b.revoletion_total)} | {_eur(c.revoletion_total)} |",
+        f"| of which REVOL-E-TION (depot, BET, energy, maintenance) | {_eur(b.revoletion_total)} | "
+        f"{_eur(c.revoletion_total)} |",
         f"| of which diesel operation (fuel and maintenance) | {_eur(b.diesel_total)} | {_eur(c.diesel_total)} |",
         f"| of which diesel truck purchase | {_eur(b.icet_total)} | {_eur(c.icet_total)} |",
         f"| of which toll for diesel and BET (D25) | {_eur(toll_b)} | {_eur(toll_c)} |",
-        f"| for reference: NPV incl. diesel after D41, without diesel purchase | {_eur(b.incl_diesel_total)} | {_eur(c.incl_diesel_total)} |",
+        f"| for reference: NPV incl. diesel after D41, without diesel purchase | {_eur(b.incl_diesel_total)} | "
+        f"{_eur(c.incl_diesel_total)} |",
         f"| per truck | {_eur(b.tco_per_truck)} | {_eur(c.tco_per_truck)} |",
         f"| per vehicle kilometer, EUR/km | {_num(b.tco_per_km)} | {_num(c.tco_per_km)} |",
         "",
@@ -427,8 +519,10 @@ def write_outputs(comp: Comparison, out_dir: Path) -> Tuple[Path, Path]:
     for year in sorted(t["stage_year"].unique()):
         rb = t[(t["run"] == "base") & (t["stage_year"] == year)].iloc[0]
         rc = t[(t["run"] == "diesel_only") & (t["stage_year"] == year)].iloc[0]
-        lines.append(f"| {year} | {int(rb['bet_count'])} of {int(rb['fleet_size'])} | {_eur(rb['tco_eur'])} | "
-                     f"{_eur(rc['tco_eur'])} | {_eur(rb['tco_cumulative_eur'])} | {_eur(rc['tco_cumulative_eur'])} |")
+        lines.append(
+            f"| {year} | {int(rb['bet_count'])} of {int(rb['fleet_size'])} | {_eur(rb['tco_eur'])} | "
+            f"{_eur(rc['tco_eur'])} | {_eur(rb['tco_cumulative_eur'])} | {_eur(rc['tco_cumulative_eur'])} |"
+        )
     lines += [
         "",
         f"The split by cost item is in `{csv_path.name}`.",
@@ -441,11 +535,14 @@ def write_outputs(comp: Comparison, out_dir: Path) -> Tuple[Path, Path]:
         "REVOL-E-TION, the diesel truck with the same formula (`icet_costs`, lifetime 8 years like `bev,ls`).",
         "- REVOL-E-TION optimizes the depot energy system (PV, storage, grid) in both runs, in the "
         "counterfactual for the building load only.",
-        ("- Toll booked alike in both runs (D25): annual kilometers times the tolled share per truck from the "
-         "GPS traces (D31) times the rate of the drivetrain, diesel 0.348 EUR/km, BET free until mid 2031, "
-         "0.168 EUR/km afterwards." if toll_on else
-         "- **Toll is missing in both runs** (run without toll, D25). In Germany diesel pays 0.348 EUR/km, "
-         "BET nothing until mid 2031 and less afterwards. The saving is therefore a lower bound."),
+        (
+            "- Toll booked alike in both runs (D25): annual kilometers times the tolled share per truck from the "
+            "GPS traces (D31) times the rate of the drivetrain, diesel 0.348 EUR/km, BET free until mid 2031, "
+            "0.168 EUR/km afterwards."
+            if toll_on
+            else "- **Toll is missing in both runs** (run without toll, D25). In Germany diesel pays 0.348 EUR/km, "
+            "BET nothing until mid 2031 and less afterwards. The saving is therefore a lower bound."
+        ),
         "- Vehicle tax and insurance are not modelled either, for both drivetrains.",
         "- The break-even point has the resolution of the stages. Investments fall at the start of a stage, "
         "residual values at its end.",
@@ -455,15 +552,21 @@ def write_outputs(comp: Comparison, out_dir: Path) -> Tuple[Path, Path]:
 
 
 def main(argv=None) -> int:
+    """Command line entry point: compare two runs, write the outputs and return the exit code."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--depot", help="depot_a, depot_b or uk_depot_c, resolves <depot>_base and <depot>_diesel_only in --series")
+    ap.add_argument(
+        "--depot", help="depot_a, depot_b or uk_depot_c, resolves <depot>_base and <depot>_diesel_only in --series"
+    )
     ap.add_argument("--base", help="run folder (path) or variant name in --series, overrides the --depot default")
     ap.add_argument("--counterfactual", help="run folder (path) or variant name in --series")
     ap.add_argument("--runs-dir", default=None, help="default runs/")
     rl.add_argument_series(ap)
     ap.add_argument("--out", type=Path, help="output folder, default analysis/tco_comparison/<depot>_<version>")
-    ap.add_argument("--by-class", action="store_true",
-                    help="also the comparison per D37 class from the per-vehicle records (v2.0 runs, D58)")
+    ap.add_argument(
+        "--by-class",
+        action="store_true",
+        help="also the comparison per D37 class from the per-vehicle records (v2.0 runs, D58)",
+    )
     a = ap.parse_args(argv)
     series = rl.series_or_none(a.series)
     if a.depot or (a.base and a.counterfactual):
@@ -474,8 +577,10 @@ def main(argv=None) -> int:
     comp = compare(base, cf)
     out = a.out or ROOT / "analysis" / "tco_comparison" / f"{comp.depot}_{comp.model_version}"
     csv_path, md_path = write_outputs(comp, out)
-    print(f"{comp.depot}: diesel {comp.counterfactual.tco_total:,.0f} EUR, strategy {comp.base.tco_total:,.0f} EUR, "
-          f"saving {comp.saving_eur:,.0f} EUR ({comp.saving_pct:.1f} %)")
+    print(
+        f"{comp.depot}: diesel {comp.counterfactual.tco_total:,.0f} EUR, strategy {comp.base.tco_total:,.0f} EUR, "
+        f"saving {comp.saving_eur:,.0f} EUR ({comp.saving_pct:.1f} %)"
+    )
     print(f"  {csv_path}\n  {md_path}")
     if a.by_class:
         by_class = compare_by_class(base, cf)

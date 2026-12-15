@@ -88,6 +88,7 @@ class SolverStats:
     note: str = ""
 
     def to_dict(self) -> Dict:
+        """Return all fields as a plain dict."""
         return asdict(self)
 
     @property

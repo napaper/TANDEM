@@ -60,21 +60,28 @@ def build_template(source: pd.DataFrame, column: str, rows: dict, num_vehicles: 
         block, key = [x.strip() for x in str(row).split(",", 1)]
         mask = (out["block"] == block) & (out["key"] == key)
         if mask.sum() != 1:
-            raise ValueError(f"row {block},{key} occurs {int(mask.sum())} times in the source template, "
-                             "no row is added")
+            raise ValueError(
+                f"row {block},{key} occurs {int(mask.sum())} times in the source template, no row is added"
+            )
         out.loc[mask, column] = _format(value)
     return out
 
 
 def vehicles_of_log(log_csv: Path) -> int:
+    """Return the number of vehicles in the vehicle map next to the log CSV, SystemExit if the map is missing."""
     vmap = log_csv.with_name(log_csv.stem + VEHICLE_MAP_SUFFIX)
     if not vmap.is_file():
-        raise SystemExit(f"no vehicle map {vmap}: build the log first "
-                         "(python -m tandem.prepare.uk_depot_c.create_uk_depot_c_log)")
+        raise SystemExit(
+            f"no vehicle map {vmap}: build the log first (python -m tandem.prepare.uk_depot_c.create_uk_depot_c_log)"
+        )
     return int(len(pd.read_csv(vmap)))
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Command line entry point: build the Depot C scenario template from the config and write it, return 0.
+
+    With --dry-run only the summary is printed and nothing is written.
+    """
     ap = argparse.ArgumentParser(description="Depot C scenario template from the config (no network).")
     ap.add_argument("--config", type=Path, default=ROOT / "configs" / "preprocessing" / "uk_depot_c.yaml")
     ap.add_argument("--dry-run", action="store_true")
@@ -92,10 +99,15 @@ def main(argv: Optional[List[str]] = None) -> int:
     n = vehicles_of_log(log_csv)
     template = build_template(source, tcfg["column"], rows, n)
 
-    todo = [f"{b},{k}" for b, k, v in template[["block", "key", tcfg["column"]]].itertuples(index=False)
-            if str(v).startswith("TODO")]
-    print(f"template {out_path.relative_to(ROOT).as_posix() if out_path.is_relative_to(ROOT) else out_path}: "
-          f"{len(template)} rows, {len(rows) + 1} set, bev,num {n}, TODO(param) rows {todo}")
+    todo = [
+        f"{b},{k}"
+        for b, k, v in template[["block", "key", tcfg["column"]]].itertuples(index=False)
+        if str(v).startswith("TODO")
+    ]
+    print(
+        f"template {out_path.relative_to(ROOT).as_posix() if out_path.is_relative_to(ROOT) else out_path}: "
+        f"{len(template)} rows, {len(rows) + 1} set, bev,num {n}, TODO(param) rows {todo}"
+    )
     if args.dry_run:
         return 0
     out_path.parent.mkdir(parents=True, exist_ok=True)

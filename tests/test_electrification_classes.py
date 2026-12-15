@@ -11,6 +11,7 @@ Synthetic trucks on an hourly log, numbers chosen for hand-checkable arithmetic 
 template of tests/test_c2_optimizer_view.py: 100 kWh, window 15 to 90 percent, 10 kW
 depot at 0.81 into the cell, public DC 50 kW at 0.9 into the cell).
 """
+
 import json
 from pathlib import Path
 
@@ -45,8 +46,8 @@ def _truck(long_days, with_dc, small_kwh=20.0):
     away = np.zeros(n, dtype=bool)
     for d in long_days:
         cons[d * 24 + 8] = 0.0
-        cons[d * 24 + 8:d * 24 + 12] = 10_000
-        cons[d * 24 + 13:d * 24 + 17] = 10_000
+        cons[d * 24 + 8 : d * 24 + 12] = 10_000
+        cons[d * 24 + 13 : d * 24 + 17] = 10_000
         away[d * 24 + 12] = True
         atdc[d * 24 + 12] = with_dc
     atbase = (cons == 0) & ~away
@@ -54,10 +55,10 @@ def _truck(long_days, with_dc, small_kwh=20.0):
 
 
 TRUCKS = [
-    _truck([], False),          # bev0: class 1, never fails
-    _truck([3], True),          # bev1: class 1, 1 depot-only failure of 20 = 5 %, DC rescues
-    _truck([3, 9], True),       # bev2: class 2, 2 of 20 = 10 % depot-only, DC rescues
-    _truck([3], False),         # bev3: class 3, 1 of 20 days needs an adapted tour
+    _truck([], False),  # bev0: class 1, never fails
+    _truck([3], True),  # bev1: class 1, 1 depot-only failure of 20 = 5 %, DC rescues
+    _truck([3, 9], True),  # bev2: class 2, 2 of 20 = 10 % depot-only, DC rescues
+    _truck([3], False),  # bev3: class 3, 1 of 20 days needs an adapted tour
     _truck([3, 9, 15], False),  # bev4: class 3, 3 of 20
 ]
 
@@ -89,9 +90,17 @@ class TestClasses:
 
 
 def _score(vid, cls, margin, frac=0.0):
-    return VehicleScore(vehicle_id=vid, range_feasible_day_frac=1.0, charge_feasible_day_frac=1.0,
-                        infeasible_day_frac=0.0, excluded=cls != 1, range_margin=margin,
-                        charge_margin=margin, electrification_class=cls, adaptation_day_frac=frac)
+    return VehicleScore(
+        vehicle_id=vid,
+        range_feasible_day_frac=1.0,
+        charge_feasible_day_frac=1.0,
+        infeasible_day_frac=0.0,
+        excluded=cls != 1,
+        range_margin=margin,
+        charge_margin=margin,
+        electrification_class=cls,
+        adaptation_day_frac=frac,
+    )
 
 
 class TestScope:
@@ -183,16 +192,20 @@ class TestConfig:
         assert FleetReplacementConfig().electrification_scope == "depot"
 
     def test_base_yaml_selects_public_and_shares(self):
-        cfg = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                                str(REPO / "configs/depots/depot_a.yaml")])
+        cfg = MultiStageConfig.from_yaml_chain(
+            [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml")]
+        )
         assert cfg.fleet_replacement.electrification_scope == "public"
         assert cfg.demand_bev_log_availability == "share"
 
-    @pytest.mark.parametrize("yaml_text", [
-        "fleet_replacement:\n  electrification_scope: everything\n",
-        "fleet_replacement:\n  c2_backup: none\n",  # public needs strict
-        "demand:\n  bev_log_availability: minutes\n",
-    ])
+    @pytest.mark.parametrize(
+        "yaml_text",
+        [
+            "fleet_replacement:\n  electrification_scope: everything\n",
+            "fleet_replacement:\n  c2_backup: none\n",  # public needs strict
+            "demand:\n  bev_log_availability: minutes\n",
+        ],
+    )
     def test_inconsistent_settings_rejected(self, tmp_path, yaml_text):
         p = tmp_path / "bad.yaml"
         p.write_text(yaml_text, encoding="utf-8")
@@ -201,11 +214,16 @@ class TestConfig:
 
     def test_legacy_c2_view_needs_flag_availability(self, tmp_path):
         p = tmp_path / "legacy.yaml"
-        p.write_text("fleet_replacement:\n  c2_view: legacy\n  c2_backup: none\n"
-                     "  electrification_scope: depot\n", encoding="utf-8")
+        p.write_text(
+            "fleet_replacement:\n  c2_view: legacy\n  c2_backup: none\n  electrification_scope: depot\n",
+            encoding="utf-8",
+        )
         with pytest.raises(ValueError, match="D39"):
             MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"), str(p)])
-        p.write_text("fleet_replacement:\n  c2_view: legacy\n  c2_backup: none\n"
-                     "  electrification_scope: depot\ndemand:\n  bev_log_availability: flag\n", encoding="utf-8")
+        p.write_text(
+            "fleet_replacement:\n  c2_view: legacy\n  c2_backup: none\n"
+            "  electrification_scope: depot\ndemand:\n  bev_log_availability: flag\n",
+            encoding="utf-8",
+        )
         cfg = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"), str(p)])
         assert cfg.demand_bev_log_availability == "flag"

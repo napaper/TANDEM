@@ -19,17 +19,28 @@ import re
 from pathlib import Path
 from typing import Dict, Mapping, Optional
 
-from .vintage import (VintageCorrection, build_bet_vintages, build_capacity_vintages, build_park_vintages,
-                      compute_vintage_correction, park_component)
+from .vintage import (
+    VintageCorrection,
+    build_bet_vintages,
+    build_capacity_vintages,
+    build_park_vintages,
+    compute_vintage_correction,
+    park_component,
+)
 
 # D76 (a): (component, scenario block, price key) of the vintage correction.
-VINTAGE_PRICE_ROWS = (("pv", "pv", "capex_spec"), ("ess", "ess", "capex_spec"),
-                      ("grid", "grid", "capex_spec"), ("bev_battery", "bev", "capex_spec"),
-                      ("bev_charger", "bev", "capex_fix_charger"))
+VINTAGE_PRICE_ROWS = (
+    ("pv", "pv", "capex_spec"),
+    ("ess", "ess", "capex_spec"),
+    ("grid", "grid", "capex_spec"),
+    ("bev_battery", "bev", "capex_spec"),
+    ("bev_charger", "bev", "capex_fix_charger"),
+)
 
 
-def vintage_correction_for_run(config, stage_results: Mapping[int, dict], purchases_by_year: Mapping[int, int],
-                               stage_scenarios_dir: Path) -> VintageCorrection:
+def vintage_correction_for_run(
+    config, stage_results: Mapping[int, dict], purchases_by_year: Mapping[int, int], stage_scenarios_dir: Path
+) -> VintageCorrection:
     """Vintage correction of a run. `config`: the run's MultiStageConfig (stages, wacc, stage
     duration, D71 charge point levels and cost trajectory). `stage_results`: {stage year: stage
     result} with *_size_invest and charging_park. `purchases_by_year`: BET bought per stage year
@@ -60,26 +71,32 @@ def vintage_correction_for_run(config, stage_results: Mapping[int, dict], purcha
     vintages = build_capacity_vintages(results, prices, lifespans, retire_after_lifespan=True)
     purchases = {int(y): int(purchases_by_year.get(y, 0)) for y in years}
     bet_vintages = build_bet_vintages(purchases, prices, battery_wh, lifespans["bev"])
-    parks = {year: results[year].get('charging_park') for year in years}
+    parks = {year: results[year].get("charging_park") for year in years}
     if any(parks.values()):
         # D71 (a): the charge points are the park's, not one per BET. Battery vintages stay per
         # BET, the charger vintages come from the points the park adds per class and stage,
         # priced at level cost x the stage's cost factor (the basis the stage scenario charges).
         levels = config.depot_charging_levels
-        traj = getattr(config, 'charger_cost_trajectory', None)
+        traj = getattr(config, "charger_cost_trajectory", None)
 
         def class_price(year: int, kw: float) -> float:
-            return float(levels[int(round(kw))]['capex_eur']) * (traj.factor(year) if traj is not None else 1.0)
+            return float(levels[int(round(kw))]["capex_eur"]) * (traj.factor(year) if traj is not None else 1.0)
 
-        vintages += [v for v in bet_vintages if v.component != 'bev_charger']
+        vintages += [v for v in bet_vintages if v.component != "bev_charger"]
         vintages += build_park_vintages(parks, lifespans["bev"], class_price)
         for year in years:
-            for kw in {float(k) for p in parks.values() if p for k in p.get('points', {})}:
+            for kw in {float(k) for p in parks.values() if p for k in p.get("points", {})}:
                 prices[year][park_component(kw)] = class_price(year, kw)
     else:
         vintages += bet_vintages
-    return compute_vintage_correction(vintages, years, prices, base_year=min(years), wacc=config.wacc,
-                                      stage_duration_years=float(config.stage_duration_years))
+    return compute_vintage_correction(
+        vintages,
+        years,
+        prices,
+        base_year=min(years),
+        wacc=config.wacc,
+        stage_duration_years=float(config.stage_duration_years),
+    )
 
 
 def _run_config(run_dir: Path):
@@ -115,15 +132,18 @@ def recompute_run(run_dir: Path, out_dir: Optional[Path] = None) -> Dict:
     by_stage = []
     for y in config.stages:
         s = stage_results[int(y)]
-        tco = s.get('npv_discounted_tco')
+        tco = s.get("npv_discounted_tco")
         new_delta = corr.by_stage[int(y)]
-        by_stage.append({
-            "year": int(y), "npv_discounted_tco": tco,
-            "vintage_correction_discounted_eur_old": s.get('vintage_correction_discounted_eur'),
-            "vintage_correction_discounted_eur_new": new_delta,
-            "npv_discounted_tco_vintage_old": s.get('npv_discounted_tco_vintage'),
-            "npv_discounted_tco_vintage_new": None if tco is None else tco - new_delta,
-        })
+        by_stage.append(
+            {
+                "year": int(y),
+                "npv_discounted_tco": tco,
+                "vintage_correction_discounted_eur_old": s.get("vintage_correction_discounted_eur"),
+                "vintage_correction_discounted_eur_new": new_delta,
+                "npv_discounted_tco_vintage_old": s.get("npv_discounted_tco_vintage"),
+                "npv_discounted_tco_vintage_new": None if tco is None else tco - new_delta,
+            }
+        )
 
     def total(key: str) -> Optional[float]:
         vals = [r[key] for r in by_stage]
@@ -150,16 +170,19 @@ def recompute_run(run_dir: Path, out_dir: Optional[Path] = None) -> Dict:
 
 
 def main(argv=None) -> int:
+    """Recompute the vintage correction of the given run folders and print old and new totals per run."""
     ap = argparse.ArgumentParser(description="Recompute the vintage correction of finished runs, no solve.")
     ap.add_argument("runs", nargs="+", type=Path, help="run folders (runs/<variant>)")
     ap.add_argument("--out", type=Path, required=True, help="output folder outside the run folders")
     args = ap.parse_args(argv)
     for run in args.runs:
         out = recompute_run(run, args.out)
-        print(f"{run.name}: vintage TCO old {out['npv_total_discounted_tco_vintage_eur_old']:,.0f} "
-              f"new {out['npv_total_discounted_tco_vintage_eur_new']:,.0f} EUR, correction old "
-              f"{out['vintage_correction_total_discounted_eur_old']:,.0f} new "
-              f"{out['vintage_correction_total_discounted_eur_new']:,.0f} EUR")
+        print(
+            f"{run.name}: vintage TCO old {out['npv_total_discounted_tco_vintage_eur_old']:,.0f} "
+            f"new {out['npv_total_discounted_tco_vintage_eur_new']:,.0f} EUR, correction old "
+            f"{out['vintage_correction_total_discounted_eur_old']:,.0f} new "
+            f"{out['vintage_correction_total_discounted_eur_new']:,.0f} EUR"
+        )
     return 0
 
 

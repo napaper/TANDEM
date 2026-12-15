@@ -60,6 +60,7 @@ class StageCrashError(RuntimeError):
 
 
 def linked_result_keys(config) -> Tuple[str, ...]:
+    """Return the stage-linked result fields: '<block>_size_total' of every investable block plus the grid sizes."""
     return tuple(f"{b.name}_size_total" for b in config.investable_blocks) + LINKED_EXTRA_KEYS
 
 
@@ -91,17 +92,23 @@ def inheritance_from_result(result: Mapping, config) -> Dict:
 
 
 def canonical_json(obj) -> str:
+    """Serialize `obj` as compact JSON with sorted keys, so equal content gives equal text."""
     return json.dumps(_plain(obj), sort_keys=True, separators=(",", ":"))
 
 
 def inheritance_digest(inheritance: Optional[Mapping]) -> str:
+    """Return the SHA-256 hex digest of the canonical JSON of an inheritance mapping (or None)."""
     return hashlib.sha256(canonical_json(inheritance).encode("utf-8")).hexdigest()
 
 
 def lp_key(stage_year: int, bet_ids: Iterable[str], inheritance: Optional[Mapping], chain: str) -> str:
     """Cache key of one stage LP: stage year, BET set (order free), inheritance and config chain."""
-    payload = {"year": int(stage_year), "bet": sorted(bet_ids, key=_vehicle_number),
-               "inheritance": inheritance_digest(inheritance), "chain": str(chain)}
+    payload = {
+        "year": int(stage_year),
+        "bet": sorted(bet_ids, key=_vehicle_number),
+        "inheritance": inheritance_digest(inheritance),
+        "chain": str(chain),
+    }
     return hashlib.sha256(canonical_json(payload).encode("utf-8")).hexdigest()[:24]
 
 
@@ -119,6 +126,11 @@ def chain_digest(config_paths: Sequence[Path], scenario: Path, code_version: Opt
 
 @dataclass(frozen=True)
 class StageRequest:
+    """One stage LP to solve: stage index and year, the BET set and the inheritance of the previous stage.
+
+    The BET IDs are sorted by vehicle number. Stage 0 must have no inheritance, every later stage must have one.
+    """
+
     stage_index: int
     stage_year: int
     bet_ids: Tuple[str, ...]
@@ -129,10 +141,13 @@ class StageRequest:
         if self.stage_index == 0 and self.inheritance is not None:
             raise ValueError("stage 0 has no inheritance (no previous stage)")
         if self.stage_index > 0 and self.inheritance is None:
-            raise ValueError(f"stage {self.stage_index} needs the inheritance of a previous stage "
-                             "(Invariant 1), None would restart from the template")
+            raise ValueError(
+                f"stage {self.stage_index} needs the inheritance of a previous stage "
+                "(Invariant 1), None would restart from the template"
+            )
 
     def key(self, chain: str) -> str:
+        """Return the cache key of this request under the config chain digest `chain`."""
         return lp_key(self.stage_year, self.bet_ids, self.inheritance, chain)
 
 
@@ -145,6 +160,11 @@ result with the fields inheritance_from_result reads."""
 
 
 class CachedStageEvaluator:
+    """Solve stage requests with `solve` and cache each successful or infeasible record as JSON per key.
+
+    Records are stored below `cache_dir/<chain>`. Several requests run in parallel when `workers` is above 1.
+    """
+
     def __init__(self, solve: Solve, cache_dir: Path, *, chain: str, config, workers: int = 1):
         if int(workers) < 1:
             raise ValueError("workers must be >= 1")
@@ -162,13 +182,26 @@ class CachedStageEvaluator:
         tco = out.get(COST_FIELD)
         ok = status == "successful" and tco is not None
         result = out.get("result") or {}
-        return {"key": key, "stage_index": req.stage_index, "stage_year": req.stage_year,
-                "bet_ids": list(req.bet_ids), "inheritance": _plain(req.inheritance), "status": status,
-                "cost_eur": -float(tco) if ok else None, COST_FIELD: float(tco) if tco is not None else None,
-                "outputs": inheritance_from_result(result, self.config) if ok else None,
-                "wall_seconds": wall, "result": result}
+        return {
+            "key": key,
+            "stage_index": req.stage_index,
+            "stage_year": req.stage_year,
+            "bet_ids": list(req.bet_ids),
+            "inheritance": _plain(req.inheritance),
+            "status": status,
+            "cost_eur": -float(tco) if ok else None,
+            COST_FIELD: float(tco) if tco is not None else None,
+            "outputs": inheritance_from_result(result, self.config) if ok else None,
+            "wall_seconds": wall,
+            "result": result,
+        }
 
     def evaluate(self, req: StageRequest) -> Dict:
+        """Return the record of one request, from the cache if present, otherwise solved and cached.
+
+        A Python exception in `solve` returns an uncached 'error' record. A REVOL-E-TION status 'failed' raises
+        StageCrashError. The record carries 'cost_eur' as a positive cost, the negated TCO field.
+        """
         key = req.key(self.chain)
         cache = self.cache_dir / f"{key}.json"
         if cache.exists():
@@ -177,10 +210,19 @@ class CachedStageEvaluator:
         try:
             out = self.solve(req, key)
         except Exception as exc:  # one crashed LP must not lose the others, and is not cached
-            return {"key": key, "stage_index": req.stage_index, "stage_year": req.stage_year,
-                    "bet_ids": list(req.bet_ids), "inheritance": _plain(req.inheritance), "status": "error",
-                    "error": f"{type(exc).__name__}: {exc}", "cost_eur": None, COST_FIELD: None,
-                    "outputs": None, "wall_seconds": time.time() - started}
+            return {
+                "key": key,
+                "stage_index": req.stage_index,
+                "stage_year": req.stage_year,
+                "bet_ids": list(req.bet_ids),
+                "inheritance": _plain(req.inheritance),
+                "status": "error",
+                "error": f"{type(exc).__name__}: {exc}",
+                "cost_eur": None,
+                COST_FIELD: None,
+                "outputs": None,
+                "wall_seconds": time.time() - started,
+            }
         rec = self._record(req, key, out, time.time() - started)
         if rec["status"] == "failed":
             # v4.4: 'failed' is a crash of the REVOL-E-TION run (a Python exception), not the LP verdict
@@ -189,7 +231,8 @@ class CachedStageEvaluator:
                 f"stage LP crashed (REVOL-E-TION status 'failed' after {_crash_retries()} retry), run stopped "
                 f"(D132 a): stage {req.stage_index} ({req.stage_year}), LP key {key}, "
                 f"{len(req.bet_ids)} BET {list(req.bet_ids)}, status folder {out.get('status_dir')}. "
-                "A resume solves this LP again (not cached).")
+                "A resume solves this LP again (not cached)."
+            )
         text = json.dumps(rec, indent=2, default=str)
         tmp = cache.with_suffix(f".{os.getpid()}.{threading.get_ident()}.tmp")
         tmp.write_text(text, encoding="utf-8")
@@ -226,26 +269,33 @@ class CachedStageEvaluator:
 
 def _crash_retries() -> int:
     from ..sequential_optimizer import REVOLETION_CRASH_RETRIES
+
     return REVOLETION_CRASH_RETRIES
 
 
 def _progress(i: int, n: int, rec: Dict) -> None:
     cost = rec.get("cost_eur")
     shown = f"{cost:,.0f} EUR" if cost is not None else rec.get("error", "no cost")
-    print(f"  [{i}/{n}] stage {rec['stage_year']} {len(rec['bet_ids'])} BET {rec['key']}: {shown}, "
-          f"status {rec.get('status')}, {rec.get('wall_seconds', 0.0):.0f} s", flush=True)
+    print(
+        f"  [{i}/{n}] stage {rec['stage_year']} {len(rec['bet_ids'])} BET {rec['key']}: {shown}, "
+        f"status {rec.get('status')}, {rec.get('wall_seconds', 0.0):.0f} s",
+        flush=True,
+    )
 
 
-def group_batch_evaluator(groups: GroupSet, years: Sequence[int], evaluator: CachedStageEvaluator,
-                          progress: bool = False):
+def group_batch_evaluator(
+    groups: GroupSet, years: Sequence[int], evaluator: CachedStageEvaluator, progress: bool = False
+):
     """dp.BatchEvaluator over count states: a state names the first n_g trucks of every group
     (oldest first, GroupSet.vehicles_for_counts). A stage that did not solve costs math.inf."""
+
     def batch(requests):
-        reqs = [StageRequest(t, int(years[t]), tuple(groups.vehicles_for_counts(n)), inh)
-                for t, n, inh in requests]
+        reqs = [StageRequest(t, int(years[t]), tuple(groups.vehicles_for_counts(n)), inh) for t, n, inh in requests]
         recs = evaluator.evaluate_many(reqs, progress=progress)
-        return [((rec["cost_eur"] if rec.get("cost_eur") is not None else math.inf), rec.get("outputs"))
-                for rec in recs]
+        return [
+            ((rec["cost_eur"] if rec.get("cost_eur") is not None else math.inf), rec.get("outputs")) for rec in recs
+        ]
+
     return batch
 
 
@@ -279,16 +329,26 @@ def trucks_from_optimizer(opt) -> List[Truck]:
 
     fs = opt.fleet_state
     if fs.first_replacement_stage is None:
-        raise ValueError("the timing decision needs start ages (fleet_replacement.start_age 'distribution', "
-                         "D25, D80 a), with 'zero' no truck has a due stage")
+        raise ValueError(
+            "the timing decision needs start ages (fleet_replacement.start_age 'distribution', "
+            "D25, D80 a), with 'zero' no truck has a due stage"
+        )
     km = opt._vehicle_km
     if km is None:
         raise ValueError("no annual km per truck in the optimizer (D58), the bands need them")
     ids = sorted(fs.states, key=_vehicle_number)
     ages = assign_start_ages(ids, opt.config.vehicle_start_age)
-    return [Truck(vehicle_id=v, electrification_class=fs.scores[v].electrification_class,
-                  in_scope=bool(fs.in_scope(v)), annual_km=float(km[v]), start_age_years=ages[v],
-                  due_stage=int(fs.first_replacement_stage[v])) for v in ids]
+    return [
+        Truck(
+            vehicle_id=v,
+            electrification_class=fs.scores[v].electrification_class,
+            in_scope=bool(fs.in_scope(v)),
+            annual_km=float(km[v]),
+            start_age_years=ages[v],
+            due_stage=int(fs.first_replacement_stage[v]),
+        )
+        for v in ids
+    ]
 
 
 # --- the real solve -------------------------------------------------------------------------
@@ -312,6 +372,7 @@ def _is_link(path: Path) -> bool:
 
 
 def timeseries_source(scenario: Path) -> Path:
+    """Return the timeseries/ folder next to the scenario folder, FileNotFoundError if it is missing."""
     source = Path(scenario).parent.parent / "timeseries"
     if not source.is_dir():
         raise FileNotFoundError(f"no timeseries/ next to the scenario folder: {source}")
@@ -330,8 +391,10 @@ def link_timeseries(scenario: Path, target: Path) -> Path:
     link = target / "timeseries"
     if os.path.lexists(link):
         if not _is_link(link):
-            raise FileExistsError(f"{link} is a real folder (a copy of the telematics?), remove it first, "
-                                  "the timing DP only links the depot data")
+            raise FileExistsError(
+                f"{link} is a real folder (a copy of the telematics?), remove it first, "
+                "the timing DP only links the depot data"
+            )
         if os.path.realpath(link) != os.path.realpath(source):
             raise FileExistsError(f"{link} points to {os.path.realpath(link)}, not to {source}")
         return link
@@ -341,6 +404,7 @@ def link_timeseries(scenario: Path, target: Path) -> Path:
         if os.name != "nt":
             raise
         import _winapi
+
         _winapi.CreateJunction(str(source), str(link))
     return link
 
@@ -367,8 +431,10 @@ def stage_dirs(workdir: Path, key: str) -> Tuple[Path, Path]:
 
 def _check_tco_chain(config) -> None:
     if not config.fleet_replacement.diesel_opex_in_objective or config.icet_costs is None:
-        raise ValueError("the timing DP minimises -npv_discounted_tco (D57, D85 (2)): the chain needs "
-                         "fleet_replacement.diesel_opex_in_objective true and icet_costs")
+        raise ValueError(
+            "the timing DP minimises -npv_discounted_tco (D57, D85 (2)): the chain needs "
+            "fleet_replacement.diesel_opex_in_objective true and icet_costs"
+        )
 
 
 class RevoletionStageSolver:
@@ -395,9 +461,14 @@ class RevoletionStageSolver:
 
     @property
     def config(self):
+        """The MultiStageConfig of the base optimizer."""
         return self.base.config
 
     def __call__(self, req: StageRequest, key: str) -> Dict:
+        """Build and solve the stage LP of `req` in its own folders under `key`, return status, TCO and result.
+
+        The stage bev log and the full result time series are deleted after the solve.
+        """
         from ..invariant_checks import check_energy_balance
 
         if self.years[req.stage_index] != req.stage_year:
@@ -411,10 +482,12 @@ class RevoletionStageSolver:
         scenario_path = cand.config.stage_scenarios_dir / f"scenario_stage_{year}.csv"
         try:
             cand.scenario_builder.create_stage_scenario(
-                stage_year=year, output_path=scenario_path,
+                stage_year=year,
+                output_path=scenario_path,
                 previous_stage_results=dict(req.inheritance) if req.inheritance is not None else None,
                 scenario_column=cand.scenario_column,
-                electrified_vehicle_ids=cand.fleet_state.electrified_vehicle_ids(t))
+                electrified_vehicle_ids=cand.fleet_state.electrified_vehicle_ids(t),
+            )
             result_dir = cand._run_revoletion(scenario_path, year)
             result = cand.results_parser.parse_stage_results(result_dir=result_dir, stage_year=year)
             if getattr(cand, "_last_revoletion_retries", None):  # v4.4, absent without a crash
@@ -426,8 +499,11 @@ class RevoletionStageSolver:
                 full.unlink()
             result["fleet_size"] = cand.config.calculate_fleet_size(year)
             result["fleet_electrified"] = cand.fleet_state.electrified_count()
-            if result["fleet_electrified"] == 0 and result.get("capex_prj_fleet") is None \
-                    and result.get("status") == "successful":
+            if (
+                result["fleet_electrified"] == 0
+                and result.get("capex_prj_fleet") is None
+                and result.get("status") == "successful"
+            ):
                 result["capex_prj_fleet"] = 0.0  # as SequentialStageOptimizer.optimize, D54
             result.update(cand._diesel_opex_for_stage(t, year, result))
             park = getattr(cand.scenario_builder, "last_charging_park", None)
@@ -436,8 +512,12 @@ class RevoletionStageSolver:
         finally:
             for log in cand.config.stage_scenarios_dir.glob("bev_log_stage_*.csv"):
                 log.unlink()
-        return {"status": result.get("status"), COST_FIELD: result.get(COST_FIELD), "result": result,
-                "status_dir": str(result_dir)}
+        return {
+            "status": result.get("status"),
+            COST_FIELD: result.get(COST_FIELD),
+            "result": result,
+            "status_dir": str(result_dir),
+        }
 
 
 # --- the six-stage chain on a given path ----------------------------------------------------
@@ -452,19 +532,39 @@ def _path_chain_class():
         truck (PathFleetState) instead of the C3 ramp and the D55 order. Everything else, scenario,
         solve, parsing, V2 and V6, vintage correction, is the parent's."""
 
-        def __init__(self, config, template_scenario_path, output_dir, *, electrification_stage: Dict[str, int],
-                     space: str, check_c3_target: bool, **kwargs):
+        def __init__(
+            self,
+            config,
+            template_scenario_path,
+            output_dir,
+            *,
+            electrification_stage: Dict[str, int],
+            space: str,
+            check_c3_target: bool,
+            **kwargs,
+        ):
             super().__init__(config, template_scenario_path, output_dir, **kwargs)
             self.fleet_state = PathFleetState.from_fleet_state(
-                self.fleet_state, electrification_stage, space, num_stages=len(config.stages),
-                check_c3_target=check_c3_target)
+                self.fleet_state,
+                electrification_stage,
+                space,
+                num_stages=len(config.stages),
+                check_c3_target=check_c3_target,
+            )
 
     return PathChainOptimizer
 
 
-def run_chain(config_paths: Sequence[Path], scenario: Path, folder: Path, *, label: str,
-              electrification_stage: Optional[Dict[str, int]] = None, space: Optional[str] = None,
-              check_c3_target: bool = True) -> Dict:
+def run_chain(
+    config_paths: Sequence[Path],
+    scenario: Path,
+    folder: Path,
+    *,
+    label: str,
+    electrification_stage: Optional[Dict[str, int]] = None,
+    space: Optional[str] = None,
+    check_c3_target: bool = True,
+) -> Dict:
     """The full six-stage chain in `folder`. Without `electrification_stage` the production chain (C3
     ramp, D55 order), the source of the fixed inheritance (D87 (6) a) and the sequential yardstick in
     the same code version. With it the exact recomputation of a policy (D87 (6)). Cached in
@@ -486,9 +586,15 @@ def run_chain(config_paths: Sequence[Path], scenario: Path, folder: Path, *, lab
     else:
         if space is None:
             raise ValueError("a path chain needs its space (A or B)")
-        opt = _path_chain_class()(config, Path(scenario), folder, run_name=label,
-                                  electrification_stage=electrification_stage, space=space,
-                                  check_c3_target=check_c3_target)
+        opt = _path_chain_class()(
+            config,
+            Path(scenario),
+            folder,
+            run_name=label,
+            electrification_stage=electrification_stage,
+            space=space,
+            check_c3_target=check_c3_target,
+        )
     try:
         aggregated = opt.optimize()
     finally:
@@ -504,25 +610,37 @@ def run_chain(config_paths: Sequence[Path], scenario: Path, folder: Path, *, lab
         raise StageCrashError(
             f"{label} chain: stage LP crashed (REVOL-E-TION status 'failed' after {_crash_retries()} retry), "
             f"run stopped (D132 a): stage {idx} ({year}), {len(bet) if bet is not None else '?'} BET {bet}, "
-            f"status folder {opt.revoletion_output_dir}. A resume runs this chain again (not cached).")
+            f"status folder {opt.revoletion_output_dir}. A resume runs this chain again (not cached)."
+        )
     stages = []
     for idx, year in enumerate(years):
         r = opt.stage_results.get(year)
         if r is None:
             break
         tco = r.get(COST_FIELD)
-        stages.append({"stage_index": idx, "year": year, "status": r.get("status"),
-                       "cost_eur": -float(tco) if tco is not None else None,
-                       COST_FIELD: tco, "npv_discounted_tco_vintage": r.get("npv_discounted_tco_vintage"),
-                       "bet_ids": opt.fleet_state.electrified_vehicle_ids(idx),
-                       "bet_purchases": list(opt.fleet_state.bet_purchases.get(idx, [])),
-                       "outputs": inheritance_from_result(r, config)})
+        stages.append(
+            {
+                "stage_index": idx,
+                "year": year,
+                "status": r.get("status"),
+                "cost_eur": -float(tco) if tco is not None else None,
+                COST_FIELD: tco,
+                "npv_discounted_tco_vintage": r.get("npv_discounted_tco_vintage"),
+                "bet_ids": opt.fleet_state.electrified_vehicle_ids(idx),
+                "bet_purchases": list(opt.fleet_state.bet_purchases.get(idx, [])),
+                "outputs": inheritance_from_result(r, config),
+            }
+        )
     complete = len(stages) == len(years) and all(s[COST_FIELD] is not None for s in stages)
     vint = [s["npv_discounted_tco_vintage"] for s in stages]
-    out = {"label": label, "folder": str(folder), "complete": complete,
-           "error": aggregated.get("error") if isinstance(aggregated, dict) else None,
-           "stages": stages,
-           "tco_eur": sum(s[COST_FIELD] for s in stages) if complete else None,
-           "tco_vintage_eur": sum(vint) if complete and all(v is not None for v in vint) else None}
+    out = {
+        "label": label,
+        "folder": str(folder),
+        "complete": complete,
+        "error": aggregated.get("error") if isinstance(aggregated, dict) else None,
+        "stages": stages,
+        "tco_eur": sum(s[COST_FIELD] for s in stages) if complete else None,
+        "tco_vintage_eur": sum(vint) if complete and all(v is not None for v in vint) else None,
+    }
     cache.write_text(json.dumps(out, indent=2, default=str), encoding="utf-8")
     return out

@@ -1,5 +1,6 @@
 """v6.0 pre-release review: depot lookup of the stage commands, error messages instead of tracebacks, the exit
 status of `tandem plan`, release tags with patch level. Fast, no solver."""
+
 from __future__ import annotations
 
 import json
@@ -26,8 +27,9 @@ def outputs(tmp_path, monkeypatch):
     return root
 
 
-def _copy_depot(tmp_path: Path, name: str = "my_depot", parts=("depot.yaml", "trips.csv", "toll_shares.csv",
-                                                                  "scenarios")) -> Path:
+def _copy_depot(
+    tmp_path: Path, name: str = "my_depot", parts=("depot.yaml", "trips.csv", "toll_shares.csv", "scenarios")
+) -> Path:
     """A copy of the example depot (without the raw telematics unless asked for)."""
     dst = tmp_path / name
     dst.mkdir()
@@ -103,8 +105,9 @@ class TestMissingInputs:
         monkeypatch.setattr(toll, "load_tolled_shares", missing)
         depot = resolve("example")
         warnings = []
-        summ = rk.run_depot(depot, resolve_chain(depot), depot.bev_log, 2025, tmp_path, ROOT, figures=False,
-                            warn=warnings.append)
+        summ = rk.run_depot(
+            depot, resolve_chain(depot), depot.bev_log, 2025, tmp_path, ROOT, figures=False, warn=warnings.append
+        )
         df = pd.read_csv(tmp_path / "ranking.csv")
         assert df["tolled_share"].isna().all() and summ["fleet_mean_line"]["tolled_share"] == 0.0
         assert len(warnings) == 1 and "toll_shares.csv" in warnings[0]
@@ -172,6 +175,7 @@ def test_quickstart_scripts_run_the_method_order():
     assert "for %%s in (prepare analyze electrify rank)" in bat
     # the activated venv first, the possible Microsoft Store stub python3 last
     assert sh.index('try_python "$VIRTUAL_ENV/Scripts/python"') < sh.index(
-        ".venv/bin/python .venv/Scripts/python .venv312/Scripts/python python python3; do")
+        ".venv/bin/python .venv/Scripts/python .venv312/Scripts/python python python3; do"
+    )
     run_line = bat.index("scripts\\run_variant.py --variant")
-    assert "if errorlevel 1 exit /b 1" in bat[run_line:run_line + 120]
+    assert "if errorlevel 1 exit /b 1" in bat[run_line : run_line + 120]

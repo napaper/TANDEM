@@ -15,6 +15,7 @@ A depot is one folder with a fixed layout (see DATA.md):
 ``--depot example`` is the synthetic example depot under ``examples/example_depot/``. Any other name is looked
 up under ``data/processed/inputs/<name>/`` (not in git), and ``--depot-dir <path>`` points at any folder.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass
@@ -27,15 +28,19 @@ DATA_INPUTS = ROOT / "data" / "processed" / "inputs"
 
 @dataclass(frozen=True)
 class Depot:
+    """One depot folder with the fixed file layout of the module docstring."""
+
     name: str
     folder: Path
 
     @property
     def raw_dir(self) -> Path:
+        """Folder of the raw stage 1 inputs."""
         return self.folder / "raw"
 
     @property
     def raw_telematics(self) -> Path:
+        """Raw telematics file, the first existing of .csv.xz, .csv.gz and .csv, else the .csv.gz path."""
         for name in ("telematics.csv.xz", "telematics.csv.gz", "telematics.csv"):
             if (self.raw_dir / name).exists():
                 return self.raw_dir / name
@@ -43,26 +48,32 @@ class Depot:
 
     @property
     def sites(self) -> Path:
+        """Sites file with the depot geofence and known stop sites."""
         return self.raw_dir / "sites.csv"
 
     @property
     def trips(self) -> Path:
+        """Trip table, the stage 1 output."""
         return self.folder / "trips.csv"
 
     @property
     def toll_shares(self) -> Path:
+        """Tolled share of the distance per truck."""
         return self.folder / "toll_shares.csv"
 
     @property
     def scenario(self) -> Path:
+        """REVOL-E-TION scenario template of the depot."""
         return self.folder / "scenarios" / "base.csv"
 
     @property
     def bev_log(self) -> Path:
+        """Vehicle log the plan stage reads."""
         return self.folder / "timeseries" / "bev_log.csv"
 
     @property
     def settings_file(self) -> Path:
+        """Path of the depot.yaml settings file."""
         return self.folder / "depot.yaml"
 
     def settings(self) -> dict:
@@ -95,8 +106,10 @@ def resolve(name: str | None = None, folder: str | Path | None = None) -> Depot:
         name = DEFAULT_DEPOT
     path = KNOWN.get(name, DATA_INPUTS / name)
     if not path.is_dir():
-        raise FileNotFoundError(f"depot '{name}': folder {path} not found. Known: {', '.join(KNOWN)}, "
-                                f"or a folder under {DATA_INPUTS}, or --depot-dir <path>")
+        raise FileNotFoundError(
+            f"depot '{name}': folder {path} not found. Known: {', '.join(KNOWN)}, "
+            f"or a folder under {DATA_INPUTS}, or --depot-dir <path>"
+        )
     return Depot(name, path)
 
 
@@ -111,7 +124,13 @@ def depot_from_args(args, command: str) -> Depot:
 
 def add_depot_args(parser) -> None:
     """The two depot options every stage command takes."""
-    parser.add_argument("--depot", default=None,
-                        help=f"depot name (default: {DEFAULT_DEPOT}, the synthetic depot, unless --depot-dir is given)")
-    parser.add_argument("--depot-dir", default=None,
-                        help="explicit depot folder instead of a name, outputs go to outputs/<folder name>/")
+    parser.add_argument(
+        "--depot",
+        default=None,
+        help=f"depot name (default: {DEFAULT_DEPOT}, the synthetic depot, unless --depot-dir is given)",
+    )
+    parser.add_argument(
+        "--depot-dir",
+        default=None,
+        help="explicit depot folder instead of a name, outputs go to outputs/<folder name>/",
+    )

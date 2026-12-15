@@ -34,6 +34,7 @@ def hybrid_bet_by_stage(result: Mapping) -> Dict[str, List[str]]:
 
 def _number(vid: str) -> int:
     from .groups import vehicle_number
+
     return vehicle_number(vid)
 
 
@@ -64,21 +65,28 @@ def compare_with_exact(hybrid: Mapping, exact: Mapping, *, threshold_eur: float,
     ref_h = (hybrid.get("reference_chain") or {}).get("tco_eur")
     ref_e = (exact.get("reference_chain") or {}).get("tco_eur")
     return {
-        "hybrid_run_id": hybrid.get("run_id"), "exact_run_id": exact.get("run_id"),
+        "hybrid_run_id": hybrid.get("run_id"),
+        "exact_run_id": exact.get("run_id"),
         "hybrid_settings": hybrid.get("hybrid"),
         "grid_exact_at_states": (hybrid.get("plan") or {}).get("grid_exact_at_states"),
         "measure": "TCO of the recomputed hybrid policy against the TCO of the exact optimum (D107 ii)",
-        "hybrid_policy_tco_eur": h_tco, "exact_policy_tco_eur": e_tco,
-        "extra_cost_eur": extra, "extra_cost_pct": pct,
+        "hybrid_policy_tco_eur": h_tco,
+        "exact_policy_tco_eur": e_tco,
+        "extra_cost_eur": extra,
+        "extra_cost_pct": pct,
         "extra_cost_vintage_eur": vintage(),
         "verdict": d8_verdict(pct, extra, threshold_pct, threshold_eur),
-        "threshold_eur": threshold_eur, "threshold_pct": threshold_pct,
-        "same_fleet_by_stage": same, "same_policy": all(same.values()),
+        "threshold_eur": threshold_eur,
+        "threshold_pct": threshold_pct,
+        "same_fleet_by_stage": same,
+        "same_policy": all(same.values()),
         "bet_count_by_stage": {y: [len(h_bet[y]), len(e_bet.get(y, []))] for y in h_bet},
-        "hybrid_bet_by_stage": h_bet, "exact_bet_by_stage": e_bet,
+        "hybrid_bet_by_stage": h_bet,
+        "exact_bet_by_stage": e_bet,
         "reference_tco_difference_eur": (None if ref_h is None or ref_e is None else float(ref_h) - float(ref_e)),
         "reported_separately": {
-            "hybrid_dp_value_eur": rec.get("dp_value"), "hybrid_recomputed_value_eur": rec.get("recomputed_value"),
+            "hybrid_dp_value_eur": rec.get("dp_value"),
+            "hybrid_recomputed_value_eur": rec.get("recomputed_value"),
             "hybrid_gap_eur": rec.get("gap"),
             "weighting_gap_eur": rec.get("weighting_gap_eur"),
             "weighting_gap_by_stage_eur": rec.get("weighting_gap_by_stage_eur"),
@@ -90,19 +98,27 @@ def compare_with_exact(hybrid: Mapping, exact: Mapping, *, threshold_eur: float,
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    """Command-line entry: compare a hybrid ADP result with the exact DP result and print the comparison as JSON.
+
+    The thresholds come from the settings file. Returns exit code 0.
+    """
     from .run import load_settings
 
-    ap = argparse.ArgumentParser(prog="python -m tandem.plan.timing.hybrid_compare",
-                                 description="Hybrid ADP policy against the exact five-year optimum (D107 ii)")
+    ap = argparse.ArgumentParser(
+        prog="python -m tandem.plan.timing.hybrid_compare",
+        description="Hybrid ADP policy against the exact five-year optimum (D107 ii)",
+    )
     ap.add_argument("--hybrid", required=True, type=Path, help="adp_result.json of the hybrid run")
     ap.add_argument("--exact", required=True, type=Path, help="adp_result.json of the exact five-year DP")
     ap.add_argument("--out", type=Path, default=None, help="write the comparison as JSON here")
     args = ap.parse_args(argv)
     settings = load_settings()
-    out = compare_with_exact(json.loads(args.hybrid.read_text(encoding="utf-8")),
-                             json.loads(args.exact.read_text(encoding="utf-8")),
-                             threshold_eur=float(settings["markov_threshold_eur"]),
-                             threshold_pct=float(settings["markov_threshold_pct"]))
+    out = compare_with_exact(
+        json.loads(args.hybrid.read_text(encoding="utf-8")),
+        json.loads(args.exact.read_text(encoding="utf-8")),
+        threshold_eur=float(settings["markov_threshold_eur"]),
+        threshold_pct=float(settings["markov_threshold_pct"]),
+    )
     text = json.dumps(out, indent=2)
     if args.out is not None:
         args.out.write_text(text, encoding="utf-8")

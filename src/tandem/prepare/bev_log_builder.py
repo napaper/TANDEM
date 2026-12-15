@@ -121,15 +121,17 @@ def stop_location_classes(tracks: pd.DataFrame, depot_cids: Iterable = ()) -> pd
         is_depot = is_depot | tracks["cid"].isin(depot_cids)
     motorway = _optional_flag(tracks, "rest_area") | _optional_flag(tracks, "service_area_fuel")
     site = _optional_flag(tracks, "industrial_area")
-    classes = np.select([is_depot.to_numpy(), motorway.to_numpy(), site.to_numpy()],
-                        [DEPOT, MOTORWAY, SITE], OTHER)
+    classes = np.select([is_depot.to_numpy(), motorway.to_numpy(), site.to_numpy()], [DEPOT, MOTORWAY, SITE], OTHER)
     return pd.Series(classes, index=tracks.index, name="stop_location")
 
 
 def track_energy_kwh(tracks: pd.DataFrame) -> pd.Series:
     """Energy per track in kWh, cleaned value with the distance fallback (module doc)."""
-    energy = (pd.to_numeric(tracks[ENERGY_COLUMN], errors="coerce")
-              if ENERGY_COLUMN in tracks.columns else pd.Series(np.nan, index=tracks.index))
+    energy = (
+        pd.to_numeric(tracks[ENERGY_COLUMN], errors="coerce")
+        if ENERGY_COLUMN in tracks.columns
+        else pd.Series(np.nan, index=tracks.index)
+    )
     missing = energy.isna()
     if missing.any():
         if SPEC_CONSUMPTION_COLUMN not in tracks.columns:
@@ -301,7 +303,7 @@ def build_bev_log(
             stop_starts = np.maximum.accumulate(stops)
 
             if assume_depot_before_first_track:
-                atbase[:max(0, min(first_step_after_end(starts[0]), n))] = True
+                atbase[: max(0, min(first_step_after_end(starts[0]), n))] = True
                 add_overlap(share_ns["atbase"], t0, int(starts[0]))
 
             for j in range(len(g)):
@@ -399,9 +401,9 @@ def write_vehicle_map(vehicle_map: Dict[str, object], log_path: Path, forwarder)
     expected = [model_vehicle_label(i) for i in range(len(labels))]
     if labels != expected:
         raise ValueError(f"vehicle map labels must be {expected[:3]}... in order, got {labels[:3]}...")
-    out = pd.DataFrame({"model_id": labels,
-                        "vehicle_id": [vehicle_map[k] for k in labels],
-                        "freight_forwarder": str(forwarder)})
+    out = pd.DataFrame(
+        {"model_id": labels, "vehicle_id": [vehicle_map[k] for k in labels], "freight_forwarder": str(forwarder)}
+    )
     path = vehicle_map_path(log_path)
     path.parent.mkdir(parents=True, exist_ok=True)
     out.to_csv(path, index=False)
@@ -436,9 +438,14 @@ def _guard_output(path: Path, force: bool) -> None:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
+    """Command line entry point: build a REVOL-E-TION bev_log from a tracks table and write it, return 0.
+
+    Either over the fixed window --start to --end or, with --year-mode, as a simulation year of cycled
+    observed weeks. Prints counts only.
+    """
     parser = argparse.ArgumentParser(
         description="Build a REVOL-E-TION bev_log from a tracks table (D20/D21). "
-                    "Prints only counts, never vehicle-level rows."
+        "Prints only counts, never vehicle-level rows."
     )
     parser.add_argument("--tracks", required=True, type=Path, help="tracks CSV")
     parser.add_argument("--out", required=True, type=Path, help="bev_log CSV to write")
@@ -447,47 +454,82 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--freq", default="15min")
     parser.add_argument("--tz", default="Europe/Berlin")
     parser.add_argument("--depot-cids", default="", help="comma-separated cid values counted as depot")
-    parser.add_argument("--forwarder", default=None,
-                        help="keep only rows with this freight_forwarder value")
-    parser.add_argument("--infrastructure", type=Path, default=None,
-                        help="YAML with a charging_infrastructure block; omit for no external charging")
+    parser.add_argument("--forwarder", default=None, help="keep only rows with this freight_forwarder value")
+    parser.add_argument(
+        "--infrastructure",
+        type=Path,
+        default=None,
+        help="YAML with a charging_infrastructure block; omit for no external charging",
+    )
     parser.add_argument("--no-depot-before-first-track", action="store_true")
-    parser.add_argument("--no-shares", action="store_true",
-                        help="omit the D39 share columns, i.e. write the pre-D39 format")
-    parser.add_argument("--force-processed", action="store_true",
-                        help="allow writing into data/processed (only after D20 is decided)")
+    parser.add_argument(
+        "--no-shares", action="store_true", help="omit the D39 share columns, i.e. write the pre-D39 format"
+    )
+    parser.add_argument(
+        "--force-processed", action="store_true", help="allow writing into data/processed (only after D20 is decided)"
+    )
     year = parser.add_argument_group("year mode (D29, the docstring of tandem.prepare.year_profile)")
-    year.add_argument("--year-mode", action="store_true",
-                      help="cycle whole observed weeks onto a simulation year instead of --start/--end")
-    year.add_argument("--obs-start", default=None,
-                      help="observed window start; default: midnight of the first track day")
-    year.add_argument("--obs-end", default=None,
-                      help="observed window end, exclusive; default: midnight after the last track day")
-    year.add_argument("--sim-start", default=None,
-                      help="first day of the simulation year, a Monday (scenario starttime)")
-    year.add_argument("--sim-days", type=int, default=None,
-                      help="length of the simulation year in days (scenario sim_duration)")
-    year.add_argument("--bundesland", default=None,
-                      help="Land for the public holidays, e.g. BY; required, no default (D29 open point)")
-    year.add_argument("--optional-holidays", default="",
-                      help="comma-separated locally valid holidays, see tandem.prepare.holidays_de")
-    parser.add_argument("--negative-energy", choices=("error", "zero"), default="error",
-                        help="tracks with negative energy (net recuperation): stop with an error "
-                             "(default) or set them to zero and report the count")
-    year.add_argument("--expected-vehicles", type=int, default=None,
-                      help="vehicle count from the raw data (D27 point 6); the check fails if it differs")
+    year.add_argument(
+        "--year-mode",
+        action="store_true",
+        help="cycle whole observed weeks onto a simulation year instead of --start/--end",
+    )
+    year.add_argument(
+        "--obs-start", default=None, help="observed window start; default: midnight of the first track day"
+    )
+    year.add_argument(
+        "--obs-end", default=None, help="observed window end, exclusive; default: midnight after the last track day"
+    )
+    year.add_argument(
+        "--sim-start", default=None, help="first day of the simulation year, a Monday (scenario starttime)"
+    )
+    year.add_argument(
+        "--sim-days", type=int, default=None, help="length of the simulation year in days (scenario sim_duration)"
+    )
+    year.add_argument(
+        "--bundesland",
+        default=None,
+        help="Land for the public holidays, e.g. BY; required, no default (D29 open point)",
+    )
+    year.add_argument(
+        "--optional-holidays", default="", help="comma-separated locally valid holidays, see tandem.prepare.holidays_de"
+    )
+    parser.add_argument(
+        "--negative-energy",
+        choices=("error", "zero"),
+        default="error",
+        help="tracks with negative energy (net recuperation): stop with an error "
+        "(default) or set them to zero and report the count",
+    )
+    year.add_argument(
+        "--expected-vehicles",
+        type=int,
+        default=None,
+        help="vehicle count from the raw data (D27 point 6); the check fails if it differs",
+    )
     args = parser.parse_args(argv)
 
     if args.year_mode:
         if args.start is not None or args.end is not None:
-            raise SystemExit("--start/--end set the plain log window and are not used with --year-mode, "
-                             "give the observed window as --obs-start/--obs-end")
-        missing = [name for name, value in (("--sim-start", args.sim_start), ("--sim-days", args.sim_days),
-                                            ("--bundesland", args.bundesland)) if value is None]
+            raise SystemExit(
+                "--start/--end set the plain log window and are not used with --year-mode, "
+                "give the observed window as --obs-start/--obs-end"
+            )
+        missing = [
+            name
+            for name, value in (
+                ("--sim-start", args.sim_start),
+                ("--sim-days", args.sim_days),
+                ("--bundesland", args.bundesland),
+            )
+            if value is None
+        ]
         if missing:
-            raise SystemExit(f"--year-mode needs {', '.join(missing)} explicitly. There is no default: "
-                             "the Bundesland of the depots is an open point of D29, the length is the "
-                             "scenario sim_duration.")
+            raise SystemExit(
+                f"--year-mode needs {', '.join(missing)} explicitly. There is no default: "
+                "the Bundesland of the depots is an open point of D29, the length is the "
+                "scenario sim_duration."
+            )
     elif args.start is None or args.end is None:
         parser.error("--start and --end are required unless --year-mode is given")
 
@@ -533,7 +575,10 @@ def main(argv: Optional[List[str]] = None) -> int:
         & (_to_timestamps(tracks["start_time"], index.tz) < index[-1] + pd.Timedelta(args.freq))
     ]
     log = build_bev_log(
-        tracks, index, depot_cids=depot_cids, infrastructure=infrastructure,
+        tracks,
+        index,
+        depot_cids=depot_cids,
+        infrastructure=infrastructure,
         vehicle_ids=sorted(window["vehicle_id"].unique().tolist()),
         assume_depot_before_first_track=not args.no_depot_before_first_track,
         with_shares=not args.no_shares,
@@ -564,30 +609,47 @@ def _main_year(args, tracks: pd.DataFrame, depot_cids, infrastructure) -> int:
     sim_start = pd.Timestamp(args.sim_start, tz=tz)
     optional = [o.strip() for o in args.optional_holidays.split(",") if o.strip()]
     try:
-        holidays = holidays_between(obs_start.date(), obs_end.date() + timedelta(days=1),
-                                    args.bundesland, optional)
-        holidays.update(holidays_between(sim_start.date(),
-                                         sim_start.date() + timedelta(days=args.sim_days + 1),
-                                         args.bundesland, optional))
+        holidays = holidays_between(obs_start.date(), obs_end.date() + timedelta(days=1), args.bundesland, optional)
+        holidays.update(
+            holidays_between(
+                sim_start.date(), sim_start.date() + timedelta(days=args.sim_days + 1), args.bundesland, optional
+            )
+        )
     except ValueError as exc:
         raise SystemExit(str(exc))
 
     profile = build_year_bev_log(
-        tracks, sim_start=sim_start, sim_days=args.sim_days, holidays=holidays,
-        obs_start=obs_start, obs_end=obs_end, freq=args.freq, tz=tz, depot_cids=depot_cids,
+        tracks,
+        sim_start=sim_start,
+        sim_days=args.sim_days,
+        holidays=holidays,
+        obs_start=obs_start,
+        obs_end=obs_end,
+        freq=args.freq,
+        tz=tz,
+        depot_cids=depot_cids,
         infrastructure=infrastructure,
         assume_depot_before_first_track=not args.no_depot_before_first_track,
         with_shares=not args.no_shares,
     )
-    report = year_profile_checks(profile.observed_log, profile.year_log, profile.week_starts,
-                                 sim_days=args.sim_days, expected_vehicles=args.expected_vehicles,
-                                 raise_on_failure=False)
+    report = year_profile_checks(
+        profile.observed_log,
+        profile.year_log,
+        profile.week_starts,
+        sim_days=args.sim_days,
+        expected_vehicles=args.expected_vehicles,
+        raise_on_failure=False,
+    )
     report["holidays"]["bundesland"] = args.bundesland
     report["holidays"]["optional"] = optional
     report["inputs"] = {
-        "obs_start": obs_start.isoformat(), "obs_end": obs_end.isoformat(),
-        "sim_start": sim_start.isoformat(), "sim_days": args.sim_days, "freq": args.freq,
-        "depot_cids": [str(c) for c in depot_cids], "forwarder": args.forwarder,
+        "obs_start": obs_start.isoformat(),
+        "obs_end": obs_end.isoformat(),
+        "sim_start": sim_start.isoformat(),
+        "sim_days": args.sim_days,
+        "freq": args.freq,
+        "depot_cids": [str(c) for c in depot_cids],
+        "forwarder": args.forwarder,
         "dist_unit": "km",
         "shares": not args.no_shares,
         "infrastructure": args.infrastructure.as_posix() if args.infrastructure is not None else None,
@@ -596,17 +658,20 @@ def _main_year(args, tracks: pd.DataFrame, depot_cids, infrastructure) -> int:
     }
     report_path = write_check_report(report, args.out)
     if not report["passed"]:
-        raise SystemExit(f"year profile checks failed, log NOT written, report {report_path}: "
-                         + "; ".join(report["failures"]))
+        raise SystemExit(
+            f"year profile checks failed, log NOT written, report {report_path}: " + "; ".join(report["failures"])
+        )
     write_bev_log(profile.year_log, args.out)
     if args.forwarder is not None:
         # D31: model id -> local vehicle_id, so per-truck data of the tracks table (toll share)
         # can be joined onto the model ids without the raw tracks.
         map_path = write_vehicle_map(profile.year_log.attrs["vehicle_map"], args.out, args.forwarder)
         print(f"wrote {map_path}")
-    print(f"wrote {args.out}: {len(profile.year_log)} steps, {report['vehicles']['synthetic']} vehicles, "
-          f"{report['weeks']['observed_whole_weeks']} observed whole weeks cycled onto "
-          f"{report['length']['days']} days")
+    print(
+        f"wrote {args.out}: {len(profile.year_log)} steps, {report['vehicles']['synthetic']} vehicles, "
+        f"{report['weeks']['observed_whole_weeks']} observed whole weeks cycled onto "
+        f"{report['length']['days']} days"
+    )
     print(f"wrote {report_path}: checks passed")
     return 0
 

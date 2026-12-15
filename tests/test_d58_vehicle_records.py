@@ -11,6 +11,7 @@ class counts. Checks:
 5. Against the real v1.0 run depot_a_base stage 2025 (skipped without the run folder).
 6. analysis/results_by_class.py splits by class and refuses a v1.0 run with a clear message.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -20,10 +21,13 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from tandem.plan.diesel_opex import (diesel_opex_split_present_value, diesel_terms_by_vehicle,
-                                     icet_capex_for_stage_present_value)
+from tandem.plan.diesel_opex import (
+    diesel_opex_split_present_value,
+    diesel_terms_by_vehicle,
+    icet_capex_for_stage_present_value,
+)
 from tandem.plan.fleet_state import BET, FleetState, VehicleScore, forced_electrification_target
-from tandem.plan.vehicle_records import (build_vehicle_records, fleet_totals, read_vehicle_blocks)
+from tandem.plan.vehicle_records import build_vehicle_records, fleet_totals, read_vehicle_blocks
 
 REPO = Path(__file__).resolve().parents[1]
 YEARS = [2025, 2030, 2035]
@@ -31,12 +35,23 @@ WACC, DUR, RATE, MAINT, CAPEX, LS = 0.05, 5, 0.4, 7000.0, 133000.0, 8
 
 
 def _scores(classes):
-    return [VehicleScore(vehicle_id=f"bev{i}", range_feasible_day_frac=1.0, charge_feasible_day_frac=1.0,
-                         infeasible_day_frac=0.01 * i, excluded=c != 1, range_margin=1.0 - 0.1 * i,
-                         charge_margin=1.0 - 0.1 * i, depot_failed_days=i, backup_failed_days=0 if c < 3 else 3,
-                         driving_days=250, electrification_class=c,
-                         adaptation_day_frac=0.0 if c < 3 else 0.012)
-            for i, c in enumerate(classes)]
+    return [
+        VehicleScore(
+            vehicle_id=f"bev{i}",
+            range_feasible_day_frac=1.0,
+            charge_feasible_day_frac=1.0,
+            infeasible_day_frac=0.01 * i,
+            excluded=c != 1,
+            range_margin=1.0 - 0.1 * i,
+            charge_margin=1.0 - 0.1 * i,
+            depot_failed_days=i,
+            backup_failed_days=0 if c < 3 else 3,
+            driving_days=250,
+            electrification_class=c,
+            adaptation_day_frac=0.0 if c < 3 else 0.012,
+        )
+        for i, c in enumerate(classes)
+    ]
 
 
 def _summary(tmp_path, stage, n_bet, costs):
@@ -57,8 +72,17 @@ def _summary(tmp_path, stage, n_bet, costs):
 
 
 def _costs(n):
-    return [{"capex_prj": 1000.0 + i, "capex_dis": 1100.0 + i, "mntex_dis": 50.0 + i, "opex_dis": 70.0 + i,
-             "energy_ext_ac_yrl": 0.0, "energy_ext_dc_yrl": 2000.0 * (i % 2)} for i in range(n)]
+    return [
+        {
+            "capex_prj": 1000.0 + i,
+            "capex_dis": 1100.0 + i,
+            "mntex_dis": 50.0 + i,
+            "opex_dis": 70.0 + i,
+            "energy_ext_ac_yrl": 0.0,
+            "energy_ext_dc_yrl": 2000.0 * (i % 2),
+        }
+        for i in range(n)
+    ]
 
 
 def _run_chain(tmp_path, classes, scope):
@@ -71,14 +95,18 @@ def _run_chain(tmp_path, classes, scope):
         terms = diesel_terms_by_vehicle(state.history[idx], km, RATE, DUR, WACC, to_base, MAINT, CAPEX, LS)
         n_bet = len(state.electrified_vehicle_ids(idx))
         units, fleet = read_vehicle_blocks(_summary(tmp_path, idx, n_bet, _costs(n_bet)))
-        recs = build_vehicle_records(state, idx, YEARS, discount_factor=to_base, annual_km=km,
-                                     diesel_terms=terms, bet_blocks=units)
+        recs = build_vehicle_records(
+            state, idx, YEARS, discount_factor=to_base, annual_km=km, diesel_terms=terms, bet_blocks=units
+        )
         # stage totals exactly as SequentialStageOptimizer._diesel_opex_for_stage books them
         fuel, maint = diesel_opex_split_present_value(state.history[idx], km, RATE, DUR, WACC, MAINT)
         n_icet = sum(1 for p in state.history[idx].values() if p != BET)
-        totals = {"diesel_fuel_discounted_eur": fuel * to_base, "diesel_maintenance_discounted_eur": maint * to_base,
-                  "icet_capex_discounted_eur": icet_capex_for_stage_present_value(n_icet, CAPEX, LS, DUR, WACC) * to_base,
-                  "capex_prj_fleet": fleet.get("capex_prj", 0.0)}
+        totals = {
+            "diesel_fuel_discounted_eur": fuel * to_base,
+            "diesel_maintenance_discounted_eur": maint * to_base,
+            "icet_capex_discounted_eur": icet_capex_for_stage_present_value(n_icet, CAPEX, LS, DUR, WACC) * to_base,
+            "capex_prj_fleet": fleet.get("capex_prj", 0.0),
+        }
         totals.update(fleet_totals(fleet, to_base))
         out.append((state, idx, recs, totals))
     return out
@@ -129,8 +157,9 @@ def test_strict_json_and_aggregates_only(tmp_path):
     scores[0].range_margin = scores[0].charge_margin = float("-inf")
     state = FleetState(scores, icet_max_age_stages=3, bet_max_age_stages=3, scope="public")
     state.advance_stage(0, 1)
-    recs = build_vehicle_records(state, 0, YEARS, discount_factor=1.0, annual_km=None, diesel_terms=None,
-                                 bet_blocks=None)
+    recs = build_vehicle_records(
+        state, 0, YEARS, discount_factor=1.0, annual_km=None, diesel_terms=None, bet_blocks=None
+    )
     text = json.dumps(recs, allow_nan=False)
     assert recs[0]["c2_margin"] is None
     for r in recs:
@@ -143,8 +172,9 @@ def test_block_names_must_map_to_the_fleet_state(tmp_path):
     state = FleetState(_scores([1, 1]), icet_max_age_stages=3, bet_max_age_stages=3, scope="public")
     state.advance_stage(0, 1)
     with pytest.raises(ValueError, match="cannot be mapped"):
-        build_vehicle_records(state, 0, YEARS, discount_factor=1.0, annual_km=None, diesel_terms=None,
-                              bet_blocks={"bev0": {}, "bev1": {}})
+        build_vehicle_records(
+            state, 0, YEARS, discount_factor=1.0, annual_km=None, diesel_terms=None, bet_blocks={"bev0": {}, "bev1": {}}
+        )
 
 
 # --- 5. the real v1.0 run, stage 2025 ------------------------------------------------------------
@@ -154,8 +184,9 @@ V10 = REPO / "runs" / "_archive" / "2026-10-19_check_v1.0" / "depot_a_base"
 
 
 def _v10_present():
-    return (V10 / "multi_stage_results.json").is_file() and \
-        (REPO / "data/processed/inputs/depot_a/timeseries/bev_log_365d.csv").is_file()
+    return (V10 / "multi_stage_results.json").is_file() and (
+        REPO / "data/processed/inputs/depot_a/timeseries/bev_log_365d.csv"
+    ).is_file()
 
 
 @pytest.mark.skipif(not _v10_present(), reason="v1.0 run folder or 365-day log not present")
@@ -166,13 +197,15 @@ def test_against_the_v1_0_run_stage_2025(tmp_path):
     chain = sorted(V10.glob("config_*.yaml"))
     cfg = MultiStageConfig.from_yaml_chain([str(p) for p in chain])
     assert cfg.fleet_replacement.priority == "c2_margin"  # v1.0 snapshot, reproduces its pick (D55)
-    opt = SequentialStageOptimizer(cfg, REPO / "data/processed/inputs/depot_a/scenarios/base_180d.csv",
-                                   tmp_path / "run")
+    opt = SequentialStageOptimizer(
+        cfg, REPO / "data/processed/inputs/depot_a/scenarios/base_180d.csv", tmp_path / "run"
+    )
     stored = json.loads((V10 / "multi_stage_results.json").read_text(encoding="utf-8"))["2025"]
     stage = dict(stored)
     stage["result_dir"] = str(next((V10 / "revoletion").glob("*_scenario_stage_2025")))
-    opt.fleet_state.advance_stage(0, forced_electrification_target(0, len(cfg.stages),
-                                                                   opt.fleet_state.electrifiable_count))
+    opt.fleet_state.advance_stage(
+        0, forced_electrification_target(0, len(cfg.stages), opt.fleet_state.electrifiable_count)
+    )
     fields = opt._vehicle_fields_for_stage(0, 2025, stage)
     recs = fields["vehicles"]
     assert len(recs) == stored["fleet_size"]
@@ -188,6 +221,7 @@ def test_against_the_v1_0_run_stage_2025(tmp_path):
 
 
 # --- 6. analysis helper -------------------------------------------------------------------------
+
 
 def _helper():
     spec = importlib.util.spec_from_file_location("results_by_class", REPO / "analysis/results_by_class.py")
@@ -224,8 +258,9 @@ def test_helper_refuses_a_v1_0_run_with_a_clear_message(tmp_path):
     rbc = _helper()
     folder = tmp_path / "v10"
     folder.mkdir()
-    (folder / "multi_stage_results.json").write_text(json.dumps({"2025": {"status": "successful",
-                                                                          "electrification_classes": {}}}))
+    (folder / "multi_stage_results.json").write_text(
+        json.dumps({"2025": {"status": "successful", "electrification_classes": {}}})
+    )
     with pytest.raises(rbc.VehicleRecordsError, match="v2.0"):
         rbc.load_vehicle_records(folder)
     assert rbc.has_vehicle_records(folder) is False
@@ -234,13 +269,23 @@ def test_helper_refuses_a_v1_0_run_with_a_clear_message(tmp_path):
 def _write_costed_run(tmp_path, scope, depot_cost):
     stages = {}
     for state, idx, recs, totals in _run_chain(tmp_path, [1, 1, 2, 2, 3, 3], scope):
-        fleet = sum(totals[f] for f in ("fleet_capex_discounted_eur", "fleet_mntex_discounted_eur",
-                                        "fleet_opex_discounted_eur"))
+        fleet = sum(
+            totals[f] for f in ("fleet_capex_discounted_eur", "fleet_mntex_discounted_eur", "fleet_opex_discounted_eur")
+        )
         npv = -(fleet + depot_cost)
-        tco = npv - totals["diesel_fuel_discounted_eur"] - totals["diesel_maintenance_discounted_eur"] \
+        tco = (
+            npv
+            - totals["diesel_fuel_discounted_eur"]
+            - totals["diesel_maintenance_discounted_eur"]
             - totals["icet_capex_discounted_eur"]
-        stages[str(YEARS[idx])] = {"status": "successful", "vehicles": recs, "npv_discounted": npv,
-                                   "npv_discounted_tco": tco, **totals}
+        )
+        stages[str(YEARS[idx])] = {
+            "status": "successful",
+            "vehicles": recs,
+            "npv_discounted": npv,
+            "npv_discounted_tco": tco,
+            **totals,
+        }
     folder = tmp_path / f"costed_{scope}"
     folder.mkdir()
     (folder / "multi_stage_results.json").write_text(json.dumps(stages), encoding="utf-8")
@@ -260,9 +305,11 @@ def test_tco_comparison_by_class(tmp_path):
     spec = importlib.util.spec_from_file_location("tco_cmp_d58", REPO / "analysis/tco_comparison.py")
     tco = importlib.util.module_from_spec(spec)
     import sys
+
     sys.modules[spec.name] = tco  # dataclasses resolve their module while the class is built
     spec.loader.exec_module(tco)
-    (tmp_path / "a").mkdir(); (tmp_path / "b").mkdir()
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
     base, bs = _write_costed_run(tmp_path / "a", "public", depot_cost=1000.0)
     cf, cs = _write_costed_run(tmp_path / "b", "none", depot_cost=800.0)
     df = tco.compare_by_class(base, cf)

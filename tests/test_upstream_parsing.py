@@ -105,7 +105,9 @@ class TestBlockLevelKeys:
         exactly the class of bug D-T1 found."""
         assert _has(summary, block, key), f"{block}.{key} missing upstream"
 
-    @pytest.mark.parametrize("block,flow", [("grid", "energy_out_eval"), ("grid", "energy_in_eval"), ("pv", "energy_out_eval")])
+    @pytest.mark.parametrize(
+        "block,flow", [("grid", "energy_out_eval"), ("grid", "energy_in_eval"), ("pv", "energy_out_eval")]
+    )
     def test_energy_key_exists(self, summary, block, flow):
         """Note the name: '_eval', not '_sim'. There is no separate _sim energy key."""
         assert _has(summary, block, flow), f"{block}.{flow} missing upstream"
@@ -114,8 +116,8 @@ class TestBlockLevelKeys:
 class TestParsedRunIsInternallyConsistent:
     """Cross-checks on the parsed artefact that do not need the solver."""
 
-    @staticmethod
     @pytest.fixture(scope="class")
+    @staticmethod
     def stages():
         path = RUN_DIR / "multi_stage_results.json"
         if not path.exists():
@@ -147,7 +149,9 @@ class TestParsedRunIsInternallyConsistent:
             total, depot, fleet = s.get("capex_prj"), s.get("capex_prj_depot"), s.get("capex_prj_fleet")
             if None in (total, depot, fleet):
                 continue
-            assert depot + fleet <= total * (1 + 1e-6), f"stage {year}: depot+fleet {depot + fleet:,.0f} > total {total:,.0f}"
+            assert depot + fleet <= total * (1 + 1e-6), (
+                f"stage {year}: depot+fleet {depot + fleet:,.0f} > total {total:,.0f}"
+            )
 
     def test_discount_factor_matches_the_stage_year(self, stages):
         years = sorted(int(y) for y in stages)

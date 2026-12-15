@@ -1,7 +1,9 @@
 """Helpers of the German telematics transforms: an empty vehicle log over the simulated period, the
 trip table with energy, the scenario file and type inference of its values."""
+
 import pandas as pd
 import ast
+
 
 def initialize_empty_log(parameters, scenario):
     """
@@ -22,15 +24,11 @@ def initialize_empty_log(parameters, scenario):
     endtime = starttime + pd.Timedelta(days=sim_duration)
 
     # Create timeline for indices – exclude endtime so that exactly sim_duration days are created
-    time_index = pd.date_range(start=starttime,
-                                end=endtime,
-                                freq=timestep,
-                                inclusive="left"
-                                )
+    time_index = pd.date_range(start=starttime, end=endtime, freq=timestep, inclusive="left")
 
     # Create MultiIndex for columns
     num_vehicles = parameters.loc[("bev", "num"), scenario]
-    vehicles = [f"bev{v}" for v in range(1,num_vehicles+1)]
+    vehicles = [f"bev{v}" for v in range(1, num_vehicles + 1)]
 
     attributes = ["atbase", "dsoc", "consumption", "atac", "atdc", "dist"]
     bool_attrs = ["atbase", "atac", "atdc"]
@@ -57,11 +55,11 @@ def load_tracks(path_tracks_with_energy):
     """
 
     # Read input data
-    df=pd.read_csv(path_tracks_with_energy)
+    df = pd.read_csv(path_tracks_with_energy)
 
     # Save time data in the correct format
     df["start_time"] = pd.to_datetime(df["start_time"], format="mixed", utc=True).dt.tz_convert("Europe/Berlin")
-    df["stop_time"]  = pd.to_datetime(df["stop_time"], format="mixed", utc=True).dt.tz_convert("Europe/Berlin")
+    df["stop_time"] = pd.to_datetime(df["stop_time"], format="mixed", utc=True).dt.tz_convert("Europe/Berlin")
 
     return df
 
@@ -72,9 +70,7 @@ def load_scenarios(path_scenario_data):
     """
 
     # Read input data
-    parameters = pd.read_csv(path_scenario_data,
-                            index_col=[0, 1],
-                            keep_default_na=False)
+    parameters = pd.read_csv(path_scenario_data, index_col=[0, 1], keep_default_na=False)
 
     return parameters.sort_index(sort_remaining=True).map(infer_dtype)
 
@@ -89,7 +85,7 @@ def infer_dtype(value):
 
     try:
         return int(value)
-    except (ValueError or OverflowError):
+    except ValueError or OverflowError:
         pass
 
     try:
@@ -97,11 +93,11 @@ def infer_dtype(value):
     except ValueError:
         pass
 
-    if value.lower() == 'true':
+    if value.lower() == "true":
         return True
-    elif value.lower() == 'false':
+    elif value.lower() == "false":
         return False
-    elif value.lower() in ['none', 'null', 'nan', '']:
+    elif value.lower() in ["none", "null", "nan", ""]:
         return None
 
     try:
@@ -129,7 +125,7 @@ def sample_tracks_in_log(tracks_with_energy, log, parameters, scenario):
     timestep = parameters.loc[("scenario", "timestep"), scenario]
 
     # Iterate over the individual vehicles and store the vehicle's tracks
-    for vehicle_id in range(1, num_vehicles+1):
+    for vehicle_id in range(1, num_vehicles + 1):
         vehicle_tracks = tracks_with_energy[tracks_with_energy["vehicle_id"] == vehicle_id].sort_values("start_time")
 
         # Iterate over the respective vehicle's tracks
@@ -190,10 +186,11 @@ def set_constant_columns(log, parameters):
     """
 
     # Iterate over the atac and atdc columns in the log file
-    for v in range(1,parameters.loc[("bev", "num"), "bev_grid"]+1):
+    for v in range(1, parameters.loc[("bev", "num"), "bev_grid"] + 1):
         log.loc[:, (f"bev{v}", ["atac", "atdc"])] = True
 
     return log
+
 
 def save_log(scenario, filled_log):
     """

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tandem"
-version = "6.1.0"
+version = "6.1.1"
 description = "TANDEM (Trucks AND Energy systems, Multi-stage): multi-stage depot and fleet electrification wrapper around REVOL-E-TION"
 # REVOL-E-TION 1.7.1 itself requires Python >= 3.12, and since D12 (a) it ships inside
 # this distribution, so the distribution as a whole requires 3.12.
@@ -84,6 +84,6 @@ extend-exclude = ["src/revoletion", "archive", "runs", "data", "_reference_repos
                   "src/tandem/prepare/depot_a/mapper_timeframe.py"]
 
 [tool.ruff.lint]
-# Enforced by tests/test_code_hygiene.py: undefined names, unused imports, empty f-strings, whitespace.
-# Line length (E501) and statement layout (E70x) are reported but not yet enforced (clean-up after submission).
+# Enforced for the published code by tests/test_pep8.py (all of E, W, F, docstrings D100 to D103, ruff format)
+# and for the internal tools by tests/test_code_hygiene.py (undefined names, unused imports, whitespace).
 select = ["E", "W", "F"]

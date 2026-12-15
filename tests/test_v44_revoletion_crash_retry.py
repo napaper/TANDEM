@@ -17,8 +17,7 @@ from types import SimpleNamespace
 
 import pytest
 
-PYOMO_MESSAGE = ("Indexed components can only be indexed with simple slices: start and stop values are "
-                 "not allowed.")
+PYOMO_MESSAGE = "Indexed components can only be indexed with simple slices: start and stop values are not allowed."
 
 
 # --- the mechanism ------------------------------------------------------------------------------
@@ -47,7 +46,9 @@ def _write_status(folder, status, exception=""):
     folder.mkdir(parents=True)
     (folder / f"{folder.name}_status.csv").write_text(
         "scenario,status,exception,traceback\n"
-        f'depot_a_180d,{status},"{exception}","Traceback (most recent call last): ..."\n', encoding="utf-8")
+        f'depot_a_180d,{status},"{exception}","Traceback (most recent call last): ..."\n',
+        encoding="utf-8",
+    )
 
 
 def _stub(tmp_path, monkeypatch, statuses):
@@ -67,8 +68,7 @@ def _stub(tmp_path, monkeypatch, statuses):
         calls.append(cmd)
         status = statuses[len(calls) - 1]
         exception = PYOMO_MESSAGE if status == "failed" else ""
-        _write_status(opt.revoletion_output_dir / f"261112_17392{len(calls)}_scenario_stage_2035", status,
-                      exception)
+        _write_status(opt.revoletion_output_dir / f"261112_17392{len(calls)}_scenario_stage_2035", status, exception)
         return subprocess.CompletedProcess(cmd, 0, stdout="", stderr="")
 
     monkeypatch.setattr(so.subprocess, "run", fake_run)

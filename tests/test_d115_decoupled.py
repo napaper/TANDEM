@@ -15,22 +15,36 @@ import pytest
 from tandem.plan.config_loader import discount_factor
 from tandem.plan.fleet_state import BET
 from tandem.plan.timing.groups import BandRule, build_groups
-from tandem.plan.timing.hybrid import (FleetViewParams, Period, VehicleCostTable, annual_consumption_kwh_from_bev_log,
-                                       build_period_space, build_periods, check_settings, dense_backward_dp,
-                                       fleet_only_cost_arrays, fleet_view_bet_cost, fleet_view_params_from_chain,
-                                       retime_trucks)
+from tandem.plan.timing.hybrid import (
+    FleetViewParams,
+    Period,
+    VehicleCostTable,
+    annual_consumption_kwh_from_bev_log,
+    build_period_space,
+    build_periods,
+    check_settings,
+    dense_backward_dp,
+    fleet_only_cost_arrays,
+    fleet_view_bet_cost,
+    fleet_view_params_from_chain,
+    retime_trucks,
+)
 from tests.test_d66_groups import _toy
 from tests.test_d97_hybrid import MAX_AGE, YEARS, _params
 
 
 def _fv(quota=True, price=0.20):
     flat = lambda v: {y: v for y in YEARS}  # noqa: E731
-    return FleetViewParams(energy_eur_per_kwh=flat(price), meter_per_consumption=flat(1.25),
-                           quota_eur_per_bet_year=flat(3_000.0) if quota else None)
+    return FleetViewParams(
+        energy_eur_per_kwh=flat(price),
+        meter_per_consumption=flat(1.25),
+        quota_eur_per_bet_year=flat(3_000.0) if quota else None,
+    )
 
 
 def test_settings_carry_depot_cost_and_the_file_stays_coupled():
     from tandem.plan.timing.hybrid_run import load_hybrid_settings
+
     s = load_hybrid_settings()
     assert s["depot_cost"] == "coupled"
     check_settings(dict(s, depot_cost="decoupled"))
@@ -45,10 +59,10 @@ def test_settings_carry_depot_cost_and_the_file_stays_coupled():
 def test_fleet_view_bet_cost_matches_hand_calculation():
     q = 1.05
     p = Period(2027, 1, 0)
-    df = q ** -2
+    df = q**-2
     c = fleet_view_bet_cost(_params(), _fv(), 40_000.0, p)
-    assert c["energy"] == pytest.approx(40_000.0 * 1.25 * 0.20 / q * df, rel=1e-12)   # opex, end of year
-    assert c["quota"] == pytest.approx(-3_000.0 / q * df, rel=1e-12)                   # revenue, end of year
+    assert c["energy"] == pytest.approx(40_000.0 * 1.25 * 0.20 / q * df, rel=1e-12)  # opex, end of year
+    assert c["quota"] == pytest.approx(-3_000.0 / q * df, rel=1e-12)  # revenue, end of year
     assert c["total"] == pytest.approx(c["energy"] + c["quota"])
     assert "fixed" not in c  # charging point maintenance (bev,mntex_fix_glider) is depot cost
     assert fleet_view_bet_cost(_params(), _fv(quota=False), 40_000.0, p)["quota"] == 0.0
@@ -57,6 +71,7 @@ def test_fleet_view_bet_cost_matches_hand_calculation():
 def test_stage_period_quota_is_the_chain_quota():
     """A five-year period books the quota exactly as tandem.plan.ghg_quota does in the chain."""
     from tandem.plan.ghg_quota import ghg_quota_terms_by_vehicle
+
     pr = _params()
     for k, year in enumerate(YEARS):
         to_base = discount_factor(year, 2025, pr.wacc)
@@ -113,10 +128,12 @@ def test_fleet_view_params_from_chain_reads_the_stage_scenarios():
         stages = [2025, 2030]
         ghg_quota = Quota()
 
-    vals = {("public", "opex_spec_g2s"): {2025: 0.000134, 2030: 0.000120},
-            ("bev", "eff_storage_roundtrip"): {2025: 0.9, 2030: 0.9},
-            ("bev", "eff_chg_ac"): {2025: 0.926, 2030: 0.926},
-            ("bev", "eff_chg_dc"): {2025: 0.95, 2030: 0.95}}
+    vals = {
+        ("public", "opex_spec_g2s"): {2025: 0.000134, 2030: 0.000120},
+        ("bev", "eff_storage_roundtrip"): {2025: 0.9, 2030: 0.9},
+        ("bev", "eff_chg_ac"): {2025: 0.926, 2030: 0.926},
+        ("bev", "eff_chg_dc"): {2025: 0.95, 2030: 0.95},
+    }
     read = lambda y, key, block="bev": vals[(block, key)][y]  # noqa: E731
     fv = fleet_view_params_from_chain(Cfg(), read, system="ac", quota_active=True)
     assert fv.energy_eur_per_kwh == {2025: pytest.approx(0.134), 2030: pytest.approx(0.120)}
@@ -144,15 +161,23 @@ def test_annual_consumption_from_the_log_scales_with_sim_duration(tmp_path):
 
 def test_decoupled_run_name_is_its_own_folder():
     from tandem.plan.timing.hybrid_run import hybrid_run_name
-    assert hybrid_run_name("depot_a", "B", "quantile2", False, "stage", "group", depot_cost="decoupled") == \
-        "depot_a_adp_hybrid_stage_group_decoupled_b_quantile2"
-    assert hybrid_run_name("depot_a", "B", "quantile2", False, "stage", "group") == \
-        "depot_a_adp_hybrid_stage_group_b_quantile2"
-    assert hybrid_run_name("depot_b", "B", "quantile2", False, "stage", "group", nodes_suffix=3) == \
-        "depot_b_adp_hybrid_stage_group_n3_b_quantile2"
+
+    assert (
+        hybrid_run_name("depot_a", "B", "quantile2", False, "stage", "group", depot_cost="decoupled")
+        == "depot_a_adp_hybrid_stage_group_decoupled_b_quantile2"
+    )
+    assert (
+        hybrid_run_name("depot_a", "B", "quantile2", False, "stage", "group")
+        == "depot_a_adp_hybrid_stage_group_b_quantile2"
+    )
+    assert (
+        hybrid_run_name("depot_b", "B", "quantile2", False, "stage", "group", nodes_suffix=3)
+        == "depot_b_adp_hybrid_stage_group_n3_b_quantile2"
+    )
 
 
 def test_decoupled_dry_run_plans_only_the_two_chains():
     from tandem.plan.timing.hybrid_run import decoupled_plan
+
     plan = decoupled_plan(6)
     assert plan["lp_total_upper_bound"] == 12 and plan["lp_grid"] == 0 and plan["lp_markov_upper_bound"] == 0

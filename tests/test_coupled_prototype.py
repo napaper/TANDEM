@@ -5,6 +5,7 @@ solve here (that is exercised manually via the prototype's own run, see D8's
 "Prototyp-Ergebnis"), just the schedule validation and comparison helpers a real
 run depends on.
 """
+
 import pytest
 
 from tandem.plan.coupled_prototype import (

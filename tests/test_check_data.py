@@ -1,4 +1,5 @@
 """D186 ``tandem check-data``: grades raw telematics and sites (src/tandem/check_data.py). Fast, no solver."""
+
 from __future__ import annotations
 
 import pandas as pd
@@ -34,9 +35,18 @@ def clean(tmp_path_factory):
 def test_clean_data_pass_every_criterion(clean):
     status = _status(clean)
     assert set(status.values()) == {"OK"}, [r.line() for r in clean if r.status != "OK"]
-    for name in ("required columns", "timestamps with UTC offset", "monotonic per truck", "sampling interval",
-                 "driving time in gaps", "observed weeks", "trips the model accepts", "speed range",
-                 "altitude jumps", "depot geofence hits"):
+    for name in (
+        "required columns",
+        "timestamps with UTC offset",
+        "monotonic per truck",
+        "sampling interval",
+        "driving time in gaps",
+        "observed weeks",
+        "trips the model accepts",
+        "speed range",
+        "altitude jumps",
+        "depot geofence hits",
+    ):
         assert name in status
 
 
@@ -67,10 +77,10 @@ def test_missing_altitude_fails_and_missing_speed_warns(tmp_path):
 
 def test_coarse_sampling_warns_and_gaps_reject_trips(tmp_path):
     df = ts.week(km=20.0)
-    raw, sites = _files(tmp_path, df.iloc[::10].reset_index(drop=True))   # 10 s samples
+    raw, sites = _files(tmp_path, df.iloc[::10].reset_index(drop=True))  # 10 s samples
     status = _status(cd.run_checks(raw, sites, TZ, WEEK))
     assert status["sampling interval"] == "WARN"
-    assert status["trips the model accepts"] == "FAIL"   # chapter 3 gap ratio rejects every trip
+    assert status["trips the model accepts"] == "FAIL"  # chapter 3 gap ratio rejects every trip
 
 
 def test_backwards_time_and_implausible_values_warn_or_fail(tmp_path):
@@ -82,12 +92,12 @@ def test_backwards_time_and_implausible_values_warn_or_fail(tmp_path):
     status = _status(cd.run_checks(raw, sites, TZ, WEEK, model_share=False))
     assert status["monotonic per truck"] == "WARN"
     assert status["speed range"] == "FAIL"
-    assert status["altitude jumps"] == "OK"   # 2 of about 20,000 steps, below the 0.1 % grade
+    assert status["altitude jumps"] == "OK"  # 2 of about 20,000 steps, below the 0.1 % grade
 
 
 def test_a_truck_that_never_ends_at_the_depot_fails(tmp_path):
     sites = ts.sites(20.0)
-    sites.loc[0, "longitude"] += 0.1          # depot geofence elsewhere
+    sites.loc[0, "longitude"] += 0.1  # depot geofence elsewhere
     raw, path = _files(tmp_path, ts.week(km=20.0), sites)
     status = _status(cd.run_checks(raw, path, TZ, WEEK, model_share=False))
     assert status["depot geofence hits"] == "FAIL"

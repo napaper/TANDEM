@@ -22,7 +22,12 @@ from pathlib import Path
 
 
 def main():
+    """Command-line entry: parse the arguments, solve the linked stage chain and write the run folder.
+
+    Exits with a nonzero status on invalid inputs or a failed run.
+    """
     from tandem.console import utf8_console
+
     utf8_console()
     parser = argparse.ArgumentParser(
         description="TANDEM: Multi-stage depot electrification optimization",
@@ -46,26 +51,21 @@ Examples:
       -c configs/base.yaml configs/depots/depot_b_180d.yaml configs/sensitivity/wacc_high.yaml \\
       -s inputs/depot_b/scenarios/base_180d.csv \\
       --name depot_b_wacc_high
-        """
+        """,
     )
 
     parser.add_argument(
-        "--config", "-c",
+        "--config",
+        "-c",
         required=True,
         nargs="+",
-        help="Path(s) to YAML config file(s). Multiple files are merged in order (base first, overrides last)"
+        help="Path(s) to YAML config file(s). Multiple files are merged in order (base first, overrides last)",
     )
 
-    parser.add_argument(
-        "--scenario", "-s",
-        required=True,
-        help="Path to base scenario CSV template"
-    )
+    parser.add_argument("--scenario", "-s", required=True, help="Path to base scenario CSV template")
 
     parser.add_argument(
-        "--name", "-n",
-        default=None,
-        help="Run name (default: auto-generated from date, type, depot, scenario)"
+        "--name", "-n", default=None, help="Run name (default: auto-generated from date, type, depot, scenario)"
     )
 
     parser.add_argument(
@@ -79,16 +79,15 @@ Examples:
     )
 
     parser.add_argument(
-        "--type", "-t",
+        "--type",
+        "-t",
         choices=["base", "sensitivity", "debug", "test"],
         default="base",
-        help="Run type for organization (default: base)"
+        help="Run type for organization (default: base)",
     )
 
     parser.add_argument(
-        "--output", "-o",
-        default=None,
-        help="Output directory (default: runs/<name>/). Deprecated: prefer --name"
+        "--output", "-o", default=None, help="Output directory (default: runs/<name>/). Deprecated: prefer --name"
     )
 
     parser.add_argument(
@@ -99,13 +98,11 @@ Examples:
             "(scripts/run_variant.py writes RUN.md and config_snapshot/ there first). "
             "Refused when that folder already holds a run (multi_stage_results.json "
             "or manifest.yaml)."
-        )
+        ),
     )
 
     parser.add_argument(
-        "--scenario-column",
-        default=None,
-        help="Scenario column name to use from template (default: first column)"
+        "--scenario-column", default=None, help="Scenario column name to use from template (default: first column)"
     )
 
     parser.add_argument(
@@ -118,7 +115,7 @@ Examples:
             "A stage is still generated fresh (cheap, no solver) so the fleet state "
             "and stage-linking stay correct. Without this flag, an existing run "
             "directory is left untouched and a new, timestamp-suffixed one is used."
-        )
+        ),
     )
 
     parser.add_argument(
@@ -204,8 +201,10 @@ Examples:
     if args.into_prepared:
         occupied = [n for n in ("multi_stage_results.json", "manifest.yaml") if (output_dir / n).exists()]
         if occupied:
-            print(f"❌ {shown(output_dir)} already holds a run ({', '.join(occupied)}), "
-                  "move it away first. Nothing was changed.")
+            print(
+                f"❌ {shown(output_dir)} already holds a run ({', '.join(occupied)}), "
+                "move it away first. Nothing was changed."
+            )
             sys.exit(2)
         print(f"Run folder: {shown(output_dir)}")
     elif output_dir.exists() and not args.resume:
@@ -276,9 +275,9 @@ Examples:
     print("  ✓ Created manifest.yaml")
 
     # Print run summary
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print("TANDEM Multi-Stage Optimization")
-    print(f"{'='*60}")
+    print(f"{'=' * 60}")
     print(f"Run Name: {run_name}")
     print(f"Run Type: {args.type}")
     print(f"Configs:  {[p.name for p in config_paths]}")
@@ -286,18 +285,15 @@ Examples:
     print(f"Output:   {shown(output_dir)}")
     print(f"Stages:   {config.stages}")
     print(f"Fleet:    {config.demand_base_num_vehicles} vehicles (base)")
-    print(f"Growth:   {config.demand_annual_growth_rate*100:.1f}%/yr")
-    print(f"WACC:     {config.wacc*100:.1f}%")
-    if manifest['git']['commit']:
-        dirty = " (dirty)" if manifest['git']['dirty'] else ""
+    print(f"Growth:   {config.demand_annual_growth_rate * 100:.1f}%/yr")
+    print(f"WACC:     {config.wacc * 100:.1f}%")
+    if manifest["git"]["commit"]:
+        dirty = " (dirty)" if manifest["git"]["dirty"] else ""
         print(f"Git:      {manifest['git']['commit']}{dirty}")
-    print(f"{'='*60}\n")
+    print(f"{'=' * 60}\n")
 
     # Run optimization
-    stage1_set = (
-        [v.strip() for v in args.stage1_set.split(",") if v.strip()]
-        if args.stage1_set else None
-    )
+    stage1_set = [v.strip() for v in args.stage1_set.split(",") if v.strip()] if args.stage1_set else None
     optimizer = SequentialStageOptimizer(
         config=config,
         template_scenario_path=scenario_path,
@@ -311,19 +307,19 @@ Examples:
     results = optimizer.optimize()
 
     # Update manifest with results
-    if results.get('error'):
+    if results.get("error"):
         results_summary = {
             "status": "failed",
-            "error": results.get('error'),
-            "stages_completed": len(results.get('completed_stages', {})),
-            "infeasible_year": results.get('infeasible_year'),
+            "error": results.get("error"),
+            "stages_completed": len(results.get("completed_stages", {})),
+            "infeasible_year": results.get("infeasible_year"),
         }
     else:
         results_summary = {
             "status": "completed",
             "stages_completed": len(config.stages),
-            "total_npv": results.get('total_npv'),
-            "total_capex": results.get('total_capex'),
+            "total_npv": results.get("total_npv"),
+            "total_capex": results.get("total_capex"),
         }
 
     # Legacy `results` block plus the schema layer (status, runtime, solver, kpis,
@@ -353,9 +349,9 @@ Examples:
         print(f"  ⚠️  Dashboard not generated: {exc}")
 
     # Return appropriate exit code
-    if results.get('error'):
+    if results.get("error"):
         print(f"\n❌ Optimization failed: {results.get('error')}")
-        if results.get('error_detail'):
+        if results.get("error_detail"):
             print(f"   {results['error_detail']}")
         sys.exit(1)
     else:

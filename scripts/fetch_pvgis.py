@@ -64,6 +64,7 @@ Usage:
         --out depots/my_depot/timeseries/pvgis_my_depot_2023.csv
     python scripts/fetch_pvgis.py --lat 51.163 --lon 10.448 --year 2023 --out pv.csv --dry-run
 """
+
 import argparse
 import csv
 import hashlib
@@ -104,6 +105,7 @@ def read_scenario(path: Path) -> dict:
 
 
 def as_optional_float(raw):
+    """Return None for an empty or 'None' value, otherwise the value converted to float."""
     if raw in (None, "", "None", "none"):
         return None
     return float(raw)
@@ -125,17 +127,13 @@ def build_provider(scn: dict):
         azimuth=as_optional_float(scn.get(("pv", "azimuth"))),
         horizon_custom=None,
     )
-    provider = dm.PvgisDataProvider(
-        logger=logging.getLogger("fetch_pvgis"), location=location, array=array
-    )
+    provider = dm.PvgisDataProvider(logger=logging.getLogger("fetch_pvgis"), location=location, array=array)
     return provider, location, array
 
 
 def build_timeframe(scn: dict):
     """Only .start and .end are read by the provider, both tz-aware."""
-    start = pd.Timestamp(
-        datetime.strptime(scn[("scenario", "starttime")], "%d.%m.%Y")
-    ).tz_localize("Europe/Berlin")
+    start = pd.Timestamp(datetime.strptime(scn[("scenario", "starttime")], "%d.%m.%Y")).tz_localize("Europe/Berlin")
     days = int(float(scn[("scenario", "sim_duration")]))
     return types.SimpleNamespace(start=start, end=start + pd.Timedelta(days=days))
 
@@ -166,9 +164,8 @@ def request_with_capture(provider, timeframe, attempts=6):
                 return data, captured
             except Exception as exc:  # noqa: BLE001 - any transport failure is retryable here
                 last_error = exc
-                wait = 2 ** attempt
-                print(f"  attempt {attempt}/{attempts} failed ({type(exc).__name__}), "
-                      f"waiting {wait} s", flush=True)
+                wait = 2**attempt
+                print(f"  attempt {attempt}/{attempts} failed ({type(exc).__name__}), waiting {wait} s", flush=True)
                 time.sleep(wait)
     finally:
         requests.get = original_get
@@ -187,15 +184,13 @@ def refetch_as_csv(captured: dict, attempts: int = 6) -> bytes:
     last_error = None
     for attempt in range(1, attempts + 1):
         try:
-            response = requests.get(captured["url"], params=params,
-                                    timeout=captured.get("timeout", 60))
+            response = requests.get(captured["url"], params=params, timeout=captured.get("timeout", 60))
             response.raise_for_status()
             return response.content
         except Exception as exc:  # noqa: BLE001 - any transport failure is retryable here
             last_error = exc
-            wait = 2 ** attempt
-            print(f"  CSV attempt {attempt}/{attempts} failed "
-                  f"({type(exc).__name__}), waiting {wait} s", flush=True)
+            wait = 2**attempt
+            print(f"  CSV attempt {attempt}/{attempts} failed ({type(exc).__name__}), waiting {wait} s", flush=True)
             time.sleep(wait)
     raise SystemExit(f"PVGIS (CSV) not reachable after {attempts} attempts: {last_error}")
 
@@ -212,8 +207,7 @@ def verify(path: Path, provider, live: pd.DataFrame) -> None:
     diff = (replayed[live.columns] - live).abs().max().max()
     if pd.isna(diff) or diff > 1e-9:
         raise SystemExit(f"Values differ, largest deviation {diff}")
-    print(f"  verified: {len(replayed)} hours, {len(replayed.columns)} columns, "
-          f"largest deviation {diff:.2e}")
+    print(f"  verified: {len(replayed)} hours, {len(replayed.columns)} columns, largest deviation {diff:.2e}")
 
 
 def coordinate_scenario(latitude: float, longitude: float) -> dict:
@@ -238,31 +232,43 @@ def shown(path: Path) -> str:
 
 
 def parse_args(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--depot", choices=sorted(DEPOTS),
-                    help="named depot, reads location, array and window from its scenario template")
+    """Parse the command line and check that either --depot or all of --lat, --lon, --year and --out are given."""
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument(
+        "--depot",
+        choices=sorted(DEPOTS),
+        help="named depot, reads location, array and window from its scenario template",
+    )
     ap.add_argument("--lat", type=float, help="latitude of a new depot in degrees (with --lon, --year, --out)")
     ap.add_argument("--lon", type=float, help="longitude of a new depot in degrees (with --lat, --year, --out)")
-    ap.add_argument("--year", type=int,
-                    help="calendar year of the PVGIS series for a new depot (2005 to 2023, a later year is "
-                         "shifted back into that window)")
-    ap.add_argument("--out", type=Path,
-                    help="output CSV file for a new depot, e.g. <depot>/timeseries/pvgis_<depot>_<year>.csv")
-    ap.add_argument("--dry-run", action="store_true",
-                    help="only show what would be requested, write nothing")
+    ap.add_argument(
+        "--year",
+        type=int,
+        help="calendar year of the PVGIS series for a new depot (2005 to 2023, a later year is "
+        "shifted back into that window)",
+    )
+    ap.add_argument(
+        "--out", type=Path, help="output CSV file for a new depot, e.g. <depot>/timeseries/pvgis_<depot>_<year>.csv"
+    )
+    ap.add_argument("--dry-run", action="store_true", help="only show what would be requested, write nothing")
     a = ap.parse_args(argv)
     coords = (a.lat, a.lon, a.year, a.out)
     if a.depot is not None:
         if any(v is not None for v in coords):
-            ap.error("--depot takes its site from the scenario template, do not combine it with "
-                     "--lat, --lon, --year or --out")
+            ap.error(
+                "--depot takes its site from the scenario template, do not combine it with "
+                "--lat, --lon, --year or --out"
+            )
     elif any(v is None for v in coords):
         ap.error("either --depot <name> or all of --lat, --lon, --year and --out are required")
     return a
 
 
 def main(argv=None):
+    """Fetch the PVGIS series for a depot or a coordinate, write it as CSV, verify it and print the scenario rows.
+
+    With --dry-run only the planned request and the target path are printed.
+    """
     a = parse_args(argv)
 
     if a.depot is not None:
@@ -287,11 +293,15 @@ def main(argv=None):
 
     print(label)
     print(f"  location  {location.latitude}, {location.longitude} ({location.timezone})")
-    print(f"  window    {timeframe.start.date()} to {timeframe.end.date()}, "
-          f"shift {shift} years, requested years {api_start} to {api_end}")
-    print(f"  array     tilt={array.tilt} azimuth={array.azimuth} "
-          f"tracking={array.tracking_type} {array.type_cell} {array.rad_database} "
-          f"{array.mounting_place}")
+    print(
+        f"  window    {timeframe.start.date()} to {timeframe.end.date()}, "
+        f"shift {shift} years, requested years {api_start} to {api_end}"
+    )
+    print(
+        f"  array     tilt={array.tilt} azimuth={array.azimuth} "
+        f"tracking={array.tracking_type} {array.type_cell} {array.rad_database} "
+        f"{array.mounting_place}"
+    )
 
     if a.depot is not None:
         out_dir = scenario_path.parent.parent / "timeseries"

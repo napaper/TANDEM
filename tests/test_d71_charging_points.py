@@ -9,6 +9,7 @@ Synthetic logs only, every number below is a test number, not a model parameter.
    rewritten stage log keeps every other column.
 5. Invariant 2: the previous park is a lower bound.
 """
+
 from pathlib import Path
 
 import numpy as np
@@ -19,10 +20,17 @@ from tandem.plan import charging_points as cp
 
 DT_H = 0.25
 STEPS = 96 * 2  # two days of 15 min
-PHYS = cp.ChargePhysics(soc_lo_kwh=10.0, soc_hi_kwh=110.0, cell_per_consumption=1.0, depot_to_cell=1.0,
-                        ext_ac_kw=0.0, ext_ac_to_cell=1.0, ext_dc_kw=0.0, ext_dc_to_cell=1.0)
-LEVELS = {50: {"capex_eur": 1000.0, "mntex_eur_per_year": 10.0},
-          150: {"capex_eur": 3000.0, "mntex_eur_per_year": 30.0}}
+PHYS = cp.ChargePhysics(
+    soc_lo_kwh=10.0,
+    soc_hi_kwh=110.0,
+    cell_per_consumption=1.0,
+    depot_to_cell=1.0,
+    ext_ac_kw=0.0,
+    ext_ac_to_cell=1.0,
+    ext_dc_kw=0.0,
+    ext_dc_to_cell=1.0,
+)
+LEVELS = {50: {"capex_eur": 1000.0, "mntex_eur_per_year": 10.0}, 150: {"capex_eur": 3000.0, "mntex_eur_per_year": 30.0}}
 
 
 def _log(n_trucks: int = 2, drive_kw: float = 40.0) -> pd.DataFrame:
@@ -107,14 +115,13 @@ def test_park_follows_the_penalty():
 def test_previous_park_is_a_lower_bound():
     _, _, P = _problem()
     classes = cp.point_classes(LEVELS, wacc=0.0, life_years=10.0)
-    r = cp.optimise_park(P, classes, penalty_eur_per_kwh=1e-6, K=2, year_factor=1.0,
-                         n_min={150.0: 2})
+    r = cp.optimise_park(P, classes, penalty_eur_per_kwh=1e-6, K=2, year_factor=1.0, n_min={150.0: 2})
     assert r["n"][150.0] == 2
 
 
 def test_point_class_annual_cost():
     (c50, _) = cp.point_classes(LEVELS, wacc=0.05, life_years=8, capex_factor=0.5)
-    crf = 0.05 * 1.05 ** 8 / (1.05 ** 8 - 1)
+    crf = 0.05 * 1.05**8 / (1.05**8 - 1)
     assert c50.capex_eur == 500.0
     assert c50.annual_eur == pytest.approx(500.0 * crf + 10.0)
 
@@ -122,8 +129,19 @@ def test_point_class_annual_cost():
 def test_plan_and_handover_round_trip(tmp_path):
     log = _log(2)
     ids = ["bev0", "bev1"]
-    park = cp.plan_park(log, ids, PHYS, LEVELS, wacc=0.0, life_years=10.0, capex_factor=1.0,
-                        penalty_eur_per_kwh=1.0, k=2, min_window_h=0.5, day_start_hour=12.0)
+    park = cp.plan_park(
+        log,
+        ids,
+        PHYS,
+        LEVELS,
+        wacc=0.0,
+        life_years=10.0,
+        capex_factor=1.0,
+        penalty_eur_per_kwh=1.0,
+        k=2,
+        min_window_h=0.5,
+        day_start_hour=12.0,
+    )
     assert park.n == {50.0: 1, 150.0: 0}
     assert park.p_nom_kw == 50.0
     shares = cp.handover_shares(park, DT_H)
@@ -153,8 +171,9 @@ def test_plan_and_handover_round_trip(tmp_path):
 
 REPO = Path(__file__).resolve().parent.parent
 DEPOT_A = REPO / "data/processed/inputs/depot_a"
-needs_data = pytest.mark.skipif(not (DEPOT_A / "scenarios/base_180d.csv").is_file(),
-                                reason="depot data not present (data/ is not in git)")
+needs_data = pytest.mark.skipif(
+    not (DEPOT_A / "scenarios/base_180d.csv").is_file(), reason="depot data not present (data/ is not in git)"
+)
 
 
 def _depot_a_stage(tmp_path, n_bet=4, days=14):
@@ -164,12 +183,17 @@ def _depot_a_stage(tmp_path, n_bet=4, days=14):
     from tandem.plan.scenario_builder import ScenarioBuilder
 
     over = tmp_path / "probe.yaml"
-    over.write_text(yaml.safe_dump({
-        "output": {"stage_scenarios_dir": str(tmp_path / "stages"), "summary_output_dir": str(tmp_path)},
-        "scenario_overrides": [{"block": "scenario", "key": "sim_duration", "value": days}],
-    }))
-    cfg = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                            str(REPO / "configs/depots/depot_a.yaml"), str(over)])
+    over.write_text(
+        yaml.safe_dump(
+            {
+                "output": {"stage_scenarios_dir": str(tmp_path / "stages"), "summary_output_dir": str(tmp_path)},
+                "scenario_overrides": [{"block": "scenario", "key": "sim_duration", "value": days}],
+            }
+        )
+    )
+    cfg = MultiStageConfig.from_yaml_chain(
+        [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml"), str(over)]
+    )
     builder = ScenarioBuilder(DEPOT_A / "scenarios/base_180d.csv", cfg)
     base_log = pd.read_csv(DEPOT_A / "timeseries/bev_log_365d.csv", header=[0, 1], nrows=1)
     ids = list(dict.fromkeys(base_log.columns.get_level_values(0)[1:]))[:n_bet]
@@ -190,15 +214,15 @@ def test_builder_writes_park_rows_and_shares(tmp_path):
         return float(df[(df.block == block) & (df.key == key)][col].iloc[0])
 
     assert row("bev", "pwr_chg_max") == park["p_nom_kw"] * 1000
-    assert row("bev", "capex_fix_charger") == pytest.approx(
-        park["capex_2025_eur"] / len(ids) * park["capex_factor"])
+    assert row("bev", "capex_fix_charger") == pytest.approx(park["capex_2025_eur"] / len(ids) * park["capex_factor"])
     assert row("bev", "mntex_fix_glider") == pytest.approx(park["mntex_eur_per_year"] / len(ids))
     assert (tmp_path / "stages" / "charging_park_2030.json").is_file()
     stage_log = pd.read_csv(tmp_path / "stages" / "bev_log_stage_2030.csv", header=[0, 1])
     base = pd.read_csv(DEPOT_A / "timeseries/bev_log_365d.csv", header=[0, 1])
     for i, src in enumerate(ids):
-        assert (stage_log[(f"bev{i}", "atbase_share")].to_numpy()
-                <= base[(src, "atbase_share")].to_numpy() + 1e-9).all()
+        assert (
+            stage_log[(f"bev{i}", "atbase_share")].to_numpy() <= base[(src, "atbase_share")].to_numpy() + 1e-9
+        ).all()
     assert park["check"]["trucks_failing_with_public"] == {}
 
 
@@ -230,11 +254,27 @@ def test_dedicated_points_add_cost_and_power_of_the_level():
     """Repair loop (v3.1): trucks that fail with the shared park get own points at the depot level."""
     import numpy as np
     from tandem.plan import charging_points as cp
-    levels = {50: {"capex_eur": 25549.0, "mntex_eur_per_year": 511.0},
-              150: {"capex_eur": 60000.0, "mntex_eur_per_year": 1000.0}}
-    park = cp.StagePark(n={50.0: 2, 150.0: 1}, p_nom_kw=150.0, capex_eur=100.0, capex_2025_eur=111.0,
-                        mntex_eur_per_year=10.0, need_kwh=1.0, unserved_kwh=0.0, penalty_eur_per_kwh=0.5,
-                        k=2, n_bet=5, windows=3, windows_failed=0, evaluations=1, energy=np.zeros((2, 5)))
+
+    levels = {
+        50: {"capex_eur": 25549.0, "mntex_eur_per_year": 511.0},
+        150: {"capex_eur": 60000.0, "mntex_eur_per_year": 1000.0},
+    }
+    park = cp.StagePark(
+        n={50.0: 2, 150.0: 1},
+        p_nom_kw=150.0,
+        capex_eur=100.0,
+        capex_2025_eur=111.0,
+        mntex_eur_per_year=10.0,
+        need_kwh=1.0,
+        unserved_kwh=0.0,
+        penalty_eur_per_kwh=0.5,
+        k=2,
+        n_bet=5,
+        windows=3,
+        windows_failed=0,
+        evaluations=1,
+        energy=np.zeros((2, 5)),
+    )
     out = cp.add_dedicated_points(park, 2, 50.0, levels, capex_factor=0.9)
     assert out.n == {50.0: 4, 150.0: 1}
     assert out.p_nom_kw == 150.0

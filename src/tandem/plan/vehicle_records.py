@@ -35,6 +35,7 @@ year like npv_discounted (Invariant 4). `bet_capex_prj_eur` is undiscounted, the
 the stage field capex_prj_fleet. The term of the other powertrain is 0.0, a term the run did
 not compute (diesel off, no icet_costs, stage infeasible) is None.
 """
+
 from __future__ import annotations
 
 import math
@@ -60,14 +61,24 @@ RECORDS_SCHEMA = 1
 VEHICLE_BLOCK_CLASS = "ElectricVehicle"
 FLEET_BLOCK = "vehicles"
 _BLOCK_KEYS = ("capex_prj", "capex_dis", "mntex_dis", "opex_dis", "energy_ext_ac_yrl", "energy_ext_dc_yrl")
-DIESEL_FIELDS = ("diesel_fuel_discounted_eur", "diesel_maintenance_discounted_eur", "diesel_opex_discounted_eur",
-                 "diesel_opex_eur", "icet_capex_discounted_eur", "icet_capex_eur")
-TOLL_FIELDS = ("tolled_share", "toll_diesel_eur", "toll_diesel_discounted_eur", "toll_bet_eur",
-               "toll_bet_discounted_eur")
+DIESEL_FIELDS = (
+    "diesel_fuel_discounted_eur",
+    "diesel_maintenance_discounted_eur",
+    "diesel_opex_discounted_eur",
+    "diesel_opex_eur",
+    "icet_capex_discounted_eur",
+    "icet_capex_eur",
+)
+TOLL_FIELDS = (
+    "tolled_share",
+    "toll_diesel_eur",
+    "toll_diesel_discounted_eur",
+    "toll_bet_eur",
+    "toll_bet_discounted_eur",
+)
 """D25: own toll of the truck in the stage (tandem.plan.toll.toll_terms_by_vehicle), both drivetrains.
 None when the run has no toll (toll off, block absent, diesel term off)."""
-BET_FIELDS = ("bet_capex_prj_eur", "bet_capex_discounted_eur", "bet_mntex_discounted_eur",
-              "bet_opex_discounted_eur")
+BET_FIELDS = ("bet_capex_prj_eur", "bet_capex_discounted_eur", "bet_mntex_discounted_eur", "bet_opex_discounted_eur")
 
 
 def _finite(value) -> Optional[float]:
@@ -112,8 +123,10 @@ def read_vehicle_blocks(summary_csv: Path) -> Tuple[Dict[str, Dict[str, float]],
 def fleet_totals(fleet_block: Dict[str, float], discount_factor: float) -> Dict[str, Optional[float]]:
     """REVOL-E-TION's Fleet block as stage fields, discounted to the base year. These are the
     totals the BET records sum to. 0.0 for a stage without BET (no Fleet block, D54)."""
+
     def pick(key):
         return fleet_block.get(key, 0.0) * discount_factor
+
     return {
         "fleet_capex_discounted_eur": pick("capex_dis"),
         "fleet_mntex_discounted_eur": pick("mntex_dis"),
@@ -155,10 +168,11 @@ def build_vehicle_records(
     if bet_blocks is not None and set(bet_blocks) != set(local_of.values()):
         raise ValueError(
             f"Stage {stage_years[stage_index]}: the summary has vehicle blocks {sorted(bet_blocks)}, the fleet "
-            f"state has {len(bet_ids)} BET. The stage-local names cannot be mapped to real trucks.")
+            f"state has {len(bet_ids)} BET. The stage-local names cannot be mapped to real trucks."
+        )
 
     records: List[Dict] = []
-    for vid in sorted(snapshot, key=lambda v: int(v[len("bev"):])):
+    for vid in sorted(snapshot, key=lambda v: int(v[len("bev") :])):
         score = fleet_state.scores[vid]
         is_bet = snapshot[vid] == BET
         backup_known = score.backup_failed_days is not None
@@ -175,8 +189,9 @@ def build_vehicle_records(
             "c2_driving_days": score.driving_days,
             "c2_depot_failed_days": score.depot_failed_days,
             "c2_external_failed_days": score.backup_failed_days,
-            "c2_needs_external_charging": (bool(score.depot_failed_days) if backup_known
-                                           and score.depot_failed_days is not None else None),
+            "c2_needs_external_charging": (
+                bool(score.depot_failed_days) if backup_known and score.depot_failed_days is not None else None
+            ),
         }
         # Diesel side
         if is_bet:
@@ -194,26 +209,40 @@ def build_vehicle_records(
         # BET side, REVOL-E-TION's own per-vehicle block
         if not is_bet:
             rec.update({f: 0.0 for f in BET_FIELDS})
-            rec.update({"stage_block": None, "uses_external_charging": None,
-                        "ext_ac_kwh_per_year": None, "ext_dc_kwh_per_year": None})
+            rec.update(
+                {
+                    "stage_block": None,
+                    "uses_external_charging": None,
+                    "ext_ac_kwh_per_year": None,
+                    "ext_dc_kwh_per_year": None,
+                }
+            )
         elif bet_blocks is None or discount_factor is None:
             rec.update({f: None for f in BET_FIELDS})
-            rec.update({"stage_block": local_of[vid], "uses_external_charging": None,
-                        "ext_ac_kwh_per_year": None, "ext_dc_kwh_per_year": None})
+            rec.update(
+                {
+                    "stage_block": local_of[vid],
+                    "uses_external_charging": None,
+                    "ext_ac_kwh_per_year": None,
+                    "ext_dc_kwh_per_year": None,
+                }
+            )
         else:
             block = bet_blocks[local_of[vid]]
             ac = block.get("energy_ext_ac_yrl", 0.0) / 1000.0
             dc = block.get("energy_ext_dc_yrl", 0.0) / 1000.0
-            rec.update({
-                "bet_capex_prj_eur": _finite(block.get("capex_prj", 0.0)),
-                "bet_capex_discounted_eur": _finite(block.get("capex_dis", 0.0) * discount_factor),
-                "bet_mntex_discounted_eur": _finite(block.get("mntex_dis", 0.0) * discount_factor),
-                "bet_opex_discounted_eur": _finite(block.get("opex_dis", 0.0) * discount_factor),
-                "stage_block": local_of[vid],
-                "uses_external_charging": bool(ac > 0.0 or dc > 0.0),
-                "ext_ac_kwh_per_year": _finite(ac),
-                "ext_dc_kwh_per_year": _finite(dc),
-            })
+            rec.update(
+                {
+                    "bet_capex_prj_eur": _finite(block.get("capex_prj", 0.0)),
+                    "bet_capex_discounted_eur": _finite(block.get("capex_dis", 0.0) * discount_factor),
+                    "bet_mntex_discounted_eur": _finite(block.get("mntex_dis", 0.0) * discount_factor),
+                    "bet_opex_discounted_eur": _finite(block.get("opex_dis", 0.0) * discount_factor),
+                    "stage_block": local_of[vid],
+                    "uses_external_charging": bool(ac > 0.0 or dc > 0.0),
+                    "ext_ac_kwh_per_year": _finite(ac),
+                    "ext_dc_kwh_per_year": _finite(dc),
+                }
+            )
         records.append(rec)
     return records
 
@@ -223,20 +252,19 @@ def records_meta() -> Dict:
     return {
         "schema": RECORDS_SCHEMA,
         "class": "D37 electrification class from the C2 screen (1 depot, 2 public charging on exception "
-                 "days, 3 needs an adapted tour), null if c2_backup is not 'strict'. in_scope false = never "
-                 "electrified under fleet_replacement.electrification_scope (class 3 under 'public', "
-                 "every truck under 'none').",
+        "days, 3 needs an adapted tour), null if c2_backup is not 'strict'. in_scope false = never "
+        "electrified under fleet_replacement.electrification_scope (class 3 under 'public', "
+        "every truck under 'none').",
         "uses_external_charging": "BET only: REVOL-E-TION dispatch drew public AC or DC energy in this stage. "
-                                  "c2_needs_external_charging is the C2 screen instead: depot-only charging "
-                                  "fails on at least one driving day.",
-        "icet_costs": "own share of the stage diesel terms (D41 b, D54), sums to the stage totals, "
-                      "no allocation",
+        "c2_needs_external_charging is the C2 screen instead: depot-only charging "
+        "fails on at least one driving day.",
+        "icet_costs": "own share of the stage diesel terms (D41 b, D54), sums to the stage totals, no allocation",
         "bet_costs": "REVOL-E-TION per-vehicle ElectricVehicle block, sums to the Fleet block "
-                     "(fleet_*_discounted_eur, capex_prj_fleet), no allocation",
+        "(fleet_*_discounted_eur, capex_prj_fleet), no allocation",
         "toll": "D25: own toll of the truck, annual km x tolled share x rate of its drivetrain in the stage "
-                "year, sums to the stage fields toll_diesel_* and toll_bet_*, no allocation. Not in "
-                "bet_opex_discounted_eur (the toll is not in the LP). null = run without toll",
+        "year, sums to the stage fields toll_diesel_* and toll_bet_*, no allocation. Not in "
+        "bet_opex_discounted_eur (the toll is not in the LP). null = run without toll",
         "not_allocated": "depot PV, storage, grid connection, grid energy and depot maintenance stay "
-                         "depot-level (D59 open)",
+        "depot-level (D59 open)",
         "units": "EUR real, positive = cost, *_discounted_eur to the base year, kWh per year",
     }

@@ -5,6 +5,7 @@ charging (BET public AC and DC energy x the stage's grid factor), diesel tailpip
 the depot's factor, questionnaire consumption x 2.67 kg CO2e/l, configs/depots/), and the total. Manifest names
 and definitions in docs/manifest.schema.json, co2_project_t keeps its old meaning.
 """
+
 from __future__ import annotations
 
 import json
@@ -21,12 +22,27 @@ REPO = Path(__file__).resolve().parents[1]
 SCHEMA = json.loads((REPO / "docs/manifest.schema.json").read_text(encoding="utf-8"))
 
 VEHICLES = [
-    {"id": "bev0", "powertrain": "bet", "annual_km": 60000.0, "ext_ac_kwh_per_year": 100.0,
-     "ext_dc_kwh_per_year": 900.0},
-    {"id": "bev1", "powertrain": "icet", "annual_km": 50000.0, "ext_ac_kwh_per_year": None,
-     "ext_dc_kwh_per_year": None},
-    {"id": "bev2", "powertrain": "icet", "annual_km": 30000.0, "ext_ac_kwh_per_year": None,
-     "ext_dc_kwh_per_year": None},
+    {
+        "id": "bev0",
+        "powertrain": "bet",
+        "annual_km": 60000.0,
+        "ext_ac_kwh_per_year": 100.0,
+        "ext_dc_kwh_per_year": 900.0,
+    },
+    {
+        "id": "bev1",
+        "powertrain": "icet",
+        "annual_km": 50000.0,
+        "ext_ac_kwh_per_year": None,
+        "ext_dc_kwh_per_year": None,
+    },
+    {
+        "id": "bev2",
+        "powertrain": "icet",
+        "annual_km": 30000.0,
+        "ext_ac_kwh_per_year": None,
+        "ext_dc_kwh_per_year": None,
+    },
 ]
 STAGE = {"status": "successful", "co2_prj_kg": 5000.0, "co2_spec_g2s_kg_per_kwh": 0.3}
 
@@ -66,8 +82,9 @@ class TestConfig:
         for depot, kg in (("depot_a.yaml", 0.670), ("depot_b_180d.yaml", 0.694)):
             raw = yaml.safe_load((REPO / "configs/depots" / depot).read_text(encoding="utf-8"))
             assert raw["diesel_tailpipe_co2"] == {"kg_per_km": kg}
-            cfg = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                                    str(REPO / "configs/depots" / depot)])
+            cfg = MultiStageConfig.from_yaml_chain(
+                [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots" / depot)]
+            )
             assert cfg.diesel_tailpipe_co2.kg_per_km_value() == kg
 
     def test_run_with_todo_factor_is_refused(self):
@@ -84,13 +101,16 @@ class TestConfig:
         with pytest.raises(ValueError, match="kg_per_km"):
             c.kg_per_km_value()
 
-    @pytest.mark.parametrize("bad", [
-        {"kg_per_km": -1.0},
-        {"kg_per_km": "0.7"},
-        {},
-        {"kg_per_km_by_duty_profile": {"long_haul": 0.8}, "duty_profile": "long_haul"},
-        {"kg_per_km": 0.7, "extra": 1},
-    ])
+    @pytest.mark.parametrize(
+        "bad",
+        [
+            {"kg_per_km": -1.0},
+            {"kg_per_km": "0.7"},
+            {},
+            {"kg_per_km_by_duty_profile": {"long_haul": 0.8}, "duty_profile": "long_haul"},
+            {"kg_per_km": 0.7, "extra": 1},
+        ],
+    )
     def test_invalid_blocks_raise(self, bad):
         with pytest.raises(ValueError):
             DieselTailpipeCo2Config.from_dict(bad)
@@ -116,13 +136,24 @@ class TestManifest:
 
     def test_schema_defines_every_term(self):
         props = SCHEMA["properties"]["kpis"]["properties"]
-        for name in ("co2_project_t", "co2_depot_grid_project_t", "co2_public_charging_project_t",
-                     "co2_diesel_tailpipe_project_t", "co2_ttw_grid_project_t"):
+        for name in (
+            "co2_project_t",
+            "co2_depot_grid_project_t",
+            "co2_public_charging_project_t",
+            "co2_diesel_tailpipe_project_t",
+            "co2_ttw_grid_project_t",
+        ):
             assert props[name]["type"] == "number" and props[name]["description"]
         assert "grid import" in props["co2_project_t"]["description"]
 
     def test_manifest_with_the_terms_validates(self):
-        m = {"run_id": "2026-10-27_depot_a_base_v3.0", "git_sha": "x", "config_hash": "y", "solver": "gurobi",
-             "started": "2026-10-27T10:00:00+00:00", "status": "done",
-             "kpis": {"co2_ttw_grid_project_t": 1.0, "co2_public_charging_project_t": 0.5}}
+        m = {
+            "run_id": "2026-10-27_depot_a_base_v3.0",
+            "git_sha": "x",
+            "config_hash": "y",
+            "solver": "gurobi",
+            "started": "2026-10-27T10:00:00+00:00",
+            "status": "done",
+            "kpis": {"co2_ttw_grid_project_t": 1.0, "co2_public_charging_project_t": 0.5},
+        }
         assert validate_manifest(m, SCHEMA) == []

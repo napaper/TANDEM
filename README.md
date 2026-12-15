@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0065BD" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/python-3.12-0065BD" alt="Python 3.12">
   <img src="https://img.shields.io/badge/LP-oemof--solph%20%7C%20REVOL--E--TION-005293" alt="LP: oemof-solph and REVOL-E-TION">
-  <img src="https://img.shields.io/badge/tests-pytest-64A0C8" alt="Tests: pytest">
+  <a href="https://github.com/napaper/TANDEM/actions/workflows/tests.yml"><img src="https://github.com/napaper/TANDEM/actions/workflows/tests.yml/badge.svg" alt="Tests on Linux, Windows and macOS"></a>
   <img src="https://img.shields.io/badge/status-research%20code-E37222" alt="Status: research code">
 </p>
 
@@ -57,7 +57,7 @@ TANDEM needs Python 3.12. The example runs with the open-source solver HiGHS and
 no commercial solver license.
 
 ```bash
-git clone <repository-url> tandem
+git clone https://github.com/napaper/TANDEM.git tandem
 cd tandem
 python -m venv .venv
 source .venv/bin/activate              # Windows PowerShell: .venv\Scripts\Activate.ps1

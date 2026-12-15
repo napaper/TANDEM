@@ -14,6 +14,7 @@ including the status quo variants. The roof limit stays 233 kWp including the ex
 5. D11 vintage correction: the existing plant creates no vintage.
 6. Depot A: the stage scenarios regenerated from the current configs equal the v3.1 run.
 """
+
 from __future__ import annotations
 
 import dataclasses
@@ -41,20 +42,39 @@ def _run_variant():
 
 # --- 1. REVOL-E-TION: no residual for a pre-existing size nobody paid for --------------------
 
+
 def _eco(prj_years: int = 5):
     from revoletion.economics.params import EcoParams
 
     dti = pd.date_range("2025-01-01", periods=24, freq="h", tz="UTC")
-    return EcoParams(prj_duration_yrs=prj_years, discount_rate=0.06, compensate_sim_prj=True,
-                     eval_yr_rat=1 / 365, sim_yr_rat=1 / 365, eval_prj_rat=1 / (prj_years * 365),
-                     sim_prj_rat=1 / (prj_years * 365), dti_sim=dti, dti_eval=dti, timestep_hours=1.0)
+    return EcoParams(
+        prj_duration_yrs=prj_years,
+        discount_rate=0.06,
+        compensate_sim_prj=True,
+        eval_yr_rat=1 / 365,
+        sim_yr_rat=1 / 365,
+        eval_prj_rat=1 / (prj_years * 365),
+        sim_prj_rat=1 / (prj_years * 365),
+        dti_sim=dti,
+        dti_eval=dti,
+        timestep_hours=1.0,
+    )
 
 
 def _capex(consider: bool, age: int = 0, ls: int = 30):
     from revoletion.economics.evaluators import CapexEvaluator
 
-    return CapexEvaluator(name="pv_block", eco=_eco(), spec=1.0, fix=0.0, consider_preexisting=consider,
-                          ls=ls, age_preexisting=age, ccr=1.0, residual_at_ls=0.0)
+    return CapexEvaluator(
+        name="pv_block",
+        eco=_eco(),
+        spec=1.0,
+        fix=0.0,
+        consider_preexisting=consider,
+        ls=ls,
+        age_preexisting=age,
+        ccr=1.0,
+        residual_at_ls=0.0,
+    )
 
 
 def test_uncharged_preexisting_size_earns_no_residual_credit():
@@ -97,8 +117,9 @@ def test_solved_scenario_books_no_capex_for_an_uncharged_preexisting_source(tmp_
     summary = pd.read_csv(sorted(Path(result.output_dir).rglob("*_summary.csv"))[-1])
     gen = summary[summary["block"] == "gen"].set_index("key")
     gen = gen[gen.columns[-1]]
-    capex_keys = [k for k in gen.index if str(k).startswith("capex_") and str(k).split("_")[-1]
-                  in ("init", "prj", "dis", "ann")]
+    capex_keys = [
+        k for k in gen.index if str(k).startswith("capex_") and str(k).split("_")[-1] in ("init", "prj", "dis", "ann")
+    ]
     assert "capex_prj" in capex_keys
     for key in capex_keys:
         assert float(gen[key]) == 0.0, key
@@ -112,6 +133,7 @@ def test_uncharged_preexisting_size_replaced_within_the_stage_keeps_upstream_res
 
 
 # --- 2. config -------------------------------------------------------------------------------
+
 
 def test_depot_b_carries_the_existing_plant_and_depot_a_none():
     from tandem.plan.config_loader import MultiStageConfig
@@ -147,9 +169,14 @@ def test_unknown_key_is_refused(tmp_path):
 
 # --- 3. ScenarioBuilder ----------------------------------------------------------------------
 
+
 def _pv_template(**over) -> pd.DataFrame:
-    rows = {"size_block_preexisting": "0", "capex_block_preexisting": "True", "size_block_max": "None",
-            "invest_block": "True"}
+    rows = {
+        "size_block_preexisting": "0",
+        "capex_block_preexisting": "True",
+        "size_block_max": "None",
+        "invest_block": "True",
+    }
     rows.update(over)
     return pd.DataFrame([("pv", k, v) for k, v in rows.items()], columns=["block", "key", "test"]).astype(object)
 
@@ -226,8 +253,12 @@ def test_without_existing_plant_the_template_is_untouched():
 
 # --- 4. Depot B variants on the real template --------------------------------------------------
 
-DEPOT_B_VARIANTS = ["depot_b_charger_50kw", "depot_b_diesel_only", "depot_b_energy_status_quo",
-                   "depot_b_diesel_energy_status_quo"]
+DEPOT_B_VARIANTS = [
+    "depot_b_charger_50kw",
+    "depot_b_diesel_only",
+    "depot_b_energy_status_quo",
+    "depot_b_diesel_energy_status_quo",
+]
 
 
 @pytest.mark.parametrize("variant", DEPOT_B_VARIANTS)
@@ -242,8 +273,10 @@ def test_every_depot_b_chain_carries_the_existing_plant(variant):
 
 
 @pytest.mark.skipif(not DEPOT_B_TEMPLATE.is_file(), reason="Depot B template not present (data/ not in git)")
-@pytest.mark.parametrize("variant, invest", [("depot_b_charger_50kw", True), ("depot_b_energy_status_quo", False),
-                                             ("depot_b_diesel_energy_status_quo", False)])
+@pytest.mark.parametrize(
+    "variant, invest",
+    [("depot_b_charger_50kw", True), ("depot_b_energy_status_quo", False), ("depot_b_diesel_energy_status_quo", False)],
+)
 def test_depot_b_first_stage_on_the_real_template(variant, invest, tmp_path):
     from tandem.plan.config_loader import MultiStageConfig
     from tandem.plan.scenario_builder import ScenarioBuilder
@@ -252,8 +285,9 @@ def test_depot_b_first_stage_on_the_real_template(variant, invest, tmp_path):
     cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in spec["configs"]])
     builder = ScenarioBuilder(REPO / spec["scenario"], cfg)
     out = tmp_path / "stage_2025.csv"
-    builder.create_stage_scenario(stage_year=2025, output_path=out, previous_stage_results=None,
-                                  electrified_vehicle_ids=None)
+    builder.create_stage_scenario(
+        stage_year=2025, output_path=out, previous_stage_results=None, electrified_vehicle_ids=None
+    )
     df = pd.read_csv(out, dtype=str, keep_default_na=False).set_index(["block", "key"]).iloc[:, 0]
     assert float(df[("pv", "size_block_preexisting")]) == pytest.approx(233000.0)
     assert df[("pv", "capex_block_preexisting")] == "False"
@@ -263,14 +297,16 @@ def test_depot_b_first_stage_on_the_real_template(variant, invest, tmp_path):
 
 # --- 5. vintage correction -------------------------------------------------------------------
 
+
 def test_existing_plant_creates_no_vintage():
     from tandem.plan.vintage import build_capacity_vintages, compute_vintage_correction
 
-    results = {y: {"pv_size_total": 233000.0, "pv_size_invest": 0.0, "ess_size_invest": 0.0,
-                   "grid_size_g2s_invest": 0.0} for y in (2025, 2030)}
+    results = {
+        y: {"pv_size_total": 233000.0, "pv_size_invest": 0.0, "ess_size_invest": 0.0, "grid_size_g2s_invest": 0.0}
+        for y in (2025, 2030)
+    }
     prices = {2025: {"pv": 0.8, "ess": 0.5, "grid": 0.28}, 2030: {"pv": 0.6, "ess": 0.4, "grid": 0.28}}
-    vintages = build_capacity_vintages(results, prices, {"pv": 30, "ess": 15, "grid": 40},
-                                       retire_after_lifespan=True)
+    vintages = build_capacity_vintages(results, prices, {"pv": 30, "ess": 15, "grid": 40}, retire_after_lifespan=True)
     assert vintages == []
     corr = compute_vintage_correction(vintages, [2025, 2030], prices, 2025, 0.06, 5.0)
     assert corr.delta_discounted_eur == 0.0
@@ -278,11 +314,19 @@ def test_existing_plant_creates_no_vintage():
 
 # --- 6. Depot A unchanged ----------------------------------------------------------------------
 
-DEPOT_A_REFERENCES = {"depot_a_base": REPO / "runs/depot_a_base",
-                      "depot_a_diesel_only": REPO / "runs/depot_a_diesel_only"}
+DEPOT_A_REFERENCES = {
+    "depot_a_base": REPO / "runs/depot_a_base",
+    "depot_a_diesel_only": REPO / "runs/depot_a_diesel_only",
+}
 
 
-@pytest.mark.xfail(reason="neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters (templates and stage values changed, decision D108, D114), re-pin after the next base run", strict=False)
+@pytest.mark.xfail(
+    reason=(
+        "neue Referenzlaeufe nach D108: the pinned reference run predates the D108 cost parameters "
+        "(templates and stage values changed, decision D108, D114), re-pin after the next base run"
+    ),
+    strict=False,
+)
 @pytest.mark.parametrize("variant", sorted(DEPOT_A_REFERENCES))
 def test_depot_a_chains_regenerate_bit_identically(variant, tmp_path):
     """The current configs of the variant (not the run's snapshot) rebuild every stage scenario of

@@ -10,6 +10,7 @@ Synthetic tracks only, never UK data. Three layers of checks:
    (it is git-ignored). The reference code is executed read only with its database call and
    plotting stubbed, it is never imported by production code.
 """
+
 from __future__ import annotations
 
 import importlib.util
@@ -39,6 +40,7 @@ def model() -> lon.ModelParams:
 
 # --------------------------------------------------------------------------- synthetic tracks
 
+
 def synthetic_track(seed: int, n: int = 3600):
     """1 Hz speed (m/s) and altitude (m) of a delivery-like run: standstill, crawl around
     1 m/s (exercises the standstill rule), acceleration, motorway cruise with noise, a hill,
@@ -46,20 +48,21 @@ def synthetic_track(seed: int, n: int = 3600):
     rng = np.random.default_rng(seed)
     t = np.arange(n, dtype=float)
     v = np.zeros(n)
-    v[60:120] = rng.uniform(0.0, 2.0, 60)                       # crawl near the 1 m/s threshold
-    v[120:220] = np.linspace(0.0, 22.0, 100)                    # acceleration
-    v[220:1500] = 22.0 + rng.normal(0.0, 0.6, 1280)             # cruise
-    v[1500:1600] = np.linspace(22.0, 0.0, 100)                  # braking
-    v[1600:1700] = 0.0                                          # stop
+    v[60:120] = rng.uniform(0.0, 2.0, 60)  # crawl near the 1 m/s threshold
+    v[120:220] = np.linspace(0.0, 22.0, 100)  # acceleration
+    v[220:1500] = 22.0 + rng.normal(0.0, 0.6, 1280)  # cruise
+    v[1500:1600] = np.linspace(22.0, 0.0, 100)  # braking
+    v[1600:1700] = 0.0  # stop
     v[1700:1800] = np.linspace(0.0, 14.0, 100)
-    v[1800:n - 100] = 14.0 + 3.0 * np.sin(t[1800:n - 100] / 90.0) + rng.normal(0.0, 0.4, n - 1900)
-    v[n - 100:] = np.linspace(v[n - 101], 0.0, 100)
+    v[1800 : n - 100] = 14.0 + 3.0 * np.sin(t[1800 : n - 100] / 90.0) + rng.normal(0.0, 0.4, n - 1900)
+    v[n - 100 :] = np.linspace(v[n - 101], 0.0, 100)
     v = np.clip(v, 0.0, None)
     alt = 40.0 + 25.0 * np.sin(t / 400.0) + 8.0 * np.sin(t / 77.0) + rng.normal(0.0, 1.5, n)
     return v, alt
 
 
 # --------------------------------------------------------------------------- 1. hand calculations
+
 
 def test_mass_matches_reference_formula(model):
     gear = 0.18 * (17 * 2018) ** 0.684
@@ -74,7 +77,7 @@ def test_flat_cruise_hand_calculation(model):
     assert res.status == "ok"
     m = lon.vehicle_mass_kg(model.mass)
     veh = model.vehicle
-    force = 0.5 * veh.c_d * veh.rho_air_kg_m3 * veh.a_front_m2 * v0 ** 2 + m * veh.c_rr * veh.g_m_s2
+    force = 0.5 * veh.c_d * veh.rho_air_kg_m3 * veh.a_front_m2 * v0**2 + m * veh.c_rr * veh.g_m_s2
     eta = veh.eta_gear * veh.eta_em * veh.eta_pe
     steps = int(np.floor(v0 * (n - 1)))
     assert res.steps_m == steps
@@ -109,7 +112,8 @@ def test_recuperation_without_limit_uses_eta_as_factor(model):
     eta = veh.eta_gear * veh.eta_em * veh.eta_pe
     ang = np.arctan(-5.0) / 100
     f = 0.5 * veh.c_d * veh.rho_air_kg_m3 * veh.a_front_m2 * 400 + 37_000.0 * veh.g_m_s2 * (
-        veh.c_rr * np.cos(ang) + np.sin(ang))
+        veh.c_rr * np.cos(ang) + np.sin(ang)
+    )
     assert f < 0
     assert e == pytest.approx(np.full(3, f * eta), rel=1e-12)
 
@@ -176,6 +180,7 @@ def test_model_config_refuses_todo(tmp_path):
 
 # --------------------------------------------------------------------------- 2. golden fixture
 
+
 def test_golden_fixture_from_reference_code(model):
     golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
     assert golden["mass_kg"] == pytest.approx(lon.vehicle_mass_kg(model.mass), rel=REL_TOL)
@@ -189,6 +194,7 @@ def test_golden_fixture_from_reference_code(model):
 
 
 # --------------------------------------------------------------------------- 3. live reference
+
 
 def _load(name: str, path: Path):
     spec = importlib.util.spec_from_file_location(name, path)
@@ -208,10 +214,14 @@ def reference_energy(speed: np.ndarray, altitude: np.ndarray, monkeypatch) -> di
     fake_plots.plot_alt_and_speed_profile = lambda **k: None
     fake_m7 = types.ModuleType("BETOS_Framework.M7_Dynamic_Environment")
     fake_m7.M7_Env_dynamic = types.SimpleNamespace()
-    for name, mod in {"sqlalchemy": fake_sqlalchemy, "energy_sim_plots": fake_plots,
-                      "BETOS_Framework": types.ModuleType("BETOS_Framework"),
-                      "BETOS_Framework.M7_Dynamic_Environment": fake_m7}.items():
+    for name, mod in {
+        "sqlalchemy": fake_sqlalchemy,
+        "energy_sim_plots": fake_plots,
+        "BETOS_Framework": types.ModuleType("BETOS_Framework"),
+        "BETOS_Framework.M7_Dynamic_Environment": fake_m7,
+    }.items():
         monkeypatch.setitem(sys.modules, name, mod)
+
     # The reference ran on pandas 2.0 where Series.to_numpy() is writable. Under copy-on-write
     # (pandas 3) it is read only and M31 writes into it, so the SQL result is a minimal stand-in
     # with the three attributes M31 reads (iloc[0], speed.to_numpy(), altitude.to_numpy()).
@@ -237,20 +247,48 @@ def reference_energy(speed: np.ndarray, altitude: np.ndarray, monkeypatch) -> di
     if route_speed is None:
         return {"status": "skipped"}
     # vehicle values of M1_Veh_Prop.vehicle_properties (M1 itself needs scipy.interp2d, removed in scipy 1.14)
-    vehicle = types.SimpleNamespace(cw=0.55, af=10, roh_air=1.2, g_force=9.81, c_rr=0.0050, r_dyn=0.47 * 0.95,
-                                    gear_efficiency=0.94, em_efficiency=0.95, pe_efficiency=0.98,
-                                    gear_lambda=1.0, gear_ratio=17, em_t_max=2018, em_p_max=1906,
-                                    battery_capacity=572)
-    env = types.SimpleNamespace(freight_payload=19.3, route_array_speed=route_speed, route_array_slope=route_slope,
-                                infra_number_poi=0, infra_array_poi_pos=np.zeros(0))
-    sim = types.SimpleNamespace(dis_steps=int(len(route_distance)), betos_manipulation_cons=0,
-                                betos_manipulation_time=0, betos_driving_time_destination=np.zeros((0, 2)))
+    vehicle = types.SimpleNamespace(
+        cw=0.55,
+        af=10,
+        roh_air=1.2,
+        g_force=9.81,
+        c_rr=0.0050,
+        r_dyn=0.47 * 0.95,
+        gear_efficiency=0.94,
+        em_efficiency=0.95,
+        pe_efficiency=0.98,
+        gear_lambda=1.0,
+        gear_ratio=17,
+        em_t_max=2018,
+        em_p_max=1906,
+        battery_capacity=572,
+    )
+    env = types.SimpleNamespace(
+        freight_payload=19.3,
+        route_array_speed=route_speed,
+        route_array_slope=route_slope,
+        infra_number_poi=0,
+        infra_array_poi_pos=np.zeros(0),
+    )
+    sim = types.SimpleNamespace(
+        dis_steps=int(len(route_distance)),
+        betos_manipulation_cons=0,
+        betos_manipulation_time=0,
+        betos_driving_time_destination=np.zeros((0, 2)),
+    )
     vehicle = m4.static_vehicle_model(sim, vehicle, env)
     sim = m91.betos_prediction_energy_consumption(sim, vehicle, env)
     e = sim.betos_energy_cons_dis_prediction
-    return {"status": "ok", "mass_kg": vehicle.mass_total, "dis_steps": sim.dis_steps,
-            "energy_kwh": sum(e) / 3600000, "energy_kwh_per_km": sum(e) / sim.dis_steps / 3600,
-            "speed": np.asarray(route_speed), "slope": np.asarray(route_slope), "e": np.asarray(e)}
+    return {
+        "status": "ok",
+        "mass_kg": vehicle.mass_total,
+        "dis_steps": sim.dis_steps,
+        "energy_kwh": sum(e) / 3600000,
+        "energy_kwh_per_km": sum(e) / sim.dis_steps / 3600,
+        "speed": np.asarray(route_speed),
+        "slope": np.asarray(route_slope),
+        "e": np.asarray(e),
+    }
 
 
 @pytest.mark.skipif(not REF.exists(), reason="reference repo not present (git-ignored)")

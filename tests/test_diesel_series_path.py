@@ -6,6 +6,7 @@ coupled_search, so a run_variant series (SequentialStageOptimizer) with
 configs/sensitivity/diesel_opex_ets2.yaml carried no diesel cost at all, and
 coupled_search read the 180-day log in metres. Real logs, skipped if absent.
 """
+
 from pathlib import Path
 
 import pytest
@@ -27,8 +28,9 @@ def _optimizer(tmp_path, depot, diesel=True):
     if diesel:
         chain.append("configs/sensitivity/diesel_opex_ets2.yaml")
     # D25: synthetic tolled shares, the real files of scripts/toll_share_from_db.py are not read
-    cfg = MultiStageConfig.from_yaml_chain([str(REPO / c) for c in chain]
-                                           + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")])
+    cfg = MultiStageConfig.from_yaml_chain(
+        [str(REPO / c) for c in chain] + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")]
+    )
     return SequentialStageOptimizer(cfg, REPO / scenario, tmp_path / "run")
 
 
@@ -53,14 +55,23 @@ def test_series_path_costs_the_icet_trucks(tmp_path, depot):
     # Maintenance as the run books it: per km since v3.0 (D74 b), lump sum per year in the
     # sensitivity configs/sensitivity/maintenance_lump_sum.yaml.
     per_year, per_km = opt._diesel_maintenance()
-    expected = sum(km[v] * (fr.diesel_opex_trajectory[2025] + (per_km or 0.0)) + (per_year or 0.0)
-                   for v in icet) * opt.config.stage_duration_years
+    expected = (
+        sum(km[v] * (fr.diesel_opex_trajectory[2025] + (per_km or 0.0)) + (per_year or 0.0) for v in icet)
+        * opt.config.stage_duration_years
+    )
     assert out["diesel_opex_eur"] == pytest.approx(expected)
     # Base year stage: only the discounting inside the stage applies (D41 b).
     from tandem.plan.diesel_opex import diesel_opex_for_stage_present_value
-    pv = diesel_opex_for_stage_present_value(opt.fleet_state.history[0], km, fr.diesel_opex_trajectory[2025],
-                                             opt.config.stage_duration_years, opt.config.wacc,
-                                             per_year or 0.0, maintenance_eur_per_km=per_km)
+
+    pv = diesel_opex_for_stage_present_value(
+        opt.fleet_state.history[0],
+        km,
+        fr.diesel_opex_trajectory[2025],
+        opt.config.stage_duration_years,
+        opt.config.wacc,
+        per_year or 0.0,
+        maintenance_eur_per_km=per_km,
+    )
     assert out["diesel_opex_discounted_eur"] == pytest.approx(pv)
     assert pv < expected
     assert out["diesel_icet_count"] == len(icet) == opt.fleet_state.fleet_size - 1
@@ -84,8 +95,9 @@ def test_coupled_search_reads_the_template_log_in_the_depot_unit(tmp_path):
     from tandem.plan.diesel_opex import annual_km_from_bev_log
 
     km = _annual_km_for_search(SearchPaths(repo_root=REPO, run_dir=tmp_path / "search"), 365)
-    direct = annual_km_from_bev_log(REPO / "data/processed/inputs/depot_a/timeseries/bev_log_365d.csv",
-                                    18, 365, dist_unit="km")
+    direct = annual_km_from_bev_log(
+        REPO / "data/processed/inputs/depot_a/timeseries/bev_log_365d.csv", 18, 365, dist_unit="km"
+    )
     assert km == direct
 
 
@@ -101,8 +113,9 @@ class TestIntraStageDiscountingD41b:
         km = {"bev0": 50_000.0, "bev1": 80_000.0, "bev2": 30_000.0}
         rate, maint, wacc, years = 0.4, 18_350.0, 0.0637, 5
         pv = diesel_opex_for_stage_present_value(plan, km, rate, years, wacc, maint)
-        expected = (acc_discount(80_000.0 * rate, years, wacc, OccursAt.END)
-                    + acc_discount(2 * maint, years, wacc, OccursAt.BEGIN))
+        expected = acc_discount(80_000.0 * rate, years, wacc, OccursAt.END) + acc_discount(
+            2 * maint, years, wacc, OccursAt.BEGIN
+        )
         assert pv == pytest.approx(expected, rel=1e-12)
 
     def test_zero_wacc_equals_undiscounted(self):
@@ -111,7 +124,8 @@ class TestIntraStageDiscountingD41b:
         plan = {"bev0": "ICET"}
         km = {"bev0": 10_000.0}
         assert diesel_opex_for_stage_present_value(plan, km, 0.3, 5, 0.0, 1000.0) == pytest.approx(
-            diesel_opex_for_stage(plan, km, 0.3, 5, 1000.0))
+            diesel_opex_for_stage(plan, km, 0.3, 5, 1000.0)
+        )
 
     def test_fractional_stage_years_are_refused(self):
         from tandem.plan.diesel_opex import diesel_opex_for_stage_present_value

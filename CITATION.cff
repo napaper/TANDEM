@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use TANDEM, please cite the software and the journal article that describes it."
 title: "TANDEM: Trucks AND Energy systems, Multi-stage"
 type: software
-version: "6.1.0"
+version: "6.1.1"
 license: Apache-2.0
 authors:
   - family-names: Paper

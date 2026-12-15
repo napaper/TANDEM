@@ -5,6 +5,7 @@ exercised without a browser being involved anywhere. Nothing in this file opens
 a window: if a test ever did, it would pop up in CI, which is exactly the
 failure mode the guard exists to prevent.
 """
+
 import sys
 
 import pytest
@@ -94,8 +95,7 @@ class TestBuildingIsSeparateFromOpening:
         opened = []
         desk.setattr(autoopen, "open_path", lambda p: opened.append(p) or True)
         built = []
-        desk.setattr("tandem.reporting.dashboard.write_dashboard",
-                     lambda d: built.append(d) or (d / "dashboard.html"))
+        desk.setattr("tandem.reporting.dashboard.write_dashboard", lambda d: built.append(d) or (d / "dashboard.html"))
 
         result = autoopen.build_and_maybe_open(tmp_path)
 
@@ -108,8 +108,7 @@ class TestBuildingIsSeparateFromOpening:
         (tmp_path / "multi_stage_results.json").write_text("{}", encoding="utf-8")
         opened = []
         desk.setattr(autoopen, "open_path", lambda p: opened.append(p) or True)
-        desk.setattr("tandem.reporting.dashboard.write_dashboard",
-                     lambda d: (d / "dashboard.html"))
+        desk.setattr("tandem.reporting.dashboard.write_dashboard", lambda d: d / "dashboard.html")
 
         autoopen.build_and_maybe_open(tmp_path)
 

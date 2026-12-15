@@ -6,6 +6,7 @@ raised ``UnicodeEncodeError`` and stopped the run. ``utf8_console()`` switches s
 with ``errors="replace"`` at every entry point, and ``utf8_env()`` gives a child Python process the same
 setting through its environment, so that a process started by the launcher prints the same way.
 """
+
 from __future__ import annotations
 
 import codecs

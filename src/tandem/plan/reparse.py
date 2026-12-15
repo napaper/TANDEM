@@ -71,11 +71,11 @@ def reparse_run(run_dir: Path, dry_run: bool = False) -> bool:
         result = parser.parse_stage_results(stage_result_dirs[year], year)
 
         # Restore fleet_size (from config, same as sequential_optimizer does)
-        result['fleet_size'] = config.calculate_fleet_size(year)
+        result["fleet_size"] = config.calculate_fleet_size(year)
 
         # Handle auto-baseline: stage 1 CO2 becomes baseline for stages 2+
         if config.emissions_auto_baseline and year == config.stages[0]:
-            co2_actual = result.get('co2_sim_kg') or 0
+            co2_actual = result.get("co2_sim_kg") or 0
             if co2_actual > 0:
                 config.emissions_base_limit_kg = co2_actual
 
@@ -84,31 +84,36 @@ def reparse_run(run_dir: Path, dry_run: bool = False) -> bool:
     if dry_run:
         # Show what would change
         for year, r in sorted(stage_results.items()):
-            print(f"  {year}: sim_duration={r['sim_duration_days']}, "
-                  f"co2_factor={r['co2_extrapolation_factor']:.2f}, "
-                  f"co2_prj_kg={r['co2_prj_kg']:,.0f}")
+            print(
+                f"  {year}: sim_duration={r['sim_duration_days']}, "
+                f"co2_factor={r['co2_extrapolation_factor']:.2f}, "
+                f"co2_prj_kg={r['co2_prj_kg']:,.0f}"
+            )
         return True
 
     # Aggregate and save
     aggregated = parser.aggregate_multi_stage_results(stage_results)
 
     json_path = run_dir / "multi_stage_results.json"
-    with open(json_path, 'w') as f:
+    with open(json_path, "w") as f:
         json.dump(stage_results, f, indent=2, default=str)
 
     csv_path = run_dir / "investment_timeline.csv"
-    aggregated['investment_timeline'].to_csv(csv_path, index=False)
+    aggregated["investment_timeline"].to_csv(csv_path, index=False)
 
     # Print summary for first stage as sanity check
     first = stage_results[config.stages[0]]
-    print(f"  OK {run_dir.name}: "
-          f"sim_dur={first['sim_duration_days']}, "
-          f"co2_factor={first['co2_extrapolation_factor']:.2f}, "
-          f"stages={len(stage_results)}")
+    print(
+        f"  OK {run_dir.name}: "
+        f"sim_dur={first['sim_duration_days']}, "
+        f"co2_factor={first['co2_extrapolation_factor']:.2f}, "
+        f"stages={len(stage_results)}"
+    )
     return True
 
 
 def main():
+    """Command line entry point: reparse the named runs, or all runs under ./runs, and print a summary."""
     parser = argparse.ArgumentParser(description="Reparse TANDEM run results")
     parser.add_argument("runs", nargs="*", help="Run names (default: all)")
     parser.add_argument("--dry-run", action="store_true", help="Preview without writing")
@@ -125,8 +130,7 @@ def main():
     if args.runs:
         run_dirs = [runs_dir / name for name in args.runs]
     else:
-        run_dirs = sorted(d for d in runs_dir.iterdir()
-                          if d.is_dir() and not d.name.startswith('.'))
+        run_dirs = sorted(d for d in runs_dir.iterdir() if d.is_dir() and not d.name.startswith("."))
 
     print(f"{'DRY RUN: ' if args.dry_run else ''}Reparsing {len(run_dirs)} runs...\n")
 

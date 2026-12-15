@@ -60,7 +60,7 @@ from tandem.prepare.bev_log_builder import (
     make_index,
 )
 
-ENERGY_ATTRS = ("consumption", "dist")          # conserved per block
+ENERGY_ATTRS = ("consumption", "dist")  # conserved per block
 STATE_ATTRS = ("atbase", "dsoc", "atac", "atdc") + SHARE_ATTRIBUTES  # copied by wall-clock time
 BOOL_ATTRS = ("atbase", "atac", "atdc")
 WEEKDAYS = ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
@@ -72,6 +72,8 @@ class YearProfileCheckError(ValueError):
 
 @dataclass
 class YearProfile:
+    """Observed log, the year log built from it, the week starts used and the holidays of both periods."""
+
     observed_log: pd.DataFrame
     year_log: pd.DataFrame
     week_starts: List[pd.Timestamp]
@@ -80,6 +82,7 @@ class YearProfile:
 
 
 # --------------------------------------------------------------------------- time helpers
+
 
 def _local(value, tz) -> pd.Timestamp:
     ts = pd.Timestamp(value)
@@ -125,8 +128,7 @@ def whole_week_starts(obs_start, obs_end, tz) -> List[pd.Timestamp]:
         day += timedelta(days=7)
     if not weeks:
         raise ValueError(
-            f"observed window {start} to {end} contains no whole calendar week "
-            "(Monday 00:00 to Sunday 24:00)"
+            f"observed window {start} to {end} contains no whole calendar week (Monday 00:00 to Sunday 24:00)"
         )
     return weeks
 
@@ -149,6 +151,7 @@ def observed_window_from_tracks(tracks: pd.DataFrame, tz) -> Tuple[pd.Timestamp,
 
 
 # --------------------------------------------------------------------------- arrays
+
 
 def _labels(log: pd.DataFrame) -> List[str]:
     return list(dict.fromkeys(log.columns.get_level_values(0)))
@@ -175,12 +178,13 @@ def _to_arrays(log: pd.DataFrame, step_h: float) -> Dict[str, np.ndarray]:
         else:
             values = values.astype(float)
         out[attr] = values
-    out["consumption"] = out["consumption"] * step_h   # W -> Wh per step
+    out["consumption"] = out["consumption"] * step_h  # W -> Wh per step
     return out
 
 
-def _from_arrays(arrays: Dict[str, np.ndarray], index: pd.DatetimeIndex, labels: Sequence[str],
-                 step_h: float) -> pd.DataFrame:
+def _from_arrays(
+    arrays: Dict[str, np.ndarray], index: pd.DatetimeIndex, labels: Sequence[str], step_h: float
+) -> pd.DataFrame:
     columns = {}
     attrs = [a for a in ATTRIBUTES if a in arrays]
     for i, v in enumerate(labels):
@@ -197,6 +201,7 @@ def _take(arrays: Dict[str, np.ndarray], sel) -> Dict[str, np.ndarray]:
 
 
 # --------------------------------------------------------------------------- wall-clock mapping
+
 
 def _wall(index: pd.DatetimeIndex, origin: pd.Timestamp, step_ns: int) -> Tuple[np.ndarray, np.ndarray]:
     """Wall-clock step offset from a local origin and the occurrence of that offset
@@ -257,8 +262,15 @@ def _transfer(src: Dict[str, np.ndarray], mapping: np.ndarray) -> Dict[str, np.n
     return out
 
 
-def _map_block(src: Dict[str, np.ndarray], src_index, src_origin, tgt_index, tgt_origin,
-               step_ns: int, wall_end: Optional[int] = None) -> Dict[str, np.ndarray]:
+def _map_block(
+    src: Dict[str, np.ndarray],
+    src_index,
+    src_origin,
+    tgt_index,
+    tgt_origin,
+    step_ns: int,
+    wall_end: Optional[int] = None,
+) -> Dict[str, np.ndarray]:
     """Transfer src (on src_index, local origin src_origin) to tgt_index. With
     wall_end, only source steps before that wall-clock offset take part (truncated
     final week)."""
@@ -289,8 +301,14 @@ def _check_sim_start(sim_start, tz) -> pd.Timestamp:
 
 # --------------------------------------------------------------------------- construction
 
-def build_year_log(observed_log: pd.DataFrame, week_starts: Sequence[pd.Timestamp], sim_start,
-                   sim_days: int, holidays: Optional[Mapping]) -> pd.DataFrame:
+
+def build_year_log(
+    observed_log: pd.DataFrame,
+    week_starts: Sequence[pd.Timestamp],
+    sim_start,
+    sim_days: int,
+    holidays: Optional[Mapping],
+) -> pd.DataFrame:
     """
     Cycle the whole weeks of an observed log onto [sim_start, sim_start + sim_days).
 
@@ -343,8 +361,12 @@ def build_year_log(observed_log: pd.DataFrame, week_starts: Sequence[pd.Timestam
             if day not in holidays:
                 continue
             da, db = _positions(w_index, _midnight(day, tz), _midnight(day + timedelta(days=1), tz))
-            _assign(block, da, db, _map_block(sunday_block, w_index[sa:sb], sunday,
-                                              w_index[da:db], _midnight(day, tz), step_ns))
+            _assign(
+                block,
+                da,
+                db,
+                _map_block(sunday_block, w_index[sa:sb], sunday, w_index[da:db], _midnight(day, tz), step_ns),
+            )
             observed_replaced[day] = holidays[day]
         weeks.append((monday, w_index, block))
 
@@ -366,8 +388,9 @@ def build_year_log(observed_log: pd.DataFrame, week_starts: Sequence[pd.Timestam
         block_end = target[b - 1] + step
         wall_end = (_naive_ns(block_end) - _naive_ns(t_monday)) // step_ns
         full = t_next <= end
-        placed = _map_block(s_block, s_index, s_monday, target[a:b], t_monday, step_ns,
-                            wall_end=None if full else wall_end)
+        placed = _map_block(
+            s_block, s_index, s_monday, target[a:b], t_monday, step_ns, wall_end=None if full else wall_end
+        )
         _assign(year, a, b, placed)
         if full:
             want = s_block["consumption"].sum(axis=0)
@@ -394,8 +417,12 @@ def build_year_log(observed_log: pd.DataFrame, week_starts: Sequence[pd.Timestam
             if day_end > end:
                 raise ValueError(f"holiday {day} is only partly inside the simulation index")
             da, db = _positions(target, day_start, day_end)
-            _assign(year, da, db, _map_block(_take(s_block, slice(sa, sb)), s_index[sa:sb], s_sunday,
-                                             target[da:db], day_start, step_ns))
+            _assign(
+                year,
+                da,
+                db,
+                _map_block(_take(s_block, slice(sa, sb)), s_index[sa:sb], s_sunday, target[da:db], day_start, step_ns),
+            )
             target_replaced[day] = holidays[day]
 
     log = _from_arrays(year, target, labels, step_h)
@@ -456,10 +483,15 @@ def build_year_bev_log(
     if vehicle_ids is None:
         vehicle_ids = fleet_vehicle_ids(tracks, obs_start, obs_end, tz)
     index = make_index(str(weeks[0].date()), str(weeks[-1].date() + timedelta(days=7)), freq, tz)
-    observed = build_bev_log(tracks, index, depot_cids=depot_cids, infrastructure=infrastructure,
-                             vehicle_ids=vehicle_ids,
-                             assume_depot_before_first_track=assume_depot_before_first_track,
-                             with_shares=with_shares)
+    observed = build_bev_log(
+        tracks,
+        index,
+        depot_cids=depot_cids,
+        infrastructure=infrastructure,
+        vehicle_ids=vehicle_ids,
+        assume_depot_before_first_track=assume_depot_before_first_track,
+        with_shares=with_shares,
+    )
     year = build_year_log(observed, weeks, sim_start, sim_days, holidays)
     meta = year.attrs["year_profile"]
     return YearProfile(
@@ -472,6 +504,7 @@ def build_year_bev_log(
 
 
 # --------------------------------------------------------------------------- checks
+
 
 def _energy_kwh(log: pd.DataFrame, labels, step_h: float) -> np.ndarray:
     return np.array([log[(v, "consumption")].to_numpy(dtype=float).sum() * step_h / 1000.0 for v in labels])
@@ -520,10 +553,14 @@ def availability_share_checks(log: pd.DataFrame, labels) -> dict:
     }
 
 
-def year_profile_checks(observed_log: pd.DataFrame, year_log: pd.DataFrame,
-                        week_starts: Sequence[pd.Timestamp], sim_days: int,
-                        expected_vehicles: Optional[int] = None,
-                        raise_on_failure: bool = True) -> dict:
+def year_profile_checks(
+    observed_log: pd.DataFrame,
+    year_log: pd.DataFrame,
+    week_starts: Sequence[pd.Timestamp],
+    sim_days: int,
+    expected_vehicles: Optional[int] = None,
+    raise_on_failure: bool = True,
+) -> dict:
     """
     Checks of the docstring of tandem.prepare.year_profile, as a report of aggregates.
 
@@ -565,8 +602,10 @@ def year_profile_checks(observed_log: pd.DataFrame, year_log: pd.DataFrame,
 
     obs_week = _energy_kwh(obs, common, obs_step_h) / n_weeks
     syn_week = _energy_kwh(year_log, common, step_h) / (days / 7.0)
-    per_vehicle = {v: {"observed": float(o), "synthetic": float(s), "rel_deviation": _rel(s, o)}
-                   for v, o, s in zip(common, obs_week, syn_week)}
+    per_vehicle = {
+        v: {"observed": float(o), "synthetic": float(s), "rel_deviation": _rel(s, o)}
+        for v, o, s in zip(common, obs_week, syn_week)
+    }
     rels = [abs(x["rel_deviation"]) for x in per_vehicle.values() if x["rel_deviation"] is not None]
 
     share_obs, share_syn = _weekday_share(obs, common), _weekday_share(year_log, common)
@@ -575,8 +614,11 @@ def year_profile_checks(observed_log: pd.DataFrame, year_log: pd.DataFrame,
     if shares_obs["present"] != shares_syn["present"]:
         failures.append("availability shares: present in only one of observed and synthetic log")
     for name, block in (("observed", shares_obs), ("synthetic", shares_syn)):
-        bad = {k: block[k] for k in ("out_of_range_steps", "sum_above_one_steps",
-                                     "flag_true_share_below_one_steps") if block.get(k)}
+        bad = {
+            k: block[k]
+            for k in ("out_of_range_steps", "sum_above_one_steps", "flag_true_share_below_one_steps")
+            if block.get(k)
+        }
         if bad:
             failures.append(f"availability shares ({name}): {bad}")
     depot_obs = {v: float(obs[(v, "atbase")].to_numpy().astype(bool).mean()) for v in common}
@@ -638,6 +680,7 @@ def year_profile_checks(observed_log: pd.DataFrame, year_log: pd.DataFrame,
 
 
 def check_report_path(log_path: Path) -> Path:
+    """Path of the check report JSON next to the given log file."""
     log_path = Path(log_path)
     return log_path.with_name(f"{log_path.stem}_checks.json")
 

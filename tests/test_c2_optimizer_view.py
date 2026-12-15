@@ -15,6 +15,7 @@ The solver-backed tests at the end run REVOL-E-TION itself on a one-truck scenar
 check that C2's verdict and the optimizer's feasibility agree on both sides of the
 boundary, which is the claim D35 rests on.
 """
+
 import logging
 import math
 from pathlib import Path
@@ -42,6 +43,7 @@ TZ = "Europe/Berlin"
 # Synthetic inputs. All numbers below are test inputs chosen for hand-checkable
 # arithmetic, not model parameters.
 # ---------------------------------------------------------------------------
+
 
 def _template(column="synthetic", **bev_overrides):
     """A scenario template with exactly the rows the optimizer view reads."""
@@ -116,13 +118,14 @@ def _write_log(path, vehicles, start="2025-01-06", days=3, freq="1h"):
 
 def _trip(n_steps, start_step, n_drive, power_w):
     cons = np.zeros(n_steps)
-    cons[start_step:start_step + n_drive] = power_w
+    cons[start_step : start_step + n_drive] = power_w
     return cons
 
 
 # ---------------------------------------------------------------------------
 # Part 1a: the log is read and resampled exactly as REVOL-E-TION does
 # ---------------------------------------------------------------------------
+
 
 class TestResamplingMirrorsRevoletion:
     """Compared against REVOL-E-TION's own Fleet.read_logfile, not a restatement of it."""
@@ -136,12 +139,14 @@ class TestResamplingMirrorsRevoletion:
         vehicles = []
         for _ in range(3):
             atbase = rng.random(n) < 0.5
-            vehicles.append({
-                "consumption": np.where(atbase, 0.0, rng.random(n) * 90_000),
-                "atbase": atbase,
-                "atdc": ~atbase & (rng.random(n) < 0.3),
-                "atac": ~atbase & (rng.random(n) < 0.1),
-            })
+            vehicles.append(
+                {
+                    "consumption": np.where(atbase, 0.0, rng.random(n) * 90_000),
+                    "atbase": atbase,
+                    "atdc": ~atbase & (rng.random(n) < 0.3),
+                    "atac": ~atbase & (rng.random(n) < 0.1),
+                }
+            )
         log = _write_log(tmp_path / "timeseries" / "bev_log.csv", vehicles, start=start, days=days, freq="15min")
 
         template = _set(_template(), "scenario", "starttime", pd.Timestamp(start).strftime("%d.%m.%Y"))
@@ -168,8 +173,9 @@ class TestResamplingMirrorsRevoletion:
         n = 3 * 96
         atbase = np.zeros(n, dtype=bool)
         atbase[1:4] = True
-        log = _write_log(tmp_path / "log.csv", [{"consumption": np.where(atbase, 0, 1.0), "atbase": atbase}],
-                         freq="15min")
+        log = _write_log(
+            tmp_path / "log.csv", [{"consumption": np.where(atbase, 0, 1.0), "atbase": atbase}], freq="15min"
+        )
         physics = OptimizerVehiclePhysics.from_template(_template(), "synthetic")
         hourly = load_log_in_optimizer_view(log, physics)
         assert not bool(hourly[("bev0", "atbase")].iloc[0])
@@ -179,6 +185,7 @@ class TestResamplingMirrorsRevoletion:
 # ---------------------------------------------------------------------------
 # Part 1b: the physics come from the template, as REVOL-E-TION applies them
 # ---------------------------------------------------------------------------
+
 
 class TestPhysicsFromTemplate:
     def test_efficiencies_follow_the_oemof_model(self):
@@ -211,12 +218,15 @@ class TestPhysicsFromTemplate:
         p = OptimizerVehiclePhysics.from_template(_template(q_loss_cal_init=0.4, q_loss_cyc_init=0.0), "synthetic")
         assert (p.soc_lo, p.soc_hi) == pytest.approx((0.2, 0.8))
 
-    @pytest.mark.parametrize("block,key,value", [
-        ("scenario", "strategy", "rh"),
-        ("bev", "mode_scheduling", "uc"),
-        ("vehicles", "pwr_lim_s2f", 100_000),
-        ("vehicles", "data_source", "usecases"),
-    ])
+    @pytest.mark.parametrize(
+        "block,key,value",
+        [
+            ("scenario", "strategy", "rh"),
+            ("bev", "mode_scheduling", "uc"),
+            ("vehicles", "pwr_lim_s2f", 100_000),
+            ("vehicles", "data_source", "usecases"),
+        ],
+    )
     def test_configurations_it_cannot_mirror_are_refused(self, block, key, value):
         with pytest.raises(ValueError):
             OptimizerVehiclePhysics.from_template(_set(_template(), block, key, value), "synthetic")
@@ -225,6 +235,7 @@ class TestPhysicsFromTemplate:
 # ---------------------------------------------------------------------------
 # Part 1c: the SOC check in the optimizer's view
 # ---------------------------------------------------------------------------
+
 
 def _scores(tmp_path, vehicles, template=None, tol=0.05, backup="none", days=3):
     template = _template() if template is None else template
@@ -240,17 +251,18 @@ class TestOptimizerViewSocCheck:
         # 70 kWh in one trip, window 75 kWh. In the cell: 70 / 0.9 = 77.8 kWh > 75.
         n = 72
         cons = _trip(n, 8, 7, 10_000)
-        s, = _scores(tmp_path, [{"consumption": cons}], days=3)
+        (s,) = _scores(tmp_path, [{"consumption": cons}], days=3)
         assert s.depot_failed_days == 1
         assert s.excluded  # 1 of 1 driving day
-        legacy, = compute_electrification_scores(tmp_path / "log.csv", 1, 75_000, 10_000, 0.05,
-                                                 soc_mode="continuous", battery_capacity_wh=100_000)
+        (legacy,) = compute_electrification_scores(
+            tmp_path / "log.csv", 1, 75_000, 10_000, 0.05, soc_mode="continuous", battery_capacity_wh=100_000
+        )
         assert not legacy.excluded
 
     def test_trip_within_the_cell_window_passes(self, tmp_path):
         # 67 kWh -> 74.4 kWh in the cell, inside the 75 kWh window.
         cons = _trip(72, 8, 1, 67_000)
-        s, = _scores(tmp_path, [{"consumption": cons}])
+        (s,) = _scores(tmp_path, [{"consumption": cons}])
         assert s.depot_failed_days == 0 and not s.excluded
 
     def test_charging_losses_drain_a_truck_over_days(self, tmp_path):
@@ -261,12 +273,13 @@ class TestOptimizerViewSocCheck:
         cons = np.zeros(n)
         atbase = np.zeros(n, dtype=bool)
         for d in range(days):
-            cons[d * 24 + 8:d * 24 + 11] = 10_000
-            atbase[d * 24 + 18:d * 24 + 22] = True
-        s, = _scores(tmp_path, [{"consumption": cons, "atbase": atbase}], days=days)
+            cons[d * 24 + 8 : d * 24 + 11] = 10_000
+            atbase[d * 24 + 18 : d * 24 + 22] = True
+        (s,) = _scores(tmp_path, [{"consumption": cons, "atbase": atbase}], days=days)
         assert s.depot_failed_days >= 1
-        legacy, = compute_electrification_scores(tmp_path / "log.csv", 1, 75_000, 10_000, 0.05,
-                                                 soc_mode="continuous", battery_capacity_wh=100_000)
+        (legacy,) = compute_electrification_scores(
+            tmp_path / "log.csv", 1, 75_000, 10_000, 0.05, soc_mode="continuous", battery_capacity_wh=100_000
+        )
         assert legacy.infeasible_day_frac == 0.0
 
     def test_charging_and_driving_in_one_step_net_out(self, tmp_path):
@@ -276,7 +289,7 @@ class TestOptimizerViewSocCheck:
         cons = _trip(n, 8, 1, 9_000) + _trip(n, 9, 1, 62_000)
         atbase = cons == 0
         atbase[8] = True  # depot flag and consumption in the same hour, battery full
-        s, = _scores(tmp_path, [{"consumption": cons, "atbase": atbase}])
+        (s,) = _scores(tmp_path, [{"consumption": cons, "atbase": atbase}])
         # Net per step (oemof): 90 + 8.1 - 10 = 88.1, then - 68.9 = 19.2 >= 15, passes.
         # Charge first and cap at full (the pre-D35 order): 90 - 10 = 80, then 11.1, fails.
         assert s.depot_failed_days == 0
@@ -289,7 +302,7 @@ class TestOptimizerViewSocCheck:
         for d in range(1, days):
             cons[d * 24 + 8] = 20_000
         atbase = cons == 0
-        s, = _scores(tmp_path, [{"consumption": cons, "atbase": atbase}], days=days)
+        (s,) = _scores(tmp_path, [{"consumption": cons, "atbase": atbase}], days=days)
         assert s.depot_failed_days == 1
         assert s.infeasible_day_frac == pytest.approx(1 / 20)
         assert not s.excluded  # 5 % is within the 5 % tolerance
@@ -298,6 +311,7 @@ class TestOptimizerViewSocCheck:
 # ---------------------------------------------------------------------------
 # Part 2 (a): depot-only within tolerance AND no failed day with public DC
 # ---------------------------------------------------------------------------
+
 
 class TestStrictBackup:
     def _two_trucks(self):
@@ -340,10 +354,9 @@ class TestStrictBackup:
         for d in range(days):
             cons[d * 24 + 8] = 20_000
         cons[8:15] = 10_000
-        cons[24 + 8:24 + 15] = 10_000
+        cons[24 + 8 : 24 + 15] = 10_000
         atbase = cons == 0
-        s, = _scores(tmp_path, [{"consumption": cons, "atbase": atbase, "atdc": ~atbase}],
-                     backup="strict", days=days)
+        (s,) = _scores(tmp_path, [{"consumption": cons, "atbase": atbase, "atdc": ~atbase}], backup="strict", days=days)
         assert s.depot_failed_days == 2 and s.excluded
 
     def test_priced_is_reserved_for_d35_b(self, tmp_path):
@@ -359,23 +372,28 @@ class TestStrictBackup:
 # Config switch: new behaviour is the base.yaml default, legacy stays available
 # ---------------------------------------------------------------------------
 
+
 class TestConfigSwitch:
     def test_dataclass_default_is_the_legacy_path(self):
         cfg = FleetReplacementConfig()
         assert cfg.c2_view == "legacy" and cfg.c2_backup == "none"
 
     def test_base_yaml_selects_the_optimizer_view_and_strict_backup(self):
-        cfg = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                                str(REPO / "configs/depots/depot_a.yaml")])
+        cfg = MultiStageConfig.from_yaml_chain(
+            [str(REPO / "configs/base.yaml"), str(REPO / "configs/depots/depot_a.yaml")]
+        )
         assert cfg.fleet_replacement.c2_view == "optimizer"
         assert cfg.fleet_replacement.c2_backup == "strict"
 
-    @pytest.mark.parametrize("yaml_text", [
-        "fleet_replacement:\n  c2_view: lossless\n",
-        "fleet_replacement:\n  c2_backup: loose\n",
-        "fleet_replacement:\n  c2_view: legacy\n  c2_backup: strict\n",
-        "fleet_replacement:\n  c2_view: optimizer\n  soc_mode: calendar\n",
-    ])
+    @pytest.mark.parametrize(
+        "yaml_text",
+        [
+            "fleet_replacement:\n  c2_view: lossless\n",
+            "fleet_replacement:\n  c2_backup: loose\n",
+            "fleet_replacement:\n  c2_view: legacy\n  c2_backup: strict\n",
+            "fleet_replacement:\n  c2_view: optimizer\n  soc_mode: calendar\n",
+        ],
+    )
     def test_inconsistent_settings_rejected(self, tmp_path, yaml_text):
         p = tmp_path / "bad.yaml"
         p.write_text(yaml_text, encoding="utf-8")
@@ -395,8 +413,15 @@ class TestConfigSwitch:
         _write_log(tmp_path / "timeseries" / "bev_log.csv", trucks, days=days)
         cfg = FleetReplacementConfig(soc_buffer_frac=0.25, soc_mode="continuous")
         state = build_fleet_state(template, template_path, "synthetic", cfg, 5)
-        direct = compute_electrification_scores(tmp_path / "timeseries" / "bev_log.csv", 3, 75_000, 10_000, 0.05,
-                                                soc_mode="continuous", battery_capacity_wh=100_000)
+        direct = compute_electrification_scores(
+            tmp_path / "timeseries" / "bev_log.csv",
+            3,
+            75_000,
+            10_000,
+            0.05,
+            soc_mode="continuous",
+            battery_capacity_wh=100_000,
+        )
         assert [vars(s) for s in state.scores.values()] == [vars(s) for s in direct]
 
     def test_build_fleet_state_optimizer_path(self, tmp_path):
@@ -404,11 +429,18 @@ class TestConfigSwitch:
         template = _template()
         template_path = tmp_path / "scenarios" / "t.csv"
         _write_log(tmp_path / "timeseries" / "bev_log.csv", [{"consumption": cons}])
-        legacy = build_fleet_state(template, template_path, "synthetic",
-                                   FleetReplacementConfig(soc_buffer_frac=0.25, soc_mode="continuous"), 5)
-        new = build_fleet_state(template, template_path, "synthetic",
-                                FleetReplacementConfig(soc_buffer_frac=0.25, soc_mode="continuous",
-                                                       c2_view="optimizer", c2_backup="strict"), 5)
+        legacy = build_fleet_state(
+            template, template_path, "synthetic", FleetReplacementConfig(soc_buffer_frac=0.25, soc_mode="continuous"), 5
+        )
+        new = build_fleet_state(
+            template,
+            template_path,
+            "synthetic",
+            FleetReplacementConfig(
+                soc_buffer_frac=0.25, soc_mode="continuous", c2_view="optimizer", c2_backup="strict"
+            ),
+            5,
+        )
         assert legacy.electrifiable_count == 1
         assert new.electrifiable_count == 0
 
@@ -422,8 +454,9 @@ class TestConfigSwitch:
         with pytest.raises(ValueError, match="effective_template"):
             build_fleet_state(_template(), template_path, "synthetic", cfg, 5, charging_infrastructure=infra)
         # with the infrastructure's depot power in the template it runs
-        state = build_fleet_state(_template(pwr_chg_max=1_000_000), template_path, "synthetic", cfg, 5,
-                                  charging_infrastructure=infra)
+        state = build_fleet_state(
+            _template(pwr_chg_max=1_000_000), template_path, "synthetic", cfg, 5, charging_infrastructure=infra
+        )
         assert state.electrifiable_count == 1
 
 
@@ -431,9 +464,11 @@ class TestConfigSwitch:
 # The key claim, solver-backed: C2's verdict equals REVOL-E-TION's feasibility
 # ---------------------------------------------------------------------------
 
+
 def _gurobi_available():
     try:
         import gurobipy
+
         gurobipy.Model().dispose()
         return True
     except Exception:
@@ -446,25 +481,58 @@ def _revoletion_one_truck_scenario(path, template):
 
     df = build_minimal_scenario(include_gen=False, grid_size_g2s_preexisting=1e6)
     col = "test"
-    sc = {k: v for _, k, v in template[template["block"] == "scenario"][["block", "key", "synthetic"]].itertuples(index=False)}
+    sc = {
+        k: v
+        for _, k, v in template[template["block"] == "scenario"][["block", "key", "synthetic"]].itertuples(index=False)
+    }
     for key in ("starttime", "timestep", "sim_duration", "strategy", "latitude", "longitude"):
         df.loc[(df["block"] == "scenario") & (df["key"] == key), col] = sc[key]
     df.loc[(df["block"] == "scenario") & (df["key"] == "prj_duration"), col] = 1
     df.loc[(df["block"] == "scenario") & (df["key"] == "blocks"), col] = (
-        "{'dem': 'FixedDemand', 'grid': 'GridConnection', 'vehicles': 'Fleet'}")
+        "{'dem': 'FixedDemand', 'grid': 'GridConnection', 'vehicles': 'Fleet'}"
+    )
     veh = dict(template[template["block"] == "vehicles"][["key", "synthetic"]].itertuples(index=False))
-    veh.update({"subfleets": "['bev']", "filename_mapper": "mapper_timeframe", "pwr_lim_f2s": "None",
-                "opex_spec_f2s": 0, "opex_spec_s2f": 0})
+    veh.update(
+        {
+            "subfleets": "['bev']",
+            "filename_mapper": "mapper_timeframe",
+            "pwr_lim_f2s": "None",
+            "opex_spec_f2s": 0,
+            "opex_spec_s2f": 0,
+        }
+    )
     bev = dict(template[template["block"] == "bev"][["key", "synthetic"]].itertuples(index=False))
-    bev.update({
-        "type_unit": "ev", "size_storage_max": "None", "invest_storage": False,
-        "capex_storage_preexisting": False, "capex_fix_glider": 0, "capex_glider_preexisting": False,
-        "capex_fix_charger": 0, "capex_charger_preexisting": False, "ccr": 1, "mntex_spec": 0,
-        "mntex_fix_glider": 0, "opex_spec": 0, "opex_spec_dist": 0, "crev_spec_time": 0, "crev_spec_dist": 0,
-        "opex_spec_ext_ac": 0.0004, "opex_spec_ext_dc": 0.0005, "capex_spec": 0, "rex": "None",
-        "forecast_hours": "None", "aging": False, "chemistry": "lfp", "temp_battery": 25,
-        "soc_target": 0.9, "soc_return": 0.15, "dsoc_buffer": 0.05, "pwr_dis_max": 0,
-    })
+    bev.update(
+        {
+            "type_unit": "ev",
+            "size_storage_max": "None",
+            "invest_storage": False,
+            "capex_storage_preexisting": False,
+            "capex_fix_glider": 0,
+            "capex_glider_preexisting": False,
+            "capex_fix_charger": 0,
+            "capex_charger_preexisting": False,
+            "ccr": 1,
+            "mntex_spec": 0,
+            "mntex_fix_glider": 0,
+            "opex_spec": 0,
+            "opex_spec_dist": 0,
+            "crev_spec_time": 0,
+            "crev_spec_dist": 0,
+            "opex_spec_ext_ac": 0.0004,
+            "opex_spec_ext_dc": 0.0005,
+            "capex_spec": 0,
+            "rex": "None",
+            "forecast_hours": "None",
+            "aging": False,
+            "chemistry": "lfp",
+            "temp_battery": 25,
+            "soc_target": 0.9,
+            "soc_return": 0.15,
+            "dsoc_buffer": 0.05,
+            "pwr_dis_max": 0,
+        }
+    )
     rows = [("vehicles", k, v) for k, v in veh.items()] + [("bev", k, v) for k, v in bev.items()]
     df = pd.concat([df, pd.DataFrame(rows, columns=["block", "key", col])], ignore_index=True)
     df.to_csv(path, index=False)
@@ -482,11 +550,21 @@ class TestC2AgreesWithRevoletionFeasibility:
         # 68.5 kWh -> 76.1 kWh in the cell
         "trip_just_outside": ({"consumption": _trip(48, 8, 1, 68_500)}, False),
         # 2 x 50 kWh with a public DC hour between (50 kW billed -> 45 kWh in the cell)
-        "dc_rescues": ({"consumption": _trip(48, 8, 1, 50_000) + _trip(48, 10, 1, 50_000),
-                        "atbase": ~np.isin(np.arange(48), [8, 9, 10]),
-                        "atdc": np.isin(np.arange(48), [9])}, True),
-        "no_dc_fails": ({"consumption": _trip(48, 8, 1, 50_000) + _trip(48, 10, 1, 50_000),
-                         "atbase": ~np.isin(np.arange(48), [8, 9, 10])}, False),
+        "dc_rescues": (
+            {
+                "consumption": _trip(48, 8, 1, 50_000) + _trip(48, 10, 1, 50_000),
+                "atbase": ~np.isin(np.arange(48), [8, 9, 10]),
+                "atdc": np.isin(np.arange(48), [9]),
+            },
+            True,
+        ),
+        "no_dc_fails": (
+            {
+                "consumption": _trip(48, 8, 1, 50_000) + _trip(48, 10, 1, 50_000),
+                "atbase": ~np.isin(np.arange(48), [8, 9, 10]),
+            },
+            False,
+        ),
     }
 
     @pytest.mark.parametrize("case", sorted(CASES))
@@ -497,7 +575,7 @@ class TestC2AgreesWithRevoletionFeasibility:
         template = _set(_template(), "scenario", "sim_duration", 2)
         log = _write_log(tmp_path / "timeseries" / "bev_log.csv", [spec], days=2)
         physics = OptimizerVehiclePhysics.from_template(template, "synthetic")
-        s, = compute_electrification_scores_optimizer_view(log, 1, physics, 0.05, backup="strict")
+        (s,) = compute_electrification_scores_optimizer_view(log, 1, physics, 0.05, backup="strict")
         c2_feasible = s.backup_failed_days == 0
         assert c2_feasible == expected_feasible
 

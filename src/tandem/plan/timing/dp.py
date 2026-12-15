@@ -37,6 +37,11 @@ same order. `outputs` is what the stage hands to the next one (stage_eval.inheri
 
 @dataclass
 class DPResult:
+    """Result of the backward recursion: optimal value and path, value function and successor per stage.
+
+    `infeasible_states` counts per stage the states without a finite stage cost.
+    """
+
     value: float
     path: Tuple[State, ...]
     value_function: List[Dict[State, float]]
@@ -44,9 +49,13 @@ class DPResult:
     infeasible_states: List[int] = field(default_factory=list)
 
     def to_dict(self) -> Dict:
-        return {"value": self.value, "path": [list(n) for n in self.path],
-                "infeasible_states": list(self.infeasible_states),
-                "states_per_stage": [len(v) for v in self.value_function]}
+        """Compact JSON-ready summary: value, path, infeasible state counts and number of states per stage."""
+        return {
+            "value": self.value,
+            "path": [list(n) for n in self.path],
+            "infeasible_states": list(self.infeasible_states),
+            "states_per_stage": [len(v) for v in self.value_function],
+        }
 
 
 def _check_costs(space: DecisionSpace, costs: StageCosts) -> None:
@@ -90,24 +99,27 @@ def backward_dp(space: DecisionSpace, costs: StageCosts) -> DPResult:
     path = [start]
     for t in range(last):
         path.append(succ[t][path[-1]])
-    infeasible = [sum(1 for n in space.iter_states(t) if not float(costs[t][n]) < math.inf)
-                  for t in range(space.num_stages)]
-    return DPResult(value=best, path=tuple(path), value_function=value, successor=succ,
-                    infeasible_states=infeasible)
+    infeasible = [
+        sum(1 for n in space.iter_states(t) if not float(costs[t][n]) < math.inf) for t in range(space.num_stages)
+    ]
+    return DPResult(value=best, path=tuple(path), value_function=value, successor=succ, infeasible_states=infeasible)
 
 
 def path_cost(costs: StageCosts, path: Sequence[State]) -> float:
+    """Sum of the stage costs `costs[t][state]` along `path`."""
     return float(sum(costs[t][tuple(n)] for t, n in enumerate(path)))
 
 
 def iter_paths(space: DecisionSpace):
     """Every admissible full path, depth first in lexicographic order. For tests and tiny spaces."""
+
     def rec(t, prev, acc):
         if t == space.num_stages:
             yield tuple(acc)
             return
-        for n in (space.iter_states(0) if t == 0 else space.iter_actions(t, prev)):
+        for n in space.iter_states(0) if t == 0 else space.iter_actions(t, prev):
             yield from rec(t + 1, n, acc + [n])
+
     yield from rec(0, None, [])
 
 
@@ -129,8 +141,9 @@ def brute_force(space: DecisionSpace, costs: StageCosts, return_all: bool = Fals
 # --- evaluation of all states ---------------------------------------------------------------
 
 
-def evaluate_states(space: DecisionSpace, evaluate_batch: BatchEvaluator,
-                    inheritance_by_stage: Sequence[Optional[Mapping]]):
+def evaluate_states(
+    space: DecisionSpace, evaluate_batch: BatchEvaluator, inheritance_by_stage: Sequence[Optional[Mapping]]
+):
     """Cost and outputs of every admissible state, each with the fixed inheritance of its stage
     (D87 (6) a). One batch for all stages, the stage LPs are independent of each other once the
     inheritance is fixed, so the evaluator may solve them in parallel.
@@ -158,36 +171,52 @@ def recompute_path(dp: DPResult, chain: Callable[[Tuple[State, ...]], Sequence[f
     if len(by_stage) != len(dp.path):
         raise ValueError(f"chain returned {len(by_stage)} stage costs for {len(dp.path)} stages")
     total = float(sum(by_stage))
-    return {"path": [list(n) for n in dp.path], "dp_value": dp.value, "recomputed_value": total,
-            "cost_by_stage": by_stage, "gap": total - dp.value,
-            "gap_pct": (100.0 * (total - dp.value) / abs(dp.value)) if dp.value else None}
+    return {
+        "path": [list(n) for n in dp.path],
+        "dp_value": dp.value,
+        "recomputed_value": total,
+        "cost_by_stage": by_stage,
+        "gap": total - dp.value,
+        "gap_pct": (100.0 * (total - dp.value) / abs(dp.value)) if dp.value else None,
+    }
 
 
 # --- Markov check, D87 (6) ------------------------------------------------------------------
 
 
-def markov_spread(cost_by_predecessor: Mapping[Hashable, float], reference_cost: float,
-                  threshold_eur: float, threshold_pct: float) -> Dict:
+def markov_spread(
+    cost_by_predecessor: Mapping[Hashable, float], reference_cost: float, threshold_eur: float, threshold_pct: float
+) -> Dict:
     """Spread of one state's stage cost over the inheritance of its predecessors, in EUR and in
     percent of the stage cost the DP used (fixed inheritance, the D8 convention of a percentage of
     the own cost). Verdict by the D8 staffel as in D65 (order_check.d8_verdict)."""
     from ..order_check import d8_verdict
 
     finite = [float(c) for c in cost_by_predecessor.values() if c is not None and float(c) < math.inf]
-    out = {"n_solved": len(finite), "n_failed": len(cost_by_predecessor) - len(finite),
-           "spread_eur": None, "spread_pct": None, "max_abs_deviation_eur": None, "verdict": "not evaluable"}
+    out = {
+        "n_solved": len(finite),
+        "n_failed": len(cost_by_predecessor) - len(finite),
+        "spread_eur": None,
+        "spread_pct": None,
+        "max_abs_deviation_eur": None,
+        "verdict": "not evaluable",
+    }
     if not finite or reference_cost is None or not float(reference_cost) < math.inf:
         return out
     spread = max(finite) - min(finite)
     pct = 100.0 * spread / abs(reference_cost) if reference_cost else math.inf
-    out.update(spread_eur=spread, spread_pct=pct,
-               max_abs_deviation_eur=max(abs(c - reference_cost) for c in finite),
-               verdict=d8_verdict(pct, spread, threshold_pct, threshold_eur))
+    out.update(
+        spread_eur=spread,
+        spread_pct=pct,
+        max_abs_deviation_eur=max(abs(c - reference_cost) for c in finite),
+        verdict=d8_verdict(pct, spread, threshold_pct, threshold_eur),
+    )
     return out
 
 
-def markov_sample(space: DecisionSpace, policy: Sequence[State], extra_per_stage: int, seed: int
-                  ) -> Dict[int, List[State]]:
+def markov_sample(
+    space: DecisionSpace, policy: Sequence[State], extra_per_stage: int, seed: int
+) -> Dict[int, List[State]]:
     """States to check per stage t >= 1: the policy state plus up to `extra_per_stage` further
     states drawn with `seed` among those with more than one predecessor (a state with a single
     predecessor has no spread)."""
@@ -206,10 +235,19 @@ def _predecessors(space: DecisionSpace, t: int, n: State) -> List[State]:
     return [p for p in space.iter_states(t - 1) if all(a <= b for a, b in zip(p, n))]
 
 
-def markov_check(space: DecisionSpace, costs: StageCosts, outputs: Sequence[Mapping[State, Mapping]],
-                 sample: Mapping[int, Sequence[State]], evaluate_batch: BatchEvaluator, *,
-                 threshold_eur: float, threshold_pct: float, max_predecessors: Optional[int] = None,
-                 seed: int = 0, policy: Optional[Sequence[State]] = None) -> Dict:
+def markov_check(
+    space: DecisionSpace,
+    costs: StageCosts,
+    outputs: Sequence[Mapping[State, Mapping]],
+    sample: Mapping[int, Sequence[State]],
+    evaluate_batch: BatchEvaluator,
+    *,
+    threshold_eur: float,
+    threshold_pct: float,
+    max_predecessors: Optional[int] = None,
+    seed: int = 0,
+    policy: Optional[Sequence[State]] = None,
+) -> Dict:
     """D87 (6): for every sampled state n of stage t, solve stage t again with the inheritance of
     each admissible predecessor p of stage t - 1 (the outputs of p's own per-state LP) and measure
     the spread of the stage cost. Below the D8 staffel for every state, the per-state evaluation
@@ -239,11 +277,18 @@ def markov_check(space: DecisionSpace, costs: StageCosts, outputs: Sequence[Mapp
     states = []
     for t, n, preds, total in plan:
         by_pred = {p: next(it)[0] for p in preds}
-        entry = markov_spread({p: (math.inf if c is None else c) for p, c in by_pred.items()},
-                              costs[t][n], threshold_eur, threshold_pct)
-        entry.update(stage=t, state=list(n), dp_cost=costs[t][n], n_predecessors=len(preds),
-                     n_predecessors_total=total, predecessors=[list(p) for p in preds],
-                     cost_by_predecessor=[by_pred[p] for p in preds])
+        entry = markov_spread(
+            {p: (math.inf if c is None else c) for p, c in by_pred.items()}, costs[t][n], threshold_eur, threshold_pct
+        )
+        entry.update(
+            stage=t,
+            state=list(n),
+            dp_cost=costs[t][n],
+            n_predecessors=len(preds),
+            n_predecessors_total=total,
+            predecessors=[list(p) for p in preds],
+            cost_by_predecessor=[by_pred[p] for p in preds],
+        )
         states.append(entry)
     verdicts = [e["verdict"] for e in states]
     if not states or any(v == "not evaluable" for v in verdicts):
@@ -252,5 +297,11 @@ def markov_check(space: DecisionSpace, costs: StageCosts, outputs: Sequence[Mapp
         verdict = "below both thresholds"
     else:
         verdict = "above a threshold"
-    return {"verdict": verdict, "threshold_eur": threshold_eur, "threshold_pct": threshold_pct,
-            "states_checked": len(states), "lp_count": len(requests), "states": states}
+    return {
+        "verdict": verdict,
+        "threshold_eur": threshold_eur,
+        "threshold_pct": threshold_pct,
+        "states_checked": len(states),
+        "lp_count": len(requests),
+        "states": states,
+    }

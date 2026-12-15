@@ -4,6 +4,7 @@ These tests validate module behavior in isolation using synthetic data,
 without invoking the solver or REVOL-E-TION subprocess. Each test verifies
 the core transformation logic that must hold regardless of solver changes.
 """
+
 import pytest
 from pathlib import Path
 import pandas as pd
@@ -15,6 +16,7 @@ class TestConfigLoader:
     def test_config_loader_imports(self):
         """Verify config_loader module exists and has dataclasses."""
         from tandem.plan.config_loader import MultiStageConfig, TechCostConfig, BlockConfig
+
         assert MultiStageConfig is not None
         assert TechCostConfig is not None
         assert BlockConfig is not None
@@ -40,6 +42,7 @@ class TestScenarioBuilder:
     def test_scenario_builder_imports(self):
         """Verify scenario_builder module exists and has ScenarioBuilder class."""
         from tandem.plan.scenario_builder import ScenarioBuilder
+
         assert ScenarioBuilder is not None
 
     def test_scenario_builder_can_be_instantiated(self, tmp_path):
@@ -71,11 +74,13 @@ class TestScenarioBuilder:
 
         # Create minimal template CSV
         template_file = tmp_path / "template.csv"
-        pd.DataFrame({
-            "block": ["pv"],
-            "key": ["size_existing"],
-            "value": [0.0],
-        }).to_csv(template_file, index=False)
+        pd.DataFrame(
+            {
+                "block": ["pv"],
+                "key": ["size_existing"],
+                "value": [0.0],
+            }
+        ).to_csv(template_file, index=False)
 
         # Should instantiate without error
         builder = ScenarioBuilder(template_file, config)
@@ -88,6 +93,7 @@ class TestResultsParser:
     def test_results_parser_imports(self):
         """Verify results_parser module exists and has result dataclasses."""
         from tandem.plan.results_parser import InvestmentResult, StageMetrics
+
         assert InvestmentResult is not None
         assert StageMetrics is not None
 
@@ -130,9 +136,7 @@ class TestResultsParser:
             capex_prj=500000.0,
             opex_prj=100000.0,
             lcoe_total=0.1,
-            investments=[
-                InvestmentResult("pv", 100.0, 50.0, 150.0, 50000.0)
-            ],
+            investments=[InvestmentResult("pv", 100.0, 50.0, 150.0, 50000.0)],
             grid_import_sim_kwh=10000.0,
             grid_export_sim_kwh=2000.0,
             pv_generation_sim_kwh=15000.0,
@@ -157,6 +161,7 @@ class TestSequentialOptimizer:
     def test_sequential_optimizer_exists(self):
         """Verify sequential_optimizer module exists."""
         from tandem.plan import sequential_optimizer
+
         assert sequential_optimizer is not None
 
 
@@ -183,27 +188,30 @@ class TestCheckpointResume:
 
     def test_no_checkpoint_returns_none(self, tmp_path):
         from tandem.plan.sequential_optimizer import find_stage_checkpoint
+
         assert find_stage_checkpoint(tmp_path, 2025) is None
 
     def test_successful_checkpoint_is_found(self, tmp_path):
         from tandem.plan.sequential_optimizer import find_stage_checkpoint
+
         result_dir = _make_stage_result_dir(tmp_path, "260101_000000_scenario_stage_2025", "successful")
         assert find_stage_checkpoint(tmp_path, 2025) == result_dir
 
     def test_failed_checkpoint_is_not_used(self, tmp_path):
         from tandem.plan.sequential_optimizer import find_stage_checkpoint
+
         _make_stage_result_dir(tmp_path, "260101_000000_scenario_stage_2025", "infeasible")
         assert find_stage_checkpoint(tmp_path, 2025) is None
 
     def test_missing_summary_is_not_used(self, tmp_path):
         from tandem.plan.sequential_optimizer import find_stage_checkpoint
-        _make_stage_result_dir(
-            tmp_path, "260101_000000_scenario_stage_2025", "successful", with_summary=False
-        )
+
+        _make_stage_result_dir(tmp_path, "260101_000000_scenario_stage_2025", "successful", with_summary=False)
         assert find_stage_checkpoint(tmp_path, 2025) is None
 
     def test_other_year_is_not_matched(self, tmp_path):
         from tandem.plan.sequential_optimizer import find_stage_checkpoint
+
         _make_stage_result_dir(tmp_path, "260101_000000_scenario_stage_2030", "successful")
         assert find_stage_checkpoint(tmp_path, 2025) is None
 

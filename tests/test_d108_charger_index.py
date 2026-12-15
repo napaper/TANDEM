@@ -5,6 +5,7 @@ Basma et al. 2021): 2030 48,888 / 55,119, 2040 43,351.5 / 55,119, 2050 41,268 / 
 table years are configured, 2035 and 2045 are linear between them (interpolate_path).
 Evidence: docs/parameters_matrix.csv (1).
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -24,23 +25,34 @@ TABLE_47_MEAN = {2025: 55_119.0, 2030: 48_888.0, 2040: 43_351.5, 2050: 41_268.0}
 INDEX = {y: v / TABLE_47_MEAN[2025] for y, v in TABLE_47_MEAN.items()}
 
 TEMPLATE_ROWS = [
-    ("scenario", "prj_duration", "25"), ("scenario", "wacc", "0.05"),
-    ("scenario", "invest_max", ""), ("scenario", "co2_max", "None"),
-    ("pv", "capex_spec", "0.9"), ("pv", "size_block_preexisting", "0"),
-    ("ess", "capex_spec", "0.432"), ("ess", "size_storage_preexisting", "0"),
-    ("ess", "crate_chg", "0.5"), ("ess", "crate_dis", "0.5"),
-    ("grid", "capex_spec", "0"), ("grid", "co2_spec_g2s", "0.35"),
-    ("grid", "opex_spec_peak", "0.18279"), ("grid", "peak_period", "year"),
+    ("scenario", "prj_duration", "25"),
+    ("scenario", "wacc", "0.05"),
+    ("scenario", "invest_max", ""),
+    ("scenario", "co2_max", "None"),
+    ("pv", "capex_spec", "0.9"),
+    ("pv", "size_block_preexisting", "0"),
+    ("ess", "capex_spec", "0.432"),
+    ("ess", "size_storage_preexisting", "0"),
+    ("ess", "crate_chg", "0.5"),
+    ("ess", "crate_dis", "0.5"),
+    ("grid", "capex_spec", "0"),
+    ("grid", "co2_spec_g2s", "0.35"),
+    ("grid", "opex_spec_peak", "0.18279"),
+    ("grid", "peak_period", "year"),
     ("public", "opex_spec_g2s", "0.000134"),
     ("dem", "consumption_yrl", "1000000"),
     ("vehicles", "filename", "timeseries/bev_log"),
-    ("bev", "num", "2"), ("bev", "size_storage_preexisting", "572000"),
-    ("bev", "ls", "8"), ("bev", "capex_spec", "0.3043"),
+    ("bev", "num", "2"),
+    ("bev", "size_storage_preexisting", "572000"),
+    ("bev", "ls", "8"),
+    ("bev", "capex_spec", "0.3043"),
     ("bev", "capex_fix_glider", "138661"),
     ("bev", "opex_spec_ext_dc", "0.0005"),  # D125: scenario_paths writes this row, strict on a missing row
-    ("bev", "pwr_chg_max", "50000"), ("bev", "capex_fix_charger", "25549"),
+    ("bev", "pwr_chg_max", "50000"),
+    ("bev", "capex_fix_charger", "25549"),
     ("bev", "mntex_fix_glider", "511"),
-    ("bev", "opex_spec_dist", "0.13"), ("pv", "size_block_max", "None"),
+    ("bev", "opex_spec_dist", "0.13"),
+    ("pv", "size_block_max", "None"),
     ("pv_feedin", "opex_spec_s2g", "-0.00006"),
 ]
 
@@ -70,11 +82,18 @@ def test_base_config_carries_the_table_47_index_at_the_table_years_only():
         assert value == pytest.approx(INDEX[year], abs=5e-5), year
 
 
-@pytest.mark.parametrize("year,expected", [
-    (2025, 1.0), (2030, INDEX[2030]), (2040, INDEX[2040]), (2050, INDEX[2050]),
-    (2035, (INDEX[2030] + INDEX[2040]) / 2), (2045, (INDEX[2040] + INDEX[2050]) / 2),
-    (2031, INDEX[2030] + 0.1 * (INDEX[2040] - INDEX[2030])),
-])
+@pytest.mark.parametrize(
+    "year,expected",
+    [
+        (2025, 1.0),
+        (2030, INDEX[2030]),
+        (2040, INDEX[2040]),
+        (2050, INDEX[2050]),
+        (2035, (INDEX[2030] + INDEX[2040]) / 2),
+        (2045, (INDEX[2040] + INDEX[2050]) / 2),
+        (2031, INDEX[2030] + 0.1 * (INDEX[2040] - INDEX[2030])),
+    ],
+)
 def test_factor_follows_the_index_and_is_linear_between_table_years(tmp_path, year, expected):
     traj = _config(tmp_path).charger_cost_trajectory
     assert traj.factor(year) == pytest.approx(expected, abs=5e-5)
@@ -102,9 +121,10 @@ def test_index_form_refuses_years_outside_the_path():
 
 def test_rate_form_still_works_bit_for_bit():
     traj = ChargerCostTrajectory.from_dict(
-        {"base_year": 2025, "annual_decline_rate": 0.032, "decline_until_year": 2030})
-    assert traj.factor(2030) == pytest.approx(0.968 ** 5)
-    assert traj.factor(2050) == pytest.approx(0.968 ** 5)
+        {"base_year": 2025, "annual_decline_rate": 0.032, "decline_until_year": 2030}
+    )
+    assert traj.factor(2030) == pytest.approx(0.968**5)
+    assert traj.factor(2050) == pytest.approx(0.968**5)
 
 
 @pytest.mark.parametrize("year", [2030, 2040, 2050])

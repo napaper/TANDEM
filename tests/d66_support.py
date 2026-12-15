@@ -33,11 +33,22 @@ def depot_trucks(depot: str):
     data = load_fixture()["depots"][depot]
     ids = [t["id"] for t in data["trucks"]]
     ages = assign_start_ages(ids, VehicleStartAgeConfig.from_dict(cfg["vehicle_start_age"]))
-    due = first_replacement_stages(ages, max_age_years=float(cfg["fleet_replacement"]["icet_max_age_years"]),
-                                   stage_duration_years=float(cfg["stages"]["duration_years"]))
-    return [Truck(vehicle_id=t["id"], electrification_class=t["class"], in_scope=bool(t["in_scope"]),
-                  annual_km=float(t["annual_km"]), start_age_years=ages[t["id"]], due_stage=due[t["id"]])
-            for t in data["trucks"]]
+    due = first_replacement_stages(
+        ages,
+        max_age_years=float(cfg["fleet_replacement"]["icet_max_age_years"]),
+        stage_duration_years=float(cfg["stages"]["duration_years"]),
+    )
+    return [
+        Truck(
+            vehicle_id=t["id"],
+            electrification_class=t["class"],
+            in_scope=bool(t["in_scope"]),
+            annual_km=float(t["annual_km"]),
+            start_age_years=ages[t["id"]],
+            due_stage=due[t["id"]],
+        )
+        for t in data["trucks"]
+    ]
 
 
 def num_stages() -> int:

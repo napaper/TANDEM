@@ -3,6 +3,7 @@
 Thin wrapper around ``scripts/run_variant.py`` (the run launcher with provenance checks), so both entry points
 behave identically. A variant is a named stack of configs, ``tandem plan --list`` shows them.
 """
+
 from __future__ import annotations
 
 import runpy
@@ -12,6 +13,7 @@ from tandem.cli import ROOT
 
 
 def run(args) -> int:
+    """Run scripts/run_variant.py in-process with the arguments of ``tandem plan`` and return its exit code."""
     argv = ["run_variant.py"]
     if args.list:
         argv.append("--list")
@@ -45,14 +47,21 @@ def exit_code(exc: SystemExit) -> int:
 
 
 def register(sub) -> None:
-    p = sub.add_parser("plan", help="5 Plan: linked stage LPs of the depot energy system along the rule-based "
-                                    "replacement of the fleet, one variant into runs/<variant>/ (switching-year "
-                                    "program: python -m tandem.plan.timing.hybrid_run)",
-                       description=__doc__)
+    """Add the ``plan`` subcommand and its arguments to the subparsers `sub`."""
+    p = sub.add_parser(
+        "plan",
+        help="5 Plan: linked stage LPs of the depot energy system along the rule-based "
+        "replacement of the fleet, one variant into runs/<variant>/ (switching-year "
+        "program: python -m tandem.plan.timing.hybrid_run)",
+        description=__doc__,
+    )
     g = p.add_mutually_exclusive_group(required=True)
     g.add_argument("--variant", help="variant name, e.g. example_base")
     g.add_argument("--list", action="store_true", help="list all variants")
     p.add_argument("--no-open", action="store_true", help="do not open the dashboard in a browser")
-    p.add_argument("--allow-untagged", action="store_true",
-                   help="allow a run from a commit without a version tag (illustrative runs only)")
+    p.add_argument(
+        "--allow-untagged",
+        action="store_true",
+        help="allow a run from a commit without a version tag (illustrative runs only)",
+    )
     p.set_defaults(func=run)

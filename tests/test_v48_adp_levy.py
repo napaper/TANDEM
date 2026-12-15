@@ -4,6 +4,7 @@ The stage LP books the levy with the toll (toll_terms_by_vehicle). D_k is the st
 so a levy missing in the closed form sat in D_k and the decoupled comparison lost it. With the levy in the closed form
 it leaves D_k. The German chain has no levy and must stay bit for bit.
 """
+
 import dataclasses
 
 from tandem.plan.config_loader import discount_factor
@@ -14,10 +15,13 @@ from tests.test_d97_hybrid import YEARS, _params
 
 
 def _with_levy(diesel=697.0, bet=0.0):
-    return dataclasses.replace(_params(toll=True), toll_diesel_eur_per_km={y: 0.0 for y in YEARS},
-                               toll_bet_eur_per_km={y: 0.0 for y in YEARS},
-                               levy_diesel_eur_per_year={y: diesel for y in YEARS},
-                               levy_bet_eur_per_year={y: bet for y in YEARS})
+    return dataclasses.replace(
+        _params(toll=True),
+        toll_diesel_eur_per_km={y: 0.0 for y in YEARS},
+        toll_bet_eur_per_km={y: 0.0 for y in YEARS},
+        levy_diesel_eur_per_year={y: diesel for y in YEARS},
+        levy_bet_eur_per_year={y: bet for y in YEARS},
+    )
 
 
 def test_levy_adds_the_annuity_of_the_annual_charge_to_the_diesel_truck():
@@ -41,7 +45,13 @@ def test_german_chain_without_levy_unchanged():
     assert p.levy_diesel_eur_per_year is None and p.levy_bet_eur_per_year is None
     for pt in (ICET, BET):
         a = truck_period_cost(p, 40_000.0, 0.6, pt, Period(2035, 5, 2))
-        b = truck_period_cost(dataclasses.replace(p, levy_diesel_eur_per_year={y: 0.0 for y in YEARS},
-                                                  levy_bet_eur_per_year={y: 0.0 for y in YEARS}),
-                              40_000.0, 0.6, pt, Period(2035, 5, 2))
+        b = truck_period_cost(
+            dataclasses.replace(
+                p, levy_diesel_eur_per_year={y: 0.0 for y in YEARS}, levy_bet_eur_per_year={y: 0.0 for y in YEARS}
+            ),
+            40_000.0,
+            0.6,
+            pt,
+            Period(2035, 5, 2),
+        )
         assert a == b

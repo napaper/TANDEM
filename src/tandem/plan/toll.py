@@ -39,6 +39,7 @@ map (written by the builder or scripts/write_vehicle_map.py). It is the only way
 a share: a missing map, a forwarder other than the config's, or a truck without a share raises.
 The one exception is toll.missing_truck 'depot_mean', set explicitly in a config.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -68,12 +69,18 @@ __all__ = [
 VEHICLE_MAP_SUFFIX = "_vehicle_map.csv"
 """Same suffix as tandem.prepare.bev_log_builder.VEHICLE_MAP_SUFFIX (pinned by a test)."""
 
-TOLL_VEHICLE_FIELDS = ("tolled_share", "toll_diesel_eur", "toll_diesel_discounted_eur", "toll_bet_eur",
-                       "toll_bet_discounted_eur")
+TOLL_VEHICLE_FIELDS = (
+    "tolled_share",
+    "toll_diesel_eur",
+    "toll_diesel_discounted_eur",
+    "toll_bet_eur",
+    "toll_bet_discounted_eur",
+)
 """Per-vehicle record fields (D58). EUR real, positive = cost."""
 
 
 def vehicle_map_path(log_path: Path) -> Path:
+    """Path of the vehicle map sidecar next to the given log file."""
     log_path = Path(log_path)
     return log_path.with_name(log_path.stem + VEHICLE_MAP_SUFFIX)
 
@@ -85,7 +92,8 @@ def read_vehicle_map(log_path: Path) -> pd.DataFrame:
         raise FileNotFoundError(
             f"No vehicle map {path} for the log {Path(log_path).name}. The toll share is keyed by the local "
             "vehicle_id, the model id needs this map. Write it with scripts/write_vehicle_map.py --log "
-            f"{Path(log_path).as_posix()} (D31).")
+            f"{Path(log_path).as_posix()} (D31)."
+        )
     df = pd.read_csv(path, dtype={"model_id": str, "freight_forwarder": str})
     missing = {"model_id", "vehicle_id", "freight_forwarder"} - set(df.columns)
     if missing:
@@ -100,7 +108,7 @@ class TollShares:
     """Tolled share per model truck and where each value came from."""
 
     share_by_vehicle: Dict[str, float]
-    source_by_vehicle: Dict[str, str]          # 'measured' or 'depot_mean'
+    source_by_vehicle: Dict[str, str]  # 'measured' or 'depot_mean'
     local_id_by_vehicle: Dict[str, object]
     file: str
     file_sha256: str
@@ -113,11 +121,15 @@ class TollShares:
         """Run-level record for multi_stage_results.json and RUN.md, aggregates and ids only."""
         shares = list(self.share_by_vehicle.values())
         return {
-            "file": self.file, "file_sha256": self.file_sha256, "column": self.column,
-            "forwarder": self.forwarder, "trucks": len(shares),
+            "file": self.file,
+            "file_sha256": self.file_sha256,
+            "column": self.column,
+            "forwarder": self.forwarder,
+            "trucks": len(shares),
             "trucks_depot_mean": sorted(v for v, s in self.source_by_vehicle.items() if s == "depot_mean"),
             "share_mean": sum(shares) / len(shares) if shares else None,
-            "share_min": min(shares) if shares else None, "share_max": max(shares) if shares else None,
+            "share_min": min(shares) if shares else None,
+            "share_max": max(shares) if shares else None,
             "depot_mean_of_file": self.depot_mean,
         }
 
@@ -126,8 +138,9 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def load_tolled_shares(toll: TollConfig, model_ids: Sequence[str], log_path: Path,
-                       root: Optional[Path] = None) -> TollShares:
+def load_tolled_shares(
+    toll: TollConfig, model_ids: Sequence[str], log_path: Path, root: Optional[Path] = None
+) -> TollShares:
     """Tolled share of every model truck in `model_ids`, through the vehicle map of `log_path`.
 
     Raises when the map is missing, its forwarder differs from toll.forwarder, a model id is not
@@ -142,9 +155,16 @@ def load_tolled_shares(toll: TollConfig, model_ids: Sequence[str], log_path: Pat
     if not toll.reads_shares:
         # no distance toll in this country (unsourced() refuses a per-km rate other than 0): share 0
         return TollShares(
-            share_by_vehicle={m: 0.0 for m in model_ids}, source_by_vehicle={m: "no_distance_toll" for m in model_ids},
-            local_id_by_vehicle={}, file=None, file_sha256=None, column=None, forwarder=None, depot_mean=0.0,
-            n_tracks_by_vehicle={m: None for m in model_ids})
+            share_by_vehicle={m: 0.0 for m in model_ids},
+            source_by_vehicle={m: "no_distance_toll" for m in model_ids},
+            local_id_by_vehicle={},
+            file=None,
+            file_sha256=None,
+            column=None,
+            forwarder=None,
+            depot_mean=0.0,
+            n_tracks_by_vehicle={m: None for m in model_ids},
+        )
     root = Path.cwd() if root is None else Path(root)
     share_path = Path(toll.tolled_share_file)
     if not share_path.is_absolute():
@@ -155,8 +175,10 @@ def load_tolled_shares(toll: TollConfig, model_ids: Sequence[str], log_path: Pat
     vmap = read_vehicle_map(log_path)
     forwarders = set(vmap["freight_forwarder"].astype(str))
     if forwarders != {str(toll.forwarder)}:
-        raise ValueError(f"vehicle map of {Path(log_path).name} is for forwarder {sorted(forwarders)}, the "
-                         f"config says toll.forwarder {toll.forwarder!r}")
+        raise ValueError(
+            f"vehicle map of {Path(log_path).name} is for forwarder {sorted(forwarders)}, the "
+            f"config says toll.forwarder {toll.forwarder!r}"
+        )
     local_of = dict(zip(vmap["model_id"], vmap["vehicle_id"]))
     unknown = [m for m in model_ids if m not in local_of]
     if unknown:
@@ -190,15 +212,23 @@ def load_tolled_shares(toll: TollConfig, model_ids: Sequence[str], log_path: Pat
         else:
             missing.append(f"{mid} (vehicle_id {local})")
     if missing:
-        raise ValueError(f"{share_path}: no {toll.share_column} for {missing}. Wait for the final file, or set "
-                         "toll.missing_truck 'depot_mean' explicitly in a config (documented fallback).")
+        raise ValueError(
+            f"{share_path}: no {toll.share_column} for {missing}. Wait for the final file, or set "
+            "toll.missing_truck 'depot_mean' explicitly in a config (documented fallback)."
+        )
     return TollShares(
-        share_by_vehicle=shares, source_by_vehicle=sources,
+        share_by_vehicle=shares,
+        source_by_vehicle=sources,
         local_id_by_vehicle={m: int(local_of[m]) for m in model_ids},
-        file=Path(toll.tolled_share_file).as_posix(), file_sha256=_sha256(share_path), column=toll.share_column,
-        forwarder=str(toll.forwarder), depot_mean=depot_mean,
-        n_tracks_by_vehicle={m: (int(n_tracks[local_of[m]]) if int(local_of[m]) in n_tracks else None)
-                             for m in model_ids})
+        file=Path(toll.tolled_share_file).as_posix(),
+        file_sha256=_sha256(share_path),
+        column=toll.share_column,
+        forwarder=str(toll.forwarder),
+        depot_mean=depot_mean,
+        n_tracks_by_vehicle={
+            m: (int(n_tracks[local_of[m]]) if int(local_of[m]) in n_tracks else None) for m in model_ids
+        },
+    )
 
 
 def toll_terms_by_vehicle(
@@ -243,14 +273,23 @@ def toll_terms_by_vehicle(
     return out
 
 
-def toll_stage_terms(per_vehicle: Mapping[str, Mapping[str, float]], diesel_rate: float,
-                     bet_rate: float, diesel_levy: float = 0.0, bet_levy: float = 0.0) -> Dict[str, float]:
+def toll_stage_terms(
+    per_vehicle: Mapping[str, Mapping[str, float]],
+    diesel_rate: float,
+    bet_rate: float,
+    diesel_levy: float = 0.0,
+    bet_levy: float = 0.0,
+) -> Dict[str, float]:
     """Stage fields: the sums of toll_terms_by_vehicle, so the records add up to them exactly. The
     two charge rates per vehicle and year are reported only when one of them is not 0."""
+
     def total(key):
         return float(sum(v[key] for v in per_vehicle.values()))
-    out = {k: total(k) for k in ("toll_diesel_eur", "toll_diesel_discounted_eur", "toll_bet_eur",
-                                 "toll_bet_discounted_eur")}
+
+    out = {
+        k: total(k)
+        for k in ("toll_diesel_eur", "toll_diesel_discounted_eur", "toll_bet_eur", "toll_bet_discounted_eur")
+    }
     out["toll_discounted_eur"] = out["toll_diesel_discounted_eur"] + out["toll_bet_discounted_eur"]
     out["toll_diesel_rate_eur_per_km"] = float(diesel_rate)
     out["toll_bet_rate_eur_per_km"] = float(bet_rate)
@@ -275,8 +314,17 @@ def toll_savings_by_vehicle(
     base year: its diesel toll minus its BET toll, both from toll_terms_by_vehicle (the function the
     stage terms and therefore the order check M2 use), time-based charges included."""
     ids = list(annual_km_by_vehicle)
-    args = (annual_km_by_vehicle, share_by_vehicle, diesel_rate, bet_rate, stage_duration_years, wacc, to_base,
-            diesel_levy, bet_levy)
+    args = (
+        annual_km_by_vehicle,
+        share_by_vehicle,
+        diesel_rate,
+        bet_rate,
+        stage_duration_years,
+        wacc,
+        to_base,
+        diesel_levy,
+        bet_levy,
+    )
     as_icet = toll_terms_by_vehicle({v: ICET for v in ids}, *args)
     as_bet = toll_terms_by_vehicle({v: BET for v in ids}, *args)
     return {v: as_icet[v]["toll_diesel_discounted_eur"] - as_bet[v]["toll_bet_discounted_eur"] for v in ids}

@@ -61,8 +61,12 @@ def test_quota_variants_change_only_the_quota(depot, price):
 def test_frozen_costs_at_depot_c_with_twin():
     base = V["uk_depot_c_base"]["configs"]
     frozen = V["uk_depot_c_costs_frozen_2025"]["configs"]
-    assert frozen == base[:base.index("configs/sensitivity/diesel_opex_ets2.yaml")] + \
-        ["configs/no_tech_learning.yaml"] + base[base.index("configs/sensitivity/diesel_opex_ets2.yaml"):]
+    assert (
+        frozen
+        == base[: base.index("configs/sensitivity/diesel_opex_ets2.yaml")]
+        + ["configs/no_tech_learning.yaml"]
+        + base[base.index("configs/sensitivity/diesel_opex_ets2.yaml") :]
+    )
     assert V["uk_depot_c_diesel_only_costs_frozen_2025"]["configs"] == frozen + ["configs/scenarios/diesel_only.yaml"]
     cfg = _cfg("uk_depot_c_costs_frozen_2025")
     assert not cfg.icet_costs.capex_eur_by_year
@@ -93,7 +97,9 @@ def test_factorial_at_depot_a_covers_every_cell_once():
         name = RV.factorial_a_name(*cell)
         files = [levels["wacc"][cell[0]], levels["vp"][cell[1]], levels["diesel"][cell[2]]]
         assert V[name]["configs"] == V["depot_a_base"]["configs"] + [f for f in files if f]
-        assert V[RV.factorial_a_name(*cell, True)]["configs"] == V[name]["configs"] + ["configs/scenarios/diesel_only.yaml"]
+        assert V[RV.factorial_a_name(*cell, True)]["configs"] == V[name]["configs"] + [
+            "configs/scenarios/diesel_only.yaml"
+        ]
         assert sum(f is not None for f in files) >= 2
     assert new == 12
     cfg = _cfg(RV.factorial_a_name("high", "hc_ltm", "uba"))
@@ -121,14 +127,19 @@ def test_peak15_runs_bill_the_15_minute_peak(depot):
     old = _overrides(f"{depot}_check_timestep_15min")  # the check runs keep the template's 1h measurement
     assert ("grid", "peak_period_measurement") not in old
     if depot == "depot_b":  # the 50 kW level of the Depot B base run survives the list merge
-        level = {(o["block"], o["key"]): o["value"] for o in
-                 yaml.safe_load((REPO / "configs/charging_levels/depot_50kw.yaml").read_text())["scenario_overrides"]}
+        level = {
+            (o["block"], o["key"]): o["value"]
+            for o in yaml.safe_load((REPO / "configs/charging_levels/depot_50kw.yaml").read_text())[
+                "scenario_overrides"
+            ]
+        }
         for k, v in level.items():
             assert ov[k] == v
 
 
 def test_hybrid_extra_config_suffix_and_check(tmp_path):
     from tandem.plan.timing.hybrid_run import extra_configs, sens_suffix
+
     files = extra_configs([Path("configs/sensitivity/d108_vehicle_prices_hoppe_hc_ltm.yaml")])
     assert sens_suffix(files) == "_sens_d108_vehicle_prices_hoppe_hc_ltm"
     assert sens_suffix([]) == ""

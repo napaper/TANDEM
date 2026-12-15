@@ -27,6 +27,7 @@ Usage:
 Run folders from before D52 (2026-10-19) carry the old run ID <date>_<variant>_<sha> and are
 reported INVALID against the current schema, whose run_id pattern ends in the version tag.
 """
+
 import argparse
 import json
 import re
@@ -42,17 +43,45 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from tandem.plan.manifest import (  # noqa: E402
-    DIRTY_SUFFIX, REVOLETION_PACKAGE_PATH, REVOLETION_VENDORED_FILE, RUNTIME_DERIVED_LOGS,
-    STATUS_DONE, STATUS_FAILED, config_stack_hash, depot_from_path, kpis_from_stage_results,
-    load_schema, normalised_from_stage_results, solver_from_stage_logs, solver_version_for,
-    stage_log_span_seconds, validate_manifest)
+    DIRTY_SUFFIX,
+    REVOLETION_PACKAGE_PATH,
+    REVOLETION_VENDORED_FILE,
+    RUNTIME_DERIVED_LOGS,
+    STATUS_DONE,
+    STATUS_FAILED,
+    config_stack_hash,
+    depot_from_path,
+    kpis_from_stage_results,
+    load_schema,
+    normalised_from_stage_results,
+    solver_from_stage_logs,
+    solver_version_for,
+    stage_log_span_seconds,
+    validate_manifest,
+)
 
 SCHEMA = ROOT / "docs" / "manifest.schema.json"
 
 # Order of the schema layer at the top of the file, ahead of the legacy blocks.
-SCHEMA_KEYS = ["run_id", "model_version", "git_sha", "config_hash", "config_path", "depot",
-               "scenario", "solver", "solver_version", "stages", "started", "runtime_s", "runtime_source",
-               "status", "kpis", "normalised", "backfill"]
+SCHEMA_KEYS = [
+    "run_id",
+    "model_version",
+    "git_sha",
+    "config_hash",
+    "config_path",
+    "depot",
+    "scenario",
+    "solver",
+    "solver_version",
+    "stages",
+    "started",
+    "runtime_s",
+    "runtime_source",
+    "status",
+    "kpis",
+    "normalised",
+    "backfill",
+]
 
 
 def parse_run_md(text: str) -> Dict[str, Any]:
@@ -91,8 +120,9 @@ def parse_run_md(text: str) -> Dict[str, Any]:
 
 def _git(repo_root: Path, *args: str) -> Optional[str]:
     try:
-        return subprocess.run(["git", *args], cwd=str(repo_root), capture_output=True, text=True,
-                              check=True, timeout=30).stdout.strip()
+        return subprocess.run(
+            ["git", *args], cwd=str(repo_root), capture_output=True, text=True, check=True, timeout=30
+        ).stdout.strip()
     except Exception:
         return None
 
@@ -111,11 +141,19 @@ def revoletion_block_for_commit(repo_root: Path, sha: Optional[str]) -> Optional
     if _git(repo_root, "cat-file", "-t", f"{full}:{REVOLETION_PACKAGE_PATH}") != "tree":
         return None
     block: Dict[str, Any] = {
-        "source": "vendored", "path": REVOLETION_PACKAGE_PATH, "initialized": True,
-        "upstream_repository": None, "upstream_commit": None, "upstream_version": None,
-        "version": None, "commit": full[:12], "commit_full": full,
+        "source": "vendored",
+        "path": REVOLETION_PACKAGE_PATH,
+        "initialized": True,
+        "upstream_repository": None,
+        "upstream_commit": None,
+        "upstream_version": None,
+        "version": None,
+        "commit": full[:12],
+        "commit_full": full,
         "tree": _git(repo_root, "rev-parse", f"{full}:{REVOLETION_PACKAGE_PATH}"),
-        "dirty": False, "dirty_source": "RUN.md git commit", "changed_files": None,
+        "dirty": False,
+        "dirty_source": "RUN.md git commit",
+        "changed_files": None,
         "derived_from": "RUN.md git commit",
     }
     record = _git(repo_root, "show", f"{full}:{REVOLETION_PACKAGE_PATH}/{REVOLETION_VENDORED_FILE}")
@@ -158,8 +196,7 @@ def build(run_dir: Path, repo_root: Path = ROOT) -> Tuple[Dict[str, Any], List[s
     legacy = {k: v for k, v in old.items() if k not in SCHEMA_KEYS}
 
     results_path = run_dir / "multi_stage_results.json"
-    stage_results = (json.loads(results_path.read_text(encoding="utf-8"))
-                     if results_path.is_file() else {})
+    stage_results = json.loads(results_path.read_text(encoding="utf-8")) if results_path.is_file() else {}
 
     new: Dict[str, Any] = {}
     if "run_id" in run_md:
@@ -220,8 +257,7 @@ def build(run_dir: Path, repo_root: Path = ROOT) -> Tuple[Dict[str, Any], List[s
     else:
         gaps.append("runtime_s: fewer than two time stamps in the stage logs")
 
-    ok = bool(stage_results) and all(s.get("status") == "successful"
-                                     for s in stage_results.values())
+    ok = bool(stage_results) and all(s.get("status") == "successful" for s in stage_results.values())
     new["status"] = STATUS_DONE if ok else STATUS_FAILED
 
     if stage_results:
@@ -245,19 +281,27 @@ def build(run_dir: Path, repo_root: Path = ROOT) -> Tuple[Dict[str, Any], List[s
     new["backfill"] = {
         "date": date.today().isoformat(),
         "script": "scripts/backfill_manifest.py",
-        "sources": ["RUN.md", "multi_stage_results.json", "config_snapshot/",
-                    "revoletion/*/*_log.log", "manifest.yaml (run.timestamp, environment)",
-                    "git at the RUN.md commit (revoletion block)"],
+        "sources": [
+            "RUN.md",
+            "multi_stage_results.json",
+            "config_snapshot/",
+            "revoletion/*/*_log.log",
+            "manifest.yaml (run.timestamp, environment)",
+            "git at the RUN.md commit (revoletion block)",
+        ],
     }
     return {**new, **legacy}, gaps
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description=__doc__,
-                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    """Command line entry point: rebuild and validate the manifest of each given run folder.
+
+    Prints the result per folder and writes manifest.yaml only with --write. Returns 1 if any manifest fails the schema,
+    else 0.
+    """
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("run_dirs", nargs="+", type=Path)
-    ap.add_argument("--write", action="store_true",
-                    help="write manifest.yaml (default: dry run, nothing is written)")
+    ap.add_argument("--write", action="store_true", help="write manifest.yaml (default: dry run, nothing is written)")
     a = ap.parse_args(argv)
     schema = load_schema(SCHEMA)
     invalid = 0
@@ -281,8 +325,7 @@ def main(argv=None) -> int:
             if target.is_file():
                 shutil.copy2(target, run_dir / "manifest.pre_backfill.yaml")
             with open(target, "w", encoding="utf-8") as f:
-                yaml.dump(manifest, f, default_flow_style=False, sort_keys=False,
-                          allow_unicode=True)
+                yaml.dump(manifest, f, default_flow_style=False, sort_keys=False, allow_unicode=True)
             print(f"   written: {target}")
     if not a.write:
         print("dry run, nothing written (--write applies)")

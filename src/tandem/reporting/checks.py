@@ -17,6 +17,8 @@ from typing import Dict, List, Optional, Sequence
 
 
 class Status(Enum):
+    """Outcome of one check: passed, failed, or not evaluable from the run data."""
+
     PASS = "pass"
     FAIL = "fail"
     SKIP = "skip"
@@ -24,12 +26,15 @@ class Status(Enum):
 
 @dataclass
 class CheckResult:
+    """Result of one check of a run: its name, its status and a short detail for the report."""
+
     name: str
     status: Status
     detail: str = ""
 
     @property
     def ok(self) -> bool:
+        """True if the check passed."""
         return self.status is Status.PASS
 
 
@@ -49,12 +54,12 @@ def check_capacity_monotonic(stages: Dict[str, dict]) -> List[CheckResult]:
     for field, label in fields.items():
         series = [(y, stages[str(y)].get(field)) for y in years]
         if any(v is None for _, v in series):
-            results.append(CheckResult(f"capacity monotone: {label}", Status.SKIP, f"{field} missing in at least one stage"))
+            results.append(
+                CheckResult(f"capacity monotone: {label}", Status.SKIP, f"{field} missing in at least one stage")
+            )
             continue
         drops = [
-            f"{y0}->{y1}: {v0:,.0f} -> {v1:,.0f}"
-            for (y0, v0), (y1, v1) in zip(series, series[1:])
-            if v1 < v0 - 1e-6
+            f"{y0}->{y1}: {v0:,.0f} -> {v1:,.0f}" for (y0, v0), (y1, v1) in zip(series, series[1:]) if v1 < v0 - 1e-6
         ]
         if drops:
             results.append(CheckResult(f"capacity monotone: {label}", Status.FAIL, "; ".join(drops)))
@@ -84,7 +89,9 @@ def check_co2_limit(stages: Dict[str, dict]) -> List[CheckResult]:
             results.append(CheckResult(f"CO2 limit {year}", Status.FAIL, f"{actual:,.0f} > {limit:,.0f} kg"))
         else:
             slack = 100.0 * (limit - actual) / limit
-            results.append(CheckResult(f"CO2 limit {year}", Status.PASS, f"{actual:,.0f} of {limit:,.0f} kg, {slack:.1f}% slack"))
+            results.append(
+                CheckResult(f"CO2 limit {year}", Status.PASS, f"{actual:,.0f} of {limit:,.0f} kg, {slack:.1f}% slack")
+            )
     return results
 
 
@@ -156,6 +163,7 @@ def check_stage_count(stages: Dict[str, dict], expected: Optional[Sequence[int]]
 
 
 def check_all_stages_successful(stages: Dict[str, dict]) -> CheckResult:
+    """Pass if every stage of the run reports the solver status "successful"."""
     bad = [y for y in _stage_years(stages) if stages[str(y)].get("status") != "successful"]
     if bad:
         return CheckResult("all stages successful", Status.FAIL, f"not successful: {bad}")
@@ -176,6 +184,7 @@ def run_all_checks(stages: Dict[str, dict], configured_stages: Optional[Sequence
 
 
 def summarise(results: Sequence[CheckResult]) -> Dict[str, int]:
+    """Count the results per status, as a dict with the keys pass, fail and skip."""
     return {
         "pass": sum(1 for r in results if r.status is Status.PASS),
         "fail": sum(1 for r in results if r.status is Status.FAIL),

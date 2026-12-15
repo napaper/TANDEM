@@ -50,12 +50,7 @@ def initialize_empty_log(starttime: pd.Timestamp, days: int, timestep: str, vehi
     """Create empty log DataFrame with proper structure."""
     endtime = starttime + pd.Timedelta(days=days)
 
-    time_index = pd.date_range(
-        start=starttime,
-        end=endtime,
-        freq=timestep,
-        inclusive="left"
-    )
+    time_index = pd.date_range(start=starttime, end=endtime, freq=timestep, inclusive="left")
 
     # Create vehicle labels (bev0, bev1, ...)
     vehicles = [f"bev{i}" for i in range(len(vehicle_ids))]
@@ -172,8 +167,7 @@ def format_for_revoletion(log: pd.DataFrame) -> pd.DataFrame:
     output = output.reset_index()
 
     # Flatten multi-index columns
-    output.columns = ["time"] + [f"{col[0]}_{col[1]}" if isinstance(col, tuple) else col
-                                  for col in output.columns[1:]]
+    output.columns = ["time"] + [f"{col[0]}_{col[1]}" if isinstance(col, tuple) else col for col in output.columns[1:]]
 
     return output
 
@@ -184,7 +178,7 @@ def save_revoletion_format(log: pd.DataFrame, output_path: Path):
     vehicles = sorted(set(col[0] for col in log.columns))
     attributes = ["atbase", "dsoc", "consumption", "atac", "atdc", "tour_dist"]
 
-    with open(output_path, 'w') as f:
+    with open(output_path, "w") as f:
         # First header row: time, then vehicle names repeated
         header1 = ["time"] + [veh for veh in vehicles for _ in attributes]
         f.write(",".join(header1) + "\n")
@@ -214,6 +208,7 @@ def save_revoletion_format(log: pd.DataFrame, output_path: Path):
 
 
 def main():
+    """Build the vehicle log of the depot from its trip table with energy, as set by the command line."""
     parser = argparse.ArgumentParser(description=f"Generate BEV log for {DEPOT_NAME}")
     parser.add_argument("--start", type=str, default=DEFAULT_START, help="Start date (YYYY-MM-DD)")
     parser.add_argument("--days", type=int, default=DEFAULT_DAYS, help="Simulation duration in days")

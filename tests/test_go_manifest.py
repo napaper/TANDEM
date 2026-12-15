@@ -8,6 +8,7 @@ No solver and no depot data needed: the input regeneration is replaced by a stub
 VM case, and since D52 the version from the .model_version stamp next to it. Without a version
 the GO run refuses to start unless --allow-untagged.
 """
+
 from __future__ import annotations
 
 import re
@@ -29,11 +30,12 @@ def _reference(root: Path, with_manifest: bool) -> Path:
     """A reference run folder with the files ReferenceRun.load reads. Test content only."""
     ref = root / "runs" / "depot_a_run_base"
     ref.mkdir(parents=True)
-    (ref / "config_0_base.yaml").write_text((REPO / "configs" / "base.yaml").read_text(encoding="utf-8"),
-                                            encoding="utf-8")
+    (ref / "config_0_base.yaml").write_text(
+        (REPO / "configs" / "base.yaml").read_text(encoding="utf-8"), encoding="utf-8"
+    )
     (ref / "RUN.md").write_text(
-        f"# {REFERENCE_ID}\n\n## Eingang\n\n- `{TEMPLATE_REL}`\n  - SHA-256 `{'0' * 64}`\n",
-        encoding="utf-8")
+        f"# {REFERENCE_ID}\n\n## Eingang\n\n- `{TEMPLATE_REL}`\n  - SHA-256 `{'0' * 64}`\n", encoding="utf-8"
+    )
     (ref / "multi_stage_results.json").write_text("{}", encoding="utf-8")
     if with_manifest:
         (ref / "manifest.yaml").write_text(yaml.safe_dump({"run_id": REFERENCE_ID}), encoding="utf-8")
@@ -56,8 +58,7 @@ def vm_like(tmp_path, monkeypatch):
         return {2025: path}
 
     monkeypatch.setattr(go, "regenerate_reference_stages", fake_regenerate)
-    monkeypatch.setattr(go, "write_go_stage_scenarios",
-                        lambda files, out_dir, sim_duration_days=None: dict(files))
+    monkeypatch.setattr(go, "write_go_stage_scenarios", lambda files, out_dir, sim_duration_days=None: dict(files))
     return tmp_path
 
 
@@ -126,8 +127,7 @@ def test_allow_untagged_gives_an_untagged_id_that_fails_the_schema(vm_like):
     (vm_like / ".model_version").unlink()
     ref = _reference(vm_like, True)
     out = vm_like / "go_local"
-    assert go.main(["--reference", str(ref), "--out", str(out), "--prepare-only",
-                    "--allow-untagged"]) == 0
+    assert go.main(["--reference", str(ref), "--out", str(out), "--prepare-only", "--allow-untagged"]) == 0
     m = _manifest(out)
     assert m["run_id"].endswith("_go_local_untagged_5b298c4")
     assert "model_version" not in m

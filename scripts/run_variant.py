@@ -38,6 +38,7 @@ After a successful run the dashboard is built and, on a local interactive
 session, opened once. On a VM, over SSH, in CI or with output piped, only the
 path is printed. Override either way with --open / --no-open.
 """
+
 import argparse
 import csv
 import hashlib
@@ -53,9 +54,15 @@ ROOT = Path(__file__).resolve().parents[1]
 # manifest the optimizer writes, so RUN.md and manifest.yaml cannot disagree.
 sys.path.insert(0, str(ROOT / "src"))
 from tandem.plan.manifest import (  # noqa: E402
-    STATUS_FAILED, UntaggedRunError, build_run_id, resolve_git_sha, resolve_run_provenance,
-    set_status)
+    STATUS_FAILED,
+    UntaggedRunError,
+    build_run_id,
+    resolve_git_sha,
+    resolve_run_provenance,
+    set_status,
+)
 from tandem.console import utf8_console, utf8_env  # noqa: E402
+
 RUNS = ROOT / "runs"
 # Files that mark a run folder as holding a run, which prepare() must never overwrite.
 RESULT_FILES = ("multi_stage_results.json", "manifest.yaml")
@@ -80,21 +87,27 @@ VARIANTS = {
     # of D46). configs/no_tech_learning.yaml is no longer part of a base chain, frozen
     # technology costs are the variant <depot>_costs_frozen_2025 below.
     "depot_a_base": {
-        "configs": ["configs/base.yaml", "configs/depots/depot_a.yaml",
-                    "configs/sensitivity/co2_pathway_none.yaml",
-                    "configs/sensitivity/diesel_opex_ets2.yaml"],
+        "configs": [
+            "configs/base.yaml",
+            "configs/depots/depot_a.yaml",
+            "configs/sensitivity/co2_pathway_none.yaml",
+            "configs/sensitivity/diesel_opex_ets2.yaml",
+        ],
         "description": "Depot A base run with the cost paths of D48 (a), no CO2 pathway, "
-                       "Diesel cost in the objective, depot charging at the template's 50 kW.",
+        "Diesel cost in the objective, depot charging at the template's 50 kW.",
     },
 }
 # Second depot. Same stack as depot_a_base, so the two stay comparable.
 VARIANTS["depot_b_base"] = {
-    "configs": ["configs/base.yaml", "configs/depots/depot_b_180d.yaml",
-                "configs/sensitivity/co2_pathway_none.yaml",
-                "configs/sensitivity/diesel_opex_ets2.yaml"],
+    "configs": [
+        "configs/base.yaml",
+        "configs/depots/depot_b_180d.yaml",
+        "configs/sensitivity/co2_pathway_none.yaml",
+        "configs/sensitivity/diesel_opex_ets2.yaml",
+    ],
     "scenario": "data/processed/inputs/depot_b/scenarios/base_180d.csv",
     "description": "Depot B at the template's 150 kW depot charging, same stack as depot_a_base. "
-                   "A variant since D69 (a), the Depot B base run is depot_b_charger_50kw.",
+    "A variant since D69 (a), the Depot B base run is depot_b_charger_50kw.",
 }
 
 # Depot C (UK), base run after D97 (lean), D94 (a) and D102 (a). Same stack as the DE base runs with
@@ -103,12 +116,16 @@ VARIANTS["depot_b_base"] = {
 # Not runnable yet: the scenario template carries TODO(param) rows and pv_roof is TODO(param), the
 # run is refused before any folder is written (python scripts/check_runnable.py --variant uk_depot_c_base).
 VARIANTS["uk_depot_c_base"] = {
-    "configs": ["configs/base.yaml", "configs/countries/uk.yaml", "configs/depots/uk_depot_c.yaml",
-                "configs/sensitivity/co2_pathway_none.yaml",
-                "configs/sensitivity/diesel_opex_ets2.yaml"],
+    "configs": [
+        "configs/base.yaml",
+        "configs/countries/uk.yaml",
+        "configs/depots/uk_depot_c.yaml",
+        "configs/sensitivity/co2_pathway_none.yaml",
+        "configs/sensitivity/diesel_opex_ets2.yaml",
+    ],
     "scenario": "data/processed/inputs/uk_depot_c/scenarios/base.csv",
     "description": "Depot C (UK) base run: site with one building, charging load only, UK country "
-                   "layer, same stack as the DE base runs.",
+    "layer, same stack as the DE base runs.",
 }
 # Depot C diesel counterpart (D54), the same stack with the fleet kept diesel, as <depot>_diesel_only in DE.
 VARIANTS["uk_depot_c_diesel_only"] = {
@@ -125,7 +142,9 @@ VARIANTS["uk_depot_c_diesel_only"] = {
 # then the sensitivities. The last-but-two file keeps the German template rows that uk.yaml's scenario_overrides
 # list would otherwise replace (country and connection cost of the Depot C site).
 DEPOT_A_UK_FRAME = [
-    "configs/base.yaml", "configs/depots/depot_a.yaml", "configs/countries/uk.yaml",
+    "configs/base.yaml",
+    "configs/depots/depot_a.yaml",
+    "configs/countries/uk.yaml",
     "configs/sensitivity/d125_uk_public_charging_hoppe.yaml",
     "configs/sensitivity/d127_uk_diesel_hoppe_without_co2.yaml",
     "configs/sensitivity/d115b_uk_frame_scenario_keep_de.yaml",
@@ -135,15 +154,15 @@ DEPOT_A_UK_FRAME = [
 VARIANTS["depot_a_uk_frame"] = {
     "configs": DEPOT_A_UK_FRAME,
     "description": "Depot A (depot_a) under the UK frame of Depot C (D115 b): UK electricity and capacity charge, "
-                   "UK feed-in and grid CO2, HGV Levy with BET exempt, Hoppe UK diesel without ETS2, UK MCS price, "
-                   "no GHG quota. Telematics, roof, connection and fleet as depot_a_base.",
+    "UK feed-in and grid CO2, HGV Levy with BET exempt, Hoppe UK diesel without ETS2, UK MCS price, "
+    "no GHG quota. Telematics, roof, connection and fleet as depot_a_base.",
 }
 # Diesel counterpart of depot_a_uk_frame (D54): same UK parameters, the fleet kept diesel, ICET renewed at the
 # replacement age as in depot_a_diesel_only.
 VARIANTS["depot_a_uk_frame_diesel_only"] = {
     "configs": DEPOT_A_UK_FRAME + ["configs/scenarios/diesel_only.yaml"],
     "description": "Counterpart of depot_a_uk_frame with the diesel fleet kept (D54), same UK parameters as "
-                   "depot_a_uk_frame, ICET renewed at its replacement age.",
+    "depot_a_uk_frame, ICET renewed at its replacement age.",
 }
 
 # D23 recommendation 1: the depot charging power as a discrete outer search over
@@ -159,7 +178,7 @@ for _depot, _kws in (("depot_a", (150, 350)), ("depot_b", (50, 350))):
             "configs": _base["configs"] + [f"configs/charging_levels/depot_{_kw}kw.yaml"],
             **({"scenario": _base["scenario"]} if "scenario" in _base else {}),
             "description": f"As {_depot}_base with depot charging at {_kw} kW and the charge "
-                           "point cost of that level (D23).",
+            "point cost of that level (D23).",
         }
 
 
@@ -168,21 +187,24 @@ for _depot, _kws in (("depot_a", (150, 350)), ("depot_b", (50, 350))):
 # no solver licence is needed. "illustrative": no tag gate, run ID ..._illustrative_<sha7>, never citable.
 # Inputs in git under examples/example_depot/ (examples/make_example_depot.py, examples/README.md).
 VARIANTS["example_base"] = {
-    "configs": ["configs/base.yaml", "configs/examples/example_depot.yaml",
-                "configs/sensitivity/co2_pathway_none.yaml",
-                "configs/sensitivity/diesel_opex_ets2.yaml",
-                "configs/solver/highs.yaml"],
+    "configs": [
+        "configs/base.yaml",
+        "configs/examples/example_depot.yaml",
+        "configs/sensitivity/co2_pathway_none.yaml",
+        "configs/sensitivity/diesel_opex_ets2.yaml",
+        "configs/solver/highs.yaml",
+    ],
     "scenario": "examples/example_depot/scenarios/base.csv",
     "illustrative": True,
     "description": "Synthetic example depot (six invented tractor-trailers, four weeks), the DE base stack "
-                   "solved with HiGHS. Illustration of the method, not a result (D159).",
+    "solved with HiGHS. Illustration of the method, not a result (D159).",
 }
 VARIANTS["example_diesel_only"] = {
     "configs": VARIANTS["example_base"]["configs"] + ["configs/scenarios/diesel_only.yaml"],
     "scenario": VARIANTS["example_base"]["scenario"],
     "illustrative": True,
     "description": "Counterpart of example_base with the diesel fleet kept (D54), synthetic example depot, "
-                   "illustration only (D159).",
+    "illustration only (D159).",
 }
 
 # D69 (a) and D71 note (5): the base run of each depot, the chain every derived scenario, check and
@@ -213,7 +235,7 @@ for _depot in ("depot_a", "depot_b"):
         "configs": _cfgs,
         **({"scenario": _base["scenario"]} if "scenario" in _base else {}),
         "description": f"As {BASE_RUN[_depot]} with PV, storage, charge point and battery cost frozen "
-                       "at 2025, electricity price and grid CO2 paths on (the base run before D48).",
+        "at 2025, electricity price and grid CO2 paths on (the base run before D48).",
     }
 
 # D37 sensitivity: public DC only at the motorway, on each depot's base stack and template power.
@@ -231,7 +253,9 @@ for _depot in ("depot_a", "depot_b"):
 VARIANTS["uk_depot_c_public_dc_motorway_only"] = {
     "configs": VARIANTS["uk_depot_c_base"]["configs"] + ["configs/sensitivity/public_dc_motorway_uk.yaml"],
     "scenario": VARIANTS["uk_depot_c_base"]["scenario"],
-    "description": "As uk_depot_c_base with public DC charging only at OSM motorway service and rest areas (review 2 M6).",
+    "description": (
+        "As uk_depot_c_base with public DC charging only at OSM motorway service and rest areas (review 2 M6)."
+    ),
 }
 
 # D54: the diesel-only counterfactual of each depot, the base chain plus the one file that keeps
@@ -243,8 +267,8 @@ for _depot in ("depot_a", "depot_b"):
         "configs": _base["configs"] + ["configs/scenarios/diesel_only.yaml"],
         **({"scenario": _base["scenario"]} if "scenario" in _base else {}),
         "description": f"Counterfactual to {BASE_RUN[_depot]}: the whole fleet stays diesel, ICET renewed "
-                       "at its replacement age, no BET and no charge point, depot energy system "
-                       "optimised as in the base run (D54).",
+        "at its replacement age, no BET and no charge point, depot energy system "
+        "optimised as in the base run (D54).",
     }
 
 # v3.8 (2026-11-08): diesel counterpart of each frozen-cost run. <depot>_costs_frozen_2025 is saved against
@@ -256,8 +280,8 @@ for _depot in ("depot_a", "depot_b"):
         "configs": _frozen["configs"] + ["configs/scenarios/diesel_only.yaml"],
         **({"scenario": _frozen["scenario"]} if "scenario" in _frozen else {}),
         "description": f"Counterfactual to {_depot}_costs_frozen_2025: the diesel-only run of D54 with PV, "
-                       "storage, charge point and battery cost frozen at 2025 (configs/no_tech_learning.yaml), "
-                       "electricity price and grid CO2 paths on, so the frozen saving is like-for-like.",
+        "storage, charge point and battery cost frozen at 2025 (configs/no_tech_learning.yaml), "
+        "electricity price and grid CO2 paths on, so the frozen saving is like-for-like.",
     }
 
 # D39 remaining limit: the same Depot A stack with REVOL-E-TION on the 15-min grid of the log,
@@ -273,7 +297,7 @@ VARIANTS["depot_b_check_timestep_15min"] = {
     "configs": VARIANTS["depot_b_base"]["configs"] + ["configs/resolution/timestep_15min_depot_b_charger_50kw.yaml"],
     "scenario": VARIANTS["depot_b_base"]["scenario"],
     "description": "Method check: depot_b_charger_50kw (BASE_RUN of depot_b) with the optimiser on a 15-min "
-                   "time step (D39, validation N1).",
+    "time step (D39, validation N1).",
 }
 
 # D55 (a), check M2 of the internal project notes: the stage-1 vehicle sets the rules allow, solved
@@ -288,8 +312,8 @@ for _depot, _mode in (("depot_a", "enumeration"), ("depot_b", "sampled")):
         **({"scenario": _base["scenario"]} if "scenario" in _base else {}),
         "entry": "tandem.plan.order_check",
         "description": f"Method check M2 (D55): stage-1 vehicle sets of {BASE_RUN[_depot]} ({_mode}) solved "
-                       "and ranked against the set of the diesel-savings order, plus the six-stage runs "
-                       "of the production set and the cheapest other set.",
+        "and ranked against the set of the diesel-savings order, plus the six-stage runs "
+        "of the production set and the cheapest other set.",
     }
 
 # D49 (a), decided 2026-10-19: the C2 variants and the parameter sweeps sit on the exact
@@ -297,10 +321,14 @@ for _depot, _mode in (("depot_a", "enumeration"), ("depot_b", "sampled")):
 # Each of them changes exactly one thing against the base run (tests/test_d49_sweep_base.py).
 # The C2 charge variant at 150 kW is gone since D51 (a), it was depot_a_charger_150kw.
 _C2 = {
-    "depot_a_sens_c2_charge_22kw": ("configs/sensitivity/c2_charge_low.yaml",
-                                    "depot charging power 22 kW instead of 50 kW."),
-    "depot_a_sens_c2_tolerance_10pct": ("configs/sensitivity/c2_tolerance_high.yaml",
-                                        "tolerated share of unservable days 0.10 instead of 0.05."),
+    "depot_a_sens_c2_charge_22kw": (
+        "configs/sensitivity/c2_charge_low.yaml",
+        "depot charging power 22 kW instead of 50 kW.",
+    ),
+    "depot_a_sens_c2_tolerance_10pct": (
+        "configs/sensitivity/c2_tolerance_high.yaml",
+        "tolerated share of unservable days 0.10 instead of 0.05.",
+    ),
 }
 for _name, (_file, _text) in _C2.items():
     VARIANTS[_name] = {
@@ -335,13 +363,15 @@ for _depot in ("depot_a", "depot_b"):
 for _depot in ("depot_a", "depot_b"):
     _base = VARIANTS[BASE_RUN[_depot]]
     _suffix = "_level50" if _depot == "depot_b" else ""
-    for _name, _stem, _what in (("energy_status_quo", "energy_status_quo", "electrified fleet"),
-                                ("diesel_energy_status_quo", "diesel_energy_status_quo", "pure diesel fleet")):
+    for _name, _stem, _what in (
+        ("energy_status_quo", "energy_status_quo", "electrified fleet"),
+        ("diesel_energy_status_quo", "diesel_energy_status_quo", "pure diesel fleet"),
+    ):
         VARIANTS[f"{_depot}_{_name}"] = {
             "configs": _base["configs"] + [f"configs/scenarios/{_stem}{_suffix}.yaml"],
             **({"scenario": _base["scenario"]} if "scenario" in _base else {}),
             "description": f"As {BASE_RUN[_depot]}, {_what}, depot energy system at its status quo "
-                           "(no new PV, no storage).",
+            "(no new PV, no storage).",
         }
 
 # v3.0 bands of the decisions of 2026-10-27, one file on each depot's base run:
@@ -369,25 +399,36 @@ for _depot in ("depot_a", "depot_b"):
 # Hoppe et al. 2026 LC_HTM and HC_LTM (D108 2, docs/parameters_matrix.csv) go into the main text,
 # the stage-2025 ICCT interpolation (NOTES 8.5) is a sensitivity. One file on each depot's base run.
 _VEHICLE_PRICE_CASES = {
-    "vehicle_prices_hoppe_lc_htm": ("d108_vehicle_prices_hoppe_lc_htm",
-                                    "vehicle prices Hoppe et al. 2026 LC_HTM from 2030 (D121 b)"),
-    "vehicle_prices_hoppe_hc_ltm": ("d108_vehicle_prices_hoppe_hc_ltm",
-                                    "vehicle prices Hoppe et al. 2026 HC_LTM from 2030 (D121 b)"),
-    "stage2025_icct_interpolated": ("d122_stage2025_icct_interpolated",
-                                    "stage-2025 vehicle prices interpolated between ICCT MY 2023 and MY 2030 (D122 b)"),
+    "vehicle_prices_hoppe_lc_htm": (
+        "d108_vehicle_prices_hoppe_lc_htm",
+        "vehicle prices Hoppe et al. 2026 LC_HTM from 2030 (D121 b)",
+    ),
+    "vehicle_prices_hoppe_hc_ltm": (
+        "d108_vehicle_prices_hoppe_hc_ltm",
+        "vehicle prices Hoppe et al. 2026 HC_LTM from 2030 (D121 b)",
+    ),
+    "stage2025_icct_interpolated": (
+        "d122_stage2025_icct_interpolated",
+        "stage-2025 vehicle prices interpolated between ICCT MY 2023 and MY 2030 (D122 b)",
+    ),
 }
-for _depot, _base_name in (("depot_a", BASE_RUN["depot_a"]), ("depot_b", BASE_RUN["depot_b"]),
-                           ("uk_depot_c", "uk_depot_c_base")):
+for _depot, _base_name in (
+    ("depot_a", BASE_RUN["depot_a"]),
+    ("depot_b", BASE_RUN["depot_b"]),
+    ("uk_depot_c", "uk_depot_c_base"),
+):
     _base = VARIANTS[_base_name]
     for _case, (_stem, _what) in _VEHICLE_PRICE_CASES.items():
         _cfgs = _base["configs"] + [f"configs/sensitivity/{_stem}.yaml"]
         _scn = {"scenario": _base["scenario"]} if "scenario" in _base else {}
         VARIANTS[f"{_depot}_sens_{_case}"] = {
-            "configs": _cfgs, **_scn,
+            "configs": _cfgs,
+            **_scn,
             "description": f"{_base_name} with {_what}.",
         }
         VARIANTS[f"{_depot}_diesel_only_sens_{_case}"] = {
-            "configs": _cfgs + ["configs/scenarios/diesel_only.yaml"], **_scn,
+            "configs": _cfgs + ["configs/scenarios/diesel_only.yaml"],
+            **_scn,
             "description": f"Diesel-only counterpart (D54) of {_depot}_sens_{_case}.",
         }
 
@@ -400,29 +441,49 @@ for _depot, _base_name in (("depot_a", BASE_RUN["depot_a"]), ("depot_b", BASE_RU
 # docs/parameters_matrix.csv.
 _D125_CASES = {
     # case: ({depot: file stem}, diesel-only twin, what)
-    "diesel_uba_prognos": ({"depot_a": "d125_diesel_uba_prognos_depot_a", "depot_b": "d125_diesel_uba_prognos_depot_b"},
-                           True, "the former base diesel path UBA/Prognos 2026 Tab. 11 at the depot consumption (D125)"),
-    "public_charging_flat_050": ({"depot_a": "d125_public_charging_flat_050", "depot_b": "d125_public_charging_flat_050"},
-                                 False, "public DC charging at the former flat 0.50 EUR/kWh in every stage (D125)"),
+    "diesel_uba_prognos": (
+        {"depot_a": "d125_diesel_uba_prognos_depot_a", "depot_b": "d125_diesel_uba_prognos_depot_b"},
+        True,
+        "the former base diesel path UBA/Prognos 2026 Tab. 11 at the depot consumption (D125)",
+    ),
+    "public_charging_flat_050": (
+        {"depot_a": "d125_public_charging_flat_050", "depot_b": "d125_public_charging_flat_050"},
+        False,
+        "public DC charging at the former flat 0.50 EUR/kWh in every stage (D125)",
+    ),
     # D127 (b), Anna 2026-11-11: the Depot C base case is the Hoppe UK path without ETS2 and the Hoppe UK MCS price,
     # the sensitivities are the path with ETS2, the former Green Book path and the former flat 0.50 EUR/kWh.
-    "diesel_hoppe_with_co2": ({"uk_depot_c": "d127_uk_diesel_hoppe_with_co2"},
-                              True, "the Hoppe et al. 2026 UK diesel path incl. its ETS2 component (D127 a)"),
-    "diesel_green_book": ({"uk_depot_c": "d127_uk_diesel_green_book"},
-                          True, "the former Green Book diesel path without CO2 surcharge (before D127)"),
-    "public_charging_flat_050_uk": ({"uk_depot_c": "d125_public_charging_flat_050"},
-                                    False, "public DC charging at the former flat 0.50 EUR/kWh in every stage (D125)"),
+    "diesel_hoppe_with_co2": (
+        {"uk_depot_c": "d127_uk_diesel_hoppe_with_co2"},
+        True,
+        "the Hoppe et al. 2026 UK diesel path incl. its ETS2 component (D127 a)",
+    ),
+    "diesel_green_book": (
+        {"uk_depot_c": "d127_uk_diesel_green_book"},
+        True,
+        "the former Green Book diesel path without CO2 surcharge (before D127)",
+    ),
+    "public_charging_flat_050_uk": (
+        {"uk_depot_c": "d125_public_charging_flat_050"},
+        False,
+        "public DC charging at the former flat 0.50 EUR/kWh in every stage (D125)",
+    ),
     # D115 (c), Anna 2026-11-10: probe point between the Hoppe UK MCS path and the flat 0.50, where the sign tips at C
-    "public_charging_flat_040_uk": ({"uk_depot_c": "d115c_public_charging_flat_040"},
-                                    False, "public DC charging at a flat 0.40 EUR/kWh in every stage (D115 c)"),
+    "public_charging_flat_040_uk": (
+        {"uk_depot_c": "d115c_public_charging_flat_040"},
+        False,
+        "public DC charging at a flat 0.40 EUR/kWh in every stage (D115 c)",
+    ),
 }
 
 # D124 (a), Anna 2026-11-11: the GHG quota revenue is on in the DE base case, off and at the legal penalty 600 EUR/t
 # as sensitivities. No diesel-only twin, a run without BET earns no quota (identical to <depot>_diesel_only).
 for _depot in ("depot_a", "depot_b"):
     _base = VARIANTS[BASE_RUN[_depot]]
-    for _case, _what in (("ghg_quota_off", "no GHG quota revenue (D124)"),
-                         ("ghg_quota_cap600", "GHG quota revenue at the legal penalty 600 EUR/t (D124)")):
+    for _case, _what in (
+        ("ghg_quota_off", "no GHG quota revenue (D124)"),
+        ("ghg_quota_cap600", "GHG quota revenue at the legal penalty 600 EUR/t (D124)"),
+    ):
         VARIANTS[f"{_depot}_sens_{_case}"] = {
             "configs": _base["configs"] + [f"configs/sensitivity/d124_{_case}.yaml"],
             **({"scenario": _base["scenario"]} if "scenario" in _base else {}),
@@ -436,12 +497,14 @@ for _case, (_stems, _twin, _what) in _D125_CASES.items():
         _cfgs = _base["configs"] + [f"configs/sensitivity/{_stem}.yaml"]
         _scn = {"scenario": _base["scenario"]} if "scenario" in _base else {}
         VARIANTS[f"{_depot}_sens_{_case}"] = {
-            "configs": _cfgs, **_scn,
+            "configs": _cfgs,
+            **_scn,
             "description": f"{_base_name} with {_what}.",
         }
         if _twin:
             VARIANTS[f"{_depot}_diesel_only_sens_{_case}"] = {
-                "configs": _cfgs + ["configs/scenarios/diesel_only.yaml"], **_scn,
+                "configs": _cfgs + ["configs/scenarios/diesel_only.yaml"],
+                **_scn,
                 "description": f"Diesel-only counterpart (D54) of {_depot}_sens_{_case}.",
             }
 
@@ -456,7 +519,7 @@ for _depot in ("depot_a", "depot_b"):
         "configs": _base["configs"] + ["configs/sensitivity/d123_co2_budget_ttw_sbti15.yaml"],
         **({"scenario": _base["scenario"]} if "scenario" in _base else {}),
         "description": f"As {BASE_RUN[_depot]} with a CO2 budget on Scope 1 plus 2 (depot grid, diesel "
-                       "tailpipe, public charging), SBTi ACA 4.2 %/yr from the stage-1 emissions (D123 b).",
+        "tailpipe, public charging), SBTi ACA 4.2 %/yr from the stage-1 emissions (D123 b).",
     }
 
 
@@ -479,12 +542,14 @@ for _depot in ("depot_a", "depot_b"):
 _cfgs = list(VARIANTS["uk_depot_c_base"]["configs"])
 _cfgs.insert(_cfgs.index("configs/sensitivity/diesel_opex_ets2.yaml"), "configs/no_tech_learning.yaml")
 VARIANTS["uk_depot_c_costs_frozen_2025"] = {
-    "configs": _cfgs, "scenario": VARIANTS["uk_depot_c_base"]["scenario"],
+    "configs": _cfgs,
+    "scenario": VARIANTS["uk_depot_c_base"]["scenario"],
     "description": "As uk_depot_c_base with PV, storage, charge point, battery, glider and diesel truck cost frozen "
-                   "at 2025, electricity price and grid CO2 paths on (D162 M6, review minor 11).",
+    "at 2025, electricity price and grid CO2 paths on (D162 M6, review minor 11).",
 }
 VARIANTS["uk_depot_c_diesel_only_costs_frozen_2025"] = {
-    "configs": _cfgs + ["configs/scenarios/diesel_only.yaml"], "scenario": VARIANTS["uk_depot_c_base"]["scenario"],
+    "configs": _cfgs + ["configs/scenarios/diesel_only.yaml"],
+    "scenario": VARIANTS["uk_depot_c_base"]["scenario"],
     "description": "Counterfactual to uk_depot_c_costs_frozen_2025: the diesel-only run of D54 on the frozen costs.",
 }
 
@@ -507,8 +572,11 @@ for _depot in ("depot_a", "depot_b"):
 # (FACTORIAL_A_EXISTING). Every cell has its diesel-only twin, because all three factors change the diesel cost.
 FACTORIAL_A_LEVELS = {
     "wacc": {"low": "configs/sensitivity/wacc_low.yaml", "base": None, "high": "configs/sensitivity/wacc_high.yaml"},
-    "vp": {"hc_ltm": "configs/sensitivity/d108_vehicle_prices_hoppe_hc_ltm.yaml", "base": None,
-           "lc_htm": "configs/sensitivity/d108_vehicle_prices_hoppe_lc_htm.yaml"},
+    "vp": {
+        "hc_ltm": "configs/sensitivity/d108_vehicle_prices_hoppe_hc_ltm.yaml",
+        "base": None,
+        "lc_htm": "configs/sensitivity/d108_vehicle_prices_hoppe_lc_htm.yaml",
+    },
     "diesel": {"hoppe": None, "uba": "configs/sensitivity/d125_diesel_uba_prognos_depot_a.yaml"},
 }
 FACTORIAL_A_EXISTING = {
@@ -525,6 +593,7 @@ depot_a_diesel_only_sens_diesel_uba_prognos."""
 
 
 def factorial_a_name(wacc: str, vp: str, diesel: str, diesel_only: bool = False) -> str:
+    """Return the variant name of one factorial cell at Depot A for the given WACC, vehicle price and diesel levels."""
     return f"depot_a{'_diesel_only' if diesel_only else ''}_sens_fact_wacc_{wacc}_vp_{vp}_diesel_{diesel}"
 
 
@@ -536,7 +605,9 @@ for _w, _wf in FACTORIAL_A_LEVELS["wacc"].items():
             _cfgs = VARIANTS["depot_a_base"]["configs"] + [f for f in (_wf, _vf, _df) if f]
             VARIANTS[factorial_a_name(_w, _v, _d)] = {
                 "configs": _cfgs,
-                "description": f"Factorial cell at Depot A (D162 M6): WACC {_w}, vehicle prices {_v}, diesel path {_d}.",
+                "description": (
+                    f"Factorial cell at Depot A (D162 M6): WACC {_w}, vehicle prices {_v}, diesel path {_d}."
+                ),
             }
             VARIANTS[factorial_a_name(_w, _v, _d, True)] = {
                 "configs": _cfgs + ["configs/scenarios/diesel_only.yaml"],
@@ -559,8 +630,7 @@ VARIANTS["depot_b_check_timestep_15min_peak15"] = {
     "configs": VARIANTS["depot_b_base"]["configs"]
     + ["configs/resolution/timestep_15min_peak15_depot_b_charger_50kw.yaml"],
     "scenario": VARIANTS["depot_b_base"]["scenario"],
-    "description": "depot_b_charger_50kw on a 15-min time step with the demand charge on the 15-minute peak "
-                   "(D162 M7).",
+    "description": "depot_b_charger_50kw on a 15-min time step with the demand charge on the 15-minute peak (D162 M7).",
 }
 VARIANTS["depot_b_diesel_only_check_timestep_15min_peak15"] = {
     "configs": VARIANTS["depot_b_check_timestep_15min_peak15"]["configs"] + ["configs/scenarios/diesel_only.yaml"],
@@ -573,13 +643,13 @@ VARIANTS["depot_b_diesel_only_check_timestep_15min_peak15"] = {
 VARIANTS["depot_a_diesel_only_check_timestep_15min"] = {
     "configs": VARIANTS["depot_a_check_timestep_15min"]["configs"] + ["configs/scenarios/diesel_only.yaml"],
     "description": "Diesel-only counterpart (D54) of depot_a_check_timestep_15min, 15-min step, hourly billing "
-                   "(D162 M7).",
+    "(D162 M7).",
 }
 VARIANTS["depot_b_diesel_only_check_timestep_15min"] = {
     "configs": VARIANTS["depot_b_check_timestep_15min"]["configs"] + ["configs/scenarios/diesel_only.yaml"],
     "scenario": VARIANTS["depot_b_base"]["scenario"],
     "description": "Diesel-only counterpart (D54) of depot_b_check_timestep_15min, 15-min step, hourly billing "
-                   "(D162 M7).",
+    "(D162 M7).",
 }
 
 
@@ -655,16 +725,28 @@ def parameter_snapshot():
     """Every master row that is not fully sourced, so RUN.md carries the caveats
     with the result instead of in a document the result gets separated from."""
     rows = list(csv.DictReader(open(ROOT / "docs/parameters_matrix.csv", encoding="utf-8")))
-    flagged = [r for r in rows
-               if r["status"].strip() not in ("BELEGT", "GESETZT", "GEKLAERT", "ABGELEITET")]
+    flagged = [r for r in rows if r["status"].strip() not in ("BELEGT", "GESETZT", "GEKLAERT", "ABGELEITET")]
     return rows, flagged
 
 
 # Status words of the parameter matrix (a German working table) as RUN.md prints them.
-STATUS_EN = {"ANNAHME": "assumption", "OFFEN": "open", "BELEGT": "sourced", "ABGELEITET": "derived",
-             "GESETZT": "set by decision", "GEKLAERT": "clarified"}
-UNIT_EN = {"Uhr (lokal)": "h (local time)", "Uhr": "h", "Jahre": "years", "Jahr": "year", "Tage": "days",
-           "EUR/Jahr": "EUR/year", "EUR/a": "EUR/year"}
+STATUS_EN = {
+    "ANNAHME": "assumption",
+    "OFFEN": "open",
+    "BELEGT": "sourced",
+    "ABGELEITET": "derived",
+    "GESETZT": "set by decision",
+    "GEKLAERT": "clarified",
+}
+UNIT_EN = {
+    "Uhr (lokal)": "h (local time)",
+    "Uhr": "h",
+    "Jahre": "years",
+    "Jahr": "year",
+    "Tage": "days",
+    "EUR/Jahr": "EUR/year",
+    "EUR/a": "EUR/year",
+}
 
 
 def snapshot_table_lines(flagged):
@@ -691,6 +773,7 @@ def charging_infrastructure_name(configs):
     then stays exactly as before. See decision D21.
     """
     import yaml
+
     name = None
     for c in configs:
         path = ROOT / c
@@ -711,6 +794,7 @@ def vehicle_start_age_summary(configs):
     because the block vehicle_start_age is not read in that case.
     """
     import yaml
+
     mode, source = "zero", None
     for c in configs:
         path = ROOT / c
@@ -727,44 +811,66 @@ def vehicle_start_age_summary(configs):
 
 
 def write_run_md(variant, folder, spec, status, vm, run_id, prov):
+    """Write RUN.md into the run folder: variant, status, model version, commit, configs and parameter snapshot."""
     rows, flagged = parameter_snapshot()
     scen = ROOT / spec.get("scenario", SCENARIO)
     if spec.get("illustrative"):
-        version = ("illustrative example on synthetic data (D159), not citable, no paper run"
-                   + (f", code at `{prov.model_version}`" if prov.model_version else ""))
+        version = "illustrative example on synthetic data (D159), not citable, no paper run" + (
+            f", code at `{prov.model_version}`" if prov.model_version else ""
+        )
     else:
-        version = (f"`{prov.model_version}`" if prov.model_version
-                   else "no version tag (`--allow-untagged`), local test only, no paper run")
+        version = (
+            f"`{prov.model_version}`"
+            if prov.model_version
+            else "no version tag (`--allow-untagged`), local test only, no paper run"
+        )
     lines = [
-        f"# {run_id}", "",
+        f"# {run_id}",
+        "",
         f"- **Variant:** `{variant}`",
         f"- **Status:** {status}",
         f"- **Date:** {datetime.now().strftime('%Y-%m-%d %H:%M')}",
         f"- **Model version:** {version}",
         f"- **Git commit:** `{prov.git_sha or 'unknown'}`",
         f"- **VM:** {vm}",
-        "", f"{spec['description']}", "",
-        "## Configs as run", "",
-        "Copies are in `config_snapshot/`.", "",
+        "",
+        f"{spec['description']}",
+        "",
+        "## Configs as run",
+        "",
+        "Copies are in `config_snapshot/`.",
+        "",
     ]
     lines += [f"- `{c}`" for c in spec["configs"]]
     infra = charging_infrastructure_name(spec["configs"])
     if infra is not None:
         lines += ["", f"- **Charging infrastructure (D21):** `{infra}`"]
     start_mode, start_source = vehicle_start_age_summary(spec["configs"])
-    lines += ["", f"- **Start age of the diesel fleet (D25):** `{start_mode}`"
-              + (f", source `{start_source}`" if start_source else ", every truck starts at age 0")]
     lines += [
-        "", "## Inputs", "",
+        "",
+        f"- **Start age of the diesel fleet (D25):** `{start_mode}`"
+        + (f", source `{start_source}`" if start_source else ", every truck starts at age 0"),
+    ]
+    lines += [
+        "",
+        "## Inputs",
+        "",
         "Referenced by path and hash, **not** copied: raw telematics belong",
-        "neither in a run folder nor in git.", "",
-        f"- `{spec.get('scenario', SCENARIO)}`", f"  - SHA-256 `{sha256(scen)}`", "",
-        "## Parameter snapshot: every value that is not fully sourced", "",
+        "neither in a run folder nor in git.",
+        "",
+        f"- `{spec.get('scenario', SCENARIO)}`",
+        f"  - SHA-256 `{sha256(scen)}`",
+        "",
+        "## Parameter snapshot: every value that is not fully sourced",
+        "",
     ]
     lines += snapshot_table_lines(flagged)
     lines += [
-        "", "## Not in the model", "",
-        "The total cost of ownership of this run leaves out:", "",
+        "",
+        "## Not in the model",
+        "",
+        "The total cost of ownership of this run leaves out:",
+        "",
         "- insurance,",
         "- vehicle taxes other than the British HGV Levy,",
         "- the payload lost to the battery mass,",
@@ -792,7 +898,8 @@ def prepare(variant, vm="(not set)", allow_untagged=False):
     if occupied:
         raise SystemExit(
             f"refusing to start a run: {shown(folder)} already holds a "
-            f"run ({', '.join(occupied)}). Move it away first, nothing was changed.")
+            f"run ({', '.join(occupied)}). Move it away first, nothing was changed."
+        )
     (folder / "config_snapshot").mkdir(parents=True, exist_ok=True)
     (folder / "stages").mkdir(exist_ok=True)
     for c in spec["configs"]:
@@ -800,7 +907,7 @@ def prepare(variant, vm="(not set)", allow_untagged=False):
         if not src.exists():
             raise SystemExit(f"config missing: {c}")
         shutil.copy2(src, folder / "config_snapshot" / Path(c).name)
-    run_id = run_id_for(variant, prov, datetime.now().strftime('%Y-%m-%d'))
+    run_id = run_id_for(variant, prov, datetime.now().strftime("%Y-%m-%d"))
     write_run_md(variant, folder, spec, STATUS_PLANNED, vm, run_id, prov)
     return folder, run_id, prov
 
@@ -834,12 +941,17 @@ def strip_telematics(folder):
                 removed.append((f"{prefix}/{p.name}", sha256(p), p.stat().st_size))
         shutil.rmtree(ts)
     if removed:
-        lines = ["# Removed telematics files", "",
-                 "Removed from this run folder because raw telematics belong neither in a",
-                 "run folder nor in git. The files can be regenerated from the referenced",
-                 "input file and the configs. Their hashes are listed here, so the record",
-                 "of what was computed stays complete.",
-                 "", "| File | SHA-256 | Bytes |", "|---|---|---|"]
+        lines = [
+            "# Removed telematics files",
+            "",
+            "Removed from this run folder because raw telematics belong neither in a",
+            "run folder nor in git. The files can be regenerated from the referenced",
+            "input file and the configs. Their hashes are listed here, so the record",
+            "of what was computed stays complete.",
+            "",
+            "| File | SHA-256 | Bytes |",
+            "|---|---|---|",
+        ]
         lines += [f"| `{n}` | `{h}` | {s} |" for n, h, s in removed]
         (folder / "REMOVED_TELEMATICS.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return removed
@@ -849,6 +961,7 @@ def _manifest_run_id(folder):
     """run_id written by tandem.plan.main into <folder>/manifest.yaml, or None."""
     try:
         import yaml
+
         return str((yaml.safe_load((folder / "manifest.yaml").read_text(encoding="utf-8")) or {}).get("run_id"))
     except Exception:
         return None
@@ -868,26 +981,46 @@ def _find_output_dir(variant, started_after, run_id=None):
     started in the same second swapped their outputs on 2026-11-17. With run_id
     given, only a folder whose manifest carries exactly this run_id qualifies.
     """
-    candidates = [d for d in RUNS.glob(f"{variant}_*")
-                  if d.is_dir() and (d / "multi_stage_results.json").exists()
-                  and d.stat().st_mtime >= started_after - 5]
+    candidates = [
+        d
+        for d in RUNS.glob(f"{variant}_*")
+        if d.is_dir() and (d / "multi_stage_results.json").exists() and d.stat().st_mtime >= started_after - 5
+    ]
     if run_id is not None:
         candidates = [d for d in candidates if _manifest_run_id(d) == str(run_id)]
     return max(candidates, key=lambda d: d.stat().st_mtime) if candidates else None
 
 
 def execute(variant, vm, open_flag=None, allow_untagged=False):
+    """Run one variant with the optimizer into its prepared folder, write RUN.md and the stage files.
+
+    Returns the optimizer exit code on success, otherwise 1. A successful run also builds its dashboard.
+    """
     import time
+
     spec = VARIANTS[variant]
     if spec.get("entry"):
         return execute_check(variant, vm, allow_untagged)
     folder, run_id, prov = prepare(variant, vm, allow_untagged)
     # The optimizer writes into the prepared folder itself (--into-prepared), so every path it
     # prints is the final one. It refuses when the folder already holds a run.
-    cmd = [sys.executable, "-u", "-m", "tandem.plan.main",
-           "-c", *[str(ROOT / c) for c in spec["configs"]],
-           "-s", str(ROOT / spec.get("scenario", SCENARIO)), "--name", variant,
-           "--run-id", run_id, "--output", str(folder), "--into-prepared"]
+    cmd = [
+        sys.executable,
+        "-u",
+        "-m",
+        "tandem.plan.main",
+        "-c",
+        *[str(ROOT / c) for c in spec["configs"]],
+        "-s",
+        str(ROOT / spec.get("scenario", SCENARIO)),
+        "--name",
+        variant,
+        "--run-id",
+        run_id,
+        "--output",
+        str(folder),
+        "--into-prepared",
+    ]
     print(f"[{run_id}] starting, run folder {shown(folder)}", flush=True)
     t0 = time.time()
     rc = subprocess.run(cmd, cwd=ROOT, env=utf8_env()).returncode
@@ -916,7 +1049,8 @@ def execute(variant, vm, open_flag=None, allow_untagged=False):
         data = json.loads(results.read_text(encoding="utf-8"))
         for year, stage in data.items():
             (folder / "stages" / f"stage_{year}.json").write_text(
-                json.dumps(stage, indent=2, default=str), encoding="utf-8")
+                json.dumps(stage, indent=2, default=str), encoding="utf-8"
+            )
         bad = [y for y, s in data.items() if s.get("status") != "successful"]
         status = STATUS_OK if not bad else f"{STATUS_ERROR} (stages not successful: {bad})"
 
@@ -937,6 +1071,7 @@ def execute(variant, vm, open_flag=None, allow_untagged=False):
         sys.path.insert(0, str(ROOT / "src"))
         try:
             from tandem.reporting.autoopen import build_and_maybe_open
+
             build_and_maybe_open(folder, open_flag)
         except Exception as exc:
             print(f"  Dashboard step skipped: {exc}")
@@ -956,10 +1091,20 @@ def execute_check(variant, vm, allow_untagged=False):
     spec = VARIANTS[variant]
     entry = spec["entry"]
     folder, run_id, prov = prepare(variant, vm, allow_untagged)
-    cmd = [sys.executable, "-u", "-m", entry,
-           "-c", *[str(ROOT / c) for c in spec["configs"]],
-           "-s", str(ROOT / spec.get("scenario", SCENARIO)),
-           "--output", str(folder), "--run-id", run_id]
+    cmd = [
+        sys.executable,
+        "-u",
+        "-m",
+        entry,
+        "-c",
+        *[str(ROOT / c) for c in spec["configs"]],
+        "-s",
+        str(ROOT / spec.get("scenario", SCENARIO)),
+        "--output",
+        str(folder),
+        "--run-id",
+        run_id,
+    ]
     print(f"[{run_id}] starting check {entry}", flush=True)
     rc = subprocess.run(cmd, cwd=ROOT, env=utf8_env()).returncode
     strip_telematics(folder)
@@ -992,26 +1137,36 @@ def list_text():
 
 
 def main():
+    """Command line entry point: list variants, check provenance, prepare a run folder or execute a variant."""
     utf8_console()
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--variant", help="name of the variant to run, see --list")
     ap.add_argument("--vm", default="(local)", help="host name recorded in RUN.md")
-    ap.add_argument("--prepare-only", action="store_true",
-                    help="only write the run folder with RUN.md and the config snapshot")
+    ap.add_argument(
+        "--prepare-only", action="store_true", help="only write the run folder with RUN.md and the config snapshot"
+    )
     grp = ap.add_mutually_exclusive_group()
-    grp.add_argument("--open", dest="open_flag", action="store_true", default=None,
-                     help="open the dashboard after a successful run, even if the "
-                          "environment looks like a batch job")
-    grp.add_argument("--no-open", dest="open_flag", action="store_false",
-                     help="build the dashboard but do not open it")
-    ap.add_argument("--list", action="store_true",
-                    help="list the variants, the runnable examples first")
-    ap.add_argument("--allow-untagged", action="store_true",
-                    help="Local tests only: run without a clean, tagged commit. The run ID ends "
-                         "in _untagged_<sha7> and fails the manifest schema (D52)")
-    ap.add_argument("--check-provenance", action="store_true",
-                    help="Only check that this tree may start a run (clean, version tag on "
-                         "HEAD or the sync-up stamps), print the version, exit 1 otherwise")
+    grp.add_argument(
+        "--open",
+        dest="open_flag",
+        action="store_true",
+        default=None,
+        help="open the dashboard after a successful run, even if the environment looks like a batch job",
+    )
+    grp.add_argument("--no-open", dest="open_flag", action="store_false", help="build the dashboard but do not open it")
+    ap.add_argument("--list", action="store_true", help="list the variants, the runnable examples first")
+    ap.add_argument(
+        "--allow-untagged",
+        action="store_true",
+        help="Local tests only: run without a clean, tagged commit. The run ID ends "
+        "in _untagged_<sha7> and fails the manifest schema (D52)",
+    )
+    ap.add_argument(
+        "--check-provenance",
+        action="store_true",
+        help="Only check that this tree may start a run (clean, version tag on "
+        "HEAD or the sync-up stamps), print the version, exit 1 otherwise",
+    )
     a = ap.parse_args()
     if a.list:
         print(list_text())

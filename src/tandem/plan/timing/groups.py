@@ -52,6 +52,8 @@ class Truck:
 
 @dataclass(frozen=True)
 class BandRule:
+    """Rule for the annual-km bands inside a class, one of BAND_MODES, validated on construction."""
+
     mode: str
     n_bands: Optional[int] = None
     edges_km: Optional[Tuple[float, ...]] = None
@@ -60,8 +62,7 @@ class BandRule:
     def __post_init__(self):
         if self.mode not in BAND_MODES:
             raise ValueError(f"band mode must be one of {BAND_MODES}, got {self.mode!r}")
-        if self.mode == "quantile" and (self.n_bands is None or int(self.n_bands) != self.n_bands
-                                        or self.n_bands < 1):
+        if self.mode == "quantile" and (self.n_bands is None or int(self.n_bands) != self.n_bands or self.n_bands < 1):
             raise ValueError("quantile bands need a whole number n_bands >= 1")
         if self.mode == "edges":
             if not self.edges_km or list(self.edges_km) != sorted(set(self.edges_km)):
@@ -71,21 +72,26 @@ class BandRule:
 
     @classmethod
     def single(cls) -> "BandRule":
+        """One band per class."""
         return cls("single")
 
     @classmethod
     def quantile(cls, n_bands: int) -> "BandRule":
+        """`n_bands` bands of nearly equal size per class by rank of the annual km."""
         return cls("quantile", n_bands=n_bands)
 
     @classmethod
     def edges(cls, edges_km: Sequence[float], source: str) -> "BandRule":
+        """Fixed band edges in km per year, with the required source."""
         return cls("edges", edges_km=tuple(float(e) for e in edges_km), source=source)
 
     @classmethod
     def per_truck(cls) -> "BandRule":
+        """Every truck its own group."""
         return cls("per_truck")
 
     def label(self) -> str:
+        """Short text label of the rule, for example 'quantile2' or 'single'."""
         if self.mode == "quantile":
             return f"quantile{self.n_bands}"
         if self.mode == "edges":
@@ -95,6 +101,8 @@ class BandRule:
 
 @dataclass(frozen=True)
 class Group:
+    """One group of trucks: key, members in switching order, their due stages and the annual-km range."""
+
     key: Tuple[int, int]
     """(class, band index). With per_truck the band index is the vehicle number."""
     members: Tuple[str, ...]
@@ -105,6 +113,7 @@ class Group:
 
     @property
     def size(self) -> int:
+        """Number of trucks in the group."""
         return len(self.members)
 
     def due_count(self, stage: int) -> int:
@@ -130,10 +139,12 @@ class GroupSet:
 
     @property
     def sizes(self) -> Tuple[int, ...]:
+        """Size of every group, in group order."""
         return tuple(g.size for g in self.groups)
 
     @property
     def scope_size(self) -> int:
+        """Number of trucks in the electrification scope, the sum of all group sizes."""
         return sum(self.sizes)
 
     def _check_counts(self, counts: Sequence[int]) -> Tuple[int, ...]:
@@ -165,6 +176,7 @@ class GroupSet:
         return self.vehicles_for_counts(self.counts_for_vehicles(ids)) == ids
 
     def due_counts(self, stage: int) -> Tuple[int, ...]:
+        """Count per group of members whose original diesel is due in `stage` or earlier."""
         return tuple(g.due_count(stage) for g in self.groups)
 
     def electrification_stages(self, path: Sequence[Sequence[int]]) -> Dict[str, Optional[int]]:
@@ -228,8 +240,15 @@ def build_groups(trucks: Sequence[Truck], rule: BandRule, *, tie_break: str) -> 
                 raise ValueError(
                     f"group (class {cls}, band {b}): an older truck is due later than a younger one, the "
                     "due trucks are not a prefix of the oldest-first order (start ages and due stages "
-                    "do not come from the same rule)")
+                    "do not come from the same rule)"
+                )
             kms = [t.annual_km for t in ordered]
-            groups.append(Group(key=(int(cls), int(b)), members=tuple(t.vehicle_id for t in ordered),
-                                due_stages=due, km_range=(min(kms), max(kms))))
+            groups.append(
+                Group(
+                    key=(int(cls), int(b)),
+                    members=tuple(t.vehicle_id for t in ordered),
+                    due_stages=due,
+                    km_range=(min(kms), max(kms)),
+                )
+            )
     return GroupSet(groups, out_of_scope, rule, tie_break)

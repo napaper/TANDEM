@@ -8,6 +8,7 @@
   overrides are applied, and a vehicles,filename override would then point REVOL-E-TION at
   the full log with the wrong vehicles.
 """
+
 from pathlib import Path
 
 import numpy as np
@@ -21,17 +22,26 @@ from tandem.plan.scenario_builder import ScenarioBuilder
 REPO = Path(__file__).resolve().parents[1]
 
 TEMPLATE_ROWS = [
-    ("scenario", "prj_duration", "25"), ("scenario", "wacc", "0.05"),
-    ("scenario", "invest_max", "1000000"), ("scenario", "co2_max", "None"),
-    ("pv", "capex_spec", "1.0"), ("pv", "size_block_preexisting", "0"),
-    ("ess", "capex_spec", "0.5"), ("ess", "size_storage_preexisting", "0"), ("ess", "crate_chg", "0.5"), ("ess", "crate_dis", "0.5"),  # D108 (5) scenario_paths
-    ("grid", "capex_spec", "0"), ("grid", "co2_spec_g2s", "0.35"),
+    ("scenario", "prj_duration", "25"),
+    ("scenario", "wacc", "0.05"),
+    ("scenario", "invest_max", "1000000"),
+    ("scenario", "co2_max", "None"),
+    ("pv", "capex_spec", "1.0"),
+    ("pv", "size_block_preexisting", "0"),
+    ("ess", "capex_spec", "0.5"),
+    ("ess", "size_storage_preexisting", "0"),
+    ("ess", "crate_chg", "0.5"),
+    ("ess", "crate_dis", "0.5"),  # D108 (5) scenario_paths
+    ("grid", "capex_spec", "0"),
+    ("grid", "co2_spec_g2s", "0.35"),
     # Tariff rows the D44 A3 (b) price path writes, as in both real templates (test values).
-    ("grid", "opex_spec_peak", "0.18"), ("grid", "peak_period", "year"),
+    ("grid", "opex_spec_peak", "0.18"),
+    ("grid", "peak_period", "year"),
     ("public", "opex_spec_g2s", "0.0001"),
     ("dem", "consumption_yrl", "1000000"),
     ("vehicles", "filename", "timeseries/bev_log"),
-    ("bev", "num", "2"), ("bev", "size_storage_preexisting", "500000"),
+    ("bev", "num", "2"),
+    ("bev", "size_storage_preexisting", "500000"),
     # Charge point row the D44 A6 cost path scales (test value).
     ("bev", "capex_fix_charger", "20000"),
     ("bev", "capex_fix_glider", "138661"),  # D108 (2): scenario_paths writes this row, strict on a missing row
@@ -117,8 +127,10 @@ class TestBevLogFile:
         assert log[("bev0", "dist")].iloc[0] == 21.0  # bev1 of the other log
         assert "bev_log_stage_2030" in filename
         eff = builder.effective_template("synthetic")
-        assert eff[(eff["block"] == "vehicles") & (eff["key"] == "filename")]["synthetic"].iloc[0] == \
-            "timeseries/bev_log_other"
+        assert (
+            eff[(eff["block"] == "vehicles") & (eff["key"] == "filename")]["synthetic"].iloc[0]
+            == "timeseries/bev_log_other"
+        )
 
     def test_missing_file_fails(self, tmp_path):
         builder, cfg = _builder(tmp_path, "demand:\n  bev_log_file: timeseries/nope\n")
@@ -128,9 +140,13 @@ class TestBevLogFile:
 
 class TestShippedConfigs:
     def test_motorway_sensitivity_config(self):
-        cfg = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                                str(REPO / "configs/depots/depot_a.yaml"),
-                                                str(REPO / "configs/sensitivity/public_dc_motorway.yaml")])
+        cfg = MultiStageConfig.from_yaml_chain(
+            [
+                str(REPO / "configs/base.yaml"),
+                str(REPO / "configs/depots/depot_a.yaml"),
+                str(REPO / "configs/sensitivity/public_dc_motorway.yaml"),
+            ]
+        )
         assert cfg.demand_bev_log_file == "timeseries/bev_log_365d_dc_motorway"
         assert cfg.scenario_overrides is None  # stackable with the charging levels
 
@@ -138,17 +154,23 @@ class TestShippedConfigs:
     def test_motorway_infrastructure_has_only_the_motorway_class(self, depot):
         from tandem.plan.config_loader import ChargingInfrastructure
 
-        block = yaml.safe_load((REPO / f"configs/infrastructure/public_dc_motorway_{depot}.yaml")
-                               .read_text(encoding="utf-8"))["charging_infrastructure"]
-        backup = yaml.safe_load((REPO / f"configs/infrastructure/public_dc_backup_{depot}.yaml")
-                                .read_text(encoding="utf-8"))["charging_infrastructure"]
+        block = yaml.safe_load(
+            (REPO / f"configs/infrastructure/public_dc_motorway_{depot}.yaml").read_text(encoding="utf-8")
+        )["charging_infrastructure"]
+        backup = yaml.safe_load(
+            (REPO / f"configs/infrastructure/public_dc_backup_{depot}.yaml").read_text(encoding="utf-8")
+        )["charging_infrastructure"]
         infra = ChargingInfrastructure.from_dict(block)
         assert {c for c, loc in infra.locations.items() if loc.is_external} == {"motorway"}
         assert block["locations"]["motorway"] == backup["locations"]["motorway"]
         assert block["min_stop_h"] == backup["min_stop_h"] and block["depot_power_kw"] == backup["depot_power_kw"]
 
     def test_timestep_15min_config(self):
-        cfg = MultiStageConfig.from_yaml_chain([str(REPO / "configs/base.yaml"),
-                                                str(REPO / "configs/depots/depot_a.yaml"),
-                                                str(REPO / "configs/resolution/timestep_15min.yaml")])
+        cfg = MultiStageConfig.from_yaml_chain(
+            [
+                str(REPO / "configs/base.yaml"),
+                str(REPO / "configs/depots/depot_a.yaml"),
+                str(REPO / "configs/resolution/timestep_15min.yaml"),
+            ]
+        )
         assert cfg.scenario_overrides == [{"block": "scenario", "key": "timestep", "value": "15min"}]

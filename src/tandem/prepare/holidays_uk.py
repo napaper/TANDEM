@@ -38,8 +38,8 @@ ONE_OFF_YEARS = (2000, 2026)
 MOVED = {
     (2002, "spring"): date(2002, 6, 4),
     (2012, "spring"): date(2012, 6, 4),
-    (2020, "early_may"): date(2020, 5, 8),   # VE Day 75th anniversary
-    (2022, "spring"): date(2022, 6, 2),      # Platinum Jubilee
+    (2020, "early_may"): date(2020, 5, 8),  # VE Day 75th anniversary
+    (2022, "spring"): date(2022, 6, 2),  # Platinum Jubilee
 }
 
 # Additional one-off bank holidays.

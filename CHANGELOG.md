@@ -5,6 +5,17 @@ logic or the code structure, a minor version adds variants, fixes or merges. Ver
 internal development history, the public history starts with v6.0.0. Decision numbers (Dxx) refer to the
 internal decision log ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
+## v6.1.1 (2026-12-14)
+Code quality release. Models, inputs and results are unchanged, the example depot costs the same as in v6.1.0.
+- PEP 8 throughout the published code: `ruff format` at line length 120, no finding of pycodestyle or pyflakes,
+  `tests/test_pep8.py` keeps it that way. The vendored REVOL-E-TION keeps its upstream style.
+- Every public module, class, method and function carries a docstring.
+- Unused variables and a block of the run report that built SVG figures it never showed are removed.
+- Run report: the metadata row "Solver" names the solver of the run (HiGHS in the example) instead of always
+  Gurobi.
+- Continuous integration runs the tests and the quickstart on Linux, Windows and macOS for every push.
+- README: the clone command names the repository.
+
 ## v6.1.0 (2026-12-04)
 - Run overview: `dashboard.html` now answers three questions at a glance (cost against the diesel fleet, who switches
   when, what the depot builds), inline SVG without Plotly, light and dark mode. The former page stays as the

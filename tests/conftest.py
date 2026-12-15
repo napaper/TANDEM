@@ -1,4 +1,5 @@
 """Shared test fixtures and configuration."""
+
 import csv
 from pathlib import Path
 import pytest
@@ -28,8 +29,7 @@ def v21_accounting(monkeypatch):
     original = MultiStageConfig.from_yaml_chain.__func__
 
     def from_yaml_chain(cls, config_paths):
-        return original(cls, list(config_paths) + [str(LUMP_SUM_MAINTENANCE), str(NO_TAILPIPE_CO2),
-                                                   str(TOLL_OFF)])
+        return original(cls, list(config_paths) + [str(LUMP_SUM_MAINTENANCE), str(NO_TAILPIPE_CO2), str(TOLL_OFF)])
 
     monkeypatch.setattr(MultiStageConfig, "from_yaml_chain", classmethod(from_yaml_chain))
 
@@ -57,14 +57,16 @@ def depot_a_reference_data():
     with open(stage_file) as f:
         reader = csv.DictReader(f)
         for row in reader:
-            stages.append({
-                "stage_year": int(row["stage_year"]),
-                "npv_eur": float(row["npv_eur"]),
-                "npv_discounted_eur": float(row["npv_discounted_eur"]),
-                "capex_eur": float(row["capex_eur"]),
-                "co2_sim_kg": float(row["co2_sim_kg"]),
-                "co2_project_kg": float(row["co2_project_kg"]),
-            })
+            stages.append(
+                {
+                    "stage_year": int(row["stage_year"]),
+                    "npv_eur": float(row["npv_eur"]),
+                    "npv_discounted_eur": float(row["npv_discounted_eur"]),
+                    "capex_eur": float(row["capex_eur"]),
+                    "co2_sim_kg": float(row["co2_sim_kg"]),
+                    "co2_project_kg": float(row["co2_project_kg"]),
+                }
+            )
 
     return {
         "aggregate": agg_data,

@@ -8,6 +8,7 @@ engine + aftertreatment, times 1.219 (CPI 2020 to 2025). 2025: ICCT 152k and 354
 the BET split as glider+drive of Hoppe 2030 plus the residual per kWh at 760 kWh.
 Evidence: docs/parameters_matrix.csv.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -27,11 +28,21 @@ CPI_2020, CPI_2023 = 1.219, 1.045
 
 # Hoppe MC_MTM, EUR2020 (salesPrices.csv): glider + e-motor + power electronics, battery EUR/kWh x ICM,
 # ICET glider + engine + aftertreatment.
-HOPPE_GLIDER_DRIVE = {2030: 91000 + 10920 + 11830, 2035: 93000 + 9779 + 10223.5, 2040: 95000 + 8890 + 9779,
-                      2045: 96500 + 8445.5 + 8890, 2050: 98000 + 8001 + 8445.5}
+HOPPE_GLIDER_DRIVE = {
+    2030: 91000 + 10920 + 11830,
+    2035: 93000 + 9779 + 10223.5,
+    2040: 95000 + 8890 + 9779,
+    2045: 96500 + 8445.5 + 8890,
+    2050: 98000 + 8001 + 8445.5,
+}
 HOPPE_BATTERY_KWH = {2030: 120 * 1.30, 2035: 103 * 1.27, 2040: 86 * 1.27, 2045: 80 * 1.27, 2050: 80 * 1.27}
-HOPPE_ICET = {2030: 91000 + 32893 + 9690.1, 2035: 93000 + 33337.5 + 9690.1, 2040: 95000 + 33782 + 9690.1,
-              2045: 96500 + 34004.25 + 9690.1, 2050: 98000 + 34226.5 + 9690.1}
+HOPPE_ICET = {
+    2030: 91000 + 32893 + 9690.1,
+    2035: 93000 + 33337.5 + 9690.1,
+    2040: 95000 + 33782 + 9690.1,
+    2045: 96500 + 34004.25 + 9690.1,
+    2050: 98000 + 34226.5 + 9690.1,
+}
 ICCT_DIESEL_2023, ICCT_BEV_2023, ICCT_BEV_KWH = 152_000, 354_000, 760
 
 GLIDER = {y: v * CPI_2020 for y, v in HOPPE_GLIDER_DRIVE.items()}
@@ -42,23 +53,34 @@ ICET = {y: v * CPI_2020 for y, v in HOPPE_ICET.items()}
 ICET[2025] = ICCT_DIESEL_2023 * CPI_2023
 
 TEMPLATE_ROWS = [
-    ("scenario", "prj_duration", "25"), ("scenario", "wacc", "0.05"),
-    ("scenario", "invest_max", ""), ("scenario", "co2_max", "None"),
-    ("pv", "capex_spec", "0.9"), ("pv", "size_block_preexisting", "0"),
-    ("ess", "capex_spec", "0.432"), ("ess", "size_storage_preexisting", "0"),
-    ("ess", "crate_chg", "0.5"), ("ess", "crate_dis", "0.5"),
-    ("grid", "capex_spec", "0"), ("grid", "co2_spec_g2s", "0.35"),
-    ("grid", "opex_spec_peak", "0.18279"), ("grid", "peak_period", "year"),
+    ("scenario", "prj_duration", "25"),
+    ("scenario", "wacc", "0.05"),
+    ("scenario", "invest_max", ""),
+    ("scenario", "co2_max", "None"),
+    ("pv", "capex_spec", "0.9"),
+    ("pv", "size_block_preexisting", "0"),
+    ("ess", "capex_spec", "0.432"),
+    ("ess", "size_storage_preexisting", "0"),
+    ("ess", "crate_chg", "0.5"),
+    ("ess", "crate_dis", "0.5"),
+    ("grid", "capex_spec", "0"),
+    ("grid", "co2_spec_g2s", "0.35"),
+    ("grid", "opex_spec_peak", "0.18279"),
+    ("grid", "peak_period", "year"),
     ("public", "opex_spec_g2s", "0.000134"),
     ("dem", "consumption_yrl", "1000000"),
     ("vehicles", "filename", "timeseries/bev_log"),
-    ("bev", "num", "2"), ("bev", "size_storage_preexisting", "572000"),
-    ("bev", "ls", "8"), ("bev", "capex_spec", "0.3043"),
+    ("bev", "num", "2"),
+    ("bev", "size_storage_preexisting", "572000"),
+    ("bev", "ls", "8"),
+    ("bev", "capex_spec", "0.3043"),
     ("bev", "capex_fix_glider", "138661"),
     ("bev", "opex_spec_ext_dc", "0.0005"),  # D125: scenario_paths writes this row, strict on a missing row
-    ("bev", "pwr_chg_max", "50000"), ("bev", "capex_fix_charger", "25549"),
+    ("bev", "pwr_chg_max", "50000"),
+    ("bev", "capex_fix_charger", "25549"),
     ("bev", "mntex_fix_glider", "511"),
-    ("bev", "opex_spec_dist", "0.13"), ("pv", "size_block_max", "None"),
+    ("bev", "opex_spec_dist", "0.13"),
+    ("pv", "size_block_max", "None"),
     ("pv_feedin", "opex_spec_s2g", "-0.00006"),
 ]
 
@@ -89,6 +111,7 @@ def _stage(tmp_path: Path, cfg: MultiStageConfig, year: int) -> dict:
 
 
 # --------------------------------------------------------------------------- values in base.yaml
+
 
 def test_battery_path_is_hoppe_with_markup_and_the_icct_split_for_2025(tmp_path):
     bev = _config(tmp_path).tech_costs["bev"]
@@ -126,6 +149,7 @@ def test_power_electronics_is_the_dataset_value_not_the_si_text():
 
 # --------------------------------------------------------------------------- stage scenarios
 
+
 @pytest.mark.parametrize("year", STAGES)
 def test_stage_scenario_carries_glider_and_battery_of_the_year(tmp_path, year):
     scen = _stage(tmp_path, _config(tmp_path), year)
@@ -134,8 +158,9 @@ def test_stage_scenario_carries_glider_and_battery_of_the_year(tmp_path, year):
 
 
 def test_an_override_of_the_glider_still_wins(tmp_path):
-    cfg = _config(tmp_path, inline={"scenario_overrides": [
-        {"block": "bev", "key": "capex_fix_glider", "value": 100000}]})
+    cfg = _config(
+        tmp_path, inline={"scenario_overrides": [{"block": "bev", "key": "capex_fix_glider", "value": 100000}]}
+    )
     assert float(_stage(tmp_path, cfg, 2040)[("bev", "capex_fix_glider")]) == 100000
 
 
@@ -147,8 +172,9 @@ def test_no_tech_learning_freezes_glider_battery_and_icet_at_2025(tmp_path):
     assert cfg.icet_costs.capex_for(2050) == pytest.approx(ICET[2025], abs=0.5)
 
 
-@pytest.mark.parametrize("name,scenario", [("d108_vehicle_prices_hoppe_lc_htm", "LC_HTM"),
-                                           ("d108_vehicle_prices_hoppe_hc_ltm", "HC_LTM")])
+@pytest.mark.parametrize(
+    "name,scenario", [("d108_vehicle_prices_hoppe_lc_htm", "LC_HTM"), ("d108_vehicle_prices_hoppe_hc_ltm", "HC_LTM")]
+)
 def test_hoppe_sensitivities_keep_2025_and_change_2030_on(tmp_path, name, scenario):
     base = _config(tmp_path)
     sens = _config(tmp_path, f"configs/sensitivity/{name}.yaml")
@@ -162,6 +188,7 @@ def test_hoppe_sensitivities_keep_2025_and_change_2030_on(tmp_path, name, scenar
 
 
 # --------------------------------------------------------------------------- mechanics
+
 
 def test_scenario_paths_parser():
     assert parse_scenario_paths(None) is None
@@ -182,8 +209,9 @@ def test_a_path_on_a_missing_row_raises(tmp_path):
 
 def test_icet_path_must_start_at_the_flat_value():
     with pytest.raises(ValueError):
-        IcetCostConfig.from_dict({"capex_eur_per_vehicle": 133000, "ls_years": 8,
-                                  "capex_eur_by_year": {2025: 158840, 2030: 162838}})
+        IcetCostConfig.from_dict(
+            {"capex_eur_per_vehicle": 133000, "ls_years": 8, "capex_eur_by_year": {2025: 158840, 2030: 162838}}
+        )
     flat = IcetCostConfig.from_dict({"capex_eur_per_vehicle": 133000, "ls_years": 8})
     assert flat.capex_for(2050) == 133000
 
@@ -192,6 +220,7 @@ def test_sequential_path_books_the_icet_price_of_the_stage_year():
     import inspect
 
     from tandem.plan import sequential_optimizer
+
     src = inspect.getsource(sequential_optimizer.SequentialStageOptimizer)
     assert "ic.capex_eur_per_vehicle" not in src
     assert src.count("ic.capex_for(year)") >= 3

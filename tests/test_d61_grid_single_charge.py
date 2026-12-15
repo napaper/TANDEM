@@ -15,6 +15,7 @@ keep the upstream behaviour (s2g priced like g2s).
 3. Both depot templates, the matrix and a stage scenario written by ScenarioBuilder (stage
    linking above 630 kW) carry the s2g price 0 and the full g2s price.
 """
+
 import csv
 from pathlib import Path
 
@@ -85,6 +86,7 @@ def _f(series: pd.Series, key: str) -> float:
 
 # --- 1. the connection is charged once ---------------------------------------------------------
 
+
 @needs_solver
 def test_existing_connection_is_charged_once(tmp_path):
     from tests.fixtures.revoletion_harness import run_scenario
@@ -121,6 +123,7 @@ def test_expanded_connection_is_charged_once(tmp_path):
 
 # --- 2. upstream default unchanged without the keys --------------------------------------------
 
+
 @needs_solver
 def test_without_the_keys_both_directions_are_priced_as_upstream(tmp_path):
     from tests.fixtures.revoletion_harness import run_scenario
@@ -142,6 +145,7 @@ def test_pydantic_model_accepts_the_keys_and_defaults_to_upstream():
 
 
 # --- 3. templates, matrix and stage scenario ---------------------------------------------------
+
 
 def _template_value(path: Path, block: str, key: str):
     df = pd.read_csv(path)

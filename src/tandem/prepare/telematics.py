@@ -61,8 +61,17 @@ RAW_OPTIONAL = ("odometer_km",)
 RAW_COLUMNS = RAW_REQUIRED + RAW_FOR_ENERGY + RAW_OPTIONAL
 SITE_COLUMNS = ("site_id", "latitude", "longitude", "radius_m", "location_class")
 SITE_CLASSES = (DEPOT, MOTORWAY, SITE)
-TRIP_COLUMNS = ["vehicle_id", "start_time", "stop_time", "distance_km", ENERGY_COLUMN,
-                "home_base", "rest_area", "service_area_fuel", "industrial_area"]
+TRIP_COLUMNS = [
+    "vehicle_id",
+    "start_time",
+    "stop_time",
+    "distance_km",
+    ENERGY_COLUMN,
+    "home_base",
+    "rest_area",
+    "service_area_fuel",
+    "industrial_area",
+]
 FLAGS_OF_CLASS = {
     DEPOT: {"home_base": True, "rest_area": False, "service_area_fuel": False, "industrial_area": False},
     MOTORWAY: {"home_base": False, "rest_area": True, "service_area_fuel": False, "industrial_area": False},
@@ -80,12 +89,17 @@ def haversine_km(lat1, lon1, lat2, lon2):
 
 # --------------------------------------------------------------------------- settings
 
+
 @dataclass(frozen=True)
 class Segmentation:
+    """Settings of the trip segmentation: minimum stop length in h, stationary speed in km/h, maximum
+    step speed in m/s and the logging gap in s.
+    """
+
     min_stop_h: float
     stationary_speed_kmh: float
     max_step_speed_m_s: float
-    max_gap_s: float            # track_filter.max_gap_s of the model config, the logging gap
+    max_gap_s: float  # track_filter.max_gap_s of the model config, the logging gap
 
 
 def _number(block: dict, key: str, where: str) -> float:
@@ -96,16 +110,22 @@ def _number(block: dict, key: str, where: str) -> float:
 
 
 def load_config(path: Optional[Path] = None) -> dict:
+    """Read the preprocessing config YAML (default DEFAULT_CONFIG) as a dict, empty if the file is empty."""
     path = Path(path) if path is not None else DEFAULT_CONFIG
     return yaml.safe_load(path.read_text(encoding="utf-8")) or {}
 
 
 def model_config_path(cfg: dict) -> Path:
+    """Path of the energy model config named in `cfg`, resolved against the repository root if relative."""
     p = Path(cfg["energy"]["model_config"])
     return p if p.is_absolute() else ROOT / p
 
 
 def segmentation_from_config(cfg: dict) -> Segmentation:
+    """Build the Segmentation from the segmentation block of `cfg` and the gap of the energy model config.
+
+    Raises ValueError when a value is missing or still marked TODO.
+    """
     from tandem.electrify.longitudinal import load_model_config
 
     block = cfg.get("segmentation") or {}
@@ -120,6 +140,7 @@ def segmentation_from_config(cfg: dict) -> Segmentation:
 
 # --------------------------------------------------------------------------- reading
 
+
 def read_raw(path, *, sort: bool = True) -> pd.DataFrame:
     """Raw samples with ``t`` (UTC timestamp) and ``t_s`` (seconds since epoch). Missing optional columns are
     added as NaN, a missing required column raises. ``sort`` orders by truck and time (stable)."""
@@ -132,8 +153,10 @@ def read_raw(path, *, sort: bool = True) -> pd.DataFrame:
             df[c] = np.nan
     naive = ~df["timestamp"].astype(str).str.contains(r"(?:[+-]\d{2}:?\d{2}|Z)$", regex=True)
     if naive.any():
-        raise ValueError(f"raw telematics {path}: {int(naive.sum())} timestamp(s) without UTC offset, e.g. "
-                         f"{df['timestamp'][naive].iloc[0]!r}. Local time is ambiguous, give ISO 8601 with offset")
+        raise ValueError(
+            f"raw telematics {path}: {int(naive.sum())} timestamp(s) without UTC offset, e.g. "
+            f"{df['timestamp'][naive].iloc[0]!r}. Local time is ambiguous, give ISO 8601 with offset"
+        )
     df["t"] = pd.to_datetime(df["timestamp"], format="ISO8601", utc=True)
     df["t_s"] = (df["t"] - pd.Timestamp(0, tz="UTC")).dt.total_seconds()
     for c in ("latitude", "longitude") + RAW_FOR_ENERGY + RAW_OPTIONAL:
@@ -144,6 +167,7 @@ def read_raw(path, *, sort: bool = True) -> pd.DataFrame:
 
 
 def read_sites(path) -> pd.DataFrame:
+    """Read and check the sites CSV: required columns, known location classes and positive radius_m."""
     sites = pd.read_csv(path, dtype={"site_id": str})
     missing = [c for c in SITE_COLUMNS if c not in sites.columns]
     if missing:
@@ -170,6 +194,7 @@ def vehicle_ids_sorted(ids) -> list:
 
 # --------------------------------------------------------------------------- distance
 
+
 def step_m(lat: np.ndarray, lon: np.ndarray, t_s: np.ndarray, max_step_speed_m_s: float) -> np.ndarray:
     """GPS distance of every step in m (length n - 1), steps faster than max_step_speed_m_s count 0 m."""
     if len(lat) < 2:
@@ -192,12 +217,17 @@ def cumulative_km(samples: pd.DataFrame, max_step_speed_m_s: float) -> Tuple[np.
     odo = samples["odometer_km"].to_numpy(dtype=float)
     if odometer_usable(odo):
         return odo - odo[0], "odometer"
-    steps = step_m(samples["latitude"].to_numpy(dtype=float), samples["longitude"].to_numpy(dtype=float),
-                   samples["t_s"].to_numpy(dtype=float), max_step_speed_m_s)
+    steps = step_m(
+        samples["latitude"].to_numpy(dtype=float),
+        samples["longitude"].to_numpy(dtype=float),
+        samples["t_s"].to_numpy(dtype=float),
+        max_step_speed_m_s,
+    )
     return np.concatenate([[0.0], np.cumsum(steps)]) / 1000.0, "gps"
 
 
 # --------------------------------------------------------------------------- segmentation
+
 
 def stationary_intervals(samples: pd.DataFrame, seg: Segmentation) -> np.ndarray:
     """Standstill flag per interval between consecutive samples of one truck (module doc, step 2)."""
@@ -205,8 +235,9 @@ def stationary_intervals(samples: pd.DataFrame, seg: Segmentation) -> np.ndarray
     if len(t) < 2:
         return np.zeros(0, dtype=bool)
     dt = np.diff(t)
-    steps = step_m(samples["latitude"].to_numpy(dtype=float), samples["longitude"].to_numpy(dtype=float), t,
-                   seg.max_step_speed_m_s)
+    steps = step_m(
+        samples["latitude"].to_numpy(dtype=float), samples["longitude"].to_numpy(dtype=float), t, seg.max_step_speed_m_s
+    )
     with np.errstate(divide="ignore", invalid="ignore"):
         gps_kmh = np.where(dt > 0, steps / dt * 3.6, 0.0)
     gps_still = gps_kmh < seg.stationary_speed_kmh
@@ -251,12 +282,20 @@ def segment_vehicle(samples: pd.DataFrame, seg: Segmentation) -> List[Tuple[int,
 
 # --------------------------------------------------------------------------- stop classes
 
+
 def classify_position(lat: float, lon: float, sites: Optional[pd.DataFrame]) -> Tuple[str, Optional[str]]:
     """Location class and site id of a position (module doc, step 5)."""
     if sites is None or sites.empty or not (np.isfinite(lat) and np.isfinite(lon)):
         return OTHER, None
-    d = haversine_km(np.full(len(sites), lat), np.full(len(sites), lon),
-                     sites["latitude"].to_numpy(), sites["longitude"].to_numpy()) * 1000.0
+    d = (
+        haversine_km(
+            np.full(len(sites), lat),
+            np.full(len(sites), lon),
+            sites["latitude"].to_numpy(),
+            sites["longitude"].to_numpy(),
+        )
+        * 1000.0
+    )
     inside = d <= sites["radius_m"].to_numpy()
     if not inside.any():
         return OTHER, None
@@ -269,18 +308,25 @@ def classify_position(lat: float, lon: float, sites: Optional[pd.DataFrame]) -> 
 
 # --------------------------------------------------------------------------- trip table
 
-def build_trips(raw: pd.DataFrame, sites: Optional[pd.DataFrame], seg: Segmentation, tz: str
-                ) -> Tuple[pd.DataFrame, dict]:
+
+def build_trips(
+    raw: pd.DataFrame, sites: Optional[pd.DataFrame], seg: Segmentation, tz: str
+) -> Tuple[pd.DataFrame, dict]:
     """Trip table (``TRIP_COLUMNS``) and per-truck counts from sorted raw samples (``read_raw``)."""
     rows = []
     per_truck: Dict[str, dict] = {}
     for vid in vehicle_ids_sorted(raw["vehicle_id"].unique()):
         g = raw[raw["vehicle_id"] == vid].reset_index(drop=True)
         cum_all, _ = cumulative_km(g.assign(odometer_km=np.nan), seg.max_step_speed_m_s)
-        stats = {"trips": 0, "km": 0.0, "km_source": {"odometer": 0, "gps": 0}, "dropped_zero_km": 0,
-                 "stops_by_class": {c: 0 for c in (DEPOT, MOTORWAY, SITE, OTHER)}}
+        stats = {
+            "trips": 0,
+            "km": 0.0,
+            "km_source": {"odometer": 0, "gps": 0},
+            "dropped_zero_km": 0,
+            "stops_by_class": {c: 0 for c in (DEPOT, MOTORWAY, SITE, OTHER)},
+        }
         for a, b in segment_vehicle(g, seg):
-            part = g.iloc[a:b + 1]
+            part = g.iloc[a : b + 1]
             odo = part["odometer_km"].to_numpy(dtype=float)
             if odometer_usable(odo):
                 km, source = float(odo[-1] - odo[0]), "odometer"
@@ -294,10 +340,16 @@ def build_trips(raw: pd.DataFrame, sites: Optional[pd.DataFrame], seg: Segmentat
             stats["km"] += km
             stats["km_source"][source] += 1
             stats["stops_by_class"][cls] += 1
-            rows.append({"vehicle_id": vid,
-                         "start_time": g["t"].iat[a].tz_convert(tz).isoformat(),
-                         "stop_time": g["t"].iat[b].tz_convert(tz).isoformat(),
-                         "distance_km": round(km, 3), ENERGY_COLUMN: np.nan, **FLAGS_OF_CLASS[cls]})
+            rows.append(
+                {
+                    "vehicle_id": vid,
+                    "start_time": g["t"].iat[a].tz_convert(tz).isoformat(),
+                    "stop_time": g["t"].iat[b].tz_convert(tz).isoformat(),
+                    "distance_km": round(km, 3),
+                    ENERGY_COLUMN: np.nan,
+                    **FLAGS_OF_CLASS[cls],
+                }
+            )
         stats["km"] = round(stats["km"], 3)
         per_truck[str(vid)] = stats
     trips = pd.DataFrame(rows, columns=TRIP_COLUMNS)
@@ -305,6 +357,7 @@ def build_trips(raw: pd.DataFrame, sites: Optional[pd.DataFrame], seg: Segmentat
 
 
 # --------------------------------------------------------------------------- report
+
 
 def observed_window(raw: pd.DataFrame, tz: str) -> Tuple[pd.Timestamp, pd.Timestamp]:
     """Local midnight of the first sample day to local midnight after the last sample day."""
@@ -328,6 +381,7 @@ def window_from_settings(settings: dict, tz: str) -> Optional[Tuple[pd.Timestamp
 
 
 def whole_weeks(start, end, tz: str) -> int:
+    """Number of whole weeks between `start` and `end` in timezone `tz`, 0 if none fit."""
     from tandem.prepare.year_profile import whole_week_starts
 
     try:
@@ -353,8 +407,14 @@ def sampling_stats(raw: pd.DataFrame, max_gap_s: float) -> dict:
     if dt.size == 0:
         return {"intervals": 0}
     q = np.percentile(dt, [5, 50, 95])
-    return {"intervals": int(dt.size), "p5_s": float(q[0]), "median_s": float(q[1]), "p95_s": float(q[2]),
-            "share_above_max_gap": float(np.mean(dt > max_gap_s)), "max_gap_s": max_gap_s}
+    return {
+        "intervals": int(dt.size),
+        "p5_s": float(q[0]),
+        "median_s": float(q[1]),
+        "p95_s": float(q[2]),
+        "share_above_max_gap": float(np.mean(dt > max_gap_s)),
+        "max_gap_s": max_gap_s,
+    }
 
 
 def gap_share_in_trips(raw: pd.DataFrame, trips: pd.DataFrame, max_gap_s: float) -> dict:
@@ -374,28 +434,49 @@ def gap_share_in_trips(raw: pd.DataFrame, trips: pd.DataFrame, max_gap_s: float)
         big = dt[dt > max_gap_s]
         gap += float(big.sum())
         n_with += int(big.size > 0)
-    return {"time_share_in_gaps": (gap / total) if total > 0 else 0.0,
-            "trips_with_gap": n_with, "trips": int(len(trips)), "max_gap_s": max_gap_s}
+    return {
+        "time_share_in_gaps": (gap / total) if total > 0 else 0.0,
+        "trips_with_gap": n_with,
+        "trips": int(len(trips)),
+        "max_gap_s": max_gap_s,
+    }
 
 
-def prepare_report(raw: pd.DataFrame, trips: pd.DataFrame, per_truck: dict, seg: Segmentation, tz: str,
-                   obs: Optional[Tuple] = None) -> dict:
+def prepare_report(
+    raw: pd.DataFrame, trips: pd.DataFrame, per_truck: dict, seg: Segmentation, tz: str, obs: Optional[Tuple] = None
+) -> dict:
+    """Summary of a segmentation run as a dict: settings, observed window, totals, sampling and gap
+    statistics, and per-truck sample statistics.
+    """
     source = "depot.yaml observed_window" if obs is not None else "first to last sample day"
     start, end = obs if obs is not None else observed_window(raw, tz)
     trucks = {}
     for vid, stats in per_truck.items():
         g = raw[raw["vehicle_id"] == vid]
         local = g["t"].dt.tz_convert(tz)
-        trucks[vid] = {"samples": int(len(g)), "days_with_samples": int(local.dt.date.nunique()),
-                       "calendar_weeks_with_samples": calendar_weeks(local),
-                       "first_sample": g["t"].min().tz_convert(tz).isoformat(),
-                       "last_sample": g["t"].max().tz_convert(tz).isoformat(), **stats}
+        trucks[vid] = {
+            "samples": int(len(g)),
+            "days_with_samples": int(local.dt.date.nunique()),
+            "calendar_weeks_with_samples": calendar_weeks(local),
+            "first_sample": g["t"].min().tz_convert(tz).isoformat(),
+            "last_sample": g["t"].max().tz_convert(tz).isoformat(),
+            **stats,
+        }
     return {
         "method": "src/tandem/prepare/telematics.py (D186), configs/preprocessing/telematics.yaml",
-        "settings": {"min_stop_h": seg.min_stop_h, "stationary_speed_kmh": seg.stationary_speed_kmh,
-                     "max_step_speed_m_s": seg.max_step_speed_m_s, "max_gap_s": seg.max_gap_s, "timezone": tz},
-        "observed_window": {"start": start.isoformat(), "end_exclusive": end.isoformat(),
-                            "whole_weeks": whole_weeks(start, end, tz), "source": source},
+        "settings": {
+            "min_stop_h": seg.min_stop_h,
+            "stationary_speed_kmh": seg.stationary_speed_kmh,
+            "max_step_speed_m_s": seg.max_step_speed_m_s,
+            "max_gap_s": seg.max_gap_s,
+            "timezone": tz,
+        },
+        "observed_window": {
+            "start": start.isoformat(),
+            "end_exclusive": end.isoformat(),
+            "whole_weeks": whole_weeks(start, end, tz),
+            "source": source,
+        },
         "trucks": len(per_truck),
         "trips": int(len(trips)),
         "km": round(float(trips["distance_km"].sum()), 3) if len(trips) else 0.0,
@@ -406,6 +487,7 @@ def prepare_report(raw: pd.DataFrame, trips: pd.DataFrame, per_truck: dict, seg:
 
 
 def write_trips(trips: pd.DataFrame, path: Path) -> Path:
+    """Write the trip table as CSV with LF line endings, creating the parent folder. Returns the path."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     trips.to_csv(path, index=False, lineterminator="\n")
@@ -413,14 +495,21 @@ def write_trips(trips: pd.DataFrame, path: Path) -> Path:
 
 
 def write_json(data: dict, path: Path) -> Path:
+    """Write `data` as indented ASCII JSON with LF line endings, creating the parent folder. Returns the path."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, ensure_ascii=True) + "\n", encoding="utf-8", newline="\n")
     return path
 
 
-def run(raw_path: Path, sites_path: Optional[Path], tz: str, out_dir: Path, config: Optional[Path] = None,
-        obs: Optional[Tuple] = None) -> dict:
+def run(
+    raw_path: Path,
+    sites_path: Optional[Path],
+    tz: str,
+    out_dir: Path,
+    config: Optional[Path] = None,
+    obs: Optional[Tuple] = None,
+) -> dict:
     """Read, segment and write ``trips.csv`` and ``prepare_report.json`` into out_dir. Returns the report."""
     cfg = load_config(config)
     seg = segmentation_from_config(cfg)

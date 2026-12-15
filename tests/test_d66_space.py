@@ -66,6 +66,7 @@ def _iter_paths(space):
         succ = space.iter_states(0) if t == 0 else space.iter_actions(t, prev)
         for n in succ:
             yield from rec(t + 1, n, acc + [n])
+
     yield from rec(0, None, [])
 
 
@@ -158,5 +159,6 @@ def test_lp_counts_report_is_consistent():
     assert rep["states_per_stage"] == [s.count_states(t) for t in range(num_stages())]
     assert rep["lp_per_state"] == sum(rep["states_per_stage"])
     assert rep["lp_per_transition"] == rep["states_per_stage"][0] + sum(
-        s.count_transitions(t) for t in range(1, num_stages()))
+        s.count_transitions(t) for t in range(1, num_stages())
+    )
     assert rep["paths"] == s.count_paths()

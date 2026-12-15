@@ -9,6 +9,7 @@ D71 (7), Anna 2026-10-26: v3.0 runs keep the stage time series for the back-chec
 3. The optimizer sets the switch for every stage since v3.3 (V6 energy balance), and keeps the
    reduced file only with output.save_timeseries.
 """
+
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -55,11 +56,26 @@ def test_largescalemode_writes_time_series_only_with_the_switch(tmp_path, monkey
 
 def _fake_feather(path: Path) -> Path:
     idx = pd.date_range("2025-01-06", periods=4, freq="1h", tz="Europe/Berlin")
-    cols = [("grid", "in"), ("grid", "out"), ("ess", "soc"), ("pv", "out"), ("vehicles", "in"),
-            ("bev0", "in"), ("bev0", "ext_dc"), ("bev0", "ext_ac"), ("bev0", "soc"), ("bev0", "consumption"),
-            ("bev0", "energy"), ("bev12", "in"), ("bev12", "soc_min")]
-    df = pd.DataFrame(np.arange(len(idx) * len(cols), dtype=float).reshape(len(idx), len(cols)), index=idx,
-                      columns=pd.MultiIndex.from_tuples(cols))
+    cols = [
+        ("grid", "in"),
+        ("grid", "out"),
+        ("ess", "soc"),
+        ("pv", "out"),
+        ("vehicles", "in"),
+        ("bev0", "in"),
+        ("bev0", "ext_dc"),
+        ("bev0", "ext_ac"),
+        ("bev0", "soc"),
+        ("bev0", "consumption"),
+        ("bev0", "energy"),
+        ("bev12", "in"),
+        ("bev12", "soc_min"),
+    ]
+    df = pd.DataFrame(
+        np.arange(len(idx) * len(cols), dtype=float).reshape(len(idx), len(cols)),
+        index=idx,
+        columns=pd.MultiIndex.from_tuples(cols),
+    )
     df.index.name = "time"
     df.reset_index().to_feather(path)
     return path

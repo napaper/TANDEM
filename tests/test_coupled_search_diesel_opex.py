@@ -20,6 +20,7 @@ does not check the residual-inclusive figures - only npc_discounted_eur and what
 built from it, which is also all the ranking itself uses (read_stage_prices()
 degrades to {} gracefully without them, exercised here on purpose).
 """
+
 import json
 import shutil
 from pathlib import Path
@@ -37,9 +38,11 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 # locations are accepted now, so another tidy-up cannot disable them again.
 _SEARCH_RUN = "2026-09-03_depot_a_search-3a2_df0d6d1"
 REFERENCE_RUN = next(
-    (c for c in (REPO_ROOT / "runs" / _SEARCH_RUN,
-                 REPO_ROOT / "runs" / "_archive" / _SEARCH_RUN)
-     if (c / "search_summary.json").is_file()),
+    (
+        c
+        for c in (REPO_ROOT / "runs" / _SEARCH_RUN, REPO_ROOT / "runs" / "_archive" / _SEARCH_RUN)
+        if (c / "search_summary.json").is_file()
+    ),
     REPO_ROOT / "runs" / _SEARCH_RUN,
 )
 
@@ -94,8 +97,9 @@ def search_paths(tmp_path, monkeypatch):
         pytest.skip("180-day Depot A log of the reference search not present")
 
     def pinned_km(paths, sim_duration_days):
-        return cs.annual_km_from_bev_log(log_180d, num_vehicles=cs.FULL_FLEET_SIZE,
-                                         sim_duration_days=sim_duration_days, dist_unit="m")
+        return cs.annual_km_from_bev_log(
+            log_180d, num_vehicles=cs.FULL_FLEET_SIZE, sim_duration_days=sim_duration_days, dist_unit="m"
+        )
 
     monkeypatch.setattr(cs, "_annual_km_for_search", pinned_km)
     run_dir = tmp_path / "run"
@@ -188,8 +192,12 @@ class TestDieselPriorityOrder:
         priority_order = ["bevA", "bevB", "bevC"]
         annual_km = {"bevA": 1_000.0, "bevB": 50_000.0, "bevC": 10_000.0}
         order = diesel_priority_order(
-            priority_order, annual_km, diesel_rate=0.49, stage_duration_years=5,
-            base_year=2025, wacc=0.035,
+            priority_order,
+            annual_km,
+            diesel_rate=0.49,
+            stage_duration_years=5,
+            base_year=2025,
+            wacc=0.035,
         )
         assert order == ["bevB", "bevC", "bevA"]
 

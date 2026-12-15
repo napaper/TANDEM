@@ -56,6 +56,7 @@ def normalize_model_version(tag: str) -> str:
         raise ValueError(f"{tag!r} is no version tag v<major>.<minor>[.<patch>]")
     return "v" + ".".join(tag[1:].split(".")[:2])
 
+
 # Mirrors the `depot` enum of docs/manifest.schema.json. Used only to recognise a
 # depot name as an exact path component of the scenario path, never to set a
 # value that is not in the path.
@@ -130,9 +131,9 @@ def _shorten(sha: str, length: int = SHORT_SHA_LENGTH) -> str:
 def _git_head(repo_path: Path) -> Optional[str]:
     """Full HEAD SHA when ``repo_path`` is inside a git checkout, else None."""
     try:
-        sha = subprocess.run(["git", "rev-parse", "HEAD"], cwd=str(repo_path),
-                             capture_output=True, text=True, check=True,
-                             timeout=10).stdout.strip()
+        sha = subprocess.run(
+            ["git", "rev-parse", "HEAD"], cwd=str(repo_path), capture_output=True, text=True, check=True, timeout=10
+        ).stdout.strip()
     except Exception:
         return None
     return sha or None
@@ -159,9 +160,14 @@ def resolve_git_sha(repo_path: Path, full: bool = False) -> Optional[str]:
     if not full:
         sha = sha[:SHORT_SHA_LENGTH]
     try:
-        dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"],
-                               cwd=str(repo_path), capture_output=True, text=True,
-                               check=True, timeout=10).stdout.strip()
+        dirty = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=no"],
+            cwd=str(repo_path),
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        ).stdout.strip()
     except Exception:
         return sha
     return f"{sha}{DIRTY_SUFFIX}" if dirty else sha
@@ -201,9 +207,14 @@ def resolve_model_version(repo_path: Path) -> Optional[str]:
     if _git_head(repo_path) is None:
         return read_model_version_stamp(repo_path)
     try:
-        out = subprocess.run(["git", "tag", "--points-at", "HEAD"], cwd=str(repo_path),
-                             capture_output=True, text=True, check=True,
-                             timeout=10).stdout
+        out = subprocess.run(
+            ["git", "tag", "--points-at", "HEAD"],
+            cwd=str(repo_path),
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
+        ).stdout
     except Exception:
         return None
     tags = [t.strip() for t in out.splitlines() if MODEL_VERSION_PATTERN.fullmatch(t.strip())]
@@ -222,31 +233,32 @@ class RunProvenance:
     is set only for a clean tree with a version tag on HEAD, so a run ID that names a
     version always means exactly the tagged code.
     """
+
     git_sha: Optional[str]
     model_version: Optional[str]
 
     @property
     def dirty(self) -> bool:
+        """True if the git SHA carries the dirty suffix."""
         return bool(self.git_sha) and self.git_sha.endswith(DIRTY_SUFFIX)
 
 
 def _untagged_message(repo_path: Path, git_sha: Optional[str], version: Optional[str]) -> str:
     if git_sha is None:
-        problem = (f"No commit found: {repo_path} is not a git checkout and has no "
-                   f"{GIT_STAMP_FILE} stamp file.")
+        problem = f"No commit found: {repo_path} is not a git checkout and has no {GIT_STAMP_FILE} stamp file."
     elif git_sha.endswith(DIRTY_SUFFIX):
-        problem = (f"The working tree has uncommitted changes (dirty, {_shorten(git_sha)}). "
-                   "A run must name the exact code it ran with.")
+        problem = (
+            f"The working tree has uncommitted changes (dirty, {_shorten(git_sha)}). "
+            "A run must name the exact code it ran with."
+        )
     else:
-        where = ("HEAD" if _git_head(Path(repo_path)) is not None
-                 else f"the {MODEL_VERSION_FILE} stamp of this copy")
-        problem = (f"No version tag v<major>.<minor> or v<major>.<minor>.<patch> on {where} "
-                   f"({_shorten(git_sha)}).")
+        where = "HEAD" if _git_head(Path(repo_path)) is not None else f"the {MODEL_VERSION_FILE} stamp of this copy"
+        problem = f"No version tag v<major>.<minor> or v<major>.<minor>.<patch> on {where} ({_shorten(git_sha)})."
     return (
         f"{problem}\n"
         "A run starts only from a clean, tagged commit, so that its results name the exact code.\n"
         "  1. Commit every change (git status must list no modified tracked file).\n"
-        "  2. Tag the commit:  git tag -a v<major>.<minor> -m \"<what changed>\"\n"
+        '  2. Tag the commit:  git tag -a v<major>.<minor> -m "<what changed>"\n'
         "     (v<major>.<minor>.<patch> works as well).\n"
         "  3. Start the run again.\n"
         "For a local run that is not citable, pass --allow-untagged. The run ID then ends in "
@@ -274,8 +286,9 @@ def resolve_run_provenance(repo_path: Path, allow_untagged: bool = False) -> Run
     raise UntaggedRunError(_untagged_message(repo_path, git_sha, version))
 
 
-def build_run_id(name: str, model_version: Optional[str], date: Optional[str] = None,
-                 git_sha: Optional[str] = None) -> str:
+def build_run_id(
+    name: str, model_version: Optional[str], date: Optional[str] = None, git_sha: Optional[str] = None
+) -> str:
     """``<YYYY-MM-DD>_<name>_<model version>``, the run ID format of D52.
 
     ``name`` is the variant or run name, ``<depot>_<case>`` for a variant, so the ID
@@ -301,6 +314,7 @@ def get_git_info(repo_path: Path) -> Dict[str, Any]:
     checkout (VM). The branch and the list of changed files are then unknown and
     stay None, the dirty flag comes from the stamp's ``-dirty`` suffix.
     """
+
     def _from_stamp() -> Dict[str, Any]:
         stamp = read_git_stamp(repo_path)
         if stamp is None:
@@ -325,11 +339,7 @@ def get_git_info(repo_path: Path) -> Dict[str, Any]:
     try:
         # Get current commit hash
         result = subprocess.run(
-            ["git", "rev-parse", "HEAD"],
-            cwd=str(repo_path),
-            capture_output=True,
-            text=True,
-            timeout=5
+            ["git", "rev-parse", "HEAD"], cwd=str(repo_path), capture_output=True, text=True, timeout=5
         )
         commit = result.stdout.strip() if result.returncode == 0 else None
         if not commit:
@@ -337,21 +347,13 @@ def get_git_info(repo_path: Path) -> Dict[str, Any]:
 
         # Get current branch
         result = subprocess.run(
-            ["git", "rev-parse", "--abbrev-ref", "HEAD"],
-            cwd=str(repo_path),
-            capture_output=True,
-            text=True,
-            timeout=5
+            ["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=str(repo_path), capture_output=True, text=True, timeout=5
         )
         branch = result.stdout.strip() if result.returncode == 0 else None
 
         # Check if working directory is dirty
         result = subprocess.run(
-            ["git", "status", "--porcelain"],
-            cwd=str(repo_path),
-            capture_output=True,
-            text=True,
-            timeout=5
+            ["git", "status", "--porcelain"], cwd=str(repo_path), capture_output=True, text=True, timeout=5
         )
         dirty = bool(result.stdout.strip()) if result.returncode == 0 else None
 
@@ -359,21 +361,17 @@ def get_git_info(repo_path: Path) -> Dict[str, Any]:
         changed_files = None
         if dirty:
             result = subprocess.run(
-                ["git", "diff", "--name-only"],
-                cwd=str(repo_path),
-                capture_output=True,
-                text=True,
-                timeout=5
+                ["git", "diff", "--name-only"], cwd=str(repo_path), capture_output=True, text=True, timeout=5
             )
             if result.returncode == 0 and result.stdout.strip():
-                changed_files = result.stdout.strip().split('\n')
+                changed_files = result.stdout.strip().split("\n")
 
         return {
             "commit": commit[:12] if commit else None,
             "commit_full": commit,
             "branch": branch,
             "dirty": dirty,
-            "changed_files": changed_files
+            "changed_files": changed_files,
         }
     except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
         return _from_stamp()
@@ -386,8 +384,14 @@ def get_git_info(repo_path: Path) -> Dict[str, Any]:
 # directory as it was on disk when the run started.
 REVOLETION_PACKAGE_PATH = "src/revoletion"
 REVOLETION_VENDORED_FILE = "_vendored.py"
-REVOLETION_SOLVER_STATS_KEYS = ("captured", "problem_class", "optimality_tol",
-                                "terminated_optimal", "objective", "solve_seconds")
+REVOLETION_SOLVER_STATS_KEYS = (
+    "captured",
+    "problem_class",
+    "optimality_tol",
+    "terminated_optimal",
+    "objective",
+    "solve_seconds",
+)
 
 # Never part of the tracked copy: byte code and build metadata (.gitignore). Anything else in
 # the directory counts, so a stray file shows up as a different tree, not as a silent match.
@@ -422,15 +426,13 @@ def _git_tree_digest(directory: Path) -> Optional[bytes]:
             if sub is None:  # git does not record an empty directory
                 continue
             # git orders a directory as if its name ended in "/"
-            entries.append((name.encode("utf-8") + b"/",
-                            b"40000 " + name.encode("utf-8") + b"\x00" + sub))
+            entries.append((name.encode("utf-8") + b"/", b"40000 " + name.encode("utf-8") + b"\x00" + sub))
         elif child.is_file():
             if name.endswith(_TREE_SKIP_FILE_SUFFIXES):
                 continue
             data = _git_blob_bytes(child.read_bytes())
             blob = hashlib.sha1(b"blob %d\x00" % len(data) + data).digest()
-            entries.append((name.encode("utf-8"),
-                            b"100644 " + name.encode("utf-8") + b"\x00" + blob))
+            entries.append((name.encode("utf-8"), b"100644 " + name.encode("utf-8") + b"\x00" + blob))
     if not entries:
         return None
     entries.sort(key=lambda e: e[0])
@@ -477,8 +479,9 @@ def read_vendored_record(package_dir: Path) -> Optional[Dict[str, Any]]:
 def _git_out(repo_path: Path, *args: str) -> Optional[str]:
     """stdout of a git command in ``repo_path``, None when git fails or is absent."""
     try:
-        return subprocess.run(["git", *args], cwd=str(repo_path), capture_output=True, text=True,
-                              check=True, timeout=10).stdout.strip()
+        return subprocess.run(
+            ["git", *args], cwd=str(repo_path), capture_output=True, text=True, check=True, timeout=10
+        ).stdout.strip()
     except Exception:
         return None
 
@@ -527,8 +530,7 @@ def get_vendored_revoletion_info(repo_path: Path) -> Dict[str, Any]:
     if head is not None:
         info["commit"] = head[:12]
         info["commit_full"] = head
-        status = _git_out(repo_path, "status", "--porcelain", "--untracked-files=all", "--",
-                          REVOLETION_PACKAGE_PATH)
+        status = _git_out(repo_path, "status", "--porcelain", "--untracked-files=all", "--", REVOLETION_PACKAGE_PATH)
         head_tree = _git_out(repo_path, "rev-parse", f"HEAD:{REVOLETION_PACKAGE_PATH}")
         if status is not None:
             changed = [line[3:] for line in status.splitlines() if line.strip()]
@@ -563,6 +565,7 @@ def get_package_version(package_name: str) -> Optional[str]:
     """Get installed package version."""
     try:
         import importlib.metadata
+
         return importlib.metadata.version(package_name)
     except Exception:
         return None
@@ -572,12 +575,14 @@ def get_gurobi_version() -> Optional[str]:
     """Get Gurobi version if available."""
     try:
         import gurobipy
+
         return f"{gurobipy.GRB.VERSION_MAJOR}.{gurobipy.GRB.VERSION_MINOR}.{gurobipy.GRB.VERSION_TECHNICAL}"
     except ImportError:
         return None
 
 
 # --- Evidence read from a run folder ------------------------------------------------
+
 
 def _stage_logs(run_dir: Path) -> List[Path]:
     revoletion_dir = Path(run_dir) / "revoletion"
@@ -650,6 +655,7 @@ def depot_from_path(path: "Path | str") -> Optional[str]:
 
 
 # --- KPIs from multi_stage_results.json --------------------------------------------
+
 
 def _num(value: Any) -> Optional[float]:
     if isinstance(value, bool) or value is None:
@@ -831,9 +837,7 @@ def normalised_from_stage_results(
         if isinstance(size, int) and not isinstance(size, bool) and size > 0:
             normalised["vehicle_count"] = size
             normalised["vehicle_count_source"] = "multi_stage_results.json fleet_size"
-            normalised["per_vehicle"] = {
-                f"{name}_per_vehicle": value / size for name, value in totals.items()
-            }
+            normalised["per_vehicle"] = {f"{name}_per_vehicle": value / size for name, value in totals.items()}
     if not normalised["per_vehicle"]:
         normalised["per_vehicle_missing"] = (
             "fleet_size absent or not constant across stages in multi_stage_results.json"
@@ -844,18 +848,13 @@ def normalised_from_stage_results(
         if n_years:
             vkm_total = annual_fleet_vkm * n_years
             normalised["vkm_total"] = vkm_total
-            normalised["per_vkm"] = {
-                f"{name}_per_vkm": value / vkm_total for name, value in totals.items()
-            }
+            normalised["per_vkm"] = {f"{name}_per_vkm": value / vkm_total for name, value in totals.items()}
     if not normalised["per_vkm"]:
-        normalised["per_vkm_missing"] = (
-            "TODO(param): no fleet vehicle-km aggregate in the results or the configs"
-        )
+        normalised["per_vkm_missing"] = "TODO(param): no fleet vehicle-km aggregate in the results or the configs"
     return normalised
 
 
-def status_from_results(results: Mapping[str, Any],
-                        stage_results: Optional[Mapping[Any, Mapping[str, Any]]]) -> str:
+def status_from_results(results: Mapping[str, Any], stage_results: Optional[Mapping[Any, Mapping[str, Any]]]) -> str:
     """``done`` only without an error and with every stage ``successful``."""
     if results.get("error"):
         return STATUS_FAILED
@@ -868,7 +867,9 @@ def status_from_results(results: Mapping[str, Any],
 
 # --- Validation -------------------------------------------------------------------
 
+
 def load_schema(schema_path: Path) -> Dict[str, Any]:
+    """Load the manifest JSON schema from schema_path."""
     return json.loads(Path(schema_path).read_text(encoding="utf-8"))
 
 
@@ -894,8 +895,7 @@ def _minimal_errors(value: Any, schema: Mapping[str, Any], where: str) -> List[s
         def _is(value, name):
             if name == "null":
                 return value is None
-            return isinstance(value, _TYPES[name]) and not (
-                name in ("integer", "number") and isinstance(value, bool))
+            return isinstance(value, _TYPES[name]) and not (name in ("integer", "number") and isinstance(value, bool))
 
         if not any(_is(value, name) for name in allowed):
             return [f"{where}: expected {' or '.join(allowed)}, got {type(value).__name__}"]
@@ -935,26 +935,28 @@ def validate_manifest(manifest: Mapping[str, Any], schema: Mapping[str, Any]) ->
         return _minimal_errors(dict(manifest), schema, "manifest")
     validator_cls = jsonschema.validators.validator_for(schema)
     validator = validator_cls(schema, format_checker=validator_cls.FORMAT_CHECKER)
-    errors = [f"manifest.{'.'.join(str(p) for p in e.absolute_path)}: {e.message}"
-              for e in validator.iter_errors(dict(manifest))]
+    errors = [
+        f"manifest.{'.'.join(str(p) for p in e.absolute_path)}: {e.message}"
+        for e in validator.iter_errors(dict(manifest))
+    ]
     # jsonschema checks "date-time" only with an optional extra installed; apply
     # the same offset rule as the minimal checker so both agree.
     started = manifest.get("started")
     if isinstance(started, str):
-        errors += [e for e in _minimal_errors(started, {"format": "date-time"}, "manifest.started")
-                   if e not in errors]
+        errors += [e for e in _minimal_errors(started, {"format": "date-time"}, "manifest.started") if e not in errors]
     return errors
 
 
 # --- Writing ---------------------------------------------------------------------
 
+
 def _dump(manifest: Mapping[str, Any], path: Path) -> None:
-    with open(path, 'w', encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8") as f:
         yaml.dump(dict(manifest), f, default_flow_style=False, sort_keys=False, allow_unicode=True)
 
 
 def _load(path: Path) -> Dict[str, Any]:
-    with open(path, 'r', encoding="utf-8") as f:
+    with open(path, "r", encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
 
@@ -1022,13 +1024,13 @@ class ManifestGenerator:
         self.git_sha = provenance.git_sha
         self.model_version = provenance.model_version
         self.run_id = run_id or build_run_id(
-            run_name, self.model_version, self.timestamp.astimezone().strftime("%Y-%m-%d"),
-            git_sha=self.git_sha)
+            run_name, self.model_version, self.timestamp.astimezone().strftime("%Y-%m-%d"), git_sha=self.git_sha
+        )
 
     def generate(
         self,
         config: Any,  # MultiStageConfig
-        results_summary: Optional[Dict] = None
+        results_summary: Optional[Dict] = None,
     ) -> Dict[str, Any]:
         """
         Generate complete manifest dictionary.
@@ -1078,90 +1080,108 @@ class ManifestGenerator:
         manifest["started"] = self.timestamp.isoformat()
         manifest["status"] = STATUS_RUNNING
 
-        manifest.update({
-            "run": {
-                "name": self.run_name,
-                "type": self.run_type,
-                "timestamp": self.timestamp.isoformat(),
-                "command": self.command,
-            },
-
-            "inputs": {
-                "configs": [
-                    {"path": _repo_relative(p, self.repo_root), "sha256": compute_file_hash(p)}
-                    for p in self.config_paths
-                ],
-                "scenario": {
-                    "path": _repo_relative(self.scenario_path, self.repo_root),
-                    "sha256": compute_file_hash(self.scenario_path),
+        manifest.update(
+            {
+                "run": {
+                    "name": self.run_name,
+                    "type": self.run_type,
+                    "timestamp": self.timestamp.isoformat(),
+                    "command": self.command,
                 },
-                "settings": (
-                    {"path": _repo_relative(self.settings_path, self.repo_root), "sha256": compute_file_hash(self.settings_path)}
-                    if self.settings_path is not None
-                    else None
-                ),
-                "timeseries_dir": _repo_relative(timeseries_dir, self.repo_root),
-                "timeseries_files": timeseries_files,
-            },
-
-            "parameters": {
-                "stages": config.stages,
-                "stage_duration_years": config.stage_duration_years,
-                "wacc": config.wacc,
-                "fleet_size_fixed": config.demand_base_num_vehicles,
-                "dem_growth_rate": config.demand_annual_growth_rate,
-                "fleet_replacement_pathway": config.fleet_replacement.pathway_type,
-                "fleet_replacement_icet_max_age_years": config.fleet_replacement.icet_max_age_years,
-                "fleet_replacement_bet_max_age_years": config.fleet_replacement.bet_max_age_years,
-                # D25, D44 B6: start age mode and its source per depot (None with 'zero').
-                "fleet_replacement_start_age": getattr(config.fleet_replacement, "start_age", "zero"),
-                "vehicle_start_age_source": (config.vehicle_start_age.source
-                                             if getattr(config, "vehicle_start_age", None) is not None else None),
-                # D74: maintenance mode and the per-km rates of both drivetrains.
-                "vehicle_maintenance": (config.vehicle_maintenance.to_manifest()
-                                        if getattr(config, "vehicle_maintenance", None) is not None else None),
-                # D75: tailpipe factor of the depot's diesel trucks (None without the block).
-                "diesel_tailpipe_co2": ({"kg_per_km": config.diesel_tailpipe_co2.kg_per_km}
-                                        if getattr(config, "diesel_tailpipe_co2", None) is not None else None),
-                # D25, D31: toll rates and share source (None without the block, enabled false = off).
-                "toll": (config.toll.to_manifest() if getattr(config, "toll", None) is not None else None),
-                # D122 (b), D123 (b): written only when switched on, so the manifests of every earlier
-                # chain keep their keys.
-                **({"ghg_quota": config.ghg_quota.to_manifest()}
-                   if getattr(config, "ghg_quota", None) is not None and config.ghg_quota.enabled else {}),
-                **({"co2_budget_scope": config.emissions_scope}
-                   if getattr(config, "emissions_scope", "depot_grid") != "depot_grid" else {}),
-                # D126 (a): floor of the budget path, written only when set.
-                **({"co2_final_floor_share": config.emissions_final_floor_share}
-                   if getattr(config, "emissions_final_floor_share", None) is not None else {}),
-                "pv_base_cost": config.tech_costs.get('pv', {}).base_cost if 'pv' in config.tech_costs else None,
-                "ess_base_cost": config.tech_costs.get('ess', {}).base_cost if 'ess' in config.tech_costs else None,
-                "co2_base_limit_kg": config.emissions_base_limit_kg,
-                "co2_final_limit_kg": config.emissions_final_limit_kg,
-            },
-
-            "git": get_git_info(self.repo_root),
-
-            # D96 (M4): provenance of the vendored copy, and whether the stages ran with
-            # --debugmode (V7, config key revoletion.debugmode).
-            "revoletion": {
-                **get_vendored_revoletion_info(self.repo_root),
-                "debugmode": bool(getattr(config, "revoletion_debugmode", False)),
-            },
-
-            "environment": {
-                "python": platform.python_version(),
-                "platform": platform.platform(),
-                "gurobi": get_gurobi_version(),
-                "oemof_solph": get_package_version("oemof.solph"),
-                "pandas": get_package_version("pandas"),
-            },
-
-            "results": results_summary or {
-                "status": "pending",
-                "stages_completed": 0,
+                "inputs": {
+                    "configs": [
+                        {"path": _repo_relative(p, self.repo_root), "sha256": compute_file_hash(p)}
+                        for p in self.config_paths
+                    ],
+                    "scenario": {
+                        "path": _repo_relative(self.scenario_path, self.repo_root),
+                        "sha256": compute_file_hash(self.scenario_path),
+                    },
+                    "settings": (
+                        {
+                            "path": _repo_relative(self.settings_path, self.repo_root),
+                            "sha256": compute_file_hash(self.settings_path),
+                        }
+                        if self.settings_path is not None
+                        else None
+                    ),
+                    "timeseries_dir": _repo_relative(timeseries_dir, self.repo_root),
+                    "timeseries_files": timeseries_files,
+                },
+                "parameters": {
+                    "stages": config.stages,
+                    "stage_duration_years": config.stage_duration_years,
+                    "wacc": config.wacc,
+                    "fleet_size_fixed": config.demand_base_num_vehicles,
+                    "dem_growth_rate": config.demand_annual_growth_rate,
+                    "fleet_replacement_pathway": config.fleet_replacement.pathway_type,
+                    "fleet_replacement_icet_max_age_years": config.fleet_replacement.icet_max_age_years,
+                    "fleet_replacement_bet_max_age_years": config.fleet_replacement.bet_max_age_years,
+                    # D25, D44 B6: start age mode and its source per depot (None with 'zero').
+                    "fleet_replacement_start_age": getattr(config.fleet_replacement, "start_age", "zero"),
+                    "vehicle_start_age_source": (
+                        config.vehicle_start_age.source
+                        if getattr(config, "vehicle_start_age", None) is not None
+                        else None
+                    ),
+                    # D74: maintenance mode and the per-km rates of both drivetrains.
+                    "vehicle_maintenance": (
+                        config.vehicle_maintenance.to_manifest()
+                        if getattr(config, "vehicle_maintenance", None) is not None
+                        else None
+                    ),
+                    # D75: tailpipe factor of the depot's diesel trucks (None without the block).
+                    "diesel_tailpipe_co2": (
+                        {"kg_per_km": config.diesel_tailpipe_co2.kg_per_km}
+                        if getattr(config, "diesel_tailpipe_co2", None) is not None
+                        else None
+                    ),
+                    # D25, D31: toll rates and share source (None without the block, enabled false = off).
+                    "toll": (config.toll.to_manifest() if getattr(config, "toll", None) is not None else None),
+                    # D122 (b), D123 (b): written only when switched on, so the manifests of every earlier
+                    # chain keep their keys.
+                    **(
+                        {"ghg_quota": config.ghg_quota.to_manifest()}
+                        if getattr(config, "ghg_quota", None) is not None and config.ghg_quota.enabled
+                        else {}
+                    ),
+                    **(
+                        {"co2_budget_scope": config.emissions_scope}
+                        if getattr(config, "emissions_scope", "depot_grid") != "depot_grid"
+                        else {}
+                    ),
+                    # D126 (a): floor of the budget path, written only when set.
+                    **(
+                        {"co2_final_floor_share": config.emissions_final_floor_share}
+                        if getattr(config, "emissions_final_floor_share", None) is not None
+                        else {}
+                    ),
+                    "pv_base_cost": config.tech_costs.get("pv", {}).base_cost if "pv" in config.tech_costs else None,
+                    "ess_base_cost": config.tech_costs.get("ess", {}).base_cost if "ess" in config.tech_costs else None,
+                    "co2_base_limit_kg": config.emissions_base_limit_kg,
+                    "co2_final_limit_kg": config.emissions_final_limit_kg,
+                },
+                "git": get_git_info(self.repo_root),
+                # D96 (M4): provenance of the vendored copy, and whether the stages ran with
+                # --debugmode (V7, config key revoletion.debugmode).
+                "revoletion": {
+                    **get_vendored_revoletion_info(self.repo_root),
+                    "debugmode": bool(getattr(config, "revoletion_debugmode", False)),
+                },
+                "environment": {
+                    "python": platform.python_version(),
+                    "platform": platform.platform(),
+                    "gurobi": get_gurobi_version(),
+                    "oemof_solph": get_package_version("oemof.solph"),
+                    "pandas": get_package_version("pandas"),
+                },
+                "results": results_summary
+                or {
+                    "status": "pending",
+                    "stages_completed": 0,
+                },
             }
-        })
+        )
 
         return manifest
 
@@ -1174,7 +1194,7 @@ class ManifestGenerator:
     def update_results(self, manifest_path: Path, results_summary: Dict[str, Any]):
         """Update an existing manifest with results summary (legacy block only)."""
         manifest = _load(manifest_path)
-        manifest['results'] = results_summary
+        manifest["results"] = results_summary
         _dump(manifest, manifest_path)
 
     def finalize(
@@ -1193,7 +1213,7 @@ class ManifestGenerator:
         ``scripts/backfill_manifest.py`` agree.
         """
         manifest = _load(manifest_path)
-        manifest['results'] = results_summary
+        manifest["results"] = results_summary
 
         stage_results = results.get("stage_results") or results.get("completed_stages") or {}
         manifest["status"] = status_from_results(results, stage_results)
@@ -1217,6 +1237,7 @@ class ManifestGenerator:
 
         # D71 (7): reduced stage time series kept for the charging park back-check
         from .timeseries_export import list_outputs
+
         series = list_outputs(self.output_dir)
         if series:
             manifest.setdefault("outputs", {})["timeseries"] = series
@@ -1225,11 +1246,7 @@ class ManifestGenerator:
         return manifest
 
 
-def generate_run_name(
-    config_path: Path,
-    scenario_path: Path,
-    run_type: str = "base"
-) -> str:
+def generate_run_name(config_path: Path, scenario_path: Path, run_type: str = "base") -> str:
     """
     Generate a default run name from config and scenario paths.
 
@@ -1252,6 +1269,6 @@ def generate_run_name(
     # Remove common prefixes
     for prefix in ["scenarios_", "scenario_"]:
         if scenario_name.startswith(prefix):
-            scenario_name = scenario_name[len(prefix):]
+            scenario_name = scenario_name[len(prefix) :]
 
     return f"{date_str}_{run_type}_{depot_name}_{scenario_name}"

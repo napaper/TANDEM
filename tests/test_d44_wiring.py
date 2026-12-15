@@ -11,6 +11,7 @@ All numbers in the synthetic template below are test values that mirror the Depo
 they are not model parameters. The expected stage values are read from the configs, so the
 tests pin the wiring, not the values (the values belong to docs/parameters_matrix.csv).
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -33,20 +34,34 @@ COL = "synthetic"
 STAGES = (2025, 2030, 2035, 2040, 2045, 2050)
 
 TEMPLATE_ROWS = [
-    ("scenario", "prj_duration", "25"), ("scenario", "wacc", "0.05"),
-    ("scenario", "invest_max", ""), ("scenario", "co2_max", "None"),
-    ("pv", "capex_spec", "0.9"), ("pv", "size_block_preexisting", "0"),
-    ("ess", "capex_spec", "0.432"), ("ess", "size_storage_preexisting", "0"), ("ess", "crate_chg", "0.5"), ("ess", "crate_dis", "0.5"),  # D108 (5) scenario_paths
-    ("grid", "capex_spec", "0"), ("grid", "co2_spec_g2s", "0.35"),
-    ("grid", "opex_spec_peak", "0.18279"), ("grid", "peak_period", "year"),
+    ("scenario", "prj_duration", "25"),
+    ("scenario", "wacc", "0.05"),
+    ("scenario", "invest_max", ""),
+    ("scenario", "co2_max", "None"),
+    ("pv", "capex_spec", "0.9"),
+    ("pv", "size_block_preexisting", "0"),
+    ("ess", "capex_spec", "0.432"),
+    ("ess", "size_storage_preexisting", "0"),
+    ("ess", "crate_chg", "0.5"),
+    ("ess", "crate_dis", "0.5"),  # D108 (5) scenario_paths
+    ("grid", "capex_spec", "0"),
+    ("grid", "co2_spec_g2s", "0.35"),
+    ("grid", "opex_spec_peak", "0.18279"),
+    ("grid", "peak_period", "year"),
     ("public", "opex_spec_g2s", "0.000134"),
     ("dem", "consumption_yrl", "1000000"),
     ("vehicles", "filename", "timeseries/bev_log"),
-    ("bev", "num", "2"), ("bev", "size_storage_preexisting", "572000"),
-    ("bev", "ls", "10"), ("bev", "capex_spec", "0.165"),
+    ("bev", "num", "2"),
+    ("bev", "size_storage_preexisting", "572000"),
+    ("bev", "ls", "10"),
+    ("bev", "capex_spec", "0.165"),
     ("bev", "capex_fix_glider", "138661"),  # D108 (2): scenario_paths writes this row
     ("bev", "opex_spec_ext_dc", "0.0005"),  # D125: scenario_paths writes this row, strict on a missing row
-    ("bev", "pwr_chg_max", "50000"), ("bev", "capex_fix_charger", "25549"), ("bev", "opex_spec_dist", "0.13"), ("pv_feedin", "opex_spec_s2g", "-0.00006"), ("pv", "size_block_max", ""),
+    ("bev", "pwr_chg_max", "50000"),
+    ("bev", "capex_fix_charger", "25549"),
+    ("bev", "opex_spec_dist", "0.13"),
+    ("pv_feedin", "opex_spec_s2g", "-0.00006"),
+    ("pv", "size_block_max", ""),
     ("bev", "mntex_fix_glider", "511"),
 ]
 
@@ -92,7 +107,7 @@ def _num(value) -> float:
 class TestTechCostPath:
     def test_without_a_path_the_exponential_fallback_is_unchanged(self):
         cost = TechCostConfig(base_year=2025, base_cost=1.0, annual_decline_rate=0.05)
-        assert cost.get_cost(2030) == pytest.approx(0.95 ** 5)
+        assert cost.get_cost(2030) == pytest.approx(0.95**5)
 
     def test_path_values_are_returned_at_the_anchor(self):
         cost = TechCostConfig(2025, 0.9, 0.02, cost_by_year={2025: 0.9, 2030: 0.78})
@@ -131,10 +146,13 @@ class TestTechCostPath:
         base = _yaml(BASE)["technology_costs"]["pv"]["base_cost_per_w"]
         assert all(cfg.tech_costs["pv"].get_cost(y) == pytest.approx(base) for y in STAGES)
 
-    @pytest.mark.parametrize("path, match", [
-        ({2030: 0.78}, "base year"),
-        ({2025: 0.9, 2030: 0.0}, "positive"),
-    ])
+    @pytest.mark.parametrize(
+        "path, match",
+        [
+            ({2030: 0.78}, "base year"),
+            ({2025: 0.9, 2030: 0.0}, "positive"),
+        ],
+    )
     def test_invalid_paths_are_rejected(self, path, match):
         # Replaced, not merged: deep_merge would keep the base path's 2025 point.
         cfg = _yaml(BASE)
@@ -154,8 +172,7 @@ class TestElectricityPricePath:
     def test_base_config_parses_both_rows(self, tmp_path):
         cfg = _config(tmp_path)
         raw = _yaml(BASE)["electricity_price_trajectory"]
-        assert cfg.electricity_price_trajectory == {
-            key: {int(y): float(v) for y, v in raw[key].items()} for key in raw}
+        assert cfg.electricity_price_trajectory == {key: {int(y): float(v) for y, v in raw[key].items()} for key in raw}
 
     @pytest.mark.parametrize("year", STAGES)
     def test_stage_scenario_carries_the_price_of_its_year(self, tmp_path, year):
@@ -165,8 +182,10 @@ class TestElectricityPricePath:
         assert _num(scen[("grid", "opex_spec_peak")]) == pytest.approx(raw["peak_eur_per_w_year"][year])
 
     def test_constant_sensitivity_still_wins(self, tmp_path):
-        overrides = {(o["block"], o["key"]): o["value"] for o in _yaml(
-            REPO / "configs/sensitivity/d44a_electricity_price_constant.yaml")["scenario_overrides"]}
+        overrides = {
+            (o["block"], o["key"]): o["value"]
+            for o in _yaml(REPO / "configs/sensitivity/d44a_electricity_price_constant.yaml")["scenario_overrides"]
+        }
         scen = _stage(tmp_path, 2040, "configs/sensitivity/d44a_electricity_price_constant.yaml")
         assert _num(scen[("public", "opex_spec_g2s")]) == pytest.approx(overrides[("public", "opex_spec_g2s")])
         assert _num(scen[("grid", "opex_spec_peak")]) == pytest.approx(overrides[("grid", "opex_spec_peak")])
@@ -179,8 +198,7 @@ class TestElectricityPricePath:
             _config(tmp_path, inline={"electricity_price_trajectory": {"energy_eur_per_kwh": {2025: 0.1}}})
 
     def test_demand_charge_path_needs_a_yearly_peak_period(self, tmp_path):
-        rows = [r if r[:2] != ("grid", "peak_period") else ("grid", "peak_period", "month")
-                for r in TEMPLATE_ROWS]
+        rows = [r if r[:2] != ("grid", "peak_period") else ("grid", "peak_period", "month") for r in TEMPLATE_ROWS]
         with pytest.raises(ValueError, match="peak_period"):
             _stage(tmp_path, 2030, rows=rows)
 
@@ -197,8 +215,8 @@ class TestChargerCostPath:
     def test_factor_declines_until_the_end_year_and_stays_flat(self):
         traj = ChargerCostTrajectory(base_year=2025, annual_decline_rate=0.032, decline_until_year=2030)
         assert traj.factor(2025) == 1.0
-        assert traj.factor(2030) == pytest.approx(0.968 ** 5)
-        assert traj.factor(2050) == pytest.approx(0.968 ** 5)
+        assert traj.factor(2030) == pytest.approx(0.968**5)
+        assert traj.factor(2050) == pytest.approx(0.968**5)
         with pytest.raises(ValueError):
             traj.factor(2020)
 
@@ -232,6 +250,7 @@ class TestChargerCostPath:
         import inspect
 
         from tandem.plan import coupled_search
+
         src = inspect.getsource(coupled_search.read_stage_prices)
         assert "scenario_stage_" in src and "capex_fix_charger" in src
 
@@ -250,8 +269,9 @@ class TestNoInvestmentBudget:
         assert _stage(tmp_path, 2030)[("scenario", "invest_max")] == ""
 
     def test_explicit_template_limit_is_kept(self, tmp_path):
-        rows = [r if r[:2] != ("scenario", "invest_max") else ("scenario", "invest_max", "1000000")
-                for r in TEMPLATE_ROWS]
+        rows = [
+            r if r[:2] != ("scenario", "invest_max") else ("scenario", "invest_max", "1000000") for r in TEMPLATE_ROWS
+        ]
         assert _num(_stage(tmp_path, 2030, rows=rows)[("scenario", "invest_max")]) == 1_000_000
 
     def test_old_configs_with_the_key_still_load(self, tmp_path):
@@ -264,7 +284,8 @@ class TestNoInvestmentBudget:
         stages = tmp_path / "stages"
         stages.mkdir()
         pd.DataFrame([("scenario", "invest_max", "")], columns=["block", "key", COL]).to_csv(
-            stages / "scenario_stage_2030.csv", index=False)
+            stages / "scenario_stage_2030.csv", index=False
+        )
         fake = SimpleNamespace(config=SimpleNamespace(stage_scenarios_dir=stages))
         assert SequentialStageOptimizer._get_stage_invest_max(fake, 2030) is None
 
@@ -295,8 +316,9 @@ class TestChargingLevelMaintenance:
     def test_a_chain_that_lost_the_level_overrides_fails(self, tmp_path):
         """A second scenario_overrides list replaces the level's own (deep_merge), the power and
         the charger cost would silently fall back to the template. The level check catches it."""
-        cfg = _config(tmp_path, "configs/charging_levels/depot_350kw.yaml",
-                      "configs/sensitivity/d44b_charger_mntex_kap4.yaml")
+        cfg = _config(
+            tmp_path, "configs/charging_levels/depot_350kw.yaml", "configs/sensitivity/d44b_charger_mntex_kap4.yaml"
+        )
         builder = ScenarioBuilder(_template(tmp_path), cfg)
         with pytest.raises(ValueError, match="depot_charging_level_kw"):
             builder.create_stage_scenario(2025, tmp_path / "s.csv", scenario_column=COL)

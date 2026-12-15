@@ -29,6 +29,7 @@ with core conversion flows stops the check with an explicit message instead of a
 Residual = sum over steps of |sum over blocks of net flow|, relative to the total supply. The
 absolute value per step keeps opposite errors from cancelling.
 """
+
 from __future__ import annotations
 
 import ast
@@ -122,8 +123,7 @@ def capacity_drops(prev: Mapping, cur: Mapping, tol: float = CAPACITY_TOL) -> Li
     return drops
 
 
-def check_capacity_monotonic(prev_year: int, prev: Mapping, year: int, cur: Mapping,
-                             tol: float = CAPACITY_TOL) -> None:
+def check_capacity_monotonic(prev_year: int, prev: Mapping, year: int, cur: Mapping, tol: float = CAPACITY_TOL) -> None:
     """V2: raise CapacityMonotonicityError if any installed quantity fell from prev_year to year."""
     drops = capacity_drops(prev, cur, tol)
     if drops:
@@ -131,18 +131,26 @@ def check_capacity_monotonic(prev_year: int, prev: Mapping, year: int, cur: Mapp
         raise CapacityMonotonicityError(
             f"V2 / Invariant 2 violated: installed capacity fell from stage {prev_year} to {year} "
             f"(tolerance {tol} W or Wh, counts exact). No dismantling is allowed within the horizon.\n"
-            + "\n".join(lines))
+            + "\n".join(lines)
+        )
 
 
 # --- V6 ----------------------------------------------------------------------------------------
+
 
 def read_result_timeseries(feather_path: Path) -> pd.DataFrame:
     """REVOL-E-TION's <name>_results_ts.feather as a frame with (block, key) columns and the time
     index, the layout tandem.plan.timeseries_export also reads."""
     raw = pd.read_feather(feather_path)
     raw = raw.set_index(raw.columns[0])
-    tuples = [tuple(c.split("/", 1)) if isinstance(c, str) and "/" in c else tuple(c) if isinstance(c, tuple)
-              else (str(c), "") for c in raw.columns]
+    tuples = [
+        tuple(c.split("/", 1))
+        if isinstance(c, str) and "/" in c
+        else tuple(c)
+        if isinstance(c, tuple)
+        else (str(c), "")
+        for c in raw.columns
+    ]
     raw.columns = pd.MultiIndex.from_tuples(tuples, names=["block", "key"])
     return raw
 
@@ -192,8 +200,10 @@ def stage_energy_balance(timeseries: pd.DataFrame, blocks: Iterable[str]) -> Dic
     conversion = {k: _series(timeseries, "core", k) for k in CORE_CONVERSION_FLOWS}
     converted = {k: float(s.abs().sum() * dt_h) for k, s in conversion.items() if s is not None}
     if any(v > 0 for v in converted.values()):
-        raise ValueError(f"V6: the core converts between AC and DC ({converted} Wh), the balance of a "
-                         "two-bus system needs the converter efficiencies and is not implemented")
+        raise ValueError(
+            f"V6: the core converts between AC and DC ({converted} Wh), the balance of a "
+            "two-bus system needs the converter efficiencies and is not implemented"
+        )
     deficit_wh = 0.0
     for key in CORE_DEFICIT_FLOWS:
         s = _series(timeseries, "core", key)
@@ -206,7 +216,7 @@ def stage_energy_balance(timeseries: pd.DataFrame, blocks: Iterable[str]) -> Dic
     rel = residual_abs_wh / supply_wh if supply_wh > 0 else (0.0 if residual_abs_wh == 0 else float("inf"))
     return {
         "definition": "sum over steps of |sum over top-level blocks of (out - in)| relative to the total "
-                      "supply, simulated period, AC bus (V6, D56)",
+        "supply, simulated period, AC bus (V6, D56)",
         "blocks": terms,
         "deficit_wh": deficit_wh,
         "supply_wh": supply_wh,
@@ -234,4 +244,5 @@ def check_energy_balance(year: int, balance: Optional[Mapping], tol: float = ENE
         raise EnergyBalanceError(
             f"V6 violated in stage {year}: relative energy balance residual {rel:.3e} above {tol:.0e} "
             f"(|residual| {balance['residual_abs_wh']:,.1f} Wh of supply {balance['supply_wh']:,.1f} Wh, "
-            f"largest step {balance['residual_max_step_w']:,.3f} W)")
+            f"largest step {balance['residual_max_step_w']:,.3f} W)"
+        )

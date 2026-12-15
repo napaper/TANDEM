@@ -13,6 +13,7 @@ callable that runs it. Stages write their results to ``outputs/<depot>/<stage>/`
     tandem plan      --variant example_base
     tandem scale
 """
+
 from __future__ import annotations
 
 import argparse
@@ -38,10 +39,15 @@ def stage_dir(depot: str, stage: str) -> Path:
 
 
 def build_parser() -> argparse.ArgumentParser:
+    """Build the ``tandem`` argument parser with one subcommand per stage plus the extra tools.
+
+    A stage module that is not installed is skipped, an import error inside an existing module is raised.
+    """
     ap = argparse.ArgumentParser(
         prog="tandem",
         description="TANDEM: multi-stage electrification of truck fleets and their depot energy systems. "
-                    "One subcommand per stage of the method: " + ", ".join(STAGES) + ".")
+        "One subcommand per stage of the method: " + ", ".join(STAGES) + ".",
+    )
     ap.add_argument("--version", action="version", version=f"tandem {__version__}")
     sub = ap.add_subparsers(dest="command", metavar="<stage>")
     for name in STAGES + EXTRA:
@@ -57,6 +63,10 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    """Parse the command line and run the chosen subcommand, print the help if none is given.
+
+    Returns the exit code of the subcommand, 0 if it returns None.
+    """
     utf8_console()
     ap = build_parser()
     args = ap.parse_args(argv)

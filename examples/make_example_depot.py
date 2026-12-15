@@ -48,6 +48,7 @@ Usage:
     python examples/make_example_depot.py --out DIR     # write somewhere else (tests use this)
     python examples/make_example_depot.py --check       # regenerate in memory, compare, exit 1 on drift
 """
+
 from __future__ import annotations
 
 import argparse
@@ -86,14 +87,14 @@ KM_PER_DEG_LAT = 111.32
 # Invented, illustrative values of the synthetic data (not model parameters, the model reads its
 # parameters from configs/). Target speeds in km/h per road class.
 TARGET_KMH = {"urban": 48.0, "rural": 62.0, "motorway": 85.0}
-ACCEL_M_S2 = 0.4            # acceleration limit of a loaded tractor-trailer (illustrative)
-DECEL_M_S2 = 0.8            # deceleration limit (illustrative)
-GRID_M = 5.0                # distance grid of the profile
+ACCEL_M_S2 = 0.4  # acceleration limit of a loaded tractor-trailer (illustrative)
+DECEL_M_S2 = 0.8  # deceleration limit (illustrative)
+GRID_M = 5.0  # distance grid of the profile
 LIGHT_EVERY_M = {"urban": 700.0, "rural": 6000.0, "motorway": None}
 LIGHT_PROB = {"urban": 0.5, "rural": 0.4}
 LIGHT_DWELL_S = (10.0, 50.0)
-DELIVERY_DWELL_S = (300.0, 600.0)   # short delivery stops inside a regional leg, logger on
-JAM_PER_100KM = 1.5                 # motorway slowdowns per 100 km (illustrative)
+DELIVERY_DWELL_S = (300.0, 600.0)  # short delivery stops inside a regional leg, logger on
+JAM_PER_100KM = 1.5  # motorway slowdowns per 100 km (illustrative)
 JAM_KMH = (15.0, 35.0)
 JAM_LENGTH_M = (800.0, 2500.0)
 SPEED_NOISE_KMH = 0.3
@@ -101,7 +102,7 @@ ALTITUDE_NOISE_M = 1.0
 DROPOUT_PROB_PER_TRUCK_DAY = 0.15
 DROPOUT_S = (40, 90)
 ODOMETER_TRUCKS = (1, 3, 5)
-PARKING_OFFSET_M = 60.0             # parking spot of each truck around the depot centre
+PARKING_OFFSET_M = 60.0  # parking spot of each truck around the depot centre
 
 # Sites and routes. Every route starts at the depot, its length in km and its road sections in
 # order from the depot (the motorway or the last section absorbs the rest of the length).
@@ -110,8 +111,10 @@ SITE_RADIUS_M = {"depot": 300, "site": 200, "motorway": 300}
 
 @dataclass(frozen=True)
 class Route:
+    """One out-and-back route from the depot to a site, described by length, heading and road class sections."""
+
     site_id: str
-    location_class: str   # class of the site at the end of the route (raw/sites.csv)
+    location_class: str  # class of the site at the end of the route (raw/sites.csv)
     km: float
     heading_deg: float
     sections: Tuple[Tuple[str, float], ...]  # (road class, km), the None length takes the rest
@@ -140,6 +143,7 @@ ROUTE = {r.site_id: r for r in ROUTES}
 @dataclass(frozen=True)
 class Leg:
     """One leg: the route, outbound (to the site) or back, short deliveries on the way, stop after it in hours."""
+
     back: bool
     deliveries: int
     stop_h: float
@@ -147,11 +151,13 @@ class Leg:
 
 @dataclass(frozen=True)
 class Duty:
+    """Daily duty of one synthetic truck: departure hour, candidate sites, number of tours and legs per tour."""
+
     name: str
     depart_h: float
-    sites: Tuple[str, ...]          # the day draws one site per tour from these
-    tours: int                      # out-and-back tours per day
-    legs: Tuple[Leg, ...]           # legs of one tour
+    sites: Tuple[str, ...]  # the day draws one site per tour from these
+    tours: int  # out-and-back tours per day
+    legs: Tuple[Leg, ...]  # legs of one tour
 
 
 DUTIES = (
@@ -169,7 +175,9 @@ TOLLED_SHARE = {"regional": 0.35, "medium": 0.60, "long": 0.85}
 
 # ---------------------------------------------------------------------------- geometry
 
+
 def to_latlon(x_km: np.ndarray, y_km: np.ndarray) -> Tuple[np.ndarray, np.ndarray]:
+    """Convert planar offsets from the depot in km (x east, y north) into latitude and longitude in degrees."""
     lat = DEPOT_LAT + y_km / KM_PER_DEG_LAT
     lon = DEPOT_LON + x_km / (KM_PER_DEG_LAT * np.cos(np.radians(DEPOT_LAT)))
     return lat, lon
@@ -188,11 +196,14 @@ def route_geometry(route: Route) -> Tuple[np.ndarray, np.ndarray, np.ndarray]:
 
 def altitude_m(x_km: np.ndarray, y_km: np.ndarray) -> np.ndarray:
     """Smooth synthetic terrain around 300 m."""
-    return (300.0 + 45.0 * np.sin(x_km / 6.0) + 30.0 * np.cos(y_km / 4.5)
-            + 12.0 * np.sin((x_km + y_km) / 2.2))
+    return 300.0 + 45.0 * np.sin(x_km / 6.0) + 30.0 * np.cos(y_km / 4.5) + 12.0 * np.sin((x_km + y_km) / 2.2)
 
 
 def road_classes(route: Route, s: np.ndarray) -> np.ndarray:
+    """Return the road class at each position `s` (m from the depot) along `route`.
+
+    A section with length None takes the remainder of the route length.
+    """
     fixed = sum(km for _, km in route.sections if km is not None)
     edges, names, pos = [], [], 0.0
     for name, km in route.sections:
@@ -205,8 +216,10 @@ def road_classes(route: Route, s: np.ndarray) -> np.ndarray:
 
 # ---------------------------------------------------------------------------- speed profile
 
-def speed_limit_profile(classes: np.ndarray, s: np.ndarray, rng, deliveries: int
-                        ) -> Tuple[np.ndarray, Dict[int, float]]:
+
+def speed_limit_profile(
+    classes: np.ndarray, s: np.ndarray, rng, deliveries: int
+) -> Tuple[np.ndarray, Dict[int, float]]:
     """Target speed in m/s per grid point and the stops {grid index: dwell s} of one leg."""
     v = np.array([TARGET_KMH[c] for c in classes]) / 3.6
     stops: Dict[int, float] = {}
@@ -233,7 +246,7 @@ def speed_limit_profile(classes: np.ndarray, s: np.ndarray, rng, deliveries: int
 def kinematic_profile(v_target: np.ndarray, stops: Dict[int, float]) -> np.ndarray:
     """Speed in m/s on the distance grid under the acceleration and deceleration limits, 0 at both ends and at
     every stop. Forward and backward pass in closed form: v^2 <= cummin(v_lim^2 - 2 a s) + 2 a s."""
-    lim2 = v_target ** 2
+    lim2 = v_target**2
     lim2[0] = lim2[-1] = 0.0
     for i in stops:
         lim2[i] = 0.0
@@ -252,7 +265,7 @@ def time_samples(s: np.ndarray, v: np.ndarray, stops: Dict[int, float]) -> Tuple
     order = sorted(stops)
     shift = np.zeros(len(s))
     for i in order:
-        shift[i + 1:] += stops[i]
+        shift[i + 1 :] += stops[i]
     t_arr = t_nodes + shift
     # knots (t, s, v) with the dwell as a flat piece
     t_k = [t_arr]
@@ -273,6 +286,7 @@ def time_samples(s: np.ndarray, v: np.ndarray, stops: Dict[int, float]) -> Tuple
 
 # ---------------------------------------------------------------------------- raw telematics
 
+
 def read_template(path: Path = TEMPLATE) -> dict:
     """{(block, key): value} of the template's first scenario column."""
     with path.open(newline="", encoding="utf-8") as f:
@@ -281,6 +295,7 @@ def read_template(path: Path = TEMPLATE) -> dict:
 
 
 def read_settings(path: Path = SETTINGS) -> dict:
+    """Read the YAML settings file of the example depot and return it as a dict."""
     return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
 
 
@@ -334,8 +349,19 @@ def build_raw(obs_start: pd.Timestamp, obs_end: pd.Timestamp, tz: str, seed: int
                     odo = odometer[vid] + ss / 1000.0
                     odometer[vid] = float(odo[-1])
                     ts = t + pd.to_timedelta(tt, unit="s")
-                    day_frames.append(pd.DataFrame({"vehicle_id": vid, "t": ts, "latitude": lat, "longitude": lon_,
-                                                    "speed_kmh": kmh, "altitude_m": alt, "odometer_km": odo}))
+                    day_frames.append(
+                        pd.DataFrame(
+                            {
+                                "vehicle_id": vid,
+                                "t": ts,
+                                "latitude": lat,
+                                "longitude": lon_,
+                                "speed_kmh": kmh,
+                                "altitude_m": alt,
+                                "odometer_km": odo,
+                            }
+                        )
+                    )
                     t = ts[-1] + pd.Timedelta(hours=leg.stop_h) + pd.Timedelta(seconds=1)
             frame = pd.concat(day_frames, ignore_index=True)
             if rng.random() < DROPOUT_PROB_PER_TRUCK_DAY:
@@ -360,15 +386,17 @@ def raw_csv_bytes(raw: pd.DataFrame, tz: str) -> bytes:
     mm = np.char.zfill((np.abs(offset_min) % 60).astype(str), 2)
     offset = np.char.add(np.char.add(sign, hh), np.char.add(":", mm))
     stamp = np.char.add(np.datetime_as_string(local, unit="s"), offset)
-    out = pd.DataFrame({
-        "vehicle_id": raw["vehicle_id"].astype(int).to_numpy(),
-        "timestamp": stamp,
-        "latitude": raw["latitude"].round(5).to_numpy(),
-        "longitude": raw["longitude"].round(5).to_numpy(),
-        "speed_kmh": raw["speed_kmh"].round(0).astype(int).to_numpy(),
-        "altitude_m": raw["altitude_m"].round(0).astype(int).to_numpy(),
-        "odometer_km": raw["odometer_km"].round(1).to_numpy(),
-    })
+    out = pd.DataFrame(
+        {
+            "vehicle_id": raw["vehicle_id"].astype(int).to_numpy(),
+            "timestamp": stamp,
+            "latitude": raw["latitude"].round(5).to_numpy(),
+            "longitude": raw["longitude"].round(5).to_numpy(),
+            "speed_kmh": raw["speed_kmh"].round(0).astype(int).to_numpy(),
+            "altitude_m": raw["altitude_m"].round(0).astype(int).to_numpy(),
+            "odometer_km": raw["odometer_km"].round(1).to_numpy(),
+        }
+    )
     buf = io.StringIO()
     out.to_csv(buf, index=False, lineterminator="\n")
     return buf.getvalue().encode("utf-8")
@@ -383,20 +411,37 @@ def write_xz(data: bytes, path: Path) -> Path:
 
 
 def sites_table() -> pd.DataFrame:
-    rows = [{"site_id": "DEPOT", "latitude": DEPOT_LAT, "longitude": DEPOT_LON,
-             "radius_m": SITE_RADIUS_M["depot"], "location_class": "depot"}]
+    """Return the site table: the depot geofence plus one row for the end point of every route."""
+    rows = [
+        {
+            "site_id": "DEPOT",
+            "latitude": DEPOT_LAT,
+            "longitude": DEPOT_LON,
+            "radius_m": SITE_RADIUS_M["depot"],
+            "location_class": "depot",
+        }
+    ]
     for r in ROUTES:
         s, x, y = route_geometry(r)
         lat, lon_ = to_latlon(x[-1:], y[-1:])
-        rows.append({"site_id": r.site_id, "latitude": round(float(lat[0]), 5), "longitude": round(float(lon_[0]), 5),
-                     "radius_m": SITE_RADIUS_M[r.location_class], "location_class": r.location_class})
+        rows.append(
+            {
+                "site_id": r.site_id,
+                "latitude": round(float(lat[0]), 5),
+                "longitude": round(float(lon_[0]), 5),
+                "radius_m": SITE_RADIUS_M[r.location_class],
+                "location_class": r.location_class,
+            }
+        )
     return pd.DataFrame(rows)
 
 
 # ---------------------------------------------------------------------------- the chain
 
-def write_example(out_dir: Path, template_path: Path = TEMPLATE, settings_path: Path = SETTINGS,
-                  seed: int = SEED) -> List[Path]:
+
+def write_example(
+    out_dir: Path, template_path: Path = TEMPLATE, settings_path: Path = SETTINGS, seed: int = SEED
+) -> List[Path]:
     """Write the generated files of the example depot into out_dir, return their paths."""
     out_dir = Path(out_dir)
     template = read_template(template_path)
@@ -422,35 +467,58 @@ def write_example(out_dir: Path, template_path: Path = TEMPLATE, settings_path: 
     model = lon.load_model_config(tm.model_config_path(cfg))
     table, _ = et.energy_table(trips, raw, model, et.energy_settings(cfg), seg)
     trips_e = et.trips_with_energy(trips, table)
-    profile, _ = et.build_vehicle_log(trips_e, settings=settings, tz=tz, sim_start=sim_start, sim_days=sim_days,
-                                      obs_start=obs_start, obs_end=obs_end, expected_vehicles=len(FLEET))
+    profile, _ = et.build_vehicle_log(
+        trips_e,
+        settings=settings,
+        tz=tz,
+        sim_start=sim_start,
+        sim_days=sim_days,
+        obs_start=obs_start,
+        obs_end=obs_end,
+        expected_vehicles=len(FLEET),
+    )
     trips_path = tm.write_trips(trips_e, out_dir / "trips.csv")
     log_path, map_path = et.write_log(profile, out_dir / "timeseries", settings["forwarder"], LOG_STEM)
     toll_path = out_dir / "toll_shares.csv"
-    pd.DataFrame({"vehicle_id": [v for v, _ in FLEET],
-                  "tolled_share": [TOLLED_SHARE[d] for _, d in FLEET]}).to_csv(
-        toll_path, index=False, lineterminator="\n")
+    pd.DataFrame({"vehicle_id": [v for v, _ in FLEET], "tolled_share": [TOLLED_SHARE[d] for _, d in FLEET]}).to_csv(
+        toll_path, index=False, lineterminator="\n"
+    )
     return [raw_path, sites_path, trips_path, log_path, map_path, toll_path]
 
 
 def generated_names() -> Sequence[str]:
     """Paths of the generated files relative to the example folder."""
-    return ("raw/telematics.csv.xz", "raw/sites.csv", "trips.csv", f"timeseries/{LOG_STEM}.csv",
-            f"timeseries/{LOG_STEM}_vehicle_map.csv", "toll_shares.csv")
+    return (
+        "raw/telematics.csv.xz",
+        "raw/sites.csv",
+        "trips.csv",
+        f"timeseries/{LOG_STEM}.csv",
+        f"timeseries/{LOG_STEM}_vehicle_map.csv",
+        "toll_shares.csv",
+    )
 
 
 def main(argv=None) -> int:
+    """Command line entry point: write the example depot, or with --check compare a fresh build against it.
+
+    Returns 0 on success and 1 if the checked-in files differ from the generator output.
+    """
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=EXAMPLE_DIR, help="target folder (default examples/example_depot)")
-    ap.add_argument("--check", action="store_true",
-                    help="regenerate into a temporary folder and compare with examples/example_depot")
+    ap.add_argument(
+        "--check",
+        action="store_true",
+        help="regenerate into a temporary folder and compare with examples/example_depot",
+    )
     args = ap.parse_args(argv)
     if args.check:
         with tempfile.TemporaryDirectory() as tmp:
             write_example(Path(tmp))
-            drift = [n for n in generated_names()
-                     if not (EXAMPLE_DIR / n).exists()
-                     or (Path(tmp) / n).read_bytes() != (EXAMPLE_DIR / n).read_bytes()]
+            drift = [
+                n
+                for n in generated_names()
+                if not (EXAMPLE_DIR / n).exists() or (Path(tmp) / n).read_bytes() != (EXAMPLE_DIR / n).read_bytes()
+            ]
         if drift:
             print(f"example depot differs from its generator: {drift}")
             return 1

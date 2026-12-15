@@ -14,8 +14,14 @@ from tandem.plan.fleet_state import ICET
 from tandem.plan.timing.hybrid import Period, truck_period_cost, vehicle_cost_params_from_chain
 from tandem.plan.timing.run import REPO, depot_chain
 
-ROWS = {"capex_fix_glider": 1.0, "capex_spec": 1.0, "size_storage_preexisting": 1.0, "ls": 8.0, "ccr": 1.0,
-        "opex_spec_dist": 0.1}  # synthetic BET rows, the diesel capital does not read them
+ROWS = {
+    "capex_fix_glider": 1.0,
+    "capex_spec": 1.0,
+    "size_storage_preexisting": 1.0,
+    "ls": 8.0,
+    "ccr": 1.0,
+    "opex_spec_dist": 0.1,
+}  # synthetic BET rows, the diesel capital does not read them
 
 
 def _config(depot, extra=()):
@@ -32,9 +38,9 @@ def _chain_formula(config, year):
     """Per-truck form of sequential_optimizer._diesel_opex_for_stage, icet_capex_discounted_eur."""
     ic = config.icet_costs
     base = min(config.stages)
-    return icet_capex_for_stage_present_value(1, ic.capex_for(year), ic.ls_years,
-                                              float(config.stage_duration_years), config.wacc) \
-        * discount_factor(year, base, config.wacc)
+    return icet_capex_for_stage_present_value(
+        1, ic.capex_for(year), ic.ls_years, float(config.stage_duration_years), config.wacc
+    ) * discount_factor(year, base, config.wacc)
 
 
 @pytest.mark.parametrize("depot", ["depot_a", "depot_b", "uk_depot_c"])
@@ -71,8 +77,11 @@ def test_adp_diesel_capital_equals_the_capital_the_chain_books(tmp_path, extra):
     from tandem.plan.sequential_optimizer import SequentialStageOptimizer
 
     configs, scenario, _ = depot_chain("depot_a")
-    config = MultiStageConfig.from_yaml_chain([str(c) for c in configs] + [str(REPO / e) for e in extra]
-                                              + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")])
+    config = MultiStageConfig.from_yaml_chain(
+        [str(c) for c in configs]
+        + [str(REPO / e) for e in extra]
+        + [str(REPO / "tests/fixtures/toll_shares_synthetic.yaml")]
+    )
     opt = SequentialStageOptimizer(config, scenario, tmp_path / "run")
     opt.fleet_state.advance_stage(0, 0)  # stage 0 all on diesel
     n_icet = opt.fleet_state.fleet_size
