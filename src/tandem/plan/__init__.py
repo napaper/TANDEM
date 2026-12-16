@@ -5,11 +5,12 @@ from .sequential_optimizer import SequentialStageOptimizer
 from .scenario_builder import ScenarioBuilder
 from .results_parser import ResultsParser
 
+# One version for the whole distribution, kept in tandem/__init__.py (a separate 5.2.0 until v6.1.1).
+from tandem import __version__ as __version__
+
 __all__ = [
     "MultiStageConfig",
     "SequentialStageOptimizer",
     "ScenarioBuilder",
     "ResultsParser",
 ]
-
-__version__ = "5.2.0"
