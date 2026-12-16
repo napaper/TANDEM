@@ -22,6 +22,9 @@ EUR of 2025, discounted to 2025 unless the axis label states otherwise.
 
 Fig. 1 is a schematic without data. Each `figX_run_ids.txt` names the model runs behind the figure.
 
+The results of the British depot (Depot C) and of the scale-up to the United Kingdom are in separate files with the
+suffix `_depot_c`, for example `fig3_depot_c.csv`. They follow the same columns.
+
 ## Columns
 
 | Column | Meaning |
@@ -49,6 +52,8 @@ and fleet statistics of both countries. With these tables the scale-up runs with
 and reproduces the national results of Fig. 8 and Section 4.7. Money values are real EUR of 2025, CO2 in tonnes,
 energy in kWh, and capacities in kW, kWp, and kWh. A positive cost difference means a higher cost of the battery
 electric pathway.
+The files with the suffix `_depot_c` add Depot C and thereby the scale-up to the United Kingdom.
+
 ## Rounding and anonymity
 
 The operators of the case-study depots appear only as Depot A, B, and C. The annual mileage per truck in Fig. 4a and

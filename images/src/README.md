@@ -10,7 +10,7 @@ python images/src/make_banner.py     # images/tandem-banner.svg (illustrative, n
 python images/src/make_diagrams.py   # images/tandem-workflow.svg and images/tandem-architecture.svg
 ```
 
-Colors follow the figure style of the paper (`analysis/wevj_style.py`).
+Colors follow the figure style of the paper (`analysis/figure_style.py`).
 
 The tile `images/tandem-card.png` (2400 x 1440) is rendered from the SVG with headless Chrome:
 

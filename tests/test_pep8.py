@@ -25,7 +25,7 @@ SCRIPTS = [
     "analysis/results_by_class.py",
     "analysis/run_lookup.py",
     "analysis/tco_comparison.py",
-    "analysis/wevj_style.py",
+    "analysis/figure_style.py",
 ]
 # Depot-specific preparation scripts of the internal data that the public release does not ship.
 INTERNAL_ONLY = ["src/tandem/prepare/depot_a", "src/tandem/prepare/depot_b"]

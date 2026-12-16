@@ -1,0 +1,85 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+fig3,i,Depot C UK,,,C,,line,,2025,0,,,,,#e37222,-
+fig3,i,Depot C UK,,,C,,line,,2030,0,,,,,#e37222,-
+fig3,i,Depot C UK,,,C,,line,,2035,1,,,,,#e37222,-
+fig3,i,Depot C UK,,,C,,line,,2040,8,,,,,#e37222,-
+fig3,i,Depot C UK,,,C,,line,,2045,8,,,,,#e37222,-
+fig3,i,Depot C UK,,,C,,line,,2050,8,,,,,#e37222,-
+fig3,i,Depot C UK,,,C,,line,,2055,8,,,,,#e37222,-
+fig3,i,Depot C UK,,,C,reference chain,line,,2025,1,,,,,#000000,--
+fig3,i,Depot C UK,,,C,reference chain,line,,2030,3,,,,,#000000,--
+fig3,i,Depot C UK,,,C,reference chain,line,,2035,8,,,,,#000000,--
+fig3,i,Depot C UK,,,C,reference chain,line,,2040,8,,,,,#000000,--
+fig3,i,Depot C UK,,,C,reference chain,line,,2045,8,,,,,#000000,--
+fig3,i,Depot C UK,,,C,reference chain,line,,2050,8,,,,,#000000,--
+fig3,i,Depot C UK,,,C,reference chain,line,,2055,8,,,,,#000000,--
+fig3,i,Depot C UK,,,C,reference chain,hline,,,21,,,,,#000000,--
+fig3,i,Depot C UK,,,C,,band,,2025,1,,1,,,#e37222,
+fig3,i,Depot C UK,,,C,,band,,2030,1,,3,,,#e37222,
+fig3,i,Depot C UK,,,C,,band,,2035,3,,8,,,#e37222,
+fig3,i,Depot C UK,,,C,,band,,2040,8,,8,,,#e37222,
+fig3,i,Depot C UK,,,C,,band,,2045,8,,8,,,#e37222,
+fig3,i,Depot C UK,,,C,,band,,2050,8,,8,,,#e37222,
+fig3,i,Depot C UK,,,C,,band,,2055,8,,8,,,#e37222,
+fig3,i,Depot C UK,,,C,,text,,2054.5,21.42,,,,fleet 21,#000000,
+fig3,i,Depot C UK,,,C,,text,,,,,,,timing saves 1.81 %,#000000,
+fig3,j,,,,C,,line,,2025,0,,,,,#e37222,-
+fig3,j,,,,C,,line,,2030,0,,,,,#e37222,-
+fig3,j,,,,C,,line,,2035,1,,,,,#e37222,-
+fig3,j,,,,C,,line,,2040,4,,,,,#e37222,-
+fig3,j,,,,C,,line,,2045,4,,,,,#e37222,-
+fig3,j,,,,C,,line,,2050,4,,,,,#e37222,-
+fig3,j,,,,C,,line,,2055,4,,,,,#e37222,-
+fig3,j,,,,C,charging point 50 kW,bar,,2027.5,0,,1,1,,#98c6ea,
+fig3,j,,,,C,charging point 50 kW,bar,,2032.5,0,,1,1,,#98c6ea,
+fig3,j,,,,C,charging point 50 kW,bar,,2037.5,0,,4,4,,#98c6ea,
+fig3,j,,,,C,charging point 50 kW,bar,,2042.5,0,,4,4,,#98c6ea,
+fig3,j,,,,C,charging point 50 kW,bar,,2047.5,0,,4,4,,#98c6ea,
+fig3,j,,,,C,charging point 50 kW,bar,,2052.5,0,,4,4,,#98c6ea,
+fig3,j,,,,C,,text,,,,,,,same in all 7 scenarios,#000000,
+fig3,k,,,,C,,line,,2025,0,,,,,#e37222,-
+fig3,k,,,,C,,line,,2030,0,,,,,#e37222,-
+fig3,k,,,,C,,line,,2035,0,,,,,#e37222,-
+fig3,k,,,,C,,line,,2040,18.8,,,,,#e37222,-
+fig3,k,,,,C,,line,,2045,18.8,,,,,#e37222,-
+fig3,k,,,,C,,line,,2050,18.8,,,,,#e37222,-
+fig3,k,,,,C,,line,,2055,18.8,,,,,#e37222,-
+fig3,k,,,,C,reference chain,line,,2025,0,,,,,#000000,--
+fig3,k,,,,C,reference chain,line,,2030,18.8,,,,,#000000,--
+fig3,k,,,,C,reference chain,line,,2035,18.8,,,,,#000000,--
+fig3,k,,,,C,reference chain,line,,2040,18.8,,,,,#000000,--
+fig3,k,,,,C,reference chain,line,,2045,18.8,,,,,#000000,--
+fig3,k,,,,C,reference chain,line,,2050,18.8,,,,,#000000,--
+fig3,k,,,,C,reference chain,line,,2055,18.8,,,,,#000000,--
+fig3,k,,,,C,reference chain,hline,,,18.8,,,,,#000000,--
+fig3,k,,,,C,,band,,2025,0,,0,,,#e37222,
+fig3,k,,,,C,,band,,2030,0,,18.8,,,#e37222,
+fig3,k,,,,C,,band,,2035,18.8,,18.8,,,#e37222,
+fig3,k,,,,C,,band,,2040,18.8,,18.8,,,#e37222,
+fig3,k,,,,C,,band,,2045,18.8,,18.8,,,#e37222,
+fig3,k,,,,C,,band,,2050,18.8,,18.8,,,#e37222,
+fig3,k,,,,C,,band,,2055,18.8,,18.8,,,#e37222,
+fig3,k,,,,C,,text,,,,,,,same in all 7 scenarios,#000000,
+fig3,k,,,,C,,text,,2054.5,19.552,,,,roof limit,#000000,
+fig3,l,,Stage start year,,C,,line,,2025,0,,,,,#e37222,-
+fig3,l,,Stage start year,,C,,line,,2030,0,,,,,#e37222,-
+fig3,l,,Stage start year,,C,,line,,2035,0,,,,,#e37222,-
+fig3,l,,Stage start year,,C,,line,,2040,9.46712,,,,,#e37222,-
+fig3,l,,Stage start year,,C,,line,,2045,19.5851,,,,,#e37222,-
+fig3,l,,Stage start year,,C,,line,,2050,23.6037,,,,,#e37222,-
+fig3,l,,Stage start year,,C,,line,,2055,23.6037,,,,,#e37222,-
+fig3,l,,Stage start year,,C,reference chain,line,,2025,0,,,,,#000000,--
+fig3,l,,Stage start year,,C,reference chain,line,,2030,-1.45523e-14,,,,,#000000,--
+fig3,l,,Stage start year,,C,reference chain,line,,2035,3.17848,,,,,#000000,--
+fig3,l,,Stage start year,,C,reference chain,line,,2040,15.7515,,,,,#000000,--
+fig3,l,,Stage start year,,C,reference chain,line,,2045,19.4345,,,,,#000000,--
+fig3,l,,Stage start year,,C,reference chain,line,,2050,23.6037,,,,,#000000,--
+fig3,l,,Stage start year,,C,reference chain,line,,2055,23.6037,,,,,#000000,--
+fig3,l,,Stage start year,,C,,band,,2025,0,,0,,,#e37222,
+fig3,l,,Stage start year,,C,,band,,2030,0,,0,,,#e37222,
+fig3,l,,Stage start year,,C,,band,,2035,0,,7.69491,,,#e37222,
+fig3,l,,Stage start year,,C,,band,,2040,3.17848,,22.6402,,,#e37222,
+fig3,l,,Stage start year,,C,,band,,2045,15.2216,,25.5755,,,#e37222,
+fig3,l,,Stage start year,,C,,band,,2050,18.5528,,33.6276,,,#e37222,
+fig3,l,,Stage start year,,C,,band,,2055,23.2565,,33.6276,,,#e37222,
+fig3,l,,Stage start year,,C,,text,,,,,,,public charging 0.50: +42 % public charging 0.40: −1 %,#000000,

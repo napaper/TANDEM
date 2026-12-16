@@ -1,0 +1,8 @@
+slug,pair,depot,kind,case,fleet_size,bet_count_end_of_horizon,annual_km_fleet,elig_share_count,elig_share,annual_km_elig,annual_km_elig_equal_km,row_order
+depot_c_base,Depot C,Depot C,base,base,21,8,1786214.5057029366,0.38095238095238093,0.35343796339143996,631316.01707589347,680462.6688392139,2
+depot_c_sens_diesel_green_book,Depot C sens diesel_green_book,Depot C,sens,diesel_green_book,21,8,1786214.5057029366,0.38095238095238093,0.35343796339143996,631316.01707589347,680462.6688392139,18
+depot_c_sens_diesel_hoppe_with_co2,Depot C sens diesel_hoppe_with_co2,Depot C,sens,diesel_hoppe_with_co2,21,8,1786214.5057029366,0.38095238095238093,0.35343796339143996,631316.01707589347,680462.6688392139,19
+depot_c_sens_public_charging_flat_050_uk,Depot C sens public_charging_flat_050_uk,Depot C,sens,public_charging_flat_050_uk,21,8,1786214.5057029366,0.38095238095238093,0.35343796339143996,631316.01707589347,680462.6688392139,20
+depot_c_sens_stage2025_icct_interpolated,Depot C sens stage2025_icct_interpolated,Depot C,sens,stage2025_icct_interpolated,21,8,1786214.5057029366,0.38095238095238093,0.35343796339143996,631316.01707589347,680462.6688392139,21
+depot_c_sens_vehicle_prices_hoppe_hc_ltm,Depot C sens vehicle_prices_hoppe_hc_ltm,Depot C,sens,vehicle_prices_hoppe_hc_ltm,21,8,1786214.5057029366,0.38095238095238093,0.35343796339143996,631316.01707589347,680462.6688392139,22
+depot_c_sens_vehicle_prices_hoppe_lc_htm,Depot C sens vehicle_prices_hoppe_lc_htm,Depot C,sens,vehicle_prices_hoppe_lc_htm,21,8,1786214.5057029366,0.38095238095238093,0.35343796339143996,631316.01707589347,680462.6688392139,23

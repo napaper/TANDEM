@@ -1,5 +1,5 @@
 figB4: Shift of the switching stage per truck
-Fig. A.4 switching (plot_wevj_fig3.py), mileage from the base runs v4.0
+Fig. A.4 switching (plot_fig_switching.py), mileage from the base runs v4.0
 A: 2026-11-12_depot_a_adp_hybrid_stage_group_b_quantile2_v4.5
 A: 2026-11-17_depot_a_adp_hybrid_stage_group_decoupled_b_quantile2_v4.9
 B: 2026-11-18_depot_b_adp_hybrid_stage_group_n4_b_quantile2_v5.1

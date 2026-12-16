@@ -1,0 +1,126 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,United Kingdom,line,,2025,0,,,,,#e37222,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,United Kingdom,line,,2030,0.819026,,,,,#e37222,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,United Kingdom,line,,2035,1.64708,,,,,#e37222,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,United Kingdom,line,,2040,1.81933,,,,,#e37222,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,United Kingdom,line,,2045,0.861953,,,,,#e37222,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,United Kingdom,line,,2050,-0.268881,,,,,#e37222,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,United Kingdom,line,,2055,-0.992516,,,,,#e37222,-
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,"grid connection, UK only (f)",hline,,,0,,,,,#000000,--
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,,band,,2025,0,,0,,,#e37222,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,,band,,2030,0.694235,,0.819026,,,#e37222,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,,band,,2035,1.1782,,2.25166,,,#e37222,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,,band,,2040,0.260631,,3.29329,,,#e37222,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,,band,,2045,-1.28185,,3.31536,,,#e37222,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,,band,,2050,-2.5201,,3.44813,,,#e37222,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,,band,,2055,-3.32259,,3.50618,,,#e37222,
+fig8,a,Cost against the all-diesel fleet,End of stage,Difference in bn EUR,C,,text,,2055.6,-0.992516,,,,−1.0,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,United Kingdom,line,,2025,0.250506,,,,,#e37222,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,United Kingdom,line,,2030,0.813347,,,,,#e37222,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,United Kingdom,line,,2035,1.9,,,,,#e37222,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,United Kingdom,line,,2040,1.91401,,,,,#e37222,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,United Kingdom,line,,2045,1.94215,,,,,#e37222,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,United Kingdom,line,,2050,1.96323,,,,,#e37222,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,United Kingdom,line,,2055,1.96323,,,,,#e37222,-
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2025,0.0676366,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2030,0.219604,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2035,0.513001,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2040,0.516782,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2045,0.524379,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2050,0.530072,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2055,0.530072,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2025,0.433375,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2030,1.40709,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2035,3.28701,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2040,3.31124,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2045,3.35991,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2050,3.39639,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,line,,2055,3.39639,,,,,#e37222,--
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,band,,2025,0.250506,,0.250506,,,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,band,,2030,0.250506,,0.813347,,,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,band,,2035,0.813347,,1.9,,,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,band,,2040,1.89995,,1.91401,,,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,band,,2045,1.9139,,1.94215,,,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,band,,2050,1.94209,,1.96323,,,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,band,,2055,1.96321,,1.96323,,,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,text,,2055.6,1.96323,,,,2.0,#e37222,
+fig8,b,Avoided CO2,Stage start year,CO2 in Mt per year,C,,text,,,,,,,United Kingdom −66 EUR,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2026.1,0.15732,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2031.1,0.429312,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2036.1,0.95983,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2041.1,0.958808,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2046.1,0.958829,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2051.1,0.958252,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2026.1,1.00801,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2031.1,2.75078,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2036.1,6.15002,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2041.1,6.14347,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2046.1,6.14361,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,United Kingdom,marker,,2051.1,6.13992,,,,,#e37222,None
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2026.1,0,,0.146362,0.146362,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2031.1,0,,0.355287,0.355287,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2036.1,0,,1.47264,1.47264,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2041.1,0,,1.42229,1.42229,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2046.1,0,,1.42335,1.42335,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2051.1,0,,1.3953,1.3953,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2026.1,0.146362,,0.582665,0.436303,,#f4b890,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2031.1,0.355287,,1.59005,1.23476,,#f4b890,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2036.1,1.47264,,3.55493,2.08229,,#f4b890,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2041.1,1.42229,,3.55114,2.12885,,#f4b890,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2046.1,1.42335,,3.55122,2.12787,,#f4b890,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,bar,,2051.1,1.3953,,3.54908,2.15378,,#f4b890,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,segment,,2026.1,0.15732,2026.1,1.00801,,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,segment,,2031.1,0.429312,2031.1,2.75078,,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,segment,,2036.1,0.95983,2036.1,6.15002,,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,segment,,2041.1,0.958808,2041.1,6.14347,,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,segment,,2046.1,0.958829,2046.1,6.14361,,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,segment,,2051.1,0.958252,2051.1,6.13992,,,#e37222,
+fig8,c,Electricity of the BET,Stage start year,Energy in TWh per year,C,,text,,,,,,,United Kingdom 61 %,#e37222,
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,United Kingdom,line,price scenarios,-3.32259,-7.4,,,,,#e37222,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,United Kingdom,line,price scenarios,3.50618,-7.4,,,,,#e37222,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,United Kingdom,line,statistics,-1.3399,-9.4,,,,,#e37222,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,United Kingdom,line,statistics,-0.286078,-9.4,,,,,#e37222,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,,line,all items per km,-3.1994,-10.4,,,,,#f4b890,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,,line,all items per km,3.62938,-10.4,,,,,#f4b890,-
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,,line,with rigid trucks,-0.992516,-11.4,,,,,#e37222,--
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,,line,with rigid trucks,1.39167,-11.4,,,,,#e37222,--
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,,marker,with rigid trucks,1.39167,-11.4,,,,,#ff7f0e,None
+fig8,d,Total cost difference,"Difference in bn EUR, 2025 to 2054",,C,"grid connection, UK only (f)",vline,,0,,,,,,#000000,--
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,United Kingdom,line,,43.915,-7.4,,,,,#e37222,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,United Kingdom,line,,43.9162,-7.4,,,,,#e37222,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,United Kingdom,line,,11.8574,-8.4,,,,,#e37222,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,United Kingdom,line,,75.975,-8.4,,,,,#e37222,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,United Kingdom,line,,12.6582,-9.4,,,,,#e37222,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,United Kingdom,line,,59.2869,-9.4,,,,,#e37222,-
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,,line,,43.9162,-11.4,,,,,#e37222,--
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,,line,,78.4383,-11.4,,,,,#e37222,--
+fig8,e,Total avoided CO2,"CO2 in Mt, 2025 to 2054",,C,,marker,,78.4383,-11.4,,,,,#ff7f0e,None
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,United Kingdom,line,,2025,0.198639,,,,,#e37222,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,United Kingdom,line,,2030,0.198639,,,,,#e37222,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,United Kingdom,line,,2035,0.794556,,,,,#e37222,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,United Kingdom,line,,2040,0.794556,,,,,#e37222,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,United Kingdom,line,,2045,0.794556,,,,,#e37222,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,United Kingdom,line,,2050,0.794556,,,,,#e37222,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,United Kingdom,line,,2055,0.794556,,,,,#e37222,-
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2025,0.0536325,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2030,0.0536325,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2035,0.21453,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2040,0.21453,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2045,0.21453,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2050,0.21453,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2055,0.21453,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2025,0.343645,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2030,0.343645,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2035,1.37458,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2040,1.37458,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2045,1.37458,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2050,1.37458,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2055,1.37458,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2025,0,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2030,0,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2035,0.332899,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2040,0.388771,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2045,0.388771,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2050,0.388771,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,line,,2055,0.388771,,,,,#e37222,--
+fig8,f,Added depot capacity,Stage start year,Capacity in GW,C,,text,,,,,,,United Kingdom 15.9 thousand,#e37222,

@@ -1,6 +1,6 @@
 """Static figure style of the stage commands (analyze, rank): white background, black text and axes, no grey
 hairlines or grey labels, no title inside the figure, sans-serif. Colours are the TUM colours of the manuscript
-figures (analysis/wevj_style.py), which cannot be imported from the installed package. Every figure is written as
+figures (analysis/figure_style.py), which cannot be imported from the installed package. Every figure is written as
 SVG and PNG.
 """
 
@@ -10,10 +10,10 @@ from pathlib import Path
 from typing import List
 
 INK = "#000000"
-BLUE = "#0065BD"  # TUM blue (wevj_style.TUM_BLUE)
-ORANGE = "#E37222"  # TUM orange (wevj_style.TUM_ORANGE)
-GREEN = "#A2AD00"  # TUM green (wevj_style.TUM_GREEN)
-LIGHT = "#98C6EA"  # TUM light blue (wevj_style.TUM_LIGHT)
+BLUE = "#0065BD"  # TUM blue (figure_style.TUM_BLUE)
+ORANGE = "#E37222"  # TUM orange (figure_style.TUM_ORANGE)
+GREEN = "#A2AD00"  # TUM green (figure_style.TUM_GREEN)
+LIGHT = "#98C6EA"  # TUM light blue (figure_style.TUM_LIGHT)
 LW_DATA = 1.2
 LW_THIN = 0.6
 LW_AXIS = 0.5

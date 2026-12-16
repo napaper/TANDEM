@@ -1,0 +1,71 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+fig6,a,"Depot A Germany, 18 trucks",,,C,"BET cheaper (Germany, UK)",barh,Diesel fuel,108.065,5,14.3635,,-93.702,,#0065bd,
+fig6,a,"Depot A Germany, 18 trucks",,,C,"BET cheaper (Germany, UK)",barh,Maintenance,14.3635,4,6.66401,,-7.69952,,#0065bd,
+fig6,a,"Depot A Germany, 18 trucks",,,C,"BET cheaper (Germany, UK)",barh,Toll or levy,6.66401,3,-15.7928,,-22.4568,,#0065bd,
+fig6,a,"Depot A Germany, 18 trucks",,,C,"BET cheaper (Germany, UK)",barh,GHG quota revenue,-15.7928,2,-40.9279,,-25.1351,,#0065bd,
+fig6,a,"Depot B Germany, 83 trucks",,,C,"BET cheaper (Germany, UK)",barh,Diesel fuel,196.434,5,51.1366,,-145.298,,#0065bd,
+fig6,a,"Depot B Germany, 83 trucks",,,C,"BET cheaper (Germany, UK)",barh,Maintenance,51.1366,4,41.1976,,-9.93896,,#0065bd,
+fig6,a,"Depot B Germany, 83 trucks",,,C,"BET cheaper (Germany, UK)",barh,Toll or levy,41.1976,3,4.86842,,-36.3292,,#0065bd,
+fig6,a,"Depot B Germany, 83 trucks",,,C,"BET cheaper (Germany, UK)",barh,GHG quota revenue,4.86842,2,-39.3407,,-44.2091,,#0065bd,
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,"Vehicle capital, net",36.959,8.69,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,"Depot capital, net",36.959,8.31,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,"Depot capital, net",37.9078,7.69,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Depot electricity,37.9078,7.31,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Depot electricity,66.8348,6.69,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Public charging,66.8348,6.31,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Public charging,151.695,5.69,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Diesel fuel,151.695,5.31,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Diesel fuel,6.19662,4.69,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Maintenance,6.19662,4.31,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Maintenance,-7.99112,3.69,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Toll or levy,-7.99112,3.31,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,Toll or levy,-10.0279,2.69,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,line,GHG quota revenue,-10.0279,2.31,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,break-even stage,vline,,0,,,,,,#000000,-
+fig6,a,"Depot C UK, 21 trucks",,,C,BET dearer,barh,"Vehicle capital, net",0,9,36.959,,36.959,,#e6e6e6,
+fig6,a,"Depot C UK, 21 trucks",,,C,BET dearer,barh,"Depot capital, net",36.959,8,37.9078,,0.948871,,#e6e6e6,
+fig6,a,"Depot C UK, 21 trucks",,,C,BET dearer,barh,Depot electricity,37.9078,7,66.8348,,28.927,,#e6e6e6,
+fig6,a,"Depot C UK, 21 trucks",,,C,BET dearer,barh,Public charging,66.8348,6,151.695,,84.86,,#e6e6e6,
+fig6,a,"Depot C UK, 21 trucks",,,C,,barh,Diesel fuel,151.695,5,6.19662,,-145.498,,#e37222,
+fig6,a,"Depot C UK, 21 trucks",,,C,,barh,Maintenance,6.19662,4,-7.99112,,-14.1877,,#e37222,
+fig6,a,"Depot C UK, 21 trucks",,,C,,barh,Toll or levy,-7.99112,3,-10.0279,,-2.03675,,#e37222,
+fig6,a,"Depot C UK, 21 trucks",,,C,"net difference, % of diesel TCO",barh,Net difference,0,1,-10.0279,,-10.0279,,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,barh,"Net, vintage accounting",0,0,-6.17313,,-6.17313,,#ffffff,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,"Vehicle capital, net",41.959,9,,,,+37,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,"Depot capital, net",42.9078,8,,,,+1,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,Depot electricity,71.8348,7,,,,+29,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,Public charging,156.695,6,,,,+85,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,Diesel fuel,156.695,5,,,,−145,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,Maintenance,11.1966,4,,,,−14,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,Toll or levy,-2.99112,3,,,,−2,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,GHG quota revenue,4,2,,,,n/a,#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,Net difference,5,1,,,,−10 (−0.8 %),#000000,
+fig6,a,"Depot C UK, 21 trucks",,,C,,text,"Net, vintage accounting",5,0,,,,−6 (−0.5 %),#000000,
+fig6,d,,End of stage,,C,,line,,2025,0,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2030,9.68476,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2035,19.5032,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2040,21.9124,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2045,11.1053,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2050,-1.78801,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2055,-10.0279,,,,,#e37222,-
+fig6,d,,End of stage,,C,,marker,,2025,0,,,,,#e37222,None
+fig6,d,,End of stage,,C,,marker,,2030,9.68476,,,,,#e37222,None
+fig6,d,,End of stage,,C,,marker,,2035,19.5032,,,,,#e37222,None
+fig6,d,,End of stage,,C,,marker,,2040,21.9124,,,,,#e37222,None
+fig6,d,,End of stage,,C,,marker,,2045,11.1053,,,,,#e37222,None
+fig6,d,,End of stage,,C,,marker,,2050,-1.78801,,,,,#e37222,None
+fig6,d,,End of stage,,C,,marker,,2055,-10.0279,,,,,#e37222,None
+fig6,d,,End of stage,,C,,line,,2049.31,-5,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2049.31,5,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2049.31,6,,,,,#e37222,-
+fig6,d,,End of stage,,C,,line,,2049.31,82,,,,,#e37222,-
+fig6,d,,End of stage,,C,break-even stage,hline,,,0,,,,,#000000,-
+fig6,d,,End of stage,,C,,band,,2025,0,,0,,,#e37222,
+fig6,d,,End of stage,,C,,band,,2030,8.18897,,9.68476,,,#e37222,
+fig6,d,,End of stage,,C,,band,,2035,14.0945,,26.7499,,,#e37222,
+fig6,d,,End of stage,,C,,band,,2040,3.93229,,39.5798,,,#e37222,
+fig6,d,,End of stage,,C,,band,,2045,-13.6242,,39.4062,,,#e37222,
+fig6,d,,End of stage,,C,,band,,2050,-27.7565,,41.0889,,,#e37222,
+fig6,d,,End of stage,,C,,band,,2055,-36.906,,41.866,,,#e37222,
+fig6,d,,End of stage,,C,,text,,2049.31,95,,,,stage 2045,#e37222,
+fig6,d,,End of stage,,C,,text,,2054.5,-24.0279,,,,−10,#e37222,

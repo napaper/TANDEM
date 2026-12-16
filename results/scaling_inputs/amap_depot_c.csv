@@ -1,0 +1,4 @@
+depot,d37_class,d37_meaning,class_present,vehicle_tco_bet_path_eur,vehicle_tco_diesel_only_eur,differs_between_runs,role_in_scaling,national_class,fleet_size,bet_count_end,run_ids,row_order
+Depot C,1,depot charging only,False,0,0,False,no truck in this class,"K5 (44 t tractor-trailer, model vehicle)",21,8,2026-11-17_uk_depot_c_base_v4.9; 2026-11-17_uk_depot_c_diesel_only_v4.9,6
+Depot C,2,public charging on exception days,True,8514517,9354343.8000000007,True,electrifiable (counted in the normalisation denominator),"K5 (44 t tractor-trailer, model vehicle)",21,8,2026-11-17_uk_depot_c_base_v4.9; 2026-11-17_uk_depot_c_diesel_only_v4.9,7
+Depot C,3,needs an adapted tour,True,16479817,16479817,False,"stays diesel in both runs, no gap, not in the denominator","K5 (44 t tractor-trailer, model vehicle)",21,8,2026-11-17_uk_depot_c_base_v4.9; 2026-11-17_uk_depot_c_diesel_only_v4.9,8

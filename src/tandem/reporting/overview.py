@@ -13,7 +13,7 @@ Self-contained: inline CSS, inline SVG, a few lines of inline JavaScript for the
 Plotly. Reads only files the run and the stage commands wrote, never recomputes a model result. A value the run
 did not write is shown as "n/a". Light and dark mode follow the viewer's system setting.
 
-Colours follow the paper figures (``analysis/wevj_style.py``): battery electric in TUM blue, diesel in neutral gray,
+Colours follow the paper figures (``analysis/figure_style.py``): battery electric in TUM blue, diesel in neutral gray,
 toll in TUM orange, GHG quota revenue in TUM green. The order of the cost stack keeps orange and green apart, the
 palette passes the colour-vision checks of the dataviz method in both modes (gray is neutral on purpose).
 """

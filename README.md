@@ -389,9 +389,6 @@ runs from the aggregated inputs in `results/scaling_inputs/`:
 tandem scale --inputs results/scaling_inputs --out scaling_out
 ```
 
-The aggregated inputs of the British depot follow once their release is cleared. Until then `tandem scale`
-reports the German scale-up only, which reproduces the German values of the article.
-
 ## Tests
 
 ```bash

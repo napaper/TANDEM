@@ -1,0 +1,32 @@
+figure,panel,panel_title,x_label,y_label,depot,series,kind,category,x,y,x2,y2,value,text,color,linestyle
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Pessimistic vehicle prices,-0.81469,0,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Pessimistic vehicle prices,1.70166,0,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Pessimistic vehicle prices,1.70166,0,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Technology costs frozen at 2025,-0.81469,1,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Technology costs frozen at 2025,3.11459,1,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Technology costs frozen at 2025,3.11459,1,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,UK diesel path (Green Book),-0.81469,3,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,UK diesel path (Green Book),3.91194,3,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,UK diesel path (Green Book),3.91194,3,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Public charging flat at 0.50 EUR kWh-1,-0.81469,4,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Public charging flat at 0.50 EUR kWh-1,1.02507,4,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Public charging flat at 0.50 EUR kWh-1,1.02507,4,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Public charging at motorway sites only,-0.81469,5,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Public charging at motorway sites only,0,5,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,Public charging at motorway sites only,0,5,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,"Residual value 25 % after 5 a, BET only",-0.81469,7,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,"Residual value 25 % after 5 a, BET only",0.439162,7,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,line,"Residual value 25 % after 5 a, BET only",0.439162,7,,,,,#e37222,-
+fig7,c,"Depot C, UK base −0.8 %",,,C,,barh,UK diesel path (Green Book),-8,3.15,0,,8,,#e8f1fa,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,segment,,0,-1.4,0,7.7,,,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,segment,,-0.81469,-0.55,-0.81469,7.7,,,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,,-0.4,-0.95,,,,BET cheaper,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,,0.4,-0.95,,,,BET dearer,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,Pessimistic vehicle prices,16.6,0,,,,1.7,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,Technology costs frozen at 2025,16.6,1,,,,3.1,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,Lower German diesel path,-0.21469,2,,,,not applicable,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,UK diesel path (Green Book),16.6,3,,,,3.9,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,Public charging flat at 0.50 EUR kWh-1,16.6,4,,,,1.0,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,Public charging at motorway sites only,16.6,5,,,,0.0,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,No GHG quota,-0.21469,6,,,,not applicable,#000000,
+fig7,c,"Depot C, UK base −0.8 %",,,C,,text,"Residual value 25 % after 5 a, BET only",16.6,7,,,,0.4,#000000,

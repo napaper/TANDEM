@@ -1,5 +1,5 @@
 fig3: Depot energy system per stage and scenario band
-Fig. 3 pathway (plot_wevj_fig2.py)
+Fig. 3 pathway (plot_fig_pathway.py)
 Depot A reference: 2026-11-11_depot_a_base_v4.0
 Depot A policy: 2026-11-12_depot_a_adp_hybrid_stage_group_b_quantile2_v4.5
 Depot B reference: 2026-11-11_depot_b_charger_50kw_v4.0

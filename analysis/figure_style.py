@@ -1,4 +1,4 @@
-"""wevj_style.py: shared figure style of the article figures (Nature conventions, TUM colours, one type size).
+"""figure_style.py: shared figure style of the article figures (Nature conventions, TUM colours, one type size).
 
 Typography. Every figure uses the Palatino clone TeX Gyre Pagella, the typeface of the article body, at one size,
 FONT_PT, for axis labels, tick labels, legends, annotations, headings and panel letters. Headings and panel letters
@@ -57,8 +57,8 @@ LW_THIN = 0.6  # dashed references, whiskers, zero lines
 LW_AXIS = 0.5  # spines and ticks
 MS = 3.0  # marker size
 TITLE_PAD_PT = 3.0  # distance of headings and panel letters above the axes
-# Light gridlines on the value axis (Anna 2026-12-01), behind every data mark. WEVJ_GRID=0 renders without them.
-GRID = os.environ.get("WEVJ_GRID", "1") == "1"
+# Light gridlines on the value axis (Anna 2026-12-01), behind every data mark. FIG_GRID=0 renders without them.
+GRID = os.environ.get("FIG_GRID", "1") == "1"
 GRID_COLOR = "#DADADA"
 LW_GRID = 0.4
 
@@ -116,7 +116,7 @@ def _register_font() -> str:
     for fam in (_FONT, "Palatino Linotype", "DejaVu Serif"):
         if fam in names:
             if fam != _FONT:
-                print(f"wevj_style: WARNING, {_FONT} not found, using {fam}")
+                print(f"figure_style: WARNING, {_FONT} not found, using {fam}")
             return fam
     return "serif"
 
@@ -223,7 +223,7 @@ def _grid_to_spines(fig) -> None:
             ticks = [t for t in (ax.get_yticks() if axis == "y" else ax.get_xticks()) if vlo - 1e-9 <= t <= vhi + 1e-9]
             xl, yl = ax.get_xlim(), ax.get_ylim()
             ax.grid(False, axis=axis)
-            ax._wevj_grid = True
+            ax._fig_grid = True
             kw = dict(color=GRID_COLOR, linewidth=LW_GRID, zorder=0.5)
             if axis == "y":  # from the y axis on the left to the end of the trimmed x axis
                 ax.hlines(ticks, min(xl), hi, **kw)
@@ -240,7 +240,7 @@ def _grid_halos(fig) -> None:
 
     for ax in fig.axes:
         if not (
-            getattr(ax, "_wevj_grid", False)
+            getattr(ax, "_fig_grid", False)
             or ax.xaxis._major_tick_kw.get("gridOn")
             or ax.yaxis._major_tick_kw.get("gridOn")
         ):
@@ -369,9 +369,9 @@ def panel_label(ax, letter: str, inline: bool = False, **_ignored) -> None:
     with long category labels where the left edge of the labels lies far from the panel (Fig. 7, Anna 2026-11-18).
     The old offset arguments are ignored on purpose."""
     fig = ax.figure
-    if not hasattr(fig, "_wevj_panels"):
-        fig._wevj_panels = []
-    fig._wevj_panels.append((ax, letter, inline))
+    if not hasattr(fig, "_fig_panels"):
+        fig._fig_panels = []
+    fig._fig_panels.append((ax, letter, inline))
 
 
 def note(ax, text: str, xy=(0.04, 0.96), ha: str = "left", va: str = "top", box: bool = False, **kw):
@@ -391,7 +391,7 @@ def _place_panel_letters(fig) -> None:
     fig.canvas.draw()
     r = fig.canvas.get_renderer()
     fw, fh = fig.get_size_inches() * fig.dpi
-    for ax, letter, inline in getattr(fig, "_wevj_panels", []):
+    for ax, letter, inline in getattr(fig, "_fig_panels", []):
         box = ax.get_window_extent(r)
         yb = ax.yaxis.get_tightbbox(r) if ax.yaxis.get_visible() and not inline else None
         x0 = min(box.x0, yb.x0) if yb is not None else box.x0 - 4 * fig.dpi / 25.4
@@ -404,12 +404,12 @@ def _place_panel_letters(fig) -> None:
         fig.text(x0 / fw, y / fh, letter, fontsize=FONT_PT, fontweight="bold", ha="left", va=va)
 
 
-PNG_DIR = Path(__file__).resolve().parent / "_out" / "wevj_png"
+PNG_DIR = Path(__file__).resolve().parent / "_out" / "figures_png"
 
 
 def _preview(fig, stem) -> None:
-    """PNG only into WEVJ_PREVIEW_DIR, for style comparisons that must not touch the figure folder of the manuscript."""
-    d = Path(os.environ["WEVJ_PREVIEW_DIR"])
+    """PNG only into FIG_PREVIEW_DIR, for style comparisons that must not touch the figure folder of the manuscript."""
+    d = Path(os.environ["FIG_PREVIEW_DIR"])
     d.mkdir(parents=True, exist_ok=True)
     fig.savefig(d / f"{Path(str(stem)).name}.png", dpi=200)
     plt.close(fig)
@@ -417,9 +417,9 @@ def _preview(fig, stem) -> None:
 
 def save(fig, path_stem) -> None:
     """PDF at the design size goes to the figure folder of the manuscript (no tight bbox, the width stays the design
-    width), the PNG preview to analysis/_out/wevj_png (not in Git)."""
+    width), the PNG preview to analysis/_out/figures_png (not in Git)."""
     _place_panel_letters(fig)
-    if os.environ.get("WEVJ_PREVIEW_DIR"):
+    if os.environ.get("FIG_PREVIEW_DIR"):
         _preview(fig, path_stem)
         return
     fig.savefig(f"{path_stem}.pdf")
@@ -431,7 +431,7 @@ def save(fig, path_stem) -> None:
 def save_pair(fig, stem) -> None:
     """PDF and PNG next to each other at the design size (figures that write to a given folder)."""
     _place_panel_letters(fig)
-    if os.environ.get("WEVJ_PREVIEW_DIR"):
+    if os.environ.get("FIG_PREVIEW_DIR"):
         _preview(fig, stem)
         return
     fig.savefig(f"{stem}.pdf")
