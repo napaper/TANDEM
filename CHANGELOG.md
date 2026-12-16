@@ -5,6 +5,14 @@ logic or the code structure, a minor version adds variants, fixes or merges. Ver
 internal development history, the public history starts with v6.0.0. Decision numbers (Dxx) refer to the
 internal decision log ([CONTRIBUTING.md](CONTRIBUTING.md)).
 
+## Unreleased
+Tests and continuous integration only, models, inputs and results are unchanged.
+- The tests that solve a REVOL-E-TION scenario use Gurobi only where a valid licence lets it solve, otherwise the
+  open-source HiGHS. The licence that pip ships with gurobipy 12 expired on 2026-11-23, so `import gurobipy` alone
+  no longer means Gurobi can solve. Tests that read Gurobi's own status are skipped without a licence.
+- Continuous integration runs on Linux and Windows for every push, on macOS when started by hand.
+- `tandem.plan.__version__` is the version of the distribution, no longer a separate 5.2.0.
+
 ## v6.1.1 (2026-12-14)
 Code quality release. Models, inputs and results are unchanged, the example depot costs the same as in v6.1.0.
 - PEP 8 throughout the published code: `ruff format` at line length 120, no finding of pycodestyle or pyflakes,

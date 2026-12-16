@@ -6,7 +6,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-0065BD" alt="License: Apache 2.0"></a>
   <img src="https://img.shields.io/badge/python-3.12-0065BD" alt="Python 3.12">
   <img src="https://img.shields.io/badge/LP-oemof--solph%20%7C%20REVOL--E--TION-005293" alt="LP: oemof-solph and REVOL-E-TION">
-  <a href="https://github.com/napaper/TANDEM/actions/workflows/tests.yml"><img src="https://github.com/napaper/TANDEM/actions/workflows/tests.yml/badge.svg" alt="Tests on Linux, Windows and macOS"></a>
+  <a href="https://github.com/napaper/TANDEM/actions/workflows/tests.yml"><img src="https://github.com/napaper/TANDEM/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
   <img src="https://img.shields.io/badge/status-research%20code-E37222" alt="Status: research code">
 </p>
 

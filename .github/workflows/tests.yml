@@ -1,4 +1,4 @@
-# Tests and quickstart of TANDEM on Linux, Windows and macOS (D206).
+# Tests and quickstart of TANDEM on Linux and Windows, and on macOS when started by hand (D206).
 # The test suite runs without the tests that solve an LP, the quickstart then solves the example depot end to end
 # with the open-source solver HiGHS, so no solver licence and no confidential data are needed.
 name: tests
@@ -16,7 +16,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        # Linux and Windows on every push and pull request. macOS only when started by hand (Actions, Run workflow),
+        # because hosted macOS runners are often unavailable and cost ten times the minutes of a private repository.
+        os: ${{ github.event_name == 'workflow_dispatch' && fromJSON('["ubuntu-latest", "windows-latest", "macos-latest"]') || fromJSON('["ubuntu-latest", "windows-latest"]') }}
         python: ["3.12"]
     steps:
       - uses: actions/checkout@v7
